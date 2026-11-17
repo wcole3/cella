@@ -16,6 +16,11 @@
       "at": "2026-11-17T15:54:53.539Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-17T20:28:11.924Z",
+      "author": "agent",
+      "text": "E54: ensemble handed observed area still under Circle on five fires. Gap is shape; growth-day prediction not first."
     }
   ],
   "resolvedAt": null,
@@ -62,6 +67,6 @@
   ],
   "title": "Predict growth days from fire weather (HDW, ERC, VPD, wind); run the spread-event gate (E29)",
   "type": "Spike",
-  "updatedAt": "2026-11-17T15:54:53.539Z",
+  "updatedAt": "2026-11-17T20:28:11.924Z",
   "verifyCriteria": "- Per-fire table and figure: observed daily growth vs each index; rank correlations; share of area on above-80th-percentile days.\n- Area-forecast metric reported for E33 and for the gated/scaled arm beside area persistence, six fires, pre-registered, five seeds if promoted.\n- Written decision: gate, scale, or leave to the physical moisture cutoff."
 }

@@ -38,6 +38,11 @@
       "at": "2026-11-17T19:32:41.323Z",
       "author": "agent",
       "text": "E52: six classes with guessed factors tie uniform fuel on all pre-fire fires. Build per-code rates on prefire_lf2016 (LF2016 FBFM40 in validation/data/landfire)."
+    },
+    {
+      "at": "2026-11-17T20:28:11.829Z",
+      "author": "agent",
+      "text": "E54: slope term exp(slope_a*angle) hurts shape on Bear, Buck, Pier; re-derive slope here via physical rate. New inputs must beat lagged barrier rung on growth IoU first."
     }
   ],
   "resolvedAt": null,
@@ -97,6 +102,6 @@
   ],
   "title": "Rothermel rate of spread per FBFM40 fuel code with a moisture cutoff, in the arrival kernel",
   "type": "Feature",
-  "updatedAt": "2026-11-17T19:32:41.323Z",
+  "updatedAt": "2026-11-17T20:28:11.829Z",
   "verifyCriteria": "- Unit tests: head speed for at least five fuel models (grass, shrub, timber litter, timber understory, slash) within 5 % of published BehavePlus/reference values at two winds and two moistures; speed is exactly zero at moisture of extinction.\n- Flat-grid test: shape matches the target length-to-breadth within 5 % for LB <= 3 on the chosen stencil.\n- `spread = \"bernoulli\"` and existing arrival runs byte-identical on fixed seeds; golden arrival hashes unchanged.\n- Six-fire results (pre-registered, five seeds for anything promoted) beside the Circle, E33 and Arm B, on cumulative, growth-only and area-matched scores.\n- Long-suite benchmark shows arrival-rule step cost not regressed by more than 10 % on the 8-neighbour path."
 }

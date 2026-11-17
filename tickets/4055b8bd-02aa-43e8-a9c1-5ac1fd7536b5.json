@@ -12,6 +12,10 @@
     {
       "at": "2026-11-17T19:35:23.252Z",
       "sha": "a2a5a3c"
+    },
+    {
+      "at": "2026-11-17T20:28:11.707Z",
+      "sha": "eef9e2c"
     }
   ],
   "createdAt": "2026-11-17T17:14:52.573Z",
@@ -47,7 +51,11 @@
     }
   ],
   "number": 28,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-17T20:28:11.789Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -74,10 +82,25 @@
       "at": "2026-11-17T19:35:23.252Z",
       "author": "agent",
       "text": "E52 write-up committed: 56-e52-prefire-fuels.md. Open: Brattain decision, README/ANALYSIS caveat."
+    },
+    {
+      "at": "2026-11-17T20:28:11.707Z",
+      "author": "agent",
+      "text": "README caveat + ANALYSIS 5g added. Brattain: cells stay unburnable; judge against barrier Circle (E50 addendum). Alignment checked by elevation RMSE 0.9-5.2 m, not aspect."
+    },
+    {
+      "at": "2026-11-17T20:28:11.753Z",
+      "author": "agent",
+      "text": "Status -> Verification: All criteria met with one substitution: grid alignment verified against pack elevation (RMSE 0.9-5.2 m, nine half-cell offsets) instead of aspect vs gradient. Barrier Circle beside the five-seed table is in E54 (barrier rung, one-clock form)."
+    },
+    {
+      "at": "2026-11-17T20:28:11.789Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-17T17:14:52.573Z",
@@ -88,6 +111,11 @@
       "at": "2026-11-17T17:21:47.036Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-17T20:28:11.753Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -123,14 +151,14 @@
       "updatedAt": "2026-11-17T19:32:18.583Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkyd89pdx5h9u",
       "text": "Brattain decision; docs caveat in validation/README and ANALYSIS",
-      "updatedAt": "2026-11-17T17:14:52.573Z"
+      "updatedAt": "2026-11-17T20:28:11.707Z"
     }
   ],
   "title": "Replace the post-fire LANDFIRE 2022 fuel layers with pre-fire vintages",
   "type": "Feature",
-  "updatedAt": "2026-11-17T19:35:23.252Z",
+  "updatedAt": "2026-11-17T20:28:11.789Z",
   "verifyCriteria": "- Pre-fire scenario variants for all six fires, layer version recorded in provenance; grid alignment check passes (LANDFIRE aspect vs elevation gradient, as in the existing converter note).\n- E50 audit re-run on the pre-fire map: the fuel-family step at the perimeter is gone (or its remaining size is reported and explained) on all six fires.\n- Five-seed table, all six fires: recommended configuration with LF 2022 fuels, uniform fuel, pre-fire fuels, beside the Circle and the barrier-obeying Circle.\n- Written decision on Brattain's unburnable cells.\n- Experiment file(s) under validation/experiments/; the dataset caveat added to validation/README and ANALYSIS."
 }
