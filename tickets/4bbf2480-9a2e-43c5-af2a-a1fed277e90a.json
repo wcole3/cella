@@ -14,12 +14,7 @@
     }
   ],
   "number": 7,
-  "pendingClose": {
-    "at": "2026-11-17T17:14:52.777Z",
-    "by": "agent",
-    "note": "Experiment file validation/experiments/54-e50-unburnable-cells.md; follow-up DS-028 covers the fix decision (deferred until pre-fire fuels) and Brattain's ceiling < 0.9. Code and docs uncommitted.",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -46,10 +41,15 @@
       "at": "2026-11-17T17:14:52.777Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval): Experiment file validation/experiments/54-e50-unburnable-cells.md; follow-up DS-028 covers the fix decision (deferred until pre-fire fuels) and Brattain's ceiling < 0.9. Code and docs uncommitted."
+    },
+    {
+      "at": "2026-11-17T17:20:57.950Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-17T17:20:57.950Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.178Z",
@@ -65,6 +65,11 @@
       "at": "2026-11-17T17:14:52.739Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-17T17:20:57.950Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -102,6 +107,6 @@
   ],
   "title": "Audit unburnable cells: how much observed burn sits where the model cannot burn?",
   "type": "Spike",
-  "updatedAt": "2026-11-17T17:14:52.777Z",
+  "updatedAt": "2026-11-17T17:20:57.951Z",
   "verifyCriteria": "- Table for all six fires: % of observed burned cells Inactive (final day and per-day max), by non-burnable code, and the IoU ceiling.\n- Circle vs barrier-obeying Circle IoU for all six fires.\n- Written decision: which fix (a/b/c/none) to adopt, with a follow-up ticket filed if any fire's ceiling is below 0.9.\n- Result recorded as an experiment file under validation/experiments/ with the next free E number."
 }
