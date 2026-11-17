@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-17T17:32:28.126Z",
+      "sha": "c67fd30"
+    }
+  ],
   "createdAt": "2026-11-17T17:14:52.573Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -46,6 +51,11 @@
       "at": "2026-11-17T17:21:47.036Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-17T17:32:28.126Z",
+      "author": "agent",
+      "text": "LF2016 layers fetched via open WCS; scar step gone on 5 fires; Chimney has no pre-fire map (LF2016 holds its scar, no earlier FBFM40 distributed). E51 running, E52 pre-registered."
     }
   ],
   "resolvedAt": null,
@@ -103,6 +113,6 @@
   ],
   "title": "Replace the post-fire LANDFIRE 2022 fuel layers with pre-fire vintages",
   "type": "Feature",
-  "updatedAt": "2026-11-17T17:21:47.036Z",
+  "updatedAt": "2026-11-17T17:32:28.126Z",
   "verifyCriteria": "- Pre-fire scenario variants for all six fires, layer version recorded in provenance; grid alignment check passes (LANDFIRE aspect vs elevation gradient, as in the existing converter note).\n- E50 audit re-run on the pre-fire map: the fuel-family step at the perimeter is gone (or its remaining size is reported and explained) on all six fires.\n- Five-seed table, all six fires: recommended configuration with LF 2022 fuels, uniform fuel, pre-fire fuels, beside the Circle and the barrier-obeying Circle.\n- Written decision on Brattain's unburnable cells.\n- Experiment file(s) under validation/experiments/; the dataset caveat added to validation/README and ANALYSIS."
 }
