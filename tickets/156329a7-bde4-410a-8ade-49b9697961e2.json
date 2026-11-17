@@ -1,0 +1,65 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T17:05:49.448Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Brattain loses to its own baseline under all three E46 station-wind arms although its wind speed barely changes (1.00x the ERA5 mean); only direction differs. Round 7 open item 2, unexplained.\n\nCheap next step named in Round 7: per-window diagnostics (`SMC_DIAG=1`) on Brattain with the station log, reading the head/flank miss decomposition window by window against the two wind vectors.\n\nQuestion to answer: is the station direction wrong for the fire (valley airport 34-72 km away), or is the direction right and the model's response to it wrong? HRRR wind at the fire (DS-010) gives a third opinion on the true direction.",
+  "guid": "156329a7-bde4-410a-8ade-49b9697961e2",
+  "id": "DS-023",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "a379ebfe-48c9-44fa-a285-b69a477f51eb"
+    }
+  ],
+  "number": 23,
+  "pendingClose": null,
+  "priority": "Low",
+  "record": [
+    {
+      "at": "2026-11-17T17:05:49.448Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T17:05:49.448Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-7-carryover",
+    "wind"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwky1l6wd4z086",
+      "text": "SMC_DIAG=1 runs on Brattain, era5 and station arms",
+      "updatedAt": "2026-11-17T17:05:49.448Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l6whlqtci",
+      "text": "Compare wind bearings to observed growth bearing per window",
+      "updatedAt": "2026-11-17T17:05:49.448Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l6wpyh5pv",
+      "text": "Write experiment file",
+      "updatedAt": "2026-11-17T17:05:49.448Z"
+    }
+  ],
+  "title": "Explain Brattain's loss under station wind",
+  "type": "Spike",
+  "updatedAt": "2026-11-17T17:05:49.786Z",
+  "verifyCriteria": "- Per-window table for Brattain: ERA5, station (and HRRR if available) wind vectors, observed growth bearing, head/flank miss under each.\n- One-sentence mechanism, or an explicit \"still unexplained\" with what was ruled out.\n- Experiment file under validation/experiments/."
+}

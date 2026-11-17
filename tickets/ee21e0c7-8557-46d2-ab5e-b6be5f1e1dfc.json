@@ -1,0 +1,60 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T17:05:49.648Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Round 7 housekeeping, deferred. `validation/scripts/experiments/r7_common.py` bundles the batch-launch gates (binary and load checks) with the per-fire summariser in one file; `r7_common._run_map` repeats about five of `r5_common.run`'s launch lines because the `assim` and `map` report shapes do not share a parser.\n\nDo it before Round 8 adds its own runners, so they build on one launcher: a shared launch module, a shared summariser, one report parser that handles both shapes.",
+  "guid": "ee21e0c7-8557-46d2-ab5e-b6be5f1e1dfc",
+  "id": "DS-027",
+  "links": [],
+  "number": 27,
+  "pendingClose": null,
+  "priority": "Low",
+  "record": [
+    {
+      "at": "2026-11-17T17:05:49.648Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T17:05:49.648Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-7-carryover",
+    "scripts"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwky1lcgylm597",
+      "text": "Extract launch gates into a shared module",
+      "updatedAt": "2026-11-17T17:05:49.648Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1lcgwk4uua",
+      "text": "Unify assim/map report parsing",
+      "updatedAt": "2026-11-17T17:05:49.648Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1lcghavz7j",
+      "text": "Dry-run the Round 5-7 runners",
+      "updatedAt": "2026-11-17T17:05:49.648Z"
+    }
+  ],
+  "title": "Split r7_common.py; stop duplicating r5_common's launch code",
+  "type": "Chore",
+  "updatedAt": "2026-11-17T17:05:49.648Z",
+  "verifyCriteria": "- Launch gates and summariser live in separate modules; `_run_map` calls the shared launcher.\n- Existing Round 5-7 runners still import and pass a dry run."
+}

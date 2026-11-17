@@ -1,0 +1,70 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T17:05:49.552Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "The combination was pre-registered as E47 and skipped: TEST_PLAN v1.9 said E44's stop rule tripping on Pier means E47 does not run. Round 7 open item 4, carried from Round 6. Spotting (E43) lifted Ferguson and maybe Pier on the Bernoulli rule; it has never been combined with the arrival kernel.\n\nRunning it needs a new pre-registration, since the old one forbids it. Recommended timing: after the Rothermel kernel (DS-012), because that changes the arrival kernel's speed law and would make a result on the old kernel stale. `exp_r7_e47.py` already exists as the runner.",
+  "guid": "ee452e74-724a-4655-89e0-ca1eff087613",
+  "id": "DS-025",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "0906366d-cc84-4c6c-bbfe-3658d285849e"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "630cb0f7-db6a-43ea-9a8c-fdba01e3e8ca"
+    }
+  ],
+  "number": 25,
+  "pendingClose": null,
+  "priority": "Low",
+  "record": [
+    {
+      "at": "2026-11-17T17:05:49.552Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T17:05:49.552Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-7-carryover",
+    "kernel",
+    "spotting"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwky1l9sedy37w",
+      "text": "Pre-register in TEST_PLAN",
+      "updatedAt": "2026-11-17T17:05:49.552Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l9s1kvy8i",
+      "text": "Run exp_r7_e47.py (updated for the current kernel)",
+      "updatedAt": "2026-11-17T17:05:49.552Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l9s6tiuhd",
+      "text": "Write experiment file and decision",
+      "updatedAt": "2026-11-17T17:05:49.552Z"
+    }
+  ],
+  "title": "Run E47: arrival kernel + rear-focus wind law + spotting genes together",
+  "type": "Spike",
+  "updatedAt": "2026-11-17T17:05:49.863Z",
+  "verifyCriteria": "- New pre-registration text in TEST_PLAN (primary metric, stop rule, fires).\n- Five-seed result on all six fires vs the recommended configuration, with the promote/reject call.\n- Experiment file 47 filled in (or a new E number if the kernel has changed)."
+}

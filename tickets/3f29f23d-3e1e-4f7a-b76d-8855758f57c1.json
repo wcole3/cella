@@ -1,0 +1,86 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T17:05:49.342Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Every results table should show our score next to the Circle AND next to what other wildfire models report, CA and non-CA, wherever a published number exists. Owner request, 2026-11-17. Today the tables carry only our own nulls, and the two external numbers quoted in the docs are stated without their conditions.\n\nBuild one machine-readable registry, `validation/external_benchmarks.json`, one row per published result:\n- model, family (cellular automaton / level set / vector Huygens / coupled fire-atmosphere / neural / statistical), paper, URL;\n- fire(s), and whether it is one of our six;\n- metric (IoU, Sorensen, F1, AP, area error, arrival-time error) and value;\n- horizon and observation cadence;\n- protocol: fitted on the scored fire (in-sample) / held out / untuned; free-running area or area given; assimilation or not; wind source and cadence; truth source;\n- what nulls the paper itself reports, if any;\n- verification tag: read in full text / abstract only / second-hand.\n\nSeed rows (re-verify each before committing; DS-020 holds the audit): PyTorchFire on Bear and Pier; Zhenirovskyy neural CA on all six; Alexandridis 2008; Freire & DaCamara 2019; PROPAGATOR; Cell2Fire; FIDN (CA vs CNN); ELMFIRE and FARSITE untuned means; WRF-SFIRE / CAWFE case studies where an overlap score is given; WildfireSpreadTS, WildfireSpreadBench and FireGraphNet (with their persistence rows); data-assimilation papers (Zhang 2019, Rochoux 2015, Subramanian 2020).\n\nReporting rule (goes in TEST_PLAN section 4 and FORMATS):\n- Same fire, same metric: print the published value in the same table as ours, with a one-word protocol label (in-sample / held-out / untuned) so nobody reads an in-sample fit as a forecast.\n- Different fire or metric: print it in a separate \"context\" block, never in the same column.\n- Where we can, score our model under the paper's own protocol too (same days, same horizon, in-sample fit allowed) so one row is like for like.\n- A reference simulator run by us (DS-019) enters the table as a measured row, not a quoted one.\n\nWire-up: `make_figures.py` and the experiment summarisers read the registry and append the rows; round reports include the table by default.",
+  "guid": "3f29f23d-3e1e-4f7a-b76d-8855758f57c1",
+  "id": "DS-021",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "11349575-8255-4e79-b2bc-6bc29cc9d0b2"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "d445b3c0-4f55-42a4-b4dd-d26daa62799d"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "3e86d869-5eb3-49ad-8cfa-8d8580f1ab4e"
+    }
+  ],
+  "number": 21,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-17T17:05:49.342Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T17:05:49.342Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "scoring",
+    "docs"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwky1l3y7fha2k",
+      "text": "Define registry schema; document in FORMATS.md",
+      "updatedAt": "2026-11-17T17:05:49.342Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l3ywsq65c",
+      "text": "Fill seed rows; verify each number against its source and tag it",
+      "updatedAt": "2026-11-17T17:05:49.342Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l3y5ahan3",
+      "text": "Summariser/figure scripts read the registry and print same-fire rows in the results table, others in a context block",
+      "updatedAt": "2026-11-17T17:05:49.342Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l3yyy7ydt",
+      "text": "Like-for-like run: score our model under PyTorchFire's and the neural-CA paper's protocols on the shared fires",
+      "updatedAt": "2026-11-17T17:05:49.342Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l3ywb09z5",
+      "text": "Add the reporting rule to TEST_PLAN section 4",
+      "updatedAt": "2026-11-17T17:05:49.342Z"
+    }
+  ],
+  "title": "External benchmark table: report published CA and non-CA results beside ours in every comparison",
+  "type": "Feature",
+  "updatedAt": "2026-11-17T17:05:49.692Z",
+  "verifyCriteria": "- validation/external_benchmarks.json exists with a documented schema (FORMATS.md) and at least 12 rows, each with a source URL and a verification tag; at least 3 rows are non-CA model families.\n- Every one of our six fires that has a published score shows it in the standard results table, protocol-labelled.\n- At least one like-for-like row: our model scored under a published protocol (same fire, days, metric), beside the published number.\n- TEST_PLAN section 4 states the reporting rule; the next round report includes the table."
+}

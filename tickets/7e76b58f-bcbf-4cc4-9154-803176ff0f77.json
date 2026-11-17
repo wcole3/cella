@@ -1,0 +1,65 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T17:05:49.400Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Separate Ferguson's direction repair from its speed-averaging artefact. Round 7 open item 1 (E46 \"Later\"). Station wind helped Ferguson, but the station vector mean and the ERA5 domain+time mean differ in speed scale as well as direction, so E46 cannot say which one did the work.\n\nArms: (a) ERA5 speed with station direction; (b) station speed with ERA5 direction; against E46's era5 and station arms. `SMC_WIND_SOURCE` is a binary `era5|station` knob today and needs two more values.\n\nLikely superseded: hourly HRRR wind (DS-010) replaces both inputs. Run this only if DS-010 slips, or fold it in as an arm of DS-010's first evaluation (HRRR direction with ERA5 speed, and the reverse).",
+  "guid": "7e76b58f-bcbf-4cc4-9154-803176ff0f77",
+  "id": "DS-022",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "a379ebfe-48c9-44fa-a285-b69a477f51eb"
+    }
+  ],
+  "number": 22,
+  "pendingClose": null,
+  "priority": "Low",
+  "record": [
+    {
+      "at": "2026-11-17T17:05:49.400Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T17:05:49.400Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-7-carryover",
+    "wind"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwky1l5kyij7w0",
+      "text": "Extend SMC_WIND_SOURCE with direction-only and speed-only values",
+      "updatedAt": "2026-11-17T17:05:49.400Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l5kxpcb9m",
+      "text": "Five-seed runs, all six fires; compare to E46 arms",
+      "updatedAt": "2026-11-17T17:05:49.400Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l5krm2wgc",
+      "text": "Write experiment file",
+      "updatedAt": "2026-11-17T17:05:49.400Z"
+    }
+  ],
+  "title": "Split station wind into direction-only and speed-only arms (Ferguson)",
+  "type": "Spike",
+  "updatedAt": "2026-11-17T17:05:49.733Z",
+  "verifyCriteria": "- Either: five-seed result for the two split arms on Ferguson and the other five fires, with a stated answer (direction, speed, or both); or: closed as superseded with the equivalent HRRR split arm recorded under DS-010.\n- Experiment file under validation/experiments/ with the next free E number."
+}

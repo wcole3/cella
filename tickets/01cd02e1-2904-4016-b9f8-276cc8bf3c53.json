@@ -1,0 +1,65 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T17:05:49.601Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Round 7 open item 6, carried from Rounds 4-6. E49's audit narrowed it: the growth floor is inert on these fires, so if containment is revisited the levers are the learned genes (`contain_a`, `contain_b`) and the target \"contained\" is scored against. Finney 2009 has a fuel-type term (slow fires in non-timber fuels get contained; timber fires do not) that our operator lacks.\n\nDo this inside the per-segment containment work (DS-016) rather than on the whole-fire operator: add a fuel term to the segment's containment probability and check the learned containment rate against the ICS-209 percent-contained record (E21 data).",
+  "guid": "01cd02e1-2904-4016-b9f8-276cc8bf3c53",
+  "id": "DS-026",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "ccbd28ce-0618-412b-9f75-398347a7d5df"
+    }
+  ],
+  "number": 26,
+  "pendingClose": null,
+  "priority": "Low",
+  "record": [
+    {
+      "at": "2026-11-17T17:05:49.601Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T17:05:49.601Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-7-carryover",
+    "containment"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwky1lb58hth04",
+      "text": "Decide: standalone test or absorb into DS-016",
+      "updatedAt": "2026-11-17T17:05:49.601Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1lb5n1mc7k",
+      "text": "Add fuel term; five-seed runs",
+      "updatedAt": "2026-11-17T17:05:49.601Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1lb596jfiv",
+      "text": "Compare learned rate with ICS-209 record",
+      "updatedAt": "2026-11-17T17:05:49.601Z"
+    }
+  ],
+  "title": "Containment operator: fuel term and what 'contained' is scored against",
+  "type": "Spike",
+  "updatedAt": "2026-11-17T17:05:49.906Z",
+  "verifyCriteria": "- Either a fuel term tested in the containment probability (whole-fire or per-segment) with five-seed results, or closed as absorbed into DS-016 with the fuel term listed in its tasks.\n- Learned containment rate compared with ICS-209 percent-contained on the fires that have it."
+}

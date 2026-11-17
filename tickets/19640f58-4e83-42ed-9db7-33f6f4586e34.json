@@ -1,0 +1,75 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T17:05:49.497Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E45 found the `wind_rot_deg` gene's inter-quartile range collapses under resampling. Round 7 open item 3: nobody tested whether that is a property of this gene or of the filter's selection pressure (beta 10, 32 members, 20 % immigrants).\n\nTest: the same sigma-freeze treatment E45 gave `wind_rot_deg`, applied to another gene (`model.p0` first, then one containment gene), logging per-window IQR for every gene.\n\nWhy it matters now: every Round 8 direction that adds learned parameters (per-fuel speed corrections in DS-017, moisture and wind adjustment in DS-012, per-segment containment in DS-016) relies on the ensemble keeping spread. If collapse is general, those need a fix first: more members, tempering, or parameter inflation as the data-assimilation literature does.",
+  "guid": "19640f58-4e83-42ed-9db7-33f6f4586e34",
+  "id": "DS-024",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "9cb2d3e0-281a-4751-8811-7dc597529904"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "0906366d-cc84-4c6c-bbfe-3658d285849e"
+    }
+  ],
+  "number": 24,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-17T17:05:49.497Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T17:05:49.497Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-7-carryover",
+    "filter"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwky1l896nbi73",
+      "text": "Generalise the SMC_WIND_ROT_SIGMA override to any named gene",
+      "updatedAt": "2026-11-17T17:05:49.497Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l895747m2",
+      "text": "Log IQR per gene per window in SMC_DIAG output",
+      "updatedAt": "2026-11-17T17:05:49.497Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l89tragnt",
+      "text": "Runs: baseline vs frozen sigma on model.p0 and one containment gene",
+      "updatedAt": "2026-11-17T17:05:49.497Z"
+    },
+    {
+      "done": false,
+      "id": "tmwky1l893isplb",
+      "text": "Write experiment file; file follow-up if collapse is general",
+      "updatedAt": "2026-11-17T17:05:49.497Z"
+    }
+  ],
+  "title": "Is the gene spread collapse specific to wind_rot_deg, or general to the ensemble?",
+  "type": "Spike",
+  "updatedAt": "2026-11-17T17:05:49.822Z",
+  "verifyCriteria": "- Per-window IQR traces for all genes on at least three fires, baseline vs frozen-sigma arms, five seeds.\n- Stated answer: gene-specific or general; if general, a follow-up ticket for the fix.\n- Experiment file under validation/experiments/."
+}
