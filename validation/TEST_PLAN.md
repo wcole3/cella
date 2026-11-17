@@ -226,6 +226,69 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v2.0 (2026-11-17, before the E51 run): Round 8 opens. Two things are
+  recorded here.
+
+  **E50, not pre-registered.** The unburnable-cell audit
+  (`54-e50-unburnable-cells.md`, ticket DS-007) ran before this entry
+  was written. Its question and its first five measures were fixed in
+  the ticket beforehand; its sixth (the fuel map's vintage) is post-hoc.
+  It ran no model. It adds one null to `nulls` mode, the
+  **barrier-obeying Circle** (`radial_barrier_iou`): the Circle, made to
+  stay on cells the model can burn. From this version on it is reported
+  beside the plain Circle wherever `nulls` mode is run; the plain Circle
+  stays the headline null so earlier rounds remain comparable.
+
+  **Round 8 runner.** `validation/scripts/experiments/r8_common.py`:
+  Round 7's shared-machine and provenance rules unchanged (2 workers,
+  `nice -n 10`, load gate at 8, refusal to run a dirty or stale binary,
+  the same mean/sd summariser and "tie" / "beyond 1 sd" / "**beyond 2
+  sd**" wording), plus a scenario directory per job, because Round 8
+  changes inputs and not only `SMC_*` knobs. Input variants are built by
+  `validation/scripts/make_fuel_variants.py` into
+  `validation/data/scenario_variants/` and never replace the committed
+  scenarios. Honest-validation rules as in v1.9: all six fires, nothing
+  chosen per fire, Ferguson and Pier holdout, five-seed mean and sd,
+  never the best seed, every prediction written before its run.
+
+  **E51 — the uniform-fuel control.** *Question:* E50 found the
+  dataset's fuel layers are LANDFIRE 2022, mapped after all six fires,
+  with the burn scars visible in them. What is that map's spatial
+  pattern worth to the recommended configuration? *Design:* forecast —
+  the recommended configuration (Bernoulli, 32 members, beta 10, sigma
+  0.2, immigrants 0.2, containment only), seeds 0–4, all six fires, two
+  arms: `lf2022` (the committed scenarios) and `uniform` (the
+  `uniform_fuel` variant: every fuel class given that fire's
+  burnable-cell mean `veg_factor`, so a given `p0` means the same
+  average ignition probability and only the pattern is removed;
+  unburnable cells, ignition, terrain, wind and truth unchanged). 60
+  runs, one batch. Runner `exp_r8_e51.py`. *Score family:*
+  one-window-ahead mean consensus IoU, as E33. *Noise floor:* this
+  batch's own `lf2022` five-seed sd per fire. *Reproduction clause
+  (process rule 1; the dataset was re-fetched on 2026-11-17):* the
+  `lf2022` arm must land within 2 E33-sd of the documented E33 mean on
+  every fire (Bear 0.479 ± 0.015, Brattain 0.416 ± 0.004, Buck 0.590 ±
+  0.039, Chimney 0.434 ± 0.012, Ferguson 0.344 ± 0.007, Pier 0.535 ±
+  0.003); if not, the `uniform` arm is not read until the difference is
+  explained. *Prediction, written before the run:* the fuel map's
+  pattern is worth little. `uniform` ties `lf2022` (within 1 sd) on at
+  least four of six fires and loses beyond 2 sd on none. Where E50
+  measured a lower mean factor inside the final perimeter than in the
+  ring around it, removing the pattern should help if anything: Bear
+  (0.591 inside against 0.690) gains beyond 1 sd; Ferguson (0.797
+  against 0.839) and Chimney (0.885 against 0.915) tie or gain. Where
+  the map favours the footprint, Pier (0.927 against 0.876) and Buck
+  (0.698 against 0.676), `uniform` ties or loses, by less than 2 sd.
+  Brattain (0.936 against 0.951) ties. *Stop rule:* none. *What each
+  outcome means:* if `uniform` ties or beats `lf2022` on five or six
+  fires, the fuel map has contributed no "where" skill in any round, and
+  every conclusion that leaned on fuel class is flagged for re-test on
+  pre-fire fuels. If `uniform` loses beyond 2 sd on three or more fires,
+  the map carries signal, and the pre-fire run (same ticket) decides
+  whether that signal is vegetation or the leaked scar. Anything between
+  is reported per fire against E50's inside/ring factors, with no
+  mechanism claimed from six points.
+
 - v1.9 (2026-09-23, before the E48 run): this section pre-registers six
   experiments, E44–E49, that ask one question — does the E30b Arm B
   configuration (arrival kernel, rear-focus wind law, 4× clock, the

@@ -19,8 +19,13 @@ HOLDOUT = ("Ferguson_2018", "Pier_2017")
 BASE_ENV = {"SMC_BETA": "10", "SMC_SIGMA": "0.2", "SMC_IMMIGRANTS": "0.2", "SMC_CONTAIN": "1", "SMC_TAU_OFF": "1"}
 
 
-def run(out_dir, fire, label, env, members=32, mode="assim", argv_prefix=()):
+def run(out_dir, fire, label, env, members=32, mode="assim", argv_prefix=(), scenario_root=None):
     """One wildfire_smc run; the report lands in out_dir/<fire>_<label>.json.
+
+    `scenario_root` (default None = `validation/data/scenarios`) is the
+    directory holding `<fire>/{scenario,config,truth}.json`. Round 8 passes
+    a scenario-variant directory here (r8_common); no earlier script
+    passes it, so their behaviour is exactly what it was.
 
     `argv_prefix` (default empty) is prepended to the argv verbatim --
     e.g. `["nice", "-n", "10"]` for a caller that needs the child niced
@@ -31,7 +36,8 @@ def run(out_dir, fire, label, env, members=32, mode="assim", argv_prefix=()):
     out_dir.mkdir(parents=True, exist_ok=True)
     rep = out_dir / f"{fire}_{label}.json"
     full_env = {**os.environ, **BASE_ENV, **env}
-    argv = [*argv_prefix, str(BIN), str(VAL / "data" / "scenarios" / fire), str(members), mode, str(rep)]
+    root = Path(scenario_root) if scenario_root is not None else VAL / "data" / "scenarios"
+    argv = [*argv_prefix, str(BIN), str(root / fire), str(members), mode, str(rep)]
     subprocess.run(argv, check=True, capture_output=True, env=full_env)
     r = json.loads(rep.read_text())
     last = r["scores"][-1]
