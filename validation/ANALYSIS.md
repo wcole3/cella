@@ -663,7 +663,7 @@ default, the same rule Round 6 followed.
 ## 5g. November 17: the inputs came from after the fires, and a harder score
 
 Details in [experiments/](experiments/README.md) E50, E51, E52, E53, E54,
-and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
+E55, and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
 
 **We went looking for a handicap and found a leak.** The model cannot
 burn rock, water or roads, while the Circle grows straight through them.
@@ -738,6 +738,21 @@ Three things came out.
 And the test that matters most for forecasting: starting from
 yesterday's real fire edge, none of these ingredients places today's
 new fire better than a plain ring, apart from slope on one fire.
+
+**Would textbook fire physics do better?** The standard way to say how
+fast fire moves through a given fuel, up a given slope, in a given wind
+is a 1972 formula by Rothermel that every operational US fire tool
+uses. We built it, checked it against the Forest Service's own test
+numbers, and put it through the same one-ingredient test with all 40
+standard fuel types (E55). It does not pass either: starting from
+yesterday's real fire edge, it places today's new fire no better than a
+plain ring. It helps on one fire where wind drove the spread, and hurts
+on one where the fire ran through tree crowns, which a ground-fire
+formula cannot see. Its biggest gain by far is on Chimney, the one fire
+whose fuel map was made after it burned — a clear measure of how much a
+post-fire map gives away. So we have not built the formula into the
+model. What it lacks is better weather (one wind reading a day is too
+coarse) and crown fire, and those go on the test bench next.
 
 **What this changes.** The old headline ("the model beats the Circle on
 one fire of six") undersold the problem. The honest summary is that the
