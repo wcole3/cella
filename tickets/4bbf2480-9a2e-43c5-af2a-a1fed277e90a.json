@@ -14,7 +14,12 @@
     }
   ],
   "number": 7,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-17T17:14:52.777Z",
+    "by": "agent",
+    "note": "Experiment file validation/experiments/54-e50-unburnable-cells.md; follow-up DS-028 covers the fix decision (deferred until pre-fire fuels) and Brattain's ceiling < 0.9. Code and docs uncommitted.",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -26,10 +31,25 @@
       "at": "2026-11-17T17:05:57.042Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-17T17:14:52.702Z",
+      "author": "agent",
+      "text": "E50 done: unburnable share 0.8-4.8% on 5 fires, Brattain 12.7% (ceiling 0.87). Barrier Circle vs Circle: Brattain -0.037, Buck -0.017, Chimney +0.027. Paper's 41.3% not reproduced. Found fuel map is LANDFIRE 2022 (post-fire, scars visible) -> DS-028. Uncommitted on branch working."
+    },
+    {
+      "at": "2026-11-17T17:14:52.739Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-17T17:14:52.777Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval): Experiment file validation/experiments/54-e50-unburnable-cells.md; follow-up DS-028 covers the fix decision (deferred until pre-fire fuels) and Brattain's ceiling < 0.9. Code and docs uncommitted."
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.178Z",
@@ -40,6 +60,11 @@
       "at": "2026-11-17T17:05:57.042Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-17T17:14:52.739Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -51,32 +76,32 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid16zljjw8",
       "text": "Script: per-fire, per-day fraction of observed burned cells that are Inactive, by FBFM40 non-burnable code",
-      "updatedAt": "2026-11-17T15:54:53.178Z"
+      "updatedAt": "2026-11-17T17:14:52.702Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid16gri2hu",
       "text": "Compute IoU ceiling for a perfect model restricted to burnable cells",
-      "updatedAt": "2026-11-17T15:54:53.178Z"
+      "updatedAt": "2026-11-17T17:14:52.702Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid16c6advy",
       "text": "Add barrier-obeying (geodesic) Circle variant to nulls mode; compare to current Circle",
-      "updatedAt": "2026-11-17T15:54:53.178Z"
+      "updatedAt": "2026-11-17T17:14:52.702Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid16kbd5om",
       "text": "Write experiment file; decide fix; file follow-up if ceiling < 0.9 on any fire",
-      "updatedAt": "2026-11-17T15:54:53.178Z"
+      "updatedAt": "2026-11-17T17:14:52.702Z"
     }
   ],
   "title": "Audit unburnable cells: how much observed burn sits where the model cannot burn?",
   "type": "Spike",
-  "updatedAt": "2026-11-17T17:05:57.042Z",
+  "updatedAt": "2026-11-17T17:14:52.777Z",
   "verifyCriteria": "- Table for all six fires: % of observed burned cells Inactive (final day and per-day max), by non-burnable code, and the IoU ceiling.\n- Circle vs barrier-obeying Circle IoU for all six fires.\n- Written decision: which fix (a/b/c/none) to adopt, with a follow-up ticket filed if any fire's ceiling is below 0.9.\n- Result recorded as an experiment file under validation/experiments/ with the next free E number."
 }

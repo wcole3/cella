@@ -1,0 +1,98 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T17:14:52.573Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "The six-fire dataset's fuel, canopy and vegetation layers are LANDFIRE 2022 (`230*` = version 2.3.0), mapped two to six years after the fires, and they carry the burn scars. Found in E50 (DS-007): on Ferguson, timber understory is 15 % of cells just inside the final perimeter and 47 % just outside; timber litter 41 % inside, 16 % outside, in a step at the perimeter. On four of six fires the model is handed a lower mean flammability inside the true footprint than around it. Every fuel-dependent result so far was computed on this map, and any per-fuel-code physics (DS-012) or per-fuel learning (DS-017) built on it would be fitting the scar.\n\nBuild scenario variants with fuels as they were before each fire:\n- Buck 2017, Pier 2017, Ferguson 2018, Bear 2020, Brattain 2020: LANDFIRE 2016 Remap (version 2.0.0, disturbances to 2016). Check LF 2019 Limited (2.1.0) for the two 2020 fires. Not LF 2020 (2.2.0): it includes 2020 disturbances.\n- Chimney 2016 (August): LF 2016 Remap may already contain its scar; use LF 2014 (1.4.0) and confirm no step at the perimeter.\n- Layers: FBFM40 at minimum; canopy cover, height, base height and bulk density for DS-013. Topography is unaffected.\n- Source: LANDFIRE download service (landfire.gov; product names and API to be confirmed). Reproject and crop to each fire's existing 30 m grid (EPSG:3310, bounds in the HDF5 attributes) so truth and elevation stay aligned.\n\nKeep the committed LF 2022 scenarios as they are so published numbers reproduce; pre-fire fuels are a named variant (`scenario.json` provenance records layer version and retrieval date).\n\nThen measure:\n1. Re-run the E50 audit on the pre-fire map: unburnable share, ceilings, barrier-obeying Circle, and the perimeter step (should vanish).\n2. Uniform-fuel control: recommended configuration with every burnable cell given the same factor, vs LF 2022 fuels, vs pre-fire fuels. Five seeds, all six fires. Tells what the post-fire map cost or gave.\n3. Brattain: are the \"barren\" cells (11.7 % of observed burn) in the pre-fire map? If its ceiling stays below 0.9, make unburnable features narrower than the truth's 375 m accuracy passable as a slow fuel and re-score.",
+  "guid": "4055b8bd-02aa-43e8-a9c1-5ac1fd7536b5",
+  "id": "DS-028",
+  "links": [
+    {
+      "kind": "blocks",
+      "targetGuid": "be495545-ec50-4e4a-89c3-921563d011f6"
+    },
+    {
+      "kind": "blocks",
+      "targetGuid": "0906366d-cc84-4c6c-bbfe-3658d285849e"
+    },
+    {
+      "kind": "blocks",
+      "targetGuid": "9cb2d3e0-281a-4751-8811-7dc597529904"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "4bbf2480-9a2e-43c5-af2a-a1fed277e90a"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "3f29f23d-3e1e-4f7a-b76d-8855758f57c1"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "11349575-8255-4e79-b2bc-6bc29cc9d0b2"
+    }
+  ],
+  "number": 28,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-17T17:14:52.573Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T17:14:52.573Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "fuels",
+    "data"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkyd89pe1caz6",
+      "text": "Confirm LANDFIRE product names, versions and download route for FBFM40 and canopy layers (2.0.0, 2.1.0, 1.4.0)",
+      "updatedAt": "2026-11-17T17:14:52.573Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkyd89p715aoc",
+      "text": "Converter option: read fuel layers from a separate pre-fire raster, reproject/crop to the fire grid, record provenance",
+      "updatedAt": "2026-11-17T17:14:52.573Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkyd89pe4i4yv",
+      "text": "Re-run E50 audit on pre-fire scenarios",
+      "updatedAt": "2026-11-17T17:14:52.573Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkyd89pexs5oq",
+      "text": "Uniform-fuel control and pre-fire fuel runs, five seeds, six fires",
+      "updatedAt": "2026-11-17T17:14:52.573Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkyd89pdx5h9u",
+      "text": "Brattain decision; docs caveat in validation/README and ANALYSIS",
+      "updatedAt": "2026-11-17T17:14:52.573Z"
+    }
+  ],
+  "title": "Replace the post-fire LANDFIRE 2022 fuel layers with pre-fire vintages",
+  "type": "Feature",
+  "updatedAt": "2026-11-17T17:14:52.630Z",
+  "verifyCriteria": "- Pre-fire scenario variants for all six fires, layer version recorded in provenance; grid alignment check passes (LANDFIRE aspect vs elevation gradient, as in the existing converter note).\n- E50 audit re-run on the pre-fire map: the fuel-family step at the perimeter is gone (or its remaining size is reported and explained) on all six fires.\n- Five-seed table, all six fires: recommended configuration with LF 2022 fuels, uniform fuel, pre-fire fuels, beside the Circle and the barrier-obeying Circle.\n- Written decision on Brattain's unburnable cells.\n- Experiment file(s) under validation/experiments/; the dataset caveat added to validation/README and ANALYSIS."
+}
