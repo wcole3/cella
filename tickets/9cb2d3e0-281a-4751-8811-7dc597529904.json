@@ -16,6 +16,11 @@
       "at": "2026-11-17T15:54:53.688Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-17T21:08:30.245Z",
+      "author": "agent",
+      "text": "E55: every fuel-reading Rothermel rung loses 0.06-0.12 on Pier (timber litter, crown run). CBD/CBH already fetched in validation/data/landfire; test crown rate on ladder."
     }
   ],
   "resolvedAt": null,
@@ -68,6 +73,6 @@
   ],
   "title": "Per-fuel speed correction from observed arrival times; sector-local filter weights",
   "type": "Spike",
-  "updatedAt": "2026-11-17T15:54:53.688Z",
+  "updatedAt": "2026-11-17T21:08:30.245Z",
   "verifyCriteria": "- Offline diagnostic table: fitted per-fuel corrections for each calibration fire, with agreement across fires.\n- Sector-local arm and growth-only-likelihood arm each run as pre-registered experiments (three seeds scan grade, five if promoted), six fires, beside E33 and the Circle.\n- Written verdict per arm."
 }

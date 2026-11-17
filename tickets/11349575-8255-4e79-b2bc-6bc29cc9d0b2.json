@@ -26,6 +26,11 @@
       "at": "2026-11-17T19:32:41.274Z",
       "author": "agent",
       "text": "Correction: paper's 41.3 % on Chimney is burn in cells with no tree canopy (CC<=0), not unburnable cells. Reproduced; see E50 addendum."
+    },
+    {
+      "at": "2026-11-17T21:08:30.284Z",
+      "author": "agent",
+      "text": "E55: Chimney (post-fire fuel map) gains +0.05..+0.13 from Rothermel fuel contrast, gone with one fuel. Measures what post-fire layers give published models."
     }
   ],
   "resolvedAt": null,
@@ -65,6 +70,6 @@
   ],
   "title": "Write up the literature audit; correct the external-bar claims in the docs",
   "type": "Chore",
-  "updatedAt": "2026-11-17T19:32:41.274Z",
+  "updatedAt": "2026-11-17T21:08:30.284Z",
   "verifyCriteria": "- Research note committed with a source URL and a verification tag on every claim; numbers marked second-hand are either checked against the source or labelled as unchecked.\n- TEST_PLAN section 4 and validation/README external-bar sentences corrected.\n- ANALYSIS paragraph added; experiments/README links the note."
 }
