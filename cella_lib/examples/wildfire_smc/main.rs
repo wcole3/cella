@@ -60,6 +60,13 @@
 //! one-step time tolerance — see `growth.rs`. `SMC_GROWTH_TOL_M` overrides
 //! the space tolerance (default: `truth.json`'s `spatial_accuracy_m`).
 //!
+//! The area-matched physics ladder (validation E54): `nulls` reports carry
+//! a `ladder` block — deterministic forecasters handed the observed area
+//! like the Circle, each adding one of the model's own terms (barriers,
+//! slope, fuel, wind) to the spread rate — and ensemble reports score the
+//! consensus trimmed or padded to the observed area
+//! (`area_matched_iou`). See `ladder.rs`.
+//!
 //! `nulls` mode — scores only the deterministic null forecasters (no
 //! ensemble); implemented in `nulls.rs` (`run_nulls`). Includes the
 //! barrier-obeying Circle (validation E50), which may not cross cells the
@@ -249,6 +256,7 @@ use serde::Deserialize;
 mod diag;
 mod knobs;
 mod growth;
+mod ladder;
 mod modes;
 mod nulls;
 mod priors;
@@ -415,11 +423,8 @@ fn main() {
         return;
     }
     if mode == "nulls" {
-        let CellaConfig::D2(grid) = &cfg else {
-            panic!("nulls mode needs a 2D config");
-        };
-        let passable: Vec<bool> = grid.initial.iter().map(|name| name != "Inactive").collect();
-        nulls::run_nulls(&sc, &truth, &dir, knobs.wind_rot_deg, &passable, &out);
+        let terrain = ladder::Terrain::from_config(&mut cfg);
+        nulls::run_nulls(&sc, &truth, &dir, knobs.wind_rot_deg, &terrain, &out);
         return;
     }
 

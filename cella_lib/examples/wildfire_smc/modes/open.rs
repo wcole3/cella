@@ -31,6 +31,7 @@ use serde::Serialize;
 use crate::diag;
 use crate::growth::{Arm, GrowthReport, GrowthTracker};
 use crate::knobs::{Knobs, WindSource};
+use crate::ladder::area_matched;
 use crate::modes::assim::maybe_assimilate;
 use crate::modes::evolve::FitReport;
 use crate::nulls::{
@@ -64,6 +65,9 @@ struct Report {
     final_radial_iou: f64,
     mean_consensus_iou: f64,
     mean_best_threshold_iou: f64,
+    /// E54: mean of `ObsScore.area_matched_iou` — the consensus handed the
+    /// observed area, as the Circle is.
+    mean_area_matched_iou: f64,
     mean_member_iou: f64,
     mean_radial_iou: f64,
     mean_brier_ensemble: f64,
@@ -198,6 +202,10 @@ pub(crate) fn run(
             Arm {
                 name: "lagged_circle",
                 seeded: true,
+            },
+            Arm {
+                name: "consensus_area_matched",
+                seeded: false,
             },
         ],
         &ignition,
@@ -343,7 +351,9 @@ pub(crate) fn run(
             } else {
                 radial_mask_from(&prev_obs, sc.grid.width, sc.grid.height, obs_n as usize)
             };
-            growth.push(t, &obs, &[&consensus_mask, &radial, &lagged_circle]);
+            let matched = area_matched(&prob, sc.grid.width, sc.grid.height, obs_n as usize);
+            let area_matched_iou = iou(&matched, &obs);
+            growth.push(t, &obs, &[&consensus_mask, &radial, &lagged_circle, &matched]);
             let (lagged_persistence_iou, brier_lagged_persistence, lagged_circle_iou, brier_lagged_circle) =
                 if is_first_obs {
                     (None, None, None, None)
@@ -422,6 +432,7 @@ pub(crate) fn run(
                 union_iou,
                 best_threshold_iou: best_thr_iou,
                 best_threshold: best_thr,
+                area_matched_iou,
                 area_ratio_mean: areas.iter().sum::<f64>() / members as f64 / obs_n.max(1) as f64,
                 brier_ensemble: brier(&prob, &obs),
                 brier_radial: brier(&radial_prob, &obs),
@@ -510,6 +521,7 @@ pub(crate) fn run(
         final_radial_iou: scores.last().map_or(0.0, |s| s.radial_iou),
         mean_consensus_iou: mean(&|s| s.consensus_iou),
         mean_best_threshold_iou: mean(&|s| s.best_threshold_iou),
+        mean_area_matched_iou: mean(&|s| s.area_matched_iou),
         mean_member_iou: mean(&|s| s.mean_member_iou),
         mean_radial_iou: mean(&|s| s.radial_iou),
         mean_brier_ensemble: mean(&|s| s.brier_ensemble),

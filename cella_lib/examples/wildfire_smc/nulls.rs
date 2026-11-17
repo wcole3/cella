@@ -17,6 +17,7 @@ use serde::Deserialize;
 
 use crate::growth::{Arm, GrowthReport, GrowthTracker};
 use crate::knobs::WindSource;
+use crate::ladder::{LadderReport, Terrain, run_ladder};
 use crate::report::{provenance, write_json};
 use crate::score::NullObsScore;
 use crate::{Scenario, Truth, WindEntry, growth_tolerance_m, load, mask_at};
@@ -372,7 +373,7 @@ pub(crate) fn anderson_lb(u: f64) -> f64 {
 /// three rates into three travel times, and Dijkstra over that cost field
 /// grows a mask whose boundary is (approximately, on a discrete grid) that
 /// same ellipse.
-fn ellipse_step_cost(dx: f64, dy: f64, wind_toward_rad: f64, lb: f64) -> f64 {
+pub(crate) fn ellipse_step_cost(dx: f64, dy: f64, wind_toward_rad: f64, lb: f64) -> f64 {
     let norm = (dx * dx + dy * dy).sqrt();
     let (wx, wy) = (wind_toward_rad.cos(), wind_toward_rad.sin());
     let cos_theta = (dx * wx + dy * wy) / norm;
@@ -571,6 +572,8 @@ struct NullsReport {
     /// observed area) is the floor a forecast has to beat on growth;
     /// persistence scores zero there by construction. See `crate::growth`.
     growth: GrowthReport,
+    /// E54: the area-matched physics ladder. See `crate::ladder`.
+    ladder: LadderReport,
 }
 
 /// `nulls` mode (validation E41): no ensemble, just the deterministic
@@ -589,17 +592,19 @@ struct NullsReport {
 /// fall inside it (`ellipse_station`, `None` when there is no station
 /// file for this fire).
 ///
-/// `passable[i]` is false for a cell the fire model can never burn
-/// (`Inactive` in `config.json`). Only the barrier-obeying Circle (E50)
-/// reads it; every other null ignores fuel, as before.
+/// `terrain` is the scenario's per-cell inputs. Its `passable` mask (false
+/// for a cell the fire model can never burn, `Inactive` in `config.json`)
+/// is read by the barrier-obeying Circle (E50); all of it is read by the
+/// area-matched ladder (E54). Every other null ignores it, as before.
 pub(crate) fn run_nulls(
     sc: &Scenario,
     truth: &Truth,
     dir: &Path,
     rot: f64,
-    passable: &[bool],
+    terrain: &Terrain,
     out: &Path,
 ) {
+    let passable = &terrain.passable;
     let start = std::time::Instant::now();
     let (w, h) = (sc.grid.width, sc.grid.height);
     let total = w * h;
@@ -785,6 +790,7 @@ pub(crate) fn run_nulls(
         mean_brier_ellipse_era5_centred: mean(&|s| s.brier_ellipse_era5_centred),
         scores,
         growth: growth.finish(),
+        ladder: run_ladder(sc, truth, terrain, rot),
     };
     write_json(out, &report);
     eprintln!(

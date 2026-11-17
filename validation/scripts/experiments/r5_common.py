@@ -47,6 +47,8 @@ def run(out_dir, fire, label, env, members=32, mode="assim", argv_prefix=(), sce
            # fields, so fall back to "unknown" rather than raising.
            "binary_git": r.get("binary_git", "unknown"), "binary_built_utc": r.get("binary_built_utc", "unknown"),
            "mean_consensus_iou": r["mean_consensus_iou"], "mean_best_threshold_iou": r["mean_best_threshold_iou"],
+           # E54: the consensus handed the observed area. Absent before that.
+           "mean_area_matched_iou": r.get("mean_area_matched_iou"),
            "mean_member_iou": r["mean_member_iou"], "mean_radial_iou": r["mean_radial_iou"],
            "final_consensus_iou": r["final_consensus_iou"], "final_radial_iou": r["final_radial_iou"],
            "mean_brier_ensemble": r["mean_brier_ensemble"], "mean_brier_radial": r["mean_brier_radial"],

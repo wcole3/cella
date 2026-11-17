@@ -271,6 +271,64 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v2.4 (2026-11-17, before the E54 run; the ladder code had been run
+  only on hand-built grids in its unit tests, on no fire): the
+  area-matched physics ladder (ticket DS-008).
+
+  **E54 — which input carries "where"?** *Question:* handed the observed
+  area as the Circle is, does each of the model's own spread terms —
+  barriers, slope, fuel, wind — move a forecaster toward the truth or
+  away from it? And handed the observed area, does the ensemble itself
+  beat the Circle? *Design, part 1 (deterministic, `nulls` mode, no
+  ensemble):* six rungs, each a shortest-travel-time forecaster matched
+  to the observed area every window (`cella_lib/examples/wildfire_smc/
+  ladder.rs`): `barrier` (rate 1, never onto an unburnable cell; equal
+  to the barrier-obeying Circle), `slope` (× exp(slope_a · slope angle),
+  the model's slope table), `fuel` (× the neighbour's `veg_factor`),
+  `slope_fuel`, `wind` (× the E41 rear-focus ellipse for the window's
+  ERA5 wind) and `all`. Each rung in two forms: grown from the ignition,
+  and lagged (re-seeded each window from the previous observed mask).
+  All six fires, on both fuel maps (committed LANDFIRE 2022 and the
+  `prefire_lf2016` variant). Scores: mean cumulative IoU; pooled growth
+  IoU and tolerant F1 (section 3 item 5). *Design, part 2 (ensemble):*
+  the recommended configuration, seeds 0–4, all six fires, on the
+  committed scenarios (`e33`) and on `prefire_lf2016` (`prefire`), 60
+  runs, one batch; each report now carries `area_matched_iou`: the
+  consensus probability map trimmed or padded to the observed area
+  (`ladder::area_matched`). Runner `exp_r8_e54.py`. *Dropped on purpose:*
+  the ticket also names Arm B; it was rejected in Round 7 and costs
+  about ten hours at its 4× clock, so it is not run here. *Tie bar:*
+  the ladder is deterministic; two rungs tie when they differ by less
+  than the fire's E33 sd or 0.010, whichever is larger. *Prediction,
+  written before the run:*
+  (1) `fuel` ties `barrier` from the ignition on at least four of six
+  fires, on both maps (as E51 found inside the ensemble).
+  (2) `slope` from the ignition is *below* `barrier` on at least three
+  of six: the model's slope term (ten times faster up a 30° slope, ten
+  times slower down it) over-channels. In lagged form, on pooled growth
+  IoU, `slope` beats `barrier` on at least three fires: fire does run
+  uphill over a day.
+  (3) `wind` from the ignition repeats E41's signs: above `barrier` on
+  Ferguson and Brattain, below on Bear and Chimney.
+  (4) `all` beats the best single rung on at most two fires.
+  (5) In lagged form no rung beats the lagged `barrier` on pooled growth
+  IoU by more than 0.02 on more than two fires: none of these inputs,
+  as the model encodes them, says where tomorrow's fire goes given
+  today's perimeter.
+  (6) The area-matched consensus scores above the free-running consensus
+  on all six fires, by 0.02 or more on at least three, and is still
+  below the Circle on at least four of the five fires where the model
+  loses to it. *Stop rule:* none. *What each outcome means:* a rung
+  below the rung it is built from carries negative information as
+  encoded, and that encoding is fixed before any more ensemble work. If
+  (6) holds, the gap to the Circle is shape, not timing, and no change
+  to the filter, the containment operator or the clock can close it. If
+  the area-matched consensus reaches the Circle on three or more of
+  those five, the gap is "how much, when", and growth-day prediction
+  (DS-014) and containment (DS-016) come before spread physics. If (5)
+  fails for a rung on three or more fires, that input carries usable
+  "where" signal and is the first to build on.
+
 - v2.3 (2026-11-17): published results are reported beside ours
   (section 4, "Published results beside ours"; registry
   `validation/external_benchmarks.json`; ticket DS-021). The external-bar

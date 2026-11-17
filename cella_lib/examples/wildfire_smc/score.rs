@@ -18,6 +18,11 @@ pub(crate) struct ObsScore {
     pub(crate) union_iou: f64,
     pub(crate) best_threshold_iou: f64,
     pub(crate) best_threshold: f64,
+    /// E54: the ensemble scored the way the Circle is. The burn
+    /// probability map trimmed or padded to exactly the observed area
+    /// (most probable cells first; see `crate::ladder::area_matched`),
+    /// then IoU. Removes "how much" from the score and leaves "where".
+    pub(crate) area_matched_iou: f64,
     pub(crate) area_ratio_mean: f64,
     pub(crate) brier_ensemble: f64,
     pub(crate) brier_radial: f64,
@@ -79,6 +84,7 @@ mod tests {
             union_iou: 0.7,
             best_threshold_iou: 0.55,
             best_threshold: 0.4,
+            area_matched_iou: 0.4,
             area_ratio_mean: 1.0,
             brier_ensemble: 0.1,
             brier_radial: 0.2,
