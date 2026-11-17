@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-17T17:38:54.253Z",
+      "sha": "cc8200b"
+    }
+  ],
   "createdAt": "2026-11-17T15:54:53.302Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -29,15 +34,30 @@
       "at": "2026-11-17T15:54:53.302Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-17T17:38:54.146Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-17T17:38:54.253Z",
+      "author": "agent",
+      "text": "growth.rs: strict/space-tolerant/time-tolerant growth scores, pooled; in open+nulls reports; old fields unchanged (Bear diff). Don't-care band replaced by tolerant P/R (band erases thin rings). E53 pre-registered; runs after E51/E52."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.302Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-17T17:38:54.146Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -48,28 +68,28 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid4mz9yt6e",
       "text": "Growth-only IoU/precision/recall per window in score.rs, with tests",
-      "updatedAt": "2026-11-17T15:54:53.302Z"
+      "updatedAt": "2026-11-17T17:38:54.253Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid4mwx0r0v",
       "text": "Tolerance band and +/-1-step timing tolerance, with tests",
-      "updatedAt": "2026-11-17T15:54:53.302Z"
+      "updatedAt": "2026-11-17T17:38:54.253Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid4m2u370n",
       "text": "Growth-weighted means and log area-ratio error in reports",
-      "updatedAt": "2026-11-17T15:54:53.302Z"
+      "updatedAt": "2026-11-17T17:38:54.253Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid4mejk3xt",
       "text": "Ring-distance null on growth target in nulls mode",
-      "updatedAt": "2026-11-17T15:54:53.302Z"
+      "updatedAt": "2026-11-17T17:38:54.253Z"
     },
     {
       "done": false,
@@ -80,6 +100,6 @@
   ],
   "title": "Score new growth with truth tolerance; add ring-distance null",
   "type": "Feature",
-  "updatedAt": "2026-11-17T15:54:54.037Z",
+  "updatedAt": "2026-11-17T17:38:54.253Z",
   "verifyCriteria": "- Every pre-existing report field is unchanged in value on a fixed-seed run (diff checked).\n- New fields present in assim/open/nulls reports and documented in FORMATS.md or the report struct docs.\n- Unit tests for each new metric on hand-built masks, including the tolerance band and the persistence-is-zero case.\n- E33 five-seed rerun table with the new metrics beside the lagged Circle for all six fires.\n- TEST_PLAN section 3 (metrics) and GLOSSARY updated."
 }
