@@ -48,21 +48,46 @@
 //! `length / rate`, and cells are taken in order of arrival until the
 //! observed area is reached.
 //!
+//! **Spread-rate rungs (E55, ticket DS-012).** When the scenario directory
+//! holds a `layers.json` (the full fuel model code and canopy per cell),
+//! five more rungs are grown the same three ways. Their rate is physical:
+//! Rothermel's surface spread model (`cella_lib::wildfire::rothermel`) for
+//! the cell's own fuel model, with slope and wind combined as vectors and
+//! the fire ellipse giving the rate off the heading.
+//!
+//! | rung | spread rate into a cell |
+//! |---|---|
+//! | `ros_fuel` | its fuel model's no-wind, no-slope rate |
+//! | `ros_slope` | fuel and slope |
+//! | `ros_wind` | fuel and the window's wind |
+//! | `ros` | fuel, slope and wind |
+//! | `ros_onefuel` | slope and wind, every burnable cell given the fire's commonest fuel model |
+//!
+//! Slope and the upslope direction come from the elevation layer by
+//! central differences. Wind is the window's 10 m wind divided by 1.15 (to
+//! the 20 ft height the model expects) times BehavePlus's wind adjustment
+//! factor for the cell's fuel depth and canopy. Fuel moisture is one fixed
+//! scenario for every cell and window (`SMC_LADDER_MOISTURE`, default
+//! `d2l2`). The ladder is area-matched, so only the *ratios* between
+//! cells and directions matter, never the absolute speed.
+//!
 //! Also here: [`area_matched`], which trims or pads an ensemble's burn
 //! probability map to the observed area, so the *model* can be scored the
 //! way the Circle is.
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
+use std::path::Path;
 
 use cella_lib::config::CellaConfig;
 use cella_lib::explore::metrics::iou;
+use cella_lib::wildfire::rothermel::{self, FuelBed, Moisture};
 use cella_lib::wildfire::{WildfireModel, wind_toward_grid_deg};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::growth::{Arm, GrowthReport, GrowthTracker};
 use crate::nulls::{anderson_lb, chamfer_from, ellipse_step_cost};
-use crate::{Scenario, Truth, growth_tolerance_m, mask_at};
+use crate::{Scenario, Truth, growth_tolerance_m, load, mask_at};
 
 /// What the ladder reads from the scenario's `config.json`, per cell.
 pub(crate) struct Terrain {
@@ -78,6 +103,50 @@ pub(crate) struct Terrain {
     /// The model's fuel factor per cell; 0 on unburnable cells. Ignition
     /// cells have no fuel class in the scenario and carry the mean factor.
     pub(crate) fuel: Vec<f32>,
+    /// The scenario's `layers.json`, if it has one: what the spread-rate
+    /// rungs read.
+    pub(crate) layers: Option<Layers>,
+}
+
+/// `layers.json` (FORMATS.md): per-cell layers at full detail, row-major.
+#[derive(Deserialize)]
+pub(crate) struct Layers {
+    width: usize,
+    height: usize,
+    /// Scott & Burgan fuel model code.
+    pub(crate) fbfm40: Vec<u16>,
+    /// Percent, 0-100.
+    pub(crate) canopy_cover_pct: Vec<f32>,
+    /// Canopy top, decimetres.
+    pub(crate) canopy_height_dm: Vec<f32>,
+    /// Canopy base, decimetres.
+    pub(crate) canopy_base_height_dm: Vec<f32>,
+}
+
+impl Layers {
+    /// Read `dir/layers.json`; `None` if the scenario has none.
+    pub(crate) fn load(dir: &Path, w: usize, h: usize) -> Option<Layers> {
+        let path = dir.join("layers.json");
+        if !path.exists() {
+            return None;
+        }
+        let layers: Layers = load(&path);
+        assert!(
+            layers.width == w
+                && layers.height == h
+                && [
+                    layers.fbfm40.len(),
+                    layers.canopy_cover_pct.len(),
+                    layers.canopy_height_dm.len(),
+                    layers.canopy_base_height_dm.len()
+                ]
+                .iter()
+                .all(|&n| n == w * h),
+            "{}: layers do not match the {w}x{h} grid",
+            path.display()
+        );
+        Some(layers)
+    }
 }
 
 impl Terrain {
@@ -131,6 +200,7 @@ impl Terrain {
             cell_m: model.params.cell_size,
             slope_a: model.params.slope_a,
             fuel,
+            layers: None,
         }
     }
 }
@@ -189,7 +259,16 @@ pub(crate) const RUNGS: [Rung; 6] = [
 pub(crate) struct Wind {
     pub(crate) toward_rad: f64,
     pub(crate) lb: f64,
+    /// The window's 10 m wind speed, m/s (the spread-rate rungs' input).
+    pub(crate) speed_ms: f64,
 }
+
+/// No wind.
+const CALM: Wind = Wind {
+    toward_rad: 0.0,
+    lb: 1.0,
+    speed_ms: 0.0,
+};
 
 const STEPS: [(i32, i32, f64); 8] = [
     (1, 0, 3.0),
@@ -257,6 +336,13 @@ impl Front {
     /// Take cells until `target` are taken, or no more can be reached.
     /// Steps out of the cells taken in this call use `wind`.
     pub(crate) fn advance(&mut self, target: usize, t: &Terrain, rung: Rung, wind: Wind) {
+        self.advance_by(target, t, |from, to, dx, dy| rate(t, rung, wind, from, to, dx, dy));
+    }
+
+    /// As [`Front::advance`], with the spread rate for a step from one cell
+    /// to a neighbour (`from`, `to`, and the step's `dx`, `dy`) given by
+    /// `rate`. A rate of zero or less means the step cannot be taken.
+    pub(crate) fn advance_by(&mut self, target: usize, t: &Terrain, rate: impl Fn(usize, usize, i32, i32) -> f64) {
         while self.count < target {
             let Some(Reverse((cost_bits, i))) = self.heap.pop() else {
                 break;
@@ -277,7 +363,7 @@ impl Front {
                 if self.taken[ni] || !t.passable[ni] {
                     continue;
                 }
-                let r = rate(t, rung, wind, i, ni, dx, dy);
+                let r = rate(i, ni, dx, dy);
                 if r <= 0.0 {
                     continue;
                 }
@@ -303,6 +389,189 @@ impl Front {
 pub(crate) fn grow(mask: &[bool], target: usize, t: &Terrain, rung: Rung, wind: Wind) -> Vec<bool> {
     let mut front = Front::new(mask);
     front.advance(target, t, rung, wind);
+    front.taken
+}
+
+/// One spread-rate rung: which terms go into the Rothermel rate.
+#[derive(Clone, Copy)]
+pub(crate) struct RosRung {
+    /// The rung's name in its three forms: from the ignition, lagged, one clock.
+    names: [&'static str; 3],
+    slope: bool,
+    wind: bool,
+    /// Give every burnable cell the fire's commonest fuel model.
+    one_fuel: bool,
+}
+
+pub(crate) const ROS_RUNGS: [RosRung; 5] = [
+    RosRung {
+        names: ["ros_fuel", "ros_fuel_lagged", "ros_fuel_continuous"],
+        slope: false,
+        wind: false,
+        one_fuel: false,
+    },
+    RosRung {
+        names: ["ros_slope", "ros_slope_lagged", "ros_slope_continuous"],
+        slope: true,
+        wind: false,
+        one_fuel: false,
+    },
+    RosRung {
+        names: ["ros_wind", "ros_wind_lagged", "ros_wind_continuous"],
+        slope: false,
+        wind: true,
+        one_fuel: false,
+    },
+    RosRung {
+        names: ["ros", "ros_lagged", "ros_continuous"],
+        slope: true,
+        wind: true,
+        one_fuel: false,
+    },
+    RosRung {
+        names: ["ros_onefuel", "ros_onefuel_lagged", "ros_onefuel_continuous"],
+        slope: true,
+        wind: true,
+        one_fuel: true,
+    },
+];
+
+/// The fire ellipse at one cell: the rate along its heading, the heading
+/// (a unit vector in grid steps; zero when there is neither wind nor
+/// slope) and the eccentricity that sets the rate in other directions.
+#[derive(Clone, Copy)]
+pub(crate) struct CellSpread {
+    head: f32,
+    hx: f32,
+    hy: f32,
+    ecc: f32,
+}
+
+impl CellSpread {
+    const NONE: CellSpread = CellSpread {
+        head: 0.0,
+        hx: 0.0,
+        hy: 0.0,
+        ecc: 0.0,
+    };
+
+    /// Spread rate for a step of (`dx`, `dy`) grid cells.
+    fn toward(self, dx: i32, dy: i32) -> f64 {
+        let (fx, fy) = (f64::from(dx), f64::from(dy));
+        let cos = (fx * f64::from(self.hx) + fy * f64::from(self.hy)) / f64::hypot(fx, fy);
+        let e = f64::from(self.ecc);
+        f64::from(self.head) * (1.0 - e) / (1.0 - e * cos)
+    }
+}
+
+/// 10 m wind to the 20 ft wind fire models are written for (Andrews 2012,
+/// RMRS-GTR-266).
+const WIND_10M_TO_20FT: f64 = 1.0 / 1.15;
+const FT_PER_DM: f64 = 0.328_084;
+
+/// Everything the spread-rate rungs need that does not change by window.
+pub(crate) struct Ros {
+    /// The moisture scenario's name, for the report.
+    pub(crate) moisture: &'static str,
+    /// One fuel bed per fuel model code present; `None`: cannot burn.
+    beds: Vec<Option<FuelBed>>,
+    /// The fire's commonest burnable fuel model.
+    pub(crate) one_code: u16,
+    /// Per cell: slope as rise over run, and the unit vector pointing upslope.
+    tan_slope: Vec<f32>,
+    up: Vec<(f32, f32)>,
+}
+
+impl Ros {
+    /// `moisture` is one of Scott & Burgan's scenarios, by name.
+    pub(crate) fn new(t: &Terrain, layers: &Layers, moisture: &str) -> Ros {
+        let (name, m): (&'static str, Moisture) = match moisture {
+            "d1l1" => ("d1l1", Moisture::D1L1),
+            "d2l2" => ("d2l2", Moisture::D2L2),
+            "d3l3" => ("d3l3", Moisture::D3L3),
+            "d4l4" => ("d4l4", Moisture::D4L4),
+            other => panic!("SMC_LADDER_MOISTURE must be d1l1, d2l2, d3l3 or d4l4, not {other:?}"),
+        };
+        let top = layers.fbfm40.iter().copied().max().unwrap_or(0) as usize;
+        let mut beds: Vec<Option<FuelBed>> = (0..=top).map(|_| None).collect();
+        let mut counts = vec![0usize; top + 1];
+        for (i, &code) in layers.fbfm40.iter().enumerate() {
+            let c = code as usize;
+            if beds[c].is_none() {
+                beds[c] = rothermel::fuel_model(code).map(|model| FuelBed::new(model, &m));
+            }
+            if t.passable[i] && beds[c].is_some() {
+                counts[c] += 1;
+            }
+        }
+        let one_code = (0..=top).max_by_key(|&c| (counts[c], Reverse(c))).unwrap_or(0) as u16;
+        let (w, h) = (t.w, t.h);
+        let z = |x: usize, y: usize| f64::from(t.elevation[y * w + x]);
+        let mut tan_slope = vec![0.0f32; w * h];
+        let mut up = vec![(0.0f32, 0.0f32); w * h];
+        for y in 0..h {
+            for x in 0..w {
+                let (x0, x1) = (x.saturating_sub(1), (x + 1).min(w - 1));
+                let (y0, y1) = (y.saturating_sub(1), (y + 1).min(h - 1));
+                let gx = (z(x1, y) - z(x0, y)) / ((x1 - x0).max(1) as f64 * t.cell_m);
+                let gy = (z(x, y1) - z(x, y0)) / ((y1 - y0).max(1) as f64 * t.cell_m);
+                let g = f64::hypot(gx, gy);
+                if g > 0.0 {
+                    tan_slope[y * w + x] = g as f32;
+                    up[y * w + x] = ((gx / g) as f32, (gy / g) as f32);
+                }
+            }
+        }
+        Ros {
+            moisture: name,
+            beds,
+            one_code,
+            tan_slope,
+            up,
+        }
+    }
+
+    /// The fire ellipse at every cell for one rung and one window's wind.
+    pub(crate) fn field(&self, layers: &Layers, rung: RosRung, wind: Wind) -> Vec<CellSpread> {
+        let toward = (wind.toward_rad.cos(), wind.toward_rad.sin());
+        let wind_20ft = wind.speed_ms * WIND_10M_TO_20FT;
+        (0..layers.fbfm40.len())
+            .map(|i| {
+                let own = layers.fbfm40[i] as usize;
+                // A cell that cannot burn stays that way under `ros_onefuel`.
+                let code = if rung.one_fuel && self.beds[own].is_some() { self.one_code as usize } else { own };
+                let Some(bed) = &self.beds[code] else {
+                    return CellSpread::NONE;
+                };
+                let midflame = if rung.wind {
+                    let height_ft = f64::from(layers.canopy_height_dm[i]) * FT_PER_DM;
+                    let base_ft = f64::from(layers.canopy_base_height_dm[i]) * FT_PER_DM;
+                    let crown_ratio =
+                        if height_ft > 0.0 { ((height_ft - base_ft) / height_ft).clamp(0.0, 1.0) } else { 0.0 };
+                    let cover = f64::from(layers.canopy_cover_pct[i]) / 100.0;
+                    wind_20ft * rothermel::wind_adjustment_factor(bed.depth_ft(), cover, height_ft, crown_ratio)
+                } else {
+                    0.0
+                };
+                let tan = if rung.slope { f64::from(self.tan_slope[i]) } else { 0.0 };
+                let (ux, uy) = self.up[i];
+                let s = rothermel::spread(bed, midflame, toward, tan, (f64::from(ux), f64::from(uy)));
+                CellSpread {
+                    head: s.head_rate as f32,
+                    hx: s.heading.0 as f32,
+                    hy: s.heading.1 as f32,
+                    ecc: s.eccentricity as f32,
+                }
+            })
+            .collect()
+    }
+}
+
+/// Grow `mask` to `target` cells with the spread rate into each cell given
+/// by its fire ellipse in `field`.
+fn grow_field(mask: &[bool], target: usize, t: &Terrain, field: &[CellSpread]) -> Vec<bool> {
+    let mut front = Front::new(mask);
+    front.advance_by(target, t, |_, to, dx, dy| field[to].toward(dx, dy));
     front.taken
 }
 
@@ -347,6 +616,11 @@ pub(crate) struct LadderReport {
     /// Growth scores for the same arms, named `<rung>` (from the ignition),
     /// `<rung>_lagged` and `<rung>_continuous`.
     pub(crate) growth: GrowthReport,
+    /// The spread-rate rungs' fixed fuel moisture scenario; `None` when
+    /// the scenario has no `layers.json` and those rungs were not run.
+    pub(crate) ros_moisture: Option<&'static str>,
+    /// The fuel model `ros_onefuel` gives every burnable cell.
+    pub(crate) ros_one_code: Option<u16>,
 }
 
 const LAGGED_NAMES: [&str; 6] = [
@@ -381,6 +655,33 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
         .collect();
     arms.extend(LAGGED_NAMES.iter().map(|&name| Arm { name, seeded: true }));
     arms.extend(CONTINUOUS_NAMES.iter().map(|&name| Arm { name, seeded: false }));
+    // The spread-rate rungs, if the scenario carries the layers they read.
+    let ros = terrain
+        .layers
+        .as_ref()
+        .map(|layers| {
+            let moisture = std::env::var("SMC_LADDER_MOISTURE").unwrap_or_else(|_| "d2l2".to_string());
+            (layers, Ros::new(terrain, layers, &moisture))
+        });
+    let ros_n = if ros.is_some() { ROS_RUNGS.len() } else { 0 };
+    for form in 0..FORMS.len() {
+        arms.extend(ROS_RUNGS.iter().take(ros_n).map(|r| Arm {
+            name: r.names[form],
+            seeded: form == 1,
+        }));
+    }
+    // Rungs without wind have the same field every window.
+    let fixed: Vec<Option<Vec<CellSpread>>> = ROS_RUNGS
+        .iter()
+        .take(ros_n)
+        .map(|&r| match &ros {
+            Some((layers, ros)) if !r.wind => Some(ros.field(layers, r, CALM)),
+            _ => None,
+        })
+        .collect();
+    let mut ros_own: Vec<Vec<bool>> = vec![ignition.clone(); ros_n];
+    let mut ros_fronts: Vec<Front> = (0..ros_n).map(|_| Front::new(&ignition)).collect();
+    let mut ros_ious: Vec<Vec<f64>> = vec![Vec::new(); FORMS.len() * ros_n];
     let mut growth = GrowthTracker::new(
         &arms,
         &ignition,
@@ -404,6 +705,7 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
         let wind = Wind {
             toward_rad: wind_toward_grid_deg(cur.from_deg + rot).to_radians(),
             lb: anderson_lb(cur.speed_ms),
+            speed_ms: cur.speed_ms,
         };
         let mut lagged = Vec::with_capacity(RUNGS.len());
         for (k, &rung) in RUNGS.iter().enumerate() {
@@ -414,30 +716,60 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
             ious[RUNGS.len() + k].push(iou(&lagged[k], &obs));
             ious[2 * RUNGS.len() + k].push(iou(fronts[k].mask(), &obs));
         }
+        let mut ros_lagged = Vec::with_capacity(ros_n);
+        if let Some((layers, ros)) = &ros {
+            for (k, &rung) in ROS_RUNGS.iter().enumerate() {
+                let windy;
+                let field: &[CellSpread] = match &fixed[k] {
+                    Some(f) => f,
+                    None => {
+                        windy = ros.field(layers, rung, wind);
+                        &windy
+                    }
+                };
+                ros_own[k] = grow_field(&ros_own[k], obs_n, terrain, field);
+                ros_lagged.push(grow_field(&prev_obs, obs_n, terrain, field));
+                ros_fronts[k].advance_by(obs_n, terrain, |_, to, dx, dy| field[to].toward(dx, dy));
+                ros_ious[k].push(iou(&ros_own[k], &obs));
+                ros_ious[ros_n + k].push(iou(&ros_lagged[k], &obs));
+                ros_ious[2 * ros_n + k].push(iou(ros_fronts[k].mask(), &obs));
+            }
+        }
         let forecasts: Vec<&[bool]> = own
             .iter()
             .chain(&lagged)
             .map(Vec::as_slice)
             .chain(fronts.iter().map(Front::mask))
+            .chain(ros_own.iter().chain(&ros_lagged).map(Vec::as_slice))
+            .chain(ros_fronts.iter().map(Front::mask))
             .collect();
         growth.push(next.hours, &obs, &forecasts);
         prev_obs = obs;
         obs_idx += 1;
     }
-    let arms = ious
+    let arm = |rung: &str, form: &str, v: Vec<f64>| LadderArm {
+        rung: rung.to_string(),
+        form: form.to_string(),
+        mean_iou: v.iter().sum::<f64>() / v.len().max(1) as f64,
+        final_iou: v.last().copied().unwrap_or(0.0),
+        iou: v,
+    };
+    let mut arms: Vec<LadderArm> = ious
         .into_iter()
         .enumerate()
-        .map(|(k, v)| LadderArm {
-            rung: RUNGS[k % RUNGS.len()].name.to_string(),
-            form: FORMS[k / RUNGS.len()].to_string(),
-            mean_iou: v.iter().sum::<f64>() / v.len().max(1) as f64,
-            final_iou: v.last().copied().unwrap_or(0.0),
-            iou: v,
-        })
+        .map(|(k, v)| arm(RUNGS[k % RUNGS.len()].name, FORMS[k / RUNGS.len()], v))
         .collect();
+    arms.extend(
+        ros_ious
+            .into_iter()
+            .enumerate()
+            .map(|(k, v)| arm(ROS_RUNGS[k % ros_n].names[0], FORMS[k / ros_n], v)),
+    );
     LadderReport {
         arms,
         growth: growth.finish(),
+        ros_moisture: ros.as_ref().map(|(_, r)| r.moisture),
+        ros_one_code: ros.as_ref().map(|(_, r)| r.one_code),
     }
 }
 
@@ -445,11 +777,6 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
 mod tests {
     use super::*;
     use crate::nulls::{geodesic_order, radial_mask_from};
-
-    const CALM: Wind = Wind {
-        toward_rad: 0.0,
-        lb: 1.0,
-    };
 
     fn flat(w: usize, h: usize) -> Terrain {
         Terrain {
@@ -460,7 +787,129 @@ mod tests {
             cell_m: 30.0,
             slope_a: 0.078,
             fuel: vec![1.0; w * h],
+            layers: None,
         }
+    }
+
+    /// A grid's worth of one fuel model under open sky.
+    fn layers(w: usize, h: usize, code: u16) -> Layers {
+        Layers {
+            width: w,
+            height: h,
+            fbfm40: vec![code; w * h],
+            canopy_cover_pct: vec![0.0; w * h],
+            canopy_height_dm: vec![0.0; w * h],
+            canopy_base_height_dm: vec![0.0; w * h],
+        }
+    }
+
+    fn ros_rung(name: &str) -> RosRung {
+        *ROS_RUNGS.iter().find(|r| r.names[0] == name).expect("known spread-rate rung")
+    }
+
+    /// Fuel alone: fire takes the fast fuel (grass, GR2) before the slow
+    /// one (timber litter, TL3), and never enters a cell that cannot burn.
+    #[test]
+    fn the_fuel_rate_rung_prefers_the_faster_fuel_model() {
+        let (w, h) = (61, 41);
+        let t = flat(w, h);
+        let mut l = layers(w, h, 183);
+        for y in 0..h {
+            for x in 31..w {
+                l.fbfm40[y * w + x] = 102;
+            }
+            l.fbfm40[y * w + 5] = 99;
+        }
+        let ros = Ros::new(&t, &l, "d2l2");
+        let field = ros.field(&l, ros_rung("ros_fuel"), CALM);
+        let m = grow_field(&seed(w, h, 30, 20), 500, &t, &field);
+        assert_eq!(count(&m, |_| true), 500);
+        assert!(count(&m, |i| i % w > 30) > 3 * count(&m, |i| i % w < 30));
+        assert_eq!(count(&m, |i| i % w == 5), 0);
+    }
+
+    /// Slope: on a ramp rising to the east the heading is east, and fire
+    /// takes more cells uphill than downhill, but still backs downhill.
+    #[test]
+    fn the_slope_rate_rung_heads_upslope_and_still_backs_down() {
+        let (w, h) = (81, 41);
+        let mut t = flat(w, h);
+        for y in 0..h {
+            for x in 0..w {
+                t.elevation[y * w + x] = x as f32 * 10.0;
+            }
+        }
+        let l = layers(w, h, 122);
+        let ros = Ros::new(&t, &l, "d2l2");
+        let field = ros.field(&l, ros_rung("ros_slope"), CALM);
+        let mid = field[20 * w + 40];
+        assert!(mid.hx > 0.99 && mid.hy.abs() < 1e-3 && mid.ecc > 0.0);
+        assert!(mid.toward(1, 0) > mid.toward(0, 1) && mid.toward(0, 1) > mid.toward(-1, 0));
+        assert!(mid.toward(-1, 0) > 0.0);
+        let m = grow_field(&seed(w, h, 40, 20), 600, &t, &field);
+        assert!(count(&m, |i| i % w > 40) > 2 * count(&m, |i| i % w < 40));
+        assert!(count(&m, |i| i % w < 40) > 0);
+        // Without the slope term the same ramp gives a round fire.
+        let flat_field = ros.field(&l, ros_rung("ros_fuel"), CALM);
+        let round = grow(&seed(w, h, 40, 20), 600, &t, rung("barrier"), CALM);
+        assert_eq!(grow_field(&seed(w, h, 40, 20), 600, &t, &flat_field), round);
+    }
+
+    /// Wind: fire runs toward where the wind blows; canopy shelters it.
+    #[test]
+    fn the_wind_rate_rung_runs_downwind_and_canopy_slows_it() {
+        let (w, h) = (81, 41);
+        let t = flat(w, h);
+        let mut l = layers(w, h, 122);
+        let ros = Ros::new(&t, &l, "d2l2");
+        let east = Wind {
+            toward_rad: 0.0,
+            lb: 1.0,
+            speed_ms: 6.0,
+        };
+        let open = ros.field(&l, ros_rung("ros_wind"), east)[0];
+        assert!(open.hx > 0.99 && open.toward(1, 0) > 3.0 * open.toward(-1, 0));
+        let m = grow_field(&seed(w, h, 40, 20), 400, &t, &ros.field(&l, ros_rung("ros_wind"), east));
+        assert!(count(&m, |i| i % w > 40) > 2 * count(&m, |i| i % w < 40));
+        l.canopy_cover_pct = vec![70.0; w * h];
+        l.canopy_height_dm = vec![200.0; w * h];
+        l.canopy_base_height_dm = vec![50.0; w * h];
+        let sheltered = ros.field(&l, ros_rung("ros_wind"), east)[0];
+        assert!(sheltered.head < open.head);
+        // No wind in the rung: the wind is ignored.
+        assert_eq!(ros.field(&l, ros_rung("ros_fuel"), east)[0].ecc, 0.0);
+    }
+
+    /// `ros_onefuel` gives every burnable cell the commonest fuel model
+    /// and leaves unburnable cells unburnable.
+    #[test]
+    fn the_one_fuel_rung_uses_the_commonest_fuel_model() {
+        let (w, h) = (20, 10);
+        let t = flat(w, h);
+        let mut l = layers(w, h, 183);
+        for i in 0..60 {
+            l.fbfm40[i] = 102;
+        }
+        l.fbfm40[199] = 91;
+        let ros = Ros::new(&t, &l, "d1l1");
+        assert_eq!((ros.one_code, ros.moisture), (183, "d1l1"));
+        let own = ros.field(&l, ros_rung("ros_fuel"), CALM);
+        let one = ros.field(&l, ros_rung("ros_onefuel"), CALM);
+        assert!(own[0].head > own[100].head);
+        assert_eq!(one[0].head, own[100].head);
+        assert_eq!((one[199].head, own[199].head), (0.0, 0.0));
+    }
+
+    #[test]
+    #[should_panic(expected = "SMC_LADDER_MOISTURE")]
+    fn an_unknown_moisture_scenario_is_refused() {
+        let t = flat(4, 4);
+        Ros::new(&t, &layers(4, 4, 102), "damp");
+    }
+
+    #[test]
+    fn a_scenario_without_layers_has_none() {
+        assert!(Layers::load(Path::new("/nonexistent-scenario-dir"), 4, 4).is_none());
     }
 
     fn seed(w: usize, h: usize, x: usize, y: usize) -> Vec<bool> {
@@ -589,6 +1038,7 @@ mod tests {
         let wind = Wind {
             toward_rad: 0.0, // toward +x
             lb: 3.0,
+            speed_ms: 0.0,
         };
         let grown = grow(&seed(w, h, 50, 30), 500, &flat(w, h), rung("wind"), wind);
         let (down, up) = (count(&grown, |i| i % w > 50), count(&grown, |i| i % w < 50));

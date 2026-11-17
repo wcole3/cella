@@ -423,7 +423,8 @@ fn main() {
         return;
     }
     if mode == "nulls" {
-        let terrain = ladder::Terrain::from_config(&mut cfg);
+        let mut terrain = ladder::Terrain::from_config(&mut cfg);
+        terrain.layers = ladder::Layers::load(&dir, terrain.w, terrain.h);
         nulls::run_nulls(&sc, &truth, &dir, knobs.wind_rot_deg, &terrain, &out);
         return;
     }
