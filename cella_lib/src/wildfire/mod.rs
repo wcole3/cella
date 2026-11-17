@@ -103,6 +103,7 @@ const STREAM_ARRIVAL_JITTER_A: u64 = 5;
 const STREAM_ARRIVAL_JITTER_B: u64 = 6;
 
 pub mod driver;
+pub mod rothermel;
 pub mod wind_field;
 pub use driver::{WeatherWindow, WildfireDriver};
 
