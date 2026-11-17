@@ -43,15 +43,25 @@
       "at": "2026-11-17T20:28:11.829Z",
       "author": "agent",
       "text": "E54: slope term exp(slope_a*angle) hurts shape on Bear, Buck, Pier; re-derive slope here via physical rate. New inputs must beat lagged barrier rung on growth IoU first."
+    },
+    {
+      "at": "2026-11-17T20:32:56.733Z",
+      "author": "agent",
+      "text": "Status -> Working: Starting with the ladder gate (E55, TEST_PLAN v2.6): Rothermel rungs must beat lagged barrier before kernel work."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.444Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-17T20:32:56.733Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -102,6 +112,6 @@
   ],
   "title": "Rothermel rate of spread per FBFM40 fuel code with a moisture cutoff, in the arrival kernel",
   "type": "Feature",
-  "updatedAt": "2026-11-17T20:28:11.829Z",
+  "updatedAt": "2026-11-17T20:32:56.733Z",
   "verifyCriteria": "- Unit tests: head speed for at least five fuel models (grass, shrub, timber litter, timber understory, slash) within 5 % of published BehavePlus/reference values at two winds and two moistures; speed is exactly zero at moisture of extinction.\n- Flat-grid test: shape matches the target length-to-breadth within 5 % for LB <= 3 on the chosen stencil.\n- `spread = \"bernoulli\"` and existing arrival runs byte-identical on fixed seeds; golden arrival hashes unchanged.\n- Six-fire results (pre-registered, five seeds for anything promoted) beside the Circle, E33 and Arm B, on cumulative, growth-only and area-matched scores.\n- Long-suite benchmark shows arrival-rule step cost not regressed by more than 10 % on the 8-neighbour path."
 }
