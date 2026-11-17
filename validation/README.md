@@ -90,6 +90,26 @@ curl -L -o validation/data/dataset.hdf5 \
   https://raw.githubusercontent.com/mzhen77/neural-ca-wildfire/main/data/hdf5/dataset.hdf5
 ```
 
+**Caveat: the pack's fuel and canopy layers were mapped after the fires.**
+Its `230*` layers are LANDFIRE 2022 (version 2.3.0), two to six years
+newer than the fires, and they carry the burn scars
+([E50](experiments/54-e50-unburnable-cells.md)). A result computed on
+them is not a forecast from pre-fire information. From Round 8 the
+working fuel input is LANDFIRE 2016, fetched separately:
+
+```bash
+validation/.venv/bin/python validation/scripts/fetch_landfire.py                       # LANDFIRE 2016 layers onto each fire's grid
+validation/.venv/bin/python validation/scripts/make_fuel_variants.py prefire_lf2016   # scenarios on the 2016 fuels
+validation/.venv/bin/python validation/scripts/make_fuel_variants.py uniform_fuel     # control: no fuel pattern at all
+```
+
+Chimney 2016 has no pre-fire map (LANDFIRE 2016 already includes that
+fire); its fuel-dependent results count toward no conclusion. The
+committed scenarios keep the 2022 layers only so earlier numbers can be
+reproduced ([E51](experiments/55-e51-uniform-fuel-control.md),
+[E52](experiments/56-e52-prefire-fuels.md)). Published results on this
+pack used the 2022 layers too.
+
 (Create `validation/data/` first if it does not exist.) Open-access
 papers behind the dataset and the metrics were saved by hand into
 `validation/papers/`; nothing needs them to run. The two paywalled
