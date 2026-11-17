@@ -9,6 +9,7 @@
    "paper": "Zhenirovskyy, Matei, Vuppala, Kurihana, Wong 2026, Ecological Informatics 97:103928",
    "url": "https://arxiv.org/abs/2606.11676",
    "same_fires_as_ours": true,
+   "table_label": "Neural CA, 20-day mean (in-sample: fitted on days 1–10 of all six fires; post-fire inputs)",
    "metric": "IoU, cumulative burned mask, mean over a 20-day horizon",
    "values": {
     "Bear_2020": 0.74,
@@ -70,6 +71,7 @@
    "paper": "Xia and Cheng 2025, 'PyTorchFire: A GPU-accelerated wildfire simulator with Differentiable Cellular Automata', Environmental Modelling & Software (author accepted manuscript, arXiv:2502.18738v2)",
    "url": "https://arxiv.org/abs/2502.18738",
    "same_fires_as_ours": true,
+   "table_label": "PyTorchFire, best calibrated run (in-sample, per fire; one score per run, read from its figures)",
    "metric": "Jaccard index (IoU) of simulated against observed burned area; one number per run printed in the 'Jaccard index' row under Fig. 11 (Bear) and Fig. 13 (Pier); best calibrated run per fire",
    "values": {
     "Bear_2020": 0.408,
@@ -168,6 +170,7 @@
    "paper": "ELMFIRE User Guide, 'Validation: CONUS automated validation' (WildfireAV pipeline, github.com/nick-cloudfire/WildfireAV)",
    "url": "https://elmfire.io/validation.html",
    "same_fires_as_ours": false,
+   "context": "ELMFIRE, untuned: mean Jaccard 0.178 against final burn scars over a large set of US fires.",
    "metric": "Jaccard (IoU), Sorensen and Cohen's kappa of the final simulated burn against the observed burn scar; mean over cases",
    "values": {
     "mean_jaccard": 0.178,
@@ -197,6 +200,7 @@
    "paper": "ELMFIRE User Guide, 'Validation: CONUS automated validation' (WildfireAV pipeline, github.com/nick-cloudfire/WildfireAV)",
    "url": "https://elmfire.io/validation.html",
    "same_fires_as_ours": false,
+   "context": "FARSITE, untuned, same set: mean Jaccard 0.176.",
    "metric": "Jaccard (IoU), Sorensen and Cohen's kappa of the final simulated burn against the observed burn scar; mean over cases",
    "values": {
     "mean_jaccard": 0.176,
@@ -641,6 +645,7 @@
    "paper": "Filippi, Mallet, Nader 2014, 'Evaluation of forest fire models on a large observation database', Nat. Hazards Earth Syst. Sci. 14:3077-3091",
    "url": "https://doi.org/10.5194/nhess-14-3077-2014",
    "same_fires_as_ours": false,
+   "context": "ForeFire, untuned and stopped at the observed area (an area-matched test), 80 Corsican fires: best of four spread models per fire, mean Jaccard 0.287.",
    "metric": "(a) Burn probability (share of simulated-burned locations that really burned) and detection skill (share of really burned locations the simulation burned) over 80 fires, Table 3. (b) Best Jaccard among the four models for each fire, Table A1.",
    "values": {
     "burn_probability": {
@@ -804,6 +809,7 @@
    "paper": "Michael, Kozokaro, Brenner, Lensky 2022, 'Improving WRF-Fire Wildfire Simulation Accuracy Using SAR and Time Series of Satellite-Based Vegetation Indices', Remote Sensing 14(12):2941",
    "url": "https://doi.org/10.3390/rs14122941",
    "same_fires_as_ours": false,
+   "context": "WRF-Fire, untuned standard fuels, two Israeli fires, four hours: Jaccard 0.13 on both.",
    "metric": "Jaccard similarity coefficient of the simulated fire area against the observed wildfire perimeter",
    "values": {
     "case_A_standard_Anderson_13_fuels": 0.13,
@@ -909,6 +915,7 @@
    "paper": "Paulvannan Kanmani, Esparza, Mostafavi 2026, 'FireGraphNet: Sub-daily wildfire spread prediction with directed graph neural networks', arXiv:2610.19191v1 (preprint)",
    "url": "https://arxiv.org/abs/2610.19191",
    "same_fires_as_ours": false,
+   "context": "FireGraphNet, held-out fires, new growth only, 12 h: PR-AUC 0.071 against a ring-distance null's 0.037.",
    "metric": "PR-AUC (average precision) of 12 h NEW growth over candidate cells within five rings of the current front; the already-burned footprint is excluded from the target",
    "values": {
     "in_state_test_GINE": "0.0710 +/- 0.0056",

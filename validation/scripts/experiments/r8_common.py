@@ -25,7 +25,7 @@ from r7_common import NICE_PREFIX, arg_parser, fire_stats, summary_table, verdic
 __all__ = [
     "BIN", "EXP", "FIRES", "HOLDOUT", "VAL", "SCENARIOS", "VARIANTS", "NICE_PREFIX",
     "arg_parser", "fire_stats", "summary_table", "verdict",
-    "scenario_root", "dry_run", "run_all",
+    "scenario_root", "dry_run", "run_all", "published_block",
 ]
 
 SCENARIOS = VAL / "data" / "scenarios"
@@ -81,3 +81,35 @@ def run_all(jobs, out_json, workers=2, load_gate=8.0, gate_sleep=600):
     print(f"[r8] batch done: {len(jobs)} job(s), {wall_s:.1f}s, load(1m) {load_start:.2f} -> {load_end:.2f}",
           flush=True)
     return rows, summary
+
+
+def published_block(ours):
+    """Markdown for the 'Published results beside ours' block every results
+    table carries (TEST_PLAN section 4, ticket DS-021).
+
+    `ours` is a list of `(column header, {fire: value})`. Published rows
+    come from `validation/external_benchmarks.json`: a row with a
+    `table_label` scores the same fires and gets a column (its label names
+    its protocol, so an in-sample fit is not read as a forecast); a row
+    with a `context` sentence scored other fires and is listed underneath.
+    """
+    rows = json.loads((VAL / "external_benchmarks.json").read_text())["rows"]
+    same = [r for r in rows if r.get("table_label")]
+    # Ours to three decimals; a published value exactly as its source prints it.
+    cols = [(h, {f: f"{v:.3f}" for f, v in vals.items()}) for h, vals in ours]
+    cols += [(r["table_label"], {f: str(v) for f, v in r["values"].items()}) for r in same]
+
+    def cell(v):
+        return "—" if v is None else v
+
+    lines = ["**Published results beside ours.** Same fires, cumulative IoU; not like for like "
+             "(see `validation/external_benchmarks.json` for each row's protocol).", "",
+             "| Fire | " + " | ".join(h for h, _ in cols) + " |", "|---|" + "---|" * len(cols)]
+    for fire in FIRES:
+        name = fire.split("_")[0] + ("*" if fire in HOLDOUT else "")
+        lines.append(f"| {name} | " + " | ".join(cell(vals.get(fire)) for _, vals in cols) + " |")
+    context = [r["context"] for r in rows if r.get("context")]
+    if context:
+        lines += ["", "Context, different fires: " + " ".join(context)]
+    return "\n".join(lines)
+

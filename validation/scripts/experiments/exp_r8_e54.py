@@ -145,6 +145,11 @@ def ensemble_table(rows):
                   f"| {circle:.3f} | {ms - circle:+.3f} |")
             out[f"{fire}/{arm}"] = {"free": fm, "free_sd": statistics.stdev(free), "area_matched": ms,
                                     "area_matched_sd": statistics.stdev(matched), "circle": circle}
+    print("\n" + c.published_block([
+        ("Ours, pre-fire fuels (one day ahead, learning as it goes)", {f: out[f"{f}/prefire"]["free"] for f in c.FIRES}),
+        ("Ours, same, handed the observed area", {f: out[f"{f}/prefire"]["area_matched"] for f in c.FIRES}),
+        ("Circle (no model, handed the observed area)", {f: out[f"{f}/prefire"]["circle"] for f in c.FIRES}),
+    ]))
     return out
 
 

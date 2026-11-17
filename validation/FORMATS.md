@@ -225,6 +225,10 @@ or not, that results tables print beside ours. One row per result:
                                           // vector, coupled fire-atmosphere, neural, statistical
   "paper": "...", "url": "...",
   "same_fires_as_ours": true,             // false: different fires, context only
+  "table_label": "...",                   // optional; same-fire rows only: the column header
+                                          // `r8_common.published_block` prints, protocol label included
+  "context": "...",                       // optional; other-fire rows only: the one-line sentence
+                                          // printed under the table
   "metric": "IoU, cumulative burned mask, ...",
   "values": { "Bear_2020": 0.74, ... },   // per fire, or {"mean": ...} for a multi-fire mean
   "horizon": "...",
