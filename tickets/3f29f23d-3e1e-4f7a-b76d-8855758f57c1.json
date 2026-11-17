@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-17T17:41:40.575Z",
+      "sha": "5f7822e"
+    }
+  ],
   "createdAt": "2026-11-17T17:05:49.342Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -29,15 +34,30 @@
       "at": "2026-11-17T17:05:49.342Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-17T17:41:40.530Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-17T17:41:40.575Z",
+      "author": "agent",
+      "text": "Registry + schema + TEST_PLAN rule committed; 3 rows (neural-CA x2 full text+code, PyTorchFire second-hand). Remaining: more rows, table wiring, like-for-like run."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-17T17:05:49.342Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-17T17:41:40.530Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -81,6 +101,6 @@
   ],
   "title": "External benchmark table: report published CA and non-CA results beside ours in every comparison",
   "type": "Feature",
-  "updatedAt": "2026-11-17T17:05:49.692Z",
+  "updatedAt": "2026-11-17T17:41:40.575Z",
   "verifyCriteria": "- validation/external_benchmarks.json exists with a documented schema (FORMATS.md) and at least 12 rows, each with a source URL and a verification tag; at least 3 rows are non-CA model families.\n- Every one of our six fires that has a published score shows it in the standard results table, protocol-labelled.\n- At least one like-for-like row: our model scored under a published protocol (same fire, days, metric), beside the published number.\n- TEST_PLAN section 4 states the reporting rule; the next round report includes the table."
 }
