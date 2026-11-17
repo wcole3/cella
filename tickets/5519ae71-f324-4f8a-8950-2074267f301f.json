@@ -25,6 +25,11 @@
       "at": "2026-11-17T15:54:53.590Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-17T19:32:41.375Z",
+      "author": "agent",
+      "text": "E53: sc_all never reaches lagged Circle on tolerant F1 (best Buck 0.494 vs 0.617). Pre-registered fork keeps this behind input work."
     }
   ],
   "resolvedAt": null,
@@ -71,6 +76,6 @@
   ],
   "title": "Active-front assimilation: spread only from the live edge; stalled edge becomes a barrier",
   "type": "Feature",
-  "updatedAt": "2026-11-17T15:54:54.080Z",
+  "updatedAt": "2026-11-17T19:32:41.375Z",
   "verifyCriteria": "- Pre-registered in TEST_PLAN with a stop rule in both baseline-sd and standard-error-of-difference units.\n- Five seeds, six fires, scored on growth-only and cumulative metrics beside lagged persistence, the lagged Circle and the active-front ring null.\n- Kept only if it beats the lagged Circle on the growth-only score on at least four fires including one holdout; otherwise recorded REJECTED with the experiment file.\n- Off by default; default runs byte-identical."
 }
