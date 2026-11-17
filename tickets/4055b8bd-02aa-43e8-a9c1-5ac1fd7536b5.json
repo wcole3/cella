@@ -41,15 +41,25 @@
       "at": "2026-11-17T17:14:52.573Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-17T17:21:47.036Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-17T17:14:52.573Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-17T17:21:47.036Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -93,6 +103,6 @@
   ],
   "title": "Replace the post-fire LANDFIRE 2022 fuel layers with pre-fire vintages",
   "type": "Feature",
-  "updatedAt": "2026-11-17T17:14:52.630Z",
+  "updatedAt": "2026-11-17T17:21:47.036Z",
   "verifyCriteria": "- Pre-fire scenario variants for all six fires, layer version recorded in provenance; grid alignment check passes (LANDFIRE aspect vs elevation gradient, as in the existing converter note).\n- E50 audit re-run on the pre-fire map: the fuel-family step at the perimeter is gone (or its remaining size is reported and explained) on all six fires.\n- Five-seed table, all six fires: recommended configuration with LF 2022 fuels, uniform fuel, pre-fire fuels, beside the Circle and the barrier-obeying Circle.\n- Written decision on Brattain's unburnable cells.\n- Experiment file(s) under validation/experiments/; the dataset caveat added to validation/README and ANALYSIS."
 }
