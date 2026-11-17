@@ -1,0 +1,97 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.444Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Replace `p0 x veg_factor` with a physical spread speed per fuel model, wind, slope and moisture. Today 40 fuel codes are squashed into 6 classes with guessed multipliers, front speed responds 5-10 % to wind (E19), and the fire only matches area near a percolation threshold. A Rothermel speed gives large fuel contrast (grass vs timber litter differ by roughly two orders of magnitude; verify against the fuel table), a wind exponent of about 1.3-1.5, and a true zero when fuel is too damp, and it makes a tick a real number of minutes so the clock stops being a tuned knob.\n\nScope: arrival (minimum-travel-time) rule only; cost of a step = distance / R(direction). Bernoulli default untouched.\n\nEquations (Rothermel 1972 as given in Andrews 2018, RMRS-GTR-371; cross-check ELMFIRE technical reference, elmfire.io/tech_ref.html):\n- R = R0 (1 + phi_w + phi_s).\n- phi_w = C U^B (beta/beta_op)^-E, C = 7.47 exp(-0.133 sigma^0.55), B = 0.02526 sigma^0.54, E = 0.715 exp(-3.59e-4 sigma); U = midflame wind, ft/min.\n- phi_s = 5.275 beta^-0.3 tan^2(slope).\n- Moisture damping eta_M = 1 - 2.59 r + 5.11 r^2 - 3.52 r^3, r = Mf / Mx; zero at r >= 1 (Mx = moisture of extinction, per fuel model).\n- Wind + slope as vectors: phi = |phi_w w_hat + phi_s upslope_hat|; head speed R0 (1 + phi) along the resultant.\n- Effective wind U_E = [phi (beta/beta_op)^E / C]^(1/B); length-to-breadth LB = 1 + 0.25 U_E (mph, cap 8) or Anderson 1983; e = sqrt(LB^2 - 1) / LB; R(theta) = R_head (1 - e) / (1 - e cos theta). Fits the existing rear_focus template.\n- Fuel parameters: Scott & Burgan 2005 (RMRS-GTR-153), all 40 models.\n- Dead fuel moisture: Fosberg/Simard equilibrium moisture from hourly T and RH for 1-h fuels; gridMET fm100/fm1000 for the slower classes; live moisture fixed per season at first.\n\nImplementation: build a per-fuel-code lookup of R against (wind, moisture) offline, so the per-cell loop stays free of transcendentals. Genes left to the filter: one global speed scale, one moisture offset; per-fuel adjustments come later.\n\nStencil arm: compare 8, 16 and 32 neighbours (worst-case isotropic distance error about 8 %, 3 %, 1 % by own arithmetic). Closes the Round 6 open item on rear-focus hull overshoot at high wind.\n\nOrder: unit tests against published speeds -> flat-grid shape test (as E30a) -> oracle-area ladder layer -> single free runs on HRRR wind -> ensemble.\n\nNote: PROPAGATOR (Trucchia et al. 2020) keeps Bernoulli ignition and adds speed-based timing; its percolation threshold remains. Cell2Fire is the closer design (deterministic ellipse on 8 axes).",
+  "guid": "0906366d-cc84-4c6c-bbfe-3658d285849e",
+  "id": "DS-012",
+  "links": [
+    {
+      "kind": "blocks",
+      "targetGuid": "630cb0f7-db6a-43ea-9a8c-fdba01e3e8ca"
+    },
+    {
+      "kind": "blocks",
+      "targetGuid": "9cb2d3e0-281a-4751-8811-7dc597529904"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "ccbd28ce-0618-412b-9f75-398347a7d5df"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "be495545-ec50-4e4a-89c3-921563d011f6"
+    }
+  ],
+  "number": 12,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.444Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.444Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "kernel",
+    "fuels",
+    "moisture"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvid8k8z47yo",
+      "text": "Fuel-model table (Scott & Burgan 40) and offline R(wind, moisture) lookup builder with unit tests",
+      "updatedAt": "2026-11-17T15:54:53.444Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid8kmm7kgq",
+      "text": "Wind+slope vectoring, effective wind, LB and R(theta) in the arrival cost",
+      "updatedAt": "2026-11-17T15:54:53.444Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid8kunvnfq",
+      "text": "Moisture inputs: hourly equilibrium moisture from T/RH; gridMET fm100/fm1000 for slow classes",
+      "updatedAt": "2026-11-17T15:54:53.444Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid8k13s2sf",
+      "text": "16- and 32-neighbour stencils for the arrival rule; flat-grid isotropy and shape tests",
+      "updatedAt": "2026-11-17T15:54:53.444Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid8kx0cixb",
+      "text": "Converter: keep full FBFM40 code per cell instead of six classes",
+      "updatedAt": "2026-11-17T15:54:53.444Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid8k81dckk",
+      "text": "Pre-register; run ladder layer, free runs, ensemble; write experiment files",
+      "updatedAt": "2026-11-17T15:54:53.444Z"
+    }
+  ],
+  "title": "Rothermel rate of spread per FBFM40 fuel code with a moisture cutoff, in the arrival kernel",
+  "type": "Feature",
+  "updatedAt": "2026-11-17T15:54:53.995Z",
+  "verifyCriteria": "- Unit tests: head speed for at least five fuel models (grass, shrub, timber litter, timber understory, slash) within 5 % of published BehavePlus/reference values at two winds and two moistures; speed is exactly zero at moisture of extinction.\n- Flat-grid test: shape matches the target length-to-breadth within 5 % for LB <= 3 on the chosen stencil.\n- `spread = \"bernoulli\"` and existing arrival runs byte-identical on fixed seeds; golden arrival hashes unchanged.\n- Six-fire results (pre-registered, five seeds for anything promoted) beside the Circle, E33 and Arm B, on cumulative, growth-only and area-matched scores.\n- Long-suite benchmark shows arrival-rule step cost not regressed by more than 10 % on the 8-neighbour path."
+}

@@ -1,0 +1,67 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.539Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Test whether daily fire-weather indices predict which days the six fires ran, then use the answer to gate or scale spread. The Circle is handed each day's area; the model must predict it, and real growth is a few racing days and many stalled ones. E29 (FSim-style spread-event gating) was designed in the 2026-09-04 research notes and never run.\n\nStep 1, data only (no model): per fire-day, observed growth (cells and front advance in km) against\n- daily max wind and gust (HRRR),\n- vapour pressure deficit (VPD),\n- Hot-Dry-Windy index (HDW = max wind x max VPD in the lowest ~500 m; surface proxy first),\n- Fosberg fire weather index,\n- gridMET ERC as a percentile of its own 1979-onward record, fm100, fm1000.\nReport rank correlation and how much of each fire's area falls on days above each index's 80th percentile.\n\nStep 2, model: gate spread (zero outside event hours) or scale it by the best index; compare with the physical route (Rothermel moisture cutoff) once that exists. Score the *area* forecast on its own, log(sim area / observed area) per day, against area persistence (today's growth = yesterday's).\n\nLiterature to check against: FSim simulates spread only when ERC is above its 80th percentile (Finney et al. 2011). Across 82,551 fire-days HDW was the best single predictor overall and for non-forest, ERC for forest (AUC 0.72; doi 10.1029/2025EF007652, read through an extraction tool, verify). The top 16 % of days produced 70 % of cumulative area (research.fs.usda.gov/treesearch/64134, abstract only).\n\nLimit: six fires is about 150 fire-days, descriptive only. A real fit needs the larger fire set.",
+  "guid": "c23f74ea-8e2d-4212-bfa6-b26c80b636c7",
+  "id": "DS-014",
+  "links": [],
+  "number": 14,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.539Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.539Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "timing",
+    "weather"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvidb7jngh1y",
+      "text": "Compute daily indices per fire from HRRR + gridMET",
+      "updatedAt": "2026-11-17T15:54:53.539Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidb7pxgizo",
+      "text": "Observed growth vs index table, figure, rank correlations",
+      "updatedAt": "2026-11-17T15:54:53.539Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidb7inilbj",
+      "text": "Pre-register E29 gate/scale arms; add knob; run; score area forecast vs area persistence",
+      "updatedAt": "2026-11-17T15:54:53.539Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidb74h8fv2",
+      "text": "Write experiment file and decision",
+      "updatedAt": "2026-11-17T15:54:53.539Z"
+    }
+  ],
+  "title": "Predict growth days from fire weather (HDW, ERC, VPD, wind); run the spread-event gate (E29)",
+  "type": "Spike",
+  "updatedAt": "2026-11-17T15:54:53.539Z",
+  "verifyCriteria": "- Per-fire table and figure: observed daily growth vs each index; rank correlations; share of area on above-80th-percentile days.\n- Area-forecast metric reported for E33 and for the gated/scaled arm beside area persistence, six fires, pre-registered, five seeds if promoted.\n- Written decision: gate, scale, or leave to the physical moisture cutoff."
+}

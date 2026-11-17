@@ -1,0 +1,76 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.590Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Each cycle, rebuild every member's fire from the observed arrival field, mark only the recently active part of the edge as live, and treat the stalled part as a barrier that can reactivate. E40b re-seeded all members from the observed mask and still lost to \"yesterday's map\" on 96.6 % of grown windows: after re-seeding, the whole perimeter is alight, while a real fire advances along a small part of its edge.\n\nWhat the literature does:\n- State correction alone decays within a lead time; parameter correction alone cannot fix shape; the hybrid is best (Zhang et al. 2019 on RxCADRE; Rochoux et al. 2015, NHESS 15:1721).\n- Perimeter points observed not to move are made non-burnable in the forward model (\"barrier points\", Subramanian et al. 2020, FARSITE + ensemble Kalman filter, 2016 Sand fire).\n- FEDS defines the active fire line as perimeter within 500 m of new detections in the step, and a fire as inactive after 5 days without detections (Chen et al. 2022).\n- Arrival time can be fitted between two perimeters by minimising the eikonal residual (Farguell et al. 2018, arXiv 1804.03995).\nNone of these papers compares against persistence; we must.\n\nDesign:\n- State each cycle = observed arrival field (natural under the arrival rule).\n- Live front = edge cells within 500 m of cells newly burned in the last 12-24 h (FEDS fire-line layer when available, else derived from the daily masks).\n- Stalled edge = temporary barrier; per-member reactivation probability is a gene.\n- Genes carry all memory: speed scale, wind offset, reactivation rate.\n- New null: \"active-front ring\", dilate only the live front to the observed area.",
+  "guid": "5519ae71-f324-4f8a-8950-2074267f301f",
+  "id": "DS-015",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "ccbd28ce-0618-412b-9f75-398347a7d5df"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "9cb2d3e0-281a-4751-8811-7dc597529904"
+    }
+  ],
+  "number": 15,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.590Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.590Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "filter",
+    "assimilation"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvidcmdlsfwo",
+      "text": "Derive live-front mask from daily truth (and from FEDS fire line when present)",
+      "updatedAt": "2026-11-17T15:54:53.590Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidcm3kkw3f",
+      "text": "Member state rebuild from observed arrival field; stalled-edge barrier with reactivation gene",
+      "updatedAt": "2026-11-17T15:54:53.590Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidcmirxrtt",
+      "text": "Active-front ring null in nulls mode",
+      "updatedAt": "2026-11-17T15:54:53.590Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidcmrqfumc",
+      "text": "Pre-register; run five seeds; write experiment file",
+      "updatedAt": "2026-11-17T15:54:53.590Z"
+    }
+  ],
+  "title": "Active-front assimilation: spread only from the live edge; stalled edge becomes a barrier",
+  "type": "Feature",
+  "updatedAt": "2026-11-17T15:54:54.080Z",
+  "verifyCriteria": "- Pre-registered in TEST_PLAN with a stop rule in both baseline-sd and standard-error-of-difference units.\n- Five seeds, six fires, scored on growth-only and cumulative metrics beside lagged persistence, the lagged Circle and the active-front ring null.\n- Kept only if it beats the lagged Circle on the growth-only score on at least four fires including one holdout; otherwise recorded REJECTED with the experiment file.\n- Off by default; default runs byte-identical."
+}

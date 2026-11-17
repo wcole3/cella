@@ -1,0 +1,61 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.644Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Contain a growing fraction of each member's perimeter, slowest-spreading segments first, in place of the operator that switches a whole member off for good. Today every run ends 100 % contained (E34), a seed can lock in contained while the real fire still grows (Buck, E33/E38), and the model declares containment 13-18 days before the incident reports do (E42, E49).\n\nSource: Finney et al. 2025, \"A generalized wildfire containment algorithm\" (Ecological Modelling 505:111134; research.fs.usda.gov/download/treesearch/69196.pdf):\n- proportion of perimeter contained = (2x / (1 + x^2))^a, x = elapsed fraction of the fire's duration, a between 0.43 and 5.73 by state (check the exponent symbol against the PDF);\n- the slowest contiguous segments are contained first, and cells downstream of them are removed along minimum-travel-time paths;\n- no suppression was the worst shape match in 21 of 24 comparisons.\nIt needs the fire's duration in advance, so for a live filter keep only the allocation rule: a learned daily increment of contained fraction per member, spent on the slowest segments (the arrival rule gives local speed directly).\n\nSupporting numbers: PROPAGATOR's score on one fire falls from Sorensen 0.81 to 0.22 when the hand-entered fire lines are removed (Trucchia et al. 2020), so suppression can dominate shape. Across 33 fires, held-to-engaged fire line averaged 0.67, range 0.30-1.00 (Gannon et al. 2020, Fire 3:43), so contained segments need a breach probability.\n\nCheck, not fit: the member's contained fraction against ICS-209 percent-contained (already loaded for E21/E42).\n\nOptional later: prior for where lines hold (roads, ridges, old burn scars). No published use of such features as probabilistic barriers in a spread ensemble was found.",
+  "guid": "ccbd28ce-0618-412b-9f75-398347a7d5df",
+  "id": "DS-016",
+  "links": [],
+  "number": 16,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.644Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.644Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "filter",
+    "suppression"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvide4trlot9",
+      "text": "Segment the perimeter by local spread speed; contain slowest-first with a daily fraction gene and a breach probability",
+      "updatedAt": "2026-11-17T15:54:53.644Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvide4ezmwo7",
+      "text": "Diagnostics: contained fraction vs ICS-209 per day",
+      "updatedAt": "2026-11-17T15:54:53.644Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvide4i7npe6",
+      "text": "Pre-register; run; write experiment file",
+      "updatedAt": "2026-11-17T15:54:53.644Z"
+    }
+  ],
+  "title": "Per-segment containment, slowest edge first, replacing whole-fire containment",
+  "type": "Feature",
+  "updatedAt": "2026-11-17T15:54:53.644Z",
+  "verifyCriteria": "- Pre-registered; five seeds, six fires, beside E33 and the Circle on cumulative and growth-only scores.\n- Contained-fraction trajectory vs ICS-209 percent-contained reported per fire; lead time compared with E42's 13-18 days.\n- No member population is fully contained on any window where the observed fire still grows, on any seed.\n- Whole-fire operator remains available and default until promotion; default runs byte-identical."
+}

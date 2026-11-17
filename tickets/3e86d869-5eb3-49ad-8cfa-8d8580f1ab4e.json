@@ -1,0 +1,85 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.302Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Add growth-only and tolerance-aware metrics beside cumulative IoU. Cumulative IoU is dominated by land that burned days ago (why \"yesterday's map\" wins by arithmetic, E40) and it treats the satellite mask as exact, which it is not.\n\nTruth noise: VIIRS-derived perimeters (FEDS) against airborne infrared perimeters score IoU 0.73 +/- 0.15 per fire and over-map area by roughly 20-30 % (Chen et al. 2022, Sci. Data, Table 6: area ratio 1.30 +/- 0.41, precision 0.74, recall 0.94). Causes: 375 m pixels, hull + buffer, unburned islands counted as burned. Score differences near that level are inside truth noise.\n\nAdd to `wildfire_smc` reports and `nulls` mode (existing fields unchanged in value):\n1. Growth-only IoU / precision / recall per window: target = cells newly burned in (t_{k-1}, t_k]; forecast growth measured from the observed t_{k-1} mask for state-corrected arms and from the member's own previous mask for free-running arms.\n2. Tolerance band: cells within 375 m of the observed perimeter are \"don't care\" (configurable; taken from truth.json's spatial_accuracy_m).\n3. Timing tolerance: +/- 1 observation step (afternoon growth lands in the next satellite step).\n4. Growth-weighted means: weight windows by observed growth so the few big days count.\n5. Nulls on the growth target: persistence is zero by construction, so report the ring-distance null (lagged Circle) as the floor.\n6. Area-forecast error: log(simulated area / observed area) per day, kept separate from shape scores.\n\nLiterature practice: FireGraphNet (arXiv 2610.19191) scores new growth against a distance-from-front null; best models reach only 1.7-1.9x it. WildfireSpreadBench (arXiv 2609.22191): persistence F1 0.535, above three of six neural architectures. No paper found that uses an area-matched null; ours is stricter than any published bar.",
+  "guid": "3e86d869-5eb3-49ad-8cfa-8d8580f1ab4e",
+  "id": "DS-009",
+  "links": [
+    {
+      "kind": "blocks",
+      "targetGuid": "5519ae71-f324-4f8a-8950-2074267f301f"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "be495545-ec50-4e4a-89c3-921563d011f6"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "c23f74ea-8e2d-4212-bfa6-b26c80b636c7"
+    }
+  ],
+  "number": 9,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.302Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.302Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "scoring"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvid4mz9yt6e",
+      "text": "Growth-only IoU/precision/recall per window in score.rs, with tests",
+      "updatedAt": "2026-11-17T15:54:53.302Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid4mwx0r0v",
+      "text": "Tolerance band and +/-1-step timing tolerance, with tests",
+      "updatedAt": "2026-11-17T15:54:53.302Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid4m2u370n",
+      "text": "Growth-weighted means and log area-ratio error in reports",
+      "updatedAt": "2026-11-17T15:54:53.302Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid4mejk3xt",
+      "text": "Ring-distance null on growth target in nulls mode",
+      "updatedAt": "2026-11-17T15:54:53.302Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid4m6dtd9o",
+      "text": "Rerun E33 five seeds; table vs lagged Circle; update TEST_PLAN section 3 and GLOSSARY",
+      "updatedAt": "2026-11-17T15:54:53.302Z"
+    }
+  ],
+  "title": "Score new growth with truth tolerance; add ring-distance null",
+  "type": "Feature",
+  "updatedAt": "2026-11-17T15:54:54.037Z",
+  "verifyCriteria": "- Every pre-existing report field is unchanged in value on a fixed-seed run (diff checked).\n- New fields present in assim/open/nulls reports and documented in FORMATS.md or the report struct docs.\n- Unit tests for each new metric on hand-built masks, including the tolerance band and the persistence-is-zero case.\n- E33 five-seed rerun table with the new metrics beside the lagged Circle for all six fires.\n- TEST_PLAN section 3 (metrics) and GLOSSARY updated."
+}

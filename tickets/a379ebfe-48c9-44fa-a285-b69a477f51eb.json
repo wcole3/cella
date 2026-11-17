@@ -1,0 +1,86 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.346Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Replace the ERA5 daily domain-mean wind with hourly gridded wind, gusts, temperature and humidity, and add daily fuel-moisture and dryness layers. Every wind experiment so far (E5, E9-E10, E14, E26, E41, E44-E46) ran on a wind of 0.1-3 m/s that vector-averaging has pushed toward calm. At 3 m/s the standard fire-shape relations give a length-to-breadth of only about 1.2-1.5, so round fires are what this input asks for; and since spread speed grows as wind^1.3-1.5, the mean wind hides the racing hours entirely.\n\nSources (all free, no login):\n- HRRR analysis, 3 km hourly: `s3://noaa-hrrr-bdp-pds/hrrr.YYYYMMDD/conus/hrrr.tHHz.wrfsfcf00.grib2` plus `.idx` for byte-range reads. Starts 2014-09-30; 2016-08-13 confirmed present, so all six fires are covered. Zarr at `s3://hrrrzarr/sfc/` from 2016-08-23. Tool: Herbie. Fields: 10 m u/v, surface gust, 2 m T, RH or dewpoint.\n- gridMET, 4 km daily, CC0: fm100, fm1000, erc, vpd via thredds.northwestknowledge.net (OPeNDAP subsets). Day = midnight-to-midnight MST. Do not use gridMET wind (interpolated from 32 km).\n- Alternative wind: RTMA 2.5 km hourly (`s3://noaa-rtma-pds`), continuity 2016-2020 unchecked.\n- RAWS ridge stations are the right check but hourly archives are gated (Synoptic open access: 1 year history only; CEFA FW13 files possible). Later, for bias correction.\n\nBuild:\n- `validation/scripts/convert_hrrr.py`: per fire, per hour, resample to the scenario grid; write beside the scenario with a full `provenance.weather` block (TEST_PLAN section 2.1 checklist: from/toward, units, height, averaging).\n- Driver/knob: `SMC_WIND_SOURCE=hrrr` (domain-mean hourly first, then per-cell through the existing `set_wind_field`).\n- Wind felt by the fire: 10 m -> 20 ft x0.87; midflame = WAF x 20 ft, unsheltered WAF = 1.83 / ln((20 + 0.36 H) / (0.13 H)), H = fuel bed depth in ft (about 0.3-0.55). Gust arm: a 1.4 gust factor gave the best FARSITE score in Zigner et al. 2020 (Fire 3:29).\n\nFirst experiments once data exists:\n- Inspection table per window: HRRR vs ERA5 vs station speed and direction.\n- Re-run the E41 Ellipse nulls with hourly HRRR (ellipse accumulated hour by hour, not from a window mean).\n- E33 and arrival kernel without the direction gene (Arm A) on HRRR wind: does the gene's gain disappear when the wind is real (the question E46 could not settle)?\n\nCaveats: HRRR version changes 2016-08-23 and 2018-07-12; 3 km still smooths canyon and ridge wind. The committed ERA5 scenarios stay the default so published numbers remain reproducible.",
+  "guid": "a379ebfe-48c9-44fa-a285-b69a477f51eb",
+  "id": "DS-010",
+  "links": [
+    {
+      "kind": "blocks",
+      "targetGuid": "0906366d-cc84-4c6c-bbfe-3658d285849e"
+    },
+    {
+      "kind": "blocks",
+      "targetGuid": "c23f74ea-8e2d-4212-bfa6-b26c80b636c7"
+    },
+    {
+      "kind": "blocks",
+      "targetGuid": "611059df-30ce-4ffa-a932-1ab7b43ceb0b"
+    }
+  ],
+  "number": 10,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.346Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.346Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "inputs",
+    "weather"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvid5vu608mn",
+      "text": "convert_hrrr.py: Herbie byte-range fetch, resample to scenario grid, provenance block",
+      "updatedAt": "2026-11-17T15:54:53.347Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid5veb7e63",
+      "text": "gridMET fetch for fm100, fm1000, erc, vpd per fire-day",
+      "updatedAt": "2026-11-17T15:54:53.347Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid5vgop85t",
+      "text": "SMC_WIND_SOURCE=hrrr (hourly domain mean, then per-cell); midflame and gust-factor options",
+      "updatedAt": "2026-11-17T15:54:53.347Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid5vgmzi74",
+      "text": "Inspection table: HRRR vs ERA5 vs station per window",
+      "updatedAt": "2026-11-17T15:54:53.347Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid5vjhq9k4",
+      "text": "Pre-register and run: Ellipse nulls on HRRR, E33 x5, Arm A x3; write experiment file",
+      "updatedAt": "2026-11-17T15:54:53.347Z"
+    }
+  ],
+  "title": "Hourly per-cell weather inputs: HRRR wind/gust/T/RH and gridMET fuel moisture",
+  "type": "Feature",
+  "updatedAt": "2026-11-17T15:54:53.915Z",
+  "verifyCriteria": "- All six scenarios carry hourly HRRR weather and daily gridMET layers with complete provenance.weather blocks; converter committed and documented in validation/README.md and FORMATS.md.\n- Inspection table (HRRR vs ERA5 vs station, per window, six fires) committed before any scored comparison.\n- Default (ERA5) runs byte-identical to before on a fixed seed.\n- Ellipse nulls on HRRR, E33 five seeds and Arm A three seeds on HRRR, each beside the Circle, written up as an experiment file with pre-registered predictions."
+}

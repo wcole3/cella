@@ -1,0 +1,76 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.400Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Add the FEDS fire-tracking product as a second truth source: perimeters every 12 hours plus the *active* part of the fire line. Daily masks hide when within the day the fire ran and which part of the edge was alive; both are needed for the active-front and timing work.\n\nSource: FEDS CONUS Archive 2012-2025, zenodo.org/records/22921773 (S-NPP VIIRS, v1.4.1). Per-year FlatGeobuf files `feds_YYYY_lf_perimeter.fgb`, `_fireline.fgb`, `_newfirepix.fgb` (340-500 MB each), every fire over 4 km2, 12-hourly steps snapped to local noon/midnight. Years needed: 2016, 2017, 2018, 2020. The earlier California-only release (figshare collection 5601537) stops at the state border, so not Brattain. Method: Chen et al. 2022, Sci. Data (doi 10.1038/s41597-022-01343-0); active fire line = perimeter within 500 m of new detections in the step; fire marked inactive after 5 days without detections.\n\nTasks beyond conversion:\n- Find all six fires by date and bounding box (only Ferguson is confirmed by name in the paper).\n- Settle which fire \"Bear 2020\" is (51 km2 from 2020-08-19; the North Complex's Bear fire is far larger).\n- Settle the provenance of the current truth: the converter says VIIRS 375 m; the PyTorchFire paper describes MODIS ~1 km daily; Cheng et al. 2022 describe MODIS + VIIRS interpolated to daily perimeters. Compare current masks with FEDS (IoU, area ratio, timing shift) and correct `spatial_accuracy_m` if needed.\n- Optional independent checks: GeoMAC historic perimeters 2000-2018 (NIFC open data) for Ferguson; curated NIROPS infrared set 2020-2024 (doi 10.17632/95rj5d379g.1) for the 2020 fires; raw VIIRS detections with radiative power from FIRMS (free MAP_KEY; S-NPP only before 2018, overpasses about 01:30 and 13:30).\n\nKnown FEDS error: 1 km alpha hull plus 187.5 m buffer, unburned islands counted as burned, area over-mapped 20-30 % against infrared perimeters.",
+  "guid": "2d1bf5db-6f6a-4507-af10-401bea084fd3",
+  "id": "DS-011",
+  "links": [
+    {
+      "kind": "blocks",
+      "targetGuid": "5519ae71-f324-4f8a-8950-2074267f301f"
+    },
+    {
+      "kind": "blocks",
+      "targetGuid": "611059df-30ce-4ffa-a932-1ab7b43ceb0b"
+    }
+  ],
+  "number": 11,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.400Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.400Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "inputs",
+    "truth"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvid7cx1swbu",
+      "text": "Fetch FEDS year files 2016/2017/2018/2020; locate six fires by date + bbox",
+      "updatedAt": "2026-11-17T15:54:53.400Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid7cluvk5h",
+      "text": "Rasterise perimeters and fire line to scenario grids; write truth_feds.json",
+      "updatedAt": "2026-11-17T15:54:53.400Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid7cqqce42",
+      "text": "Compare with existing truth; resolve sensor provenance and Bear 2020 identity",
+      "updatedAt": "2026-11-17T15:54:53.400Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid7cvdtpy4",
+      "text": "Update FORMATS.md, README provenance notes",
+      "updatedAt": "2026-11-17T15:54:53.400Z"
+    }
+  ],
+  "title": "FEDS 12-hourly perimeters and active fire line as truth and assimilation input",
+  "type": "Feature",
+  "updatedAt": "2026-11-17T15:54:53.955Z",
+  "verifyCriteria": "- `truth_feds.json` (12-hourly arrival) and an active-fire-line layer per step for all six fires, or a written note naming any fire FEDS does not contain.\n- Comparison table: existing daily truth vs FEDS (IoU, area ratio, timing shift) per fire.\n- Bear 2020 identity and the existing truth's sensor provenance stated in scenario.json and validation/README.md.\n- FORMATS.md updated; day-0 alignment check passes on every fire."
+}

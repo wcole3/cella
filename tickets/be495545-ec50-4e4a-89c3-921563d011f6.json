@@ -1,0 +1,73 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.241Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Build oracle-area forecasters that add one physics layer at a time, and score the real model area-matched the same way. The Circle is given the observed area every day; the model must predict area and place together, so seven rounds have never isolated whether fuel, slope and wind tell the model *where* the fire goes.\n\nAll arms are thresholded to the observed burned area exactly like the Circle, using the deterministic minimum-travel-time search already in `nulls.rs` (`dijkstra_grow`, used by the E41 Ellipse). No ensemble needed.\n\nLayers:\n- L0 Circle (existing).\n- L1 Circle obeying unburnable cells (from the unburnable-cell audit).\n- L2 + slope cost, exp(a * slope angle), the model's own slope term.\n- L3 + fuel cost from the current six-class `veg_factor`.\n- L3b + fuel cost from Rothermel speed per FBFM40 code (once the ROS kernel ticket has a table).\n- L4 + wind ellipse (ERA5 daily / station / HRRR hourly once available). E41 covered this layer alone.\n- L5 all layers together.\nEach layer in two forms: grown from ignition, and lagged (seeded from the observed mask at t_{k-1}, matched to observed area at t_k).\n\nArea-matched model: for the E33 configuration and Arm B, rank cells by simulated arrival time (ties by ensemble burn probability), keep the first N where N = observed area, score that.\n\nHow to read it:\n- A layer scoring below the layer before it carries negative information as currently encoded: fix the encoding before any ensemble work.\n- Area-matched model >= Circle while the free-running model loses: the remaining gap is growth timing (\"how much, when\"), not shape.\n- Area-matched model < Circle: shape physics is wrong; ensemble tuning cannot fix it.\n\nPrior evidence: at p0 = 0.15 Bear burns the right area (45 vs 51 km2) but IoU is 0.12 vs the Circle's 0.52 (ANALYSIS section 5). The Bernoulli rule only matches area near its percolation threshold, where shape is mostly dice.",
+  "guid": "be495545-ec50-4e4a-89c3-921563d011f6",
+  "id": "DS-008",
+  "links": [],
+  "number": 8,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.241Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.241Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "scoring",
+    "nulls"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvid2xbxzh3x",
+      "text": "Pre-register predictions and layer definitions in TEST_PLAN",
+      "updatedAt": "2026-11-17T15:54:53.241Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid2xwfko0b",
+      "text": "Generalise dijkstra_grow cost to slope, fuel and barrier terms; add layer arms to nulls mode",
+      "updatedAt": "2026-11-17T15:54:53.241Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid2xiag4b9",
+      "text": "Add lagged variants of every layer",
+      "updatedAt": "2026-11-17T15:54:53.241Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid2xx4z1hx",
+      "text": "Add area-matched scoring of member arrival fields to wildfire_smc reports",
+      "updatedAt": "2026-11-17T15:54:53.241Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid2xd0jqy7",
+      "text": "Run six fires; write experiment file with per-layer verdicts",
+      "updatedAt": "2026-11-17T15:54:53.241Z"
+    }
+  ],
+  "title": "Area-matched physics ladder: which input carries the 'where' signal?",
+  "type": "Spike",
+  "updatedAt": "2026-11-17T15:54:53.241Z",
+  "verifyCriteria": "- Predictions written into TEST_PLAN (new version) before the run.\n- Table: every layer x {from ignition, lagged} x six fires, mean IoU beside the Circle; deterministic, reproducible from a committed runner.\n- Area-matched E33 (five seeds) and Arm B (five seeds) scores beside free-running scores and the Circle.\n- Verdict per layer (helps / ties / hurts, against the E33 noise floor) and one stated conclusion: is the gap shape or timing?\n- Experiment file added under validation/experiments/ and indexed in its README."
+}

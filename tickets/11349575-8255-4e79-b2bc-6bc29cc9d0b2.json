@@ -1,0 +1,65 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.834Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Record the November 2026 literature review as a research note and fix two claims in the docs that the review found misleading. Without a record the same \"other CA models do better\" question will be re-asked.\n\nNew file: `validation/experiments/research-ca-literature-bar.md`, same shape as `research-decline-wind-suppression.md`; every claim tagged full text / abstract only / second-hand.\n\nFindings to record (re-verify each number against the source before committing; several were read through an extraction tool, not by eye):\n- No cellular-automaton paper found compares against any null forecaster, and none uses an area-matched null.\n- PyTorchFire (arXiv 2502.18738): real observations for Bear and Pier only, parameters fitted by gradient descent to the fire they are scored on; peaks IoU 0.408 (Bear, day 8) and 0.525 (Pier, day 12), second-hand via Zhenirovskyy; its Table 3 (0.45-0.91) is a twin experiment on simulated fires; the automaton scores only 0.56-0.93 against itself with identical parameters.\n- Zhenirovskyy et al. 2026 (arXiv 2606.11676, the dataset's source): one network fitted jointly on days 1-10 of all six fires, per-cell learned parameters, an area term in the loss, IoU > 0.6 on days 11-13 for four fires; event means include the fitted days; no persistence or Circle comparison.\n- Cheng et al. 2022 (Remote Sensing 14:3228): Alexandridis constants used unchanged, \"truth\" for the surrogates is simulator output.\n- Alexandridis 2008, Freire & DaCamara 2019, PROPAGATOR 2020, Cell2Fire 2021/Kim 2025: one to five fires, 8-48 h, hourly wind, final perimeter, fitted in-sample or scored against another simulator.\n- Untuned operational simulators: ELMFIRE mean Jaccard 0.178, FARSITE 0.176.\n\nDoc fixes:\n- TEST_PLAN section 4 \"External bars\" and validation/README \"neural-CA baseline reaches IoU > 0.6 at 72 h\": state what was fitted, on what, and that fitted days and an area loss are involved.\n- ANALYSIS: one paragraph saying our Circle bar is stricter than any published one, and why we keep it.",
+  "guid": "11349575-8255-4e79-b2bc-6bc29cc9d0b2",
+  "id": "DS-020",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "3e86d869-5eb3-49ad-8cfa-8d8580f1ab4e"
+    }
+  ],
+  "number": 20,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.834Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.834Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "docs"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvidje3m9cqb",
+      "text": "Re-verify flagged numbers against sources",
+      "updatedAt": "2026-11-17T15:54:53.834Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidjeuvvvxv",
+      "text": "Write research-ca-literature-bar.md",
+      "updatedAt": "2026-11-17T15:54:53.834Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidjewpge5h",
+      "text": "Fix TEST_PLAN section 4, validation/README, ANALYSIS; link from experiments/README",
+      "updatedAt": "2026-11-17T15:54:53.834Z"
+    }
+  ],
+  "title": "Write up the literature audit; correct the external-bar claims in the docs",
+  "type": "Chore",
+  "updatedAt": "2026-11-17T15:54:54.168Z",
+  "verifyCriteria": "- Research note committed with a source URL and a verification tag on every claim; numbers marked second-hand are either checked against the source or labelled as unchecked.\n- TEST_PLAN section 4 and validation/README external-bar sentences corrected.\n- ANALYSIS paragraph added; experiments/README links the note."
+}

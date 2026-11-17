@@ -1,0 +1,69 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.786Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Score an established open-source simulator on our six fires with our inputs and our nulls. If a mature model also loses to the Circle here, the gap is inputs, suppression and truth, not the cellular automaton; if it wins, its mechanism list is the to-do list.\n\nContext: ELMFIRE's own automated validation over many US fires, untuned, no spotting or suppression, reports mean Jaccard 0.178 and Sorensen 0.278; FARSITE on the same set 0.176 and 0.274 (elmfire.io/validation.html). Those runs are free-running in area, so they are not the same test as an area-matched Circle, but they say IoU 0.35-0.60 is not a poor result. High published scores are short, tuned cases: Zigner et al. 2020 Sorensen 0.64 after choosing a gust factor; Cell2Fire on Dogrib F1 0.74 -> 0.83 after optimising speed factors on that fire, 8 hours.\n\nPlan: ELMFIRE (level-set, Rothermel, crown fire, spotting; elmfire.io) with the same LANDFIRE grids and HRRR weather; export arrival time; push it through our harness for cumulative, growth-only and area-matched scores beside the Circle. Cell2Fire is the alternative if a cell-based reference is preferred, though it expects Canadian fuel types.",
+  "guid": "d445b3c0-4f55-42a4-b4dd-d26daa62799d",
+  "id": "DS-019",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "a379ebfe-48c9-44fa-a285-b69a477f51eb"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "be495545-ec50-4e4a-89c3-921563d011f6"
+    }
+  ],
+  "number": 19,
+  "pendingClose": null,
+  "priority": "Low",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.786Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.786Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "benchmark"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvidi24bq53i",
+      "text": "Install ELMFIRE; convert six scenarios to its inputs (fuels, canopy, weather)",
+      "updatedAt": "2026-11-17T15:54:53.786Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidi26cegxb",
+      "text": "Run untuned; export arrival grids; score through harness",
+      "updatedAt": "2026-11-17T15:54:53.786Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidi27iw4kc",
+      "text": "Write up beside Circle and E33",
+      "updatedAt": "2026-11-17T15:54:53.786Z"
+    }
+  ],
+  "title": "Run a reference simulator (ELMFIRE or Cell2Fire) on the six fires under the same nulls",
+  "type": "Spike",
+  "updatedAt": "2026-11-17T15:54:54.118Z",
+  "verifyCriteria": "- Reference simulator arrival-time grids for all six fires, produced from committed configs.\n- Scores through our harness (cumulative, growth-only, area-matched) beside the Circle and E33, one table.\n- One-paragraph conclusion: CA problem or input/truth problem."
+}

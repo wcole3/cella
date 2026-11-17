@@ -1,0 +1,72 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.178Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Measure, per fire, the share of observed burned cells that the model treats as unburnable. The model maps FBFM40 non-burnable codes to Inactive (never burns, blocks spread); the Circle null ignores fuel and burns straight through them (`radial_mask_from` in `cella_lib/examples/wildfire_smc/nulls.rs` sorts every cell by distance). If the truth burns there too, the model has an IoU ceiling and barriers the Circle does not.\n\nWhy now: Zhenirovskyy et al. 2026 (arXiv 2606.11676, same six-fire dataset) report 41.3 % of Chimney's observed burn lies in \"non-burnable\" cells and let their model burn them through a learned per-cell fuel factor. Not yet checked on our converted scenarios. Truth masks are coarse (375 m VIIRS or ~1 km MODIS, hull-style), so roads, rock, water and unburned islands inside the perimeter are marked burned.\n\nMeasure (no model runs, truth + config only):\n- Per fire and per day: fraction of observed burned cells that are Inactive, split by code (91 urban, 92 snow/ice, 93 agriculture, 98 water, 99 barren).\n- IoU ceiling: a perfect model restricted to burnable cells, per fire.\n- Barrier effect: Circle re-run so it must obey Inactive cells (geodesic distance through burnable cells only) vs the current Circle.\n- Width of unburnable features crossed by the observed fire (are they narrower than the 375 m truth accuracy?).\n\nCandidate fixes to rank, not to build here:\n(a) non-burnable -> very slow fuel class with its own learned factor;\n(b) drop non-burnable cells from both sides of every score (model, Circle, truth);\n(c) features narrower than truth accuracy become passable.",
+  "guid": "4bbf2480-9a2e-43c5-af2a-a1fed277e90a",
+  "id": "DS-007",
+  "links": [
+    {
+      "kind": "blocks",
+      "targetGuid": "be495545-ec50-4e4a-89c3-921563d011f6"
+    }
+  ],
+  "number": 7,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.178Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.178Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "scoring",
+    "fuels"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvid16zljjw8",
+      "text": "Script: per-fire, per-day fraction of observed burned cells that are Inactive, by FBFM40 non-burnable code",
+      "updatedAt": "2026-11-17T15:54:53.178Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid16gri2hu",
+      "text": "Compute IoU ceiling for a perfect model restricted to burnable cells",
+      "updatedAt": "2026-11-17T15:54:53.178Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid16c6advy",
+      "text": "Add barrier-obeying (geodesic) Circle variant to nulls mode; compare to current Circle",
+      "updatedAt": "2026-11-17T15:54:53.178Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid16kbd5om",
+      "text": "Write experiment file; decide fix; file follow-up if ceiling < 0.9 on any fire",
+      "updatedAt": "2026-11-17T15:54:53.178Z"
+    }
+  ],
+  "title": "Audit unburnable cells: how much observed burn sits where the model cannot burn?",
+  "type": "Spike",
+  "updatedAt": "2026-11-17T15:54:53.874Z",
+  "verifyCriteria": "- Table for all six fires: % of observed burned cells Inactive (final day and per-day max), by non-burnable code, and the IoU ceiling.\n- Circle vs barrier-obeying Circle IoU for all six fires.\n- Written decision: which fix (a/b/c/none) to adopt, with a follow-up ticket filed if any fire's ceiling is below 0.9.\n- Result recorded as an experiment file under validation/experiments/ with the next free E number."
+}

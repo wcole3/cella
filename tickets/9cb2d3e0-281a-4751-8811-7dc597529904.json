@@ -1,0 +1,73 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.688Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Two changes to how the ensemble learns, both from the fire data-assimilation literature. The filter currently weights whole members by exp(beta x IoU) on the whole map and learns only global scalars, so a member right on the north flank and wrong on the south is thrown away, and nothing learns that one fuel type is too fast.\n\n1. Per-fuel adjustment by regularised least squares (Cardil et al. 2019, Ecological Modelling, doi 10.1016/j.ecolmodel.2019.01.017; the method behind Wildfire Analyst):\n   minimise ||t - T alpha||^2 + (1/lambda) ||1 - alpha||^2,\n   where t_i is the observed arrival time at control point i, T_ij is the simulated time spent in fuel j along the fastest path to i, and alpha_j is the correction for fuel j. Solves in seconds. Reported Sorensen 0.49 -> 0.87, 0.61 -> 0.76, 0.52 -> 0.72 inside the calibration window; the gain decays outside it (in-sample numbers, baseline is the unadjusted run).\n   Under the arrival rule T comes from back-tracking the travel-time parents.\n   Use first as an offline diagnostic (which fuel codes are consistently too fast or slow across fires: fix the table), then as the daily update for fuel genes in place of random mutation.\n\n2. Sector-local weighting and resampling (spatial partition-based particle filter, Hu group, doi 10.1145/3099471): split space into regions, weight and resample per region, recombine. Mean squared error fell from 0.044 to 0.025 with 10 partitions in a twin experiment. Try 8 angular sectors around the fire centroid with per-sector speed and wind multipliers shrunk toward 1. Stitching fire states is unphysical; if state is rebuilt from observations every cycle (active-front ticket) only parameters are stitched.\n\nAlso try the likelihood on new growth only, or on arrival-time error in a band ahead of the front, in place of whole-map IoU. No fire paper found uses exp(beta x IoU).",
+  "guid": "9cb2d3e0-281a-4751-8811-7dc597529904",
+  "id": "DS-017",
+  "links": [],
+  "number": 17,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.688Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.688Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "filter",
+    "fuels"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvidfcq6bzzd",
+      "text": "Back-track travel-time parents to build T; solve regularised least squares per fire",
+      "updatedAt": "2026-11-17T15:54:53.688Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidfc81z8fp",
+      "text": "Offline per-fuel correction table across calibration fires",
+      "updatedAt": "2026-11-17T15:54:53.688Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidfc9mkhpk",
+      "text": "Sector-local weights/resampling arm",
+      "updatedAt": "2026-11-17T15:54:53.688Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidfcog23ta",
+      "text": "Growth-only / arrival-time likelihood arm",
+      "updatedAt": "2026-11-17T15:54:53.688Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidfcttqn72",
+      "text": "Pre-register; run; write experiment files",
+      "updatedAt": "2026-11-17T15:54:53.688Z"
+    }
+  ],
+  "title": "Per-fuel speed correction from observed arrival times; sector-local filter weights",
+  "type": "Spike",
+  "updatedAt": "2026-11-17T15:54:53.688Z",
+  "verifyCriteria": "- Offline diagnostic table: fitted per-fuel corrections for each calibration fire, with agreement across fires.\n- Sector-local arm and growth-only-likelihood arm each run as pre-registered experiments (three seeds scan grade, five if promoted), six fires, beside E33 and the Circle.\n- Written verdict per arm."
+}

@@ -1,0 +1,61 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.492Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Add a surface-to-crown transition so spread speed is bimodal. Real fronts here advanced 2-7 km on their big days and 80-98 % of area arrived on those days (Brattain, Chimney, Ferguson); surface spread in timber cannot do that, an hour or two of active crown fire can. Do after the Rothermel kernel, which supplies surface intensity.\n\nEquations (ELMFIRE technical reference; verify each against the originals):\n- Initiation (Van Wagner 1977): critical surface intensity I0 = (0.010 CBH (460 + 25.9 FMC))^1.5 kW/m.\n- Active crowning if spread rate exceeds 3.0 / CBD m/min.\n- Cruz et al. 2005: R_active = 11.02 U10^0.90 CBD^0.19 exp(-0.17 M1) m/min, U10 in km/h; passive = R_active exp(-CAC), CAC = R_active / (3.0 / CBD).\n- Scale check: U10 40 km/h, CBD 0.15 kg/m3, 1-h moisture 6 % gives about 77 m/min.\n- Alternative: Rothermel 1991, 3.34 x fuel-model-10 surface speed at 0.4 wind reduction (FlamMap/FARSITE).\n- ELMFIRE turns crown speed into an effective wind factor and applies the active rate only above 0.39 canopy cover.\n\nInputs: LANDFIRE canopy base height, canopy bulk density, canopy cover, canopy height (not in the six-fire pack; fetch the matching LANDFIRE vintage), foliar moisture (constant first).",
+  "guid": "630cb0f7-db6a-43ea-9a8c-fdba01e3e8ca",
+  "id": "DS-013",
+  "links": [],
+  "number": 13,
+  "pendingClose": null,
+  "priority": "Low",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.492Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.492Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "kernel",
+    "fuels"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvid9w7js87t",
+      "text": "Fetch LANDFIRE CBH/CBD/CC/CH for six fires; add to scenario format",
+      "updatedAt": "2026-11-17T15:54:53.492Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid9wf40leh",
+      "text": "Implement initiation + Cruz active/passive crown speed on top of the Rothermel kernel",
+      "updatedAt": "2026-11-17T15:54:53.492Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvid9wzi1lsp",
+      "text": "Unit tests; pre-register; run and write up",
+      "updatedAt": "2026-11-17T15:54:53.492Z"
+    }
+  ],
+  "title": "Crown fire switch for the multi-kilometre run days",
+  "type": "Feature",
+  "updatedAt": "2026-11-17T15:54:53.492Z",
+  "verifyCriteria": "- Unit tests for initiation and active/passive thresholds against worked values.\n- Canopy layers added to the six scenarios with provenance.\n- Experiment (pre-registered): share of simulated area arriving on days the observed front exceeded 1.5 km, with and without the switch, beside the observed share; scores beside the Circle.\n- Off by default; default runs byte-identical."
+}

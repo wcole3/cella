@@ -1,0 +1,67 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-17T15:54:53.733Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Build a much larger fire set with a frozen calibration/holdout split. Six fires (four tuned, two held out) cannot separate a mechanism from a fire: E45 and E46 both ended \"fire-specific\", and Arm B was rejected on one fire at about 1.4 standard errors. Nearly every published cellular-automaton result is fitted and scored on the same fire; in the one multi-fire out-of-sample test found (FIDN, Pang et al. 2024, 23 test fires) the automaton loses.\n\nRecipe: FEDS CONUS perimeters (12-hourly masks) + LANDFIRE fuels, terrain and canopy of the matching vintage + HRRR hourly weather; reuse the FEDS and HRRR converters.\n\nSelection, fixed before any score is seen: for example all FEDS fires 2017-2021 in the western US, final area 40-500 km2, at least 7 days long; draw 60 at random with a recorded seed; 40 calibration, 20 holdout. Write the rule and the seed into TEST_PLAN.\n\nIndependent truth for 2020+ fires: curated NIROPS infrared set (737 fires, 12,705 perimeters, June 2020 - Nov 2024, doi 10.17632/95rj5d379g.1).\n\nReady-made alternative for baselines only: WildfireSpreadTS (607 fires, 2018-2021, 375 m, zenodo 8006177, 48 GB; persistence AP 0.193, best model 0.372). No FBFM40 and too coarse for a 30 m model.\n\nCost: runtime per fire x members x seeds; consider 60-90 m cells for the wide set and keep 30 m for the six.",
+  "guid": "611059df-30ce-4ffa-a932-1ab7b43ceb0b",
+  "id": "DS-018",
+  "links": [],
+  "number": 18,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-17T15:54:53.733Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-17T15:54:53.733Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "inputs",
+    "generalisation"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwkvidgl6eg0wa",
+      "text": "Selection rule + seed + split into TEST_PLAN",
+      "updatedAt": "2026-11-17T15:54:53.733Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidglt8or1l",
+      "text": "Automated LANDFIRE fetch by bounding box; grid build",
+      "updatedAt": "2026-11-17T15:54:53.733Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidglw2dww0",
+      "text": "Batch FEDS + HRRR conversion; alignment checks",
+      "updatedAt": "2026-11-17T15:54:53.733Z"
+    },
+    {
+      "done": false,
+      "id": "tmwkvidglkk2jph",
+      "text": "Nulls + E33 scan across the set; distribution report",
+      "updatedAt": "2026-11-17T15:54:53.733Z"
+    }
+  ],
+  "title": "Scenario set of 50-100 western-US fires for out-of-sample tests",
+  "type": "Feature",
+  "updatedAt": "2026-11-17T15:54:53.733Z",
+  "verifyCriteria": "- Selection rule, random seed and calibration/holdout split recorded in TEST_PLAN before any scored run.\n- At least 50 scenarios pass the day-0 alignment check and carry full provenance.\n- Circle, Ellipse and ring-distance nulls plus the E33 configuration (one seed scan grade) reported as distributions over the set.\n- Pipeline documented so a new fire can be added from a name, dates and bounding box."
+}
