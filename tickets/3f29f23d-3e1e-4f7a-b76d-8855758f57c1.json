@@ -4,6 +4,10 @@
     {
       "at": "2026-11-17T17:41:40.575Z",
       "sha": "5f7822e"
+    },
+    {
+      "at": "2026-11-17T19:32:18.675Z",
+      "sha": "a701931"
     }
   ],
   "createdAt": "2026-11-17T17:05:49.342Z",
@@ -44,6 +48,11 @@
       "at": "2026-11-17T17:41:40.575Z",
       "author": "agent",
       "text": "Registry + schema + TEST_PLAN rule committed; 3 rows (neural-CA x2 full text+code, PyTorchFire second-hand). Remaining: more rows, table wiring, like-for-like run."
+    },
+    {
+      "at": "2026-11-17T19:32:18.675Z",
+      "author": "agent",
+      "text": "Registry has 5 rows (12 needed). E51/E52/E53 write-ups carry published-results tables by hand; script wiring and like-for-like run open."
     }
   ],
   "resolvedAt": null,
@@ -69,10 +78,10 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwky1l3y7fha2k",
       "text": "Define registry schema; document in FORMATS.md",
-      "updatedAt": "2026-11-17T17:05:49.342Z"
+      "updatedAt": "2026-11-17T19:32:18.675Z"
     },
     {
       "done": false,
@@ -93,14 +102,14 @@
       "updatedAt": "2026-11-17T17:05:49.342Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwky1l3ywb09z5",
       "text": "Add the reporting rule to TEST_PLAN section 4",
-      "updatedAt": "2026-11-17T17:05:49.342Z"
+      "updatedAt": "2026-11-17T19:32:18.675Z"
     }
   ],
   "title": "External benchmark table: report published CA and non-CA results beside ours in every comparison",
   "type": "Feature",
-  "updatedAt": "2026-11-17T17:41:40.575Z",
+  "updatedAt": "2026-11-17T19:32:18.675Z",
   "verifyCriteria": "- validation/external_benchmarks.json exists with a documented schema (FORMATS.md) and at least 12 rows, each with a source URL and a verification tag; at least 3 rows are non-CA model families.\n- Every one of our six fires that has a published score shows it in the standard results table, protocol-labelled.\n- At least one like-for-like row: our model scored under a published protocol (same fire, days, metric), beside the published number.\n- TEST_PLAN section 4 states the reporting rule; the next round report includes the table."
 }

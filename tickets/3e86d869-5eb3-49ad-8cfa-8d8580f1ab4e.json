@@ -44,6 +44,11 @@
       "at": "2026-11-17T17:38:54.253Z",
       "author": "agent",
       "text": "growth.rs: strict/space-tolerant/time-tolerant growth scores, pooled; in open+nulls reports; old fields unchanged (Bear diff). Don't-care band replaced by tolerant P/R (band erases thin rings). E53 pre-registered; runs after E51/E52."
+    },
+    {
+      "at": "2026-11-17T19:32:18.630Z",
+      "author": "agent",
+      "text": "E53 run (60 runs, a701931): base and sc_all under lagged Circle on growth IoU and tolerant F1 on all six; sc_all lifts 3 fires not 4. Write-up pending commit."
     }
   ],
   "resolvedAt": null,
@@ -100,6 +105,6 @@
   ],
   "title": "Score new growth with truth tolerance; add ring-distance null",
   "type": "Feature",
-  "updatedAt": "2026-11-17T17:38:54.253Z",
+  "updatedAt": "2026-11-17T19:32:18.630Z",
   "verifyCriteria": "- Every pre-existing report field is unchanged in value on a fixed-seed run (diff checked).\n- New fields present in assim/open/nulls reports and documented in FORMATS.md or the report struct docs.\n- Unit tests for each new metric on hand-built masks, including the tolerance band and the persistence-is-zero case.\n- E33 five-seed rerun table with the new metrics beside the lagged Circle for all six fires.\n- TEST_PLAN section 3 (metrics) and GLOSSARY updated."
 }

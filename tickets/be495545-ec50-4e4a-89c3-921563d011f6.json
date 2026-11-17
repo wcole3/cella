@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-17T19:32:18.761Z",
+      "sha": "4b7bfa0"
+    }
+  ],
   "createdAt": "2026-11-17T15:54:53.241Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -16,15 +21,30 @@
       "at": "2026-11-17T15:54:53.241Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-17T19:32:18.718Z",
+      "author": "agent",
+      "text": "Status -> Working: Ladder code, 9 tests, runner and E54 pre-registration committed (4b7bfa0). E54 running. Arm B area-matched deliberately not run: E44 rejected Arm B."
+    },
+    {
+      "at": "2026-11-17T19:32:18.761Z",
+      "author": "agent",
+      "text": "ladder.rs: 6 rungs x {ignition, lagged}, area-matched consensus in reports; TEST_PLAN v2.4 predictions written before any ladder run."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.241Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-17T19:32:18.718Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -36,28 +56,28 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid2xbxzh3x",
       "text": "Pre-register predictions and layer definitions in TEST_PLAN",
-      "updatedAt": "2026-11-17T15:54:53.241Z"
+      "updatedAt": "2026-11-17T19:32:18.761Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid2xwfko0b",
       "text": "Generalise dijkstra_grow cost to slope, fuel and barrier terms; add layer arms to nulls mode",
-      "updatedAt": "2026-11-17T15:54:53.241Z"
+      "updatedAt": "2026-11-17T19:32:18.761Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid2xiag4b9",
       "text": "Add lagged variants of every layer",
-      "updatedAt": "2026-11-17T15:54:53.241Z"
+      "updatedAt": "2026-11-17T19:32:18.761Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid2xx4z1hx",
       "text": "Add area-matched scoring of member arrival fields to wildfire_smc reports",
-      "updatedAt": "2026-11-17T15:54:53.241Z"
+      "updatedAt": "2026-11-17T19:32:18.761Z"
     },
     {
       "done": false,
@@ -68,6 +88,6 @@
   ],
   "title": "Area-matched physics ladder: which input carries the 'where' signal?",
   "type": "Spike",
-  "updatedAt": "2026-11-17T15:54:53.241Z",
+  "updatedAt": "2026-11-17T19:32:18.761Z",
   "verifyCriteria": "- Predictions written into TEST_PLAN (new version) before the run.\n- Table: every layer x {from ignition, lagged} x six fires, mean IoU beside the Circle; deterministic, reproducible from a committed runner.\n- Area-matched E33 (five seeds) and Arm B (five seeds) scores beside free-running scores and the Circle.\n- Verdict per layer (helps / ties / hurts, against the E33 noise floor) and one stated conclusion: is the gap shape or timing?\n- Experiment file added under validation/experiments/ and indexed in its README."
 }
