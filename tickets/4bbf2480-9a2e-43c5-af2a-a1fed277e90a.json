@@ -21,15 +21,25 @@
       "at": "2026-11-17T15:54:53.178Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-17T17:05:57.042Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.178Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-17T17:05:57.042Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -67,6 +77,6 @@
   ],
   "title": "Audit unburnable cells: how much observed burn sits where the model cannot burn?",
   "type": "Spike",
-  "updatedAt": "2026-11-17T15:54:53.874Z",
+  "updatedAt": "2026-11-17T17:05:57.042Z",
   "verifyCriteria": "- Table for all six fires: % of observed burned cells Inactive (final day and per-day max), by non-burnable code, and the IoU ceiling.\n- Circle vs barrier-obeying Circle IoU for all six fires.\n- Written decision: which fix (a/b/c/none) to adopt, with a follow-up ticket filed if any fire's ceiling is below 0.9.\n- Result recorded as an experiment file under validation/experiments/ with the next free E number."
 }
