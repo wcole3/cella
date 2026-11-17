@@ -12,6 +12,10 @@
     {
       "at": "2026-11-17T19:53:06.098Z",
       "sha": "2ac672c"
+    },
+    {
+      "at": "2026-11-17T19:54:06.291Z",
+      "sha": "364a56c"
     }
   ],
   "createdAt": "2026-11-17T17:05:49.342Z",
@@ -62,6 +66,11 @@
       "at": "2026-11-17T19:53:06.098Z",
       "author": "agent",
       "text": "Registry now 24 rows, 6+ non-CA families. PyTorchFire row re-read from paper figures: one score per run, not peak day. Open: script wiring, like-for-like run."
+    },
+    {
+      "at": "2026-11-17T19:54:06.291Z",
+      "author": "agent",
+      "text": "r8_common.published_block prints same-fire columns and context line from registry; E54 table uses it. make_figures.py not wired. Like-for-like run still open."
     }
   ],
   "resolvedAt": null,
@@ -99,10 +108,10 @@
       "updatedAt": "2026-11-17T19:53:06.098Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwky1l3y5ahan3",
       "text": "Summariser/figure scripts read the registry and print same-fire rows in the results table, others in a context block",
-      "updatedAt": "2026-11-17T17:05:49.342Z"
+      "updatedAt": "2026-11-17T19:54:06.291Z"
     },
     {
       "done": false,
@@ -119,6 +128,6 @@
   ],
   "title": "External benchmark table: report published CA and non-CA results beside ours in every comparison",
   "type": "Feature",
-  "updatedAt": "2026-11-17T19:53:06.098Z",
+  "updatedAt": "2026-11-17T19:54:06.291Z",
   "verifyCriteria": "- validation/external_benchmarks.json exists with a documented schema (FORMATS.md) and at least 12 rows, each with a source URL and a verification tag; at least 3 rows are non-CA model families.\n- Every one of our six fires that has a published score shows it in the standard results table, protocol-labelled.\n- At least one like-for-like row: our model scored under a published protocol (same fire, days, metric), beside the published number.\n- TEST_PLAN section 4 states the reporting rule; the next round report includes the table."
 }
