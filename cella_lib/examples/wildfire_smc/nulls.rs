@@ -1,6 +1,7 @@
 //! The deterministic dummy forecasters: persistence (the ignition/previous
 //! mask, unchanged), the Circle (area-matched radial growth from a chamfer
-//! distance transform), the wind-oriented Ellipse (E41, both the rear-focus
+//! distance transform), the barrier-obeying Circle (E50: the same, but it
+//! may not cross cells the fire model cannot burn), the wind-oriented Ellipse (E41, both the rear-focus
 //! headline variant and the centred post-hoc control), and their *lagged*
 //! variants (grown from the mask one window back instead of from the
 //! ignition mask — the fair dummy competitors for a state-corrected mode).
@@ -79,6 +80,68 @@ pub(crate) fn radial_mask_from(seed_mask: &[bool], w: usize, h: usize, target_ar
         out[i] = true;
     }
     out
+}
+
+/// The order in which the *barrier-obeying* Circle (E50) takes cells: by
+/// shortest path from the seed set through `passable` cells only, nearest
+/// first, ties on cell index. Cells no such path reaches are left out, so
+/// the result can be shorter than the grid.
+///
+/// Same 3-4 step weights as [`chamfer_from`], so on a grid with nothing in
+/// the way this is exactly the plain Circle's order. Seed cells are always
+/// included (distance 0) whether or not they are `passable`, because the
+/// scenario converter makes every ignition cell burn whatever its fuel.
+/// Diagonal steps are allowed between any two passable cells, even when
+/// both cells they squeeze between are barriers: the fire model spreads to
+/// all eight neighbours the same way, and this null is meant to obey the
+/// model's barriers, not stricter ones.
+pub(crate) fn geodesic_order(seed_mask: &[bool], passable: &[bool], w: usize, h: usize) -> Vec<usize> {
+    use std::cmp::Reverse;
+    use std::collections::BinaryHeap;
+
+    const FAR: u32 = u32::MAX;
+    const STEPS: [(i32, i32, u32); 8] = [
+        (1, 0, 3),
+        (-1, 0, 3),
+        (0, 1, 3),
+        (0, -1, 3),
+        (1, 1, 4),
+        (1, -1, 4),
+        (-1, 1, 4),
+        (-1, -1, 4),
+    ];
+    let mut dist = vec![FAR; w * h];
+    let mut heap: BinaryHeap<Reverse<(u32, usize)>> = BinaryHeap::new();
+    for (i, &s) in seed_mask.iter().enumerate() {
+        if s {
+            dist[i] = 0;
+            heap.push(Reverse((0, i)));
+        }
+    }
+    while let Some(Reverse((d, i))) = heap.pop() {
+        if d > dist[i] {
+            continue;
+        }
+        let (x, y) = ((i % w) as i32, (i / w) as i32);
+        for &(dx, dy, step) in &STEPS {
+            let (nx, ny) = (x + dx, y + dy);
+            if nx < 0 || ny < 0 || nx as usize >= w || ny as usize >= h {
+                continue;
+            }
+            let ni = ny as usize * w + nx as usize;
+            if !passable[ni] {
+                continue;
+            }
+            let nd = d + step;
+            if nd < dist[ni] {
+                dist[ni] = nd;
+                heap.push(Reverse((nd, ni)));
+            }
+        }
+    }
+    let mut order: Vec<usize> = (0..w * h).filter(|&i| dist[i] != FAR).collect();
+    order.sort_by_key(|&i| (dist[i], i));
+    order
 }
 
 /// One hourly reading from `station_hourly.json` (E41's `ellipse_station`
@@ -451,9 +514,10 @@ fn grow_ellipse_centred(
     })
 }
 
-/// The `nulls` mode report (E41): persistence, the Circle and the four
-/// Ellipse variants (ERA5, station, ERA5 at 3x speed, centred control),
-/// scored at every observation, with no ensemble at all
+/// The `nulls` mode report (E41): persistence, the Circle, the
+/// barrier-obeying Circle (E50) and the four Ellipse variants (ERA5,
+/// station, ERA5 at 3x speed, centred control), scored at every
+/// observation, with no ensemble at all
 /// — cheap enough to run for every fire in a few seconds.
 #[derive(serde::Serialize)]
 struct NullsReport {
@@ -475,6 +539,15 @@ struct NullsReport {
     final_persistence_iou: f64,
     mean_radial_iou: f64,
     final_radial_iou: f64,
+    /// E50: the Circle made to obey the model's own barriers — see
+    /// `NullObsScore.radial_barrier_iou`.
+    mean_radial_barrier_iou: f64,
+    final_radial_barrier_iou: f64,
+    /// E50: how many cells of the grid the fire model can never burn
+    /// (`Inactive` in `config.json`), and how many burnable cells no path
+    /// from the ignition reaches without crossing one.
+    unburnable_cells: u64,
+    unreachable_burnable_cells: u64,
     mean_ellipse_era5_iou: f64,
     final_ellipse_era5_iou: f64,
     mean_ellipse_station_iou: Option<f64>,
@@ -487,6 +560,7 @@ struct NullsReport {
     final_ellipse_era5_centred_iou: f64,
     mean_brier_persistence: f64,
     mean_brier_radial: f64,
+    mean_brier_radial_barrier: f64,
     mean_brier_ellipse_era5: f64,
     mean_brier_ellipse_station: Option<f64>,
     mean_brier_ellipse_era5x3: f64,
@@ -508,7 +582,18 @@ struct NullsReport {
 /// speed × 3), or the vector mean of the station log's hourly rows that
 /// fall inside it (`ellipse_station`, `None` when there is no station
 /// file for this fire).
-pub(crate) fn run_nulls(sc: &Scenario, truth: &Truth, dir: &Path, rot: f64, out: &Path) {
+///
+/// `passable[i]` is false for a cell the fire model can never burn
+/// (`Inactive` in `config.json`). Only the barrier-obeying Circle (E50)
+/// reads it; every other null ignores fuel, as before.
+pub(crate) fn run_nulls(
+    sc: &Scenario,
+    truth: &Truth,
+    dir: &Path,
+    rot: f64,
+    passable: &[bool],
+    out: &Path,
+) {
     let start = std::time::Instant::now();
     let (w, h) = (sc.grid.width, sc.grid.height);
     let total = w * h;
@@ -516,6 +601,12 @@ pub(crate) fn run_nulls(sc: &Scenario, truth: &Truth, dir: &Path, rot: f64, out:
     let dist = chamfer_from(&ignition, w, h);
     let mut order: Vec<usize> = (0..total).collect();
     order.sort_by_key(|&i| (dist[i], i));
+    let barrier_order = geodesic_order(&ignition, passable, w, h);
+    let unburnable_cells = passable.iter().filter(|&&p| !p).count();
+    // Ignition cells always burn, so a blocked ignition cell is in
+    // `barrier_order` although it is not `passable`.
+    let blocked_ignition = ignition.iter().zip(passable).filter(|&(&s, &p)| s && !p).count();
+    let unreachable_burnable_cells = total - unburnable_cells + blocked_ignition - barrier_order.len();
 
     let station: Option<StationLog> = load_station(dir);
     let station_available = station.is_some();
@@ -541,6 +632,12 @@ pub(crate) fn run_nulls(sc: &Scenario, truth: &Truth, dir: &Path, rot: f64, out:
         let mut radial = vec![false; total];
         for &i in order.iter().take(obs_n) {
             radial[i] = true;
+        }
+        // Same area target; falls short only if the fire outgrows every
+        // cell reachable without crossing a barrier.
+        let mut radial_barrier = vec![false; total];
+        for &i in barrier_order.iter().take(obs_n) {
+            radial_barrier[i] = true;
         }
 
         let toward_era5 = wind_toward_grid_deg(cur.from_deg + rot).to_radians();
@@ -589,6 +686,8 @@ pub(crate) fn run_nulls(sc: &Scenario, truth: &Truth, dir: &Path, rot: f64, out:
             brier_persistence: brier(&prob_of(&ignition), &obs),
             radial_iou: iou(&radial, &obs),
             brier_radial: brier(&prob_of(&radial), &obs),
+            radial_barrier_iou: iou(&radial_barrier, &obs),
+            brier_radial_barrier: brier(&prob_of(&radial_barrier), &obs),
             ellipse_era5_iou: iou(&ellipse_era5, &obs),
             brier_ellipse_era5: brier(&prob_of(&ellipse_era5), &obs),
             ellipse_station_iou,
@@ -599,9 +698,10 @@ pub(crate) fn run_nulls(sc: &Scenario, truth: &Truth, dir: &Path, rot: f64, out:
             brier_ellipse_era5_centred: brier(&prob_of(&ellipse_era5_centred), &obs),
         });
         eprintln!(
-            "  t={t:5.0}h obs {obs_n:7} | persistence {:.3} radial {:.3} | ellipse era5 {:.3} station {} era5x3 {:.3} era5_centred {:.3}",
+            "  t={t:5.0}h obs {obs_n:7} | persistence {:.3} radial {:.3} radial_barrier {:.3} | ellipse era5 {:.3} station {} era5x3 {:.3} era5_centred {:.3}",
             iou(&ignition, &obs),
             iou(&radial, &obs),
+            scores.last().unwrap().radial_barrier_iou,
             scores.last().unwrap().ellipse_era5_iou,
             scores
                 .last()
@@ -635,6 +735,10 @@ pub(crate) fn run_nulls(sc: &Scenario, truth: &Truth, dir: &Path, rot: f64, out:
         final_persistence_iou: scores.last().map_or(0.0, |s| s.persistence_iou),
         mean_radial_iou: mean(&|s| s.radial_iou),
         final_radial_iou: scores.last().map_or(0.0, |s| s.radial_iou),
+        mean_radial_barrier_iou: mean(&|s| s.radial_barrier_iou),
+        final_radial_barrier_iou: scores.last().map_or(0.0, |s| s.radial_barrier_iou),
+        unburnable_cells: unburnable_cells as u64,
+        unreachable_burnable_cells: unreachable_burnable_cells as u64,
         mean_ellipse_era5_iou: mean(&|s| s.ellipse_era5_iou),
         final_ellipse_era5_iou: scores.last().map_or(0.0, |s| s.ellipse_era5_iou),
         mean_ellipse_station_iou: mean_opt(&|s| s.ellipse_station_iou),
@@ -645,6 +749,7 @@ pub(crate) fn run_nulls(sc: &Scenario, truth: &Truth, dir: &Path, rot: f64, out:
         final_ellipse_era5_centred_iou: scores.last().map_or(0.0, |s| s.ellipse_era5_centred_iou),
         mean_brier_persistence: mean(&|s| s.brier_persistence),
         mean_brier_radial: mean(&|s| s.brier_radial),
+        mean_brier_radial_barrier: mean(&|s| s.brier_radial_barrier),
         mean_brier_ellipse_era5: mean(&|s| s.brier_ellipse_era5),
         mean_brier_ellipse_station: mean_opt(&|s| s.brier_ellipse_station),
         mean_brier_ellipse_era5x3: mean(&|s| s.brier_ellipse_era5x3),
@@ -653,11 +758,12 @@ pub(crate) fn run_nulls(sc: &Scenario, truth: &Truth, dir: &Path, rot: f64, out:
     };
     write_json(out, &report);
     eprintln!(
-        "{}: nulls in {:.1}s | mean IoU persistence {:.3} radial {:.3} ellipse_era5 {:.3} ellipse_era5x3 {:.3} ellipse_era5_centred {:.3} ellipse_station {} -> {}",
+        "{}: nulls in {:.1}s | mean IoU persistence {:.3} radial {:.3} radial_barrier {:.3} ellipse_era5 {:.3} ellipse_era5x3 {:.3} ellipse_era5_centred {:.3} ellipse_station {} -> {}",
         sc.id,
         report.wall_time_secs,
         report.mean_persistence_iou,
         report.mean_radial_iou,
+        report.mean_radial_barrier_iou,
         report.mean_ellipse_era5_iou,
         report.mean_ellipse_era5x3_iou,
         report.mean_ellipse_era5_centred_iou,
@@ -823,6 +929,104 @@ mod ellipse_null_tests {
         // Every seed cell is included (it's at distance 0, so it's always
         // among the closest `target` cells).
         assert!(wide_seed.iter().zip(&grown).all(|(&s, &g)| !s || g));
+    }
+}
+
+/// E50 (Round 8): the barrier-obeying Circle. See [`geodesic_order`].
+#[cfg(test)]
+mod barrier_circle_tests {
+    use super::*;
+
+    fn seed_at(w: usize, h: usize, x: usize, y: usize) -> Vec<bool> {
+        let mut m = vec![false; w * h];
+        m[y * w + x] = true;
+        m
+    }
+
+    fn take(order: &[usize], n: usize, total: usize) -> Vec<bool> {
+        let mut m = vec![false; total];
+        for &i in order.iter().take(n) {
+            m[i] = true;
+        }
+        m
+    }
+
+    /// With nothing in the way the barrier-obeying Circle *is* the Circle:
+    /// same distances, same tie-break, so the same cells in the same order.
+    #[test]
+    fn open_grid_reproduces_the_plain_circle_exactly() {
+        let (w, h) = (60, 50);
+        let seed = seed_at(w, h, 22, 31);
+        let order = geodesic_order(&seed, &vec![true; w * h], w, h);
+        assert_eq!(order.len(), w * h);
+        for &target in &[1usize, 37, 500, 2000, w * h] {
+            assert_eq!(take(&order, target, w * h), radial_mask_from(&seed, w, h, target));
+        }
+    }
+
+    /// A full-height wall cannot be crossed: nothing beyond it is ever
+    /// taken, and the wall's own cells are never taken either.
+    #[test]
+    fn a_closed_wall_is_never_crossed_or_burned() {
+        let (w, h) = (30, 20);
+        let seed = seed_at(w, h, 5, 10);
+        let mut passable = vec![true; w * h];
+        for y in 0..h {
+            passable[y * w + 12] = false;
+        }
+        let order = geodesic_order(&seed, &passable, w, h);
+        assert_eq!(order.len(), 12 * h, "only the 12 columns left of the wall are reachable");
+        assert!(order.iter().all(|&i| i % w < 12));
+    }
+
+    /// A wall with one gap is crossed only through the gap: a cell just
+    /// behind the wall but far from the gap is taken much later than the
+    /// plain Circle takes it.
+    #[test]
+    fn a_wall_with_a_gap_forces_the_detour() {
+        let (w, h) = (40, 41);
+        let seed = seed_at(w, h, 10, 20);
+        let mut passable = vec![true; w * h];
+        for y in 0..h {
+            passable[y * w + 20] = y == 0; // the gap is at the top row only
+        }
+        let behind = 20 * w + 21; // straight across the wall from the seed
+        let rank = |order: &[usize]| order.iter().position(|&i| i == behind).unwrap();
+        let open = geodesic_order(&seed, &vec![true; w * h], w, h);
+        let walled = geodesic_order(&seed, &passable, w, h);
+        assert!(rank(&open) < 400, "open rank {}", rank(&open));
+        // Around the wall it is 20 rows up, through the gap, 20 rows back
+        // down: later than every one of the 820 cells on the seed's side
+        // that lies nearer than that.
+        assert!(rank(&walled) > 1000, "walled rank {}", rank(&walled));
+    }
+
+    /// Seed cells count even when they sit on unburnable fuel (the
+    /// converter makes every ignition cell Burning whatever its fuel).
+    #[test]
+    fn an_unburnable_seed_cell_still_spreads() {
+        let (w, h) = (9, 9);
+        let seed = seed_at(w, h, 4, 4);
+        let mut passable = vec![true; w * h];
+        passable[4 * w + 4] = false;
+        let order = geodesic_order(&seed, &passable, w, h);
+        assert_eq!(order[0], 4 * w + 4);
+        assert_eq!(order.len(), w * h);
+    }
+
+    /// The model spreads to all eight neighbours, so a one-cell-wide
+    /// *diagonal* line of unburnable cells does not stop it; the
+    /// barrier-obeying Circle must leak through the same way.
+    #[test]
+    fn a_diagonal_line_leaks_like_the_model_does() {
+        let (w, h) = (12, 12);
+        let seed = seed_at(w, h, 2, 9);
+        let mut passable = vec![true; w * h];
+        for k in 0..w {
+            passable[k * w + k] = false;
+        }
+        let order = geodesic_order(&seed, &passable, w, h);
+        assert_eq!(order.len(), w * h - w, "every burnable cell on both sides is reached");
     }
 }
 

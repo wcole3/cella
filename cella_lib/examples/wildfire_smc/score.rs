@@ -125,6 +125,13 @@ pub(crate) struct NullObsScore {
     pub(crate) brier_persistence: f64,
     pub(crate) radial_iou: f64,
     pub(crate) brier_radial: f64,
+    /// E50: the Circle made to obey the fire model's own barriers. Same
+    /// area target, but distance is measured along paths that stay on
+    /// burnable cells, so it cannot grow through (or onto) a cell the
+    /// model can never burn. The gap to `radial_iou` is what the plain
+    /// Circle gains from ignoring fuel.
+    pub(crate) radial_barrier_iou: f64,
+    pub(crate) brier_radial_barrier: f64,
     pub(crate) ellipse_era5_iou: f64,
     pub(crate) brier_ellipse_era5: f64,
     pub(crate) ellipse_station_iou: Option<f64>,

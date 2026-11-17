@@ -55,7 +55,9 @@
 //! (spot-fire embers). See [`run_replay`]'s own doc comment.
 //!
 //! `nulls` mode — scores only the deterministic null forecasters (no
-//! ensemble); implemented in `nulls.rs` (`run_nulls`).
+//! ensemble); implemented in `nulls.rs` (`run_nulls`). Includes the
+//! barrier-obeying Circle (validation E50), which may not cross cells the
+//! fire model cannot burn.
 //!
 //! # Usage (from cella_lib/)
 //!
@@ -381,7 +383,11 @@ fn main() {
         return;
     }
     if mode == "nulls" {
-        nulls::run_nulls(&sc, &truth, &dir, knobs.wind_rot_deg, &out);
+        let CellaConfig::D2(grid) = &cfg else {
+            panic!("nulls mode needs a 2D config");
+        };
+        let passable: Vec<bool> = grid.initial.iter().map(|name| name != "Inactive").collect();
+        nulls::run_nulls(&sc, &truth, &dir, knobs.wind_rot_deg, &passable, &out);
         return;
     }
 
