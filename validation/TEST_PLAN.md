@@ -271,6 +271,72 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v2.6 (2026-11-17, before the E55 run; the spread-rate code had been
+  run only against BehavePlus's published test values and hand-built
+  grids, on no fire): physical spread rates on the ladder (ticket
+  DS-012).
+
+  **Rule carried from E54.** A new "where" input goes on the ladder
+  before it goes into the model. It is built into the kernel only if,
+  given yesterday's observed perimeter, it places new fire better than
+  the plain barrier ring.
+
+  **E55 — do Rothermel spread rates per fuel model say where fire
+  goes?** *Question:* E52 and E54 found six fuel classes with guessed
+  factors carry nothing, and the model's slope table hurts. Do the
+  standard physical rates — Rothermel's surface spread model on all 40
+  Scott and Burgan fuel models, with slope and wind combined as vectors
+  and the fire ellipse giving flank and backing rates — do better, on
+  the same pre-fire map and the same daily wind? *Design (deterministic,
+  `nulls` mode, no ensemble):* five rungs added to E54's ladder, each
+  matched to the observed area every window, in the three forms of
+  v2.5 (`ignition`, `lagged`, `continuous`), read from the
+  `prefire_lf2016` variant's new `layers.json` (fuel model code, canopy
+  cover, height and base height per cell; FORMATS.md):
+  `ros_fuel` (each cell's no-wind, no-slope rate; fuel contrast alone),
+  `ros_slope` (fuel and slope), `ros_wind` (fuel and wind), `ros` (fuel,
+  slope and wind), and `ros_onefuel` (slope and wind with every
+  burnable cell given the fire's commonest fuel model: the physics
+  without the fuel map). Spread rates from
+  `cella_lib/src/wildfire/rothermel.rs`. Slope and upslope direction
+  from the elevation layer by central differences. Wind: the window's
+  ERA5 10 m wind, divided by 1.15 to the 20 ft height, times
+  BehavePlus's wind adjustment factor for the cell's fuel depth and
+  canopy. Fuel moisture is not yet an input (DS-010): one fixed
+  scenario for every cell and day, Scott and Burgan's D2L2 (dead 6, 7,
+  8 %; live 60, 90 %); the whole ladder is repeated on D1L1 (3, 4, 5 %;
+  30, 60 %) as a sensitivity run. All six fires; Chimney reported, not
+  counted (no pre-fire map). Runner `exp_r8_e55.py`. *Scores:* as E54.
+  Compared with E54's `barrier` rung in the same form. *Tie bar:* as
+  E54. *Prediction, written before the run:*
+  (1) `ros_fuel` from the ignition is below `barrier` on at least three
+  of the five pre-fire fires. Surface rates differ by ten times or more
+  between grass and timber litter, and these fires made their big runs
+  through timber, where the surface model says fire is slowest.
+  (2) `ros_slope` from the ignition is still below `barrier` on at
+  least two of Bear, Buck and Pier: Rothermel's slope factor at 15–30°
+  is about as strong as the model's table.
+  (3) `ros_wind` ties `ros_fuel` on at least four of six: a daily-mean
+  wind of about 1 m/s, reduced to midflame height, is too weak to
+  matter. Ferguson's +0.13 from E54's wind rung is not reproduced
+  (`ros_wind` − `ros_fuel` below +0.05 there).
+  (4) `ros_onefuel` is above `ros` from the ignition on at least three
+  of five: the fuel map costs more than it gives.
+  (5) In lagged form, no `ros` rung beats the lagged `barrier` on
+  pooled growth IoU by more than 0.02 on more than one fire.
+  (6) On D1L1 at least four fifths of the rung-by-fire verdicts
+  (above, tie, below `barrier`) are unchanged.
+  *Stop rule:* none. *What each outcome means:* if (5) holds, surface
+  spread rates on LANDFIRE fuels with one wind a day do not place fire
+  at day scale. The kernel work in DS-012 (rates in the arrival rule,
+  wider stencils) waits, and the next test on this ladder is weather:
+  hourly wind and real fuel moisture (DS-010), then crown fire. If any
+  `ros` rung beats the lagged `barrier` by more than 0.02 on three or
+  more of the five pre-fire fires, physical rates carry usable signal
+  and DS-012's kernel work goes ahead with that rung's terms. If (1)
+  fails and `ros_fuel` ties or beats `barrier`, the fuel map is worth
+  keeping at full detail even if the rest is not.
+
 - v2.5 (2026-11-17, after E54's ladder stage, while its ensemble stage
   was running): a post-hoc form is added to the ladder, and disclosed as
   such. v2.4 says the `barrier` rung grown from the ignition is "equal to

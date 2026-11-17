@@ -24,6 +24,9 @@ Variants:
   already contains that fire's scar (its fuel-disturbance layer is set
   on 98 % of the final perimeter) and LANDFIRE no longer distributes an
   earlier fuel map. The note written to `scenario.json` says so.
+  This variant also writes `layers.json` (FORMATS.md): the full fuel
+  model code and the canopy cover and height per cell, which the
+  spread-rate rungs of the physics ladder read (E55).
 """
 import json
 import shutil
@@ -42,9 +45,9 @@ FAMILIES = [("Grass", 101, 109), ("GrassShrub", 121, 124), ("Shrub", 141, 149),
 VARIANTS = ROOT / "data" / "scenario_variants"
 
 
-def uniform_fuel(config: dict, fire: str) -> dict:
+def uniform_fuel(config: dict, fire: str) -> tuple:
     """Set every fuel class's factor to the burnable-cell mean. Returns the
-    provenance note for scenario.json."""
+    provenance note for scenario.json and the extra files to write (none)."""
     params = config["model"]["wildfire"]["params"]
     factor = {f["name"]: f["veg_factor"] for f in params["fuels"]}
     counts = Counter(name for name in config["initial"] if name in factor)
@@ -58,11 +61,12 @@ def uniform_fuel(config: dict, fire: str) -> dict:
         "uniform_veg_factor": mean,
         "committed_veg_factors": factor,
         "burnable_cells_by_class": dict(counts),
-    }
+    }, {}
 
 
-def prefire_lf2016(config: dict, fire: str) -> dict:
-    """Take each cell's fuel class from LANDFIRE 2016 Remap."""
+def prefire_lf2016(config: dict, fire: str) -> tuple:
+    """Take each cell's fuel class from LANDFIRE 2016 Remap. Also returns
+    `layers.json`: the layers at full detail, row-major like `initial`."""
     layers = np.load(LANDFIRE / fire / "lf2016.npz")
     source = json.loads((LANDFIRE / fire / "lf2016.json").read_text())
     codes = layers["FBFM40"].ravel()
@@ -75,6 +79,15 @@ def prefire_lf2016(config: dict, fire: str) -> dict:
     names[ignition] = "Burning"
     config["initial"] = names.tolist()
     final_disturbed = float((layers["FDist"].ravel() > 0).mean())
+    extras = {"layers.json": {
+        "format_version": 1,
+        "source": source["landfire_version"],
+        "width": config["width"], "height": config["height"],
+        "fbfm40": codes.astype(int).tolist(),
+        "canopy_cover_pct": layers["CC"].ravel().astype(int).tolist(),
+        "canopy_height_dm": layers["CH"].ravel().astype(int).tolist(),
+        "canopy_base_height_dm": layers["CBH"].ravel().astype(int).tolist(),
+    }}
     return {
         "name": "prefire_lf2016",
         "what": "fuel class per cell from LANDFIRE 2016 Remap FBFM40 instead of the pack's LANDFIRE 2022 layer",
@@ -85,7 +98,7 @@ def prefire_lf2016(config: dict, fire: str) -> dict:
         "prefire": fire != "Chimney_2016",
         "caveat": ("LANDFIRE 2016 already contains the 2016 Chimney scar; this is not a pre-fire map for this fire"
                    if fire == "Chimney_2016" else None),
-    }
+    }, extras
 
 
 BUILDERS = {"uniform_fuel": uniform_fuel, "prefire_lf2016": prefire_lf2016}
@@ -97,12 +110,14 @@ def build(variant: str) -> None:
         dst = VARIANTS / variant / src.name
         dst.mkdir(parents=True, exist_ok=True)
         config = json.loads((src / "config.json").read_text())
-        note = edit(config, src.name)
+        note, extras = edit(config, src.name)
         scenario = json.loads((src / "scenario.json").read_text())
         scenario["provenance"]["variant"] = note
         (dst / "config.json").write_text(json.dumps(config))
         (dst / "scenario.json").write_text(json.dumps(scenario, indent=1))
         shutil.copyfile(src / "truth.json", dst / "truth.json")
+        for name, content in extras.items():
+            (dst / name).write_text(json.dumps(content))
         for extra in ("station_hourly.json", "containment.json"):
             if (src / extra).exists():
                 shutil.copyfile(src / extra, dst / extra)

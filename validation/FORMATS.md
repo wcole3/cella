@@ -212,6 +212,29 @@ committed script creates it.
 }
 ```
 
+## `layers.json` (optional)
+
+Per-cell static layers at full detail, for forecasters that need more
+than the six fuel classes in `config.json`. Written by
+`make_fuel_variants.py prefire_lf2016`; absent from the committed
+scenarios. Every array is row-major, `width * height` long, row 0 north,
+like `initial`.
+
+```jsonc
+{
+  "format_version": 1,
+  "source": "LF 2016 Remap (2.0.0); ...",   // layer version, as in scenario.json provenance
+  "width": 748, "height": 619,
+  "fbfm40": [ 165, 91, ... ],               // Scott & Burgan fuel model code (91-99: cannot burn)
+  "canopy_cover_pct": [ 45, 0, ... ],       // percent, 0-100
+  "canopy_height_dm": [ 190, 0, ... ],      // canopy top, decimetres (LANDFIRE stores metres x 10)
+  "canopy_base_height_dm": [ 6, 0, ... ]    // canopy base, decimetres
+}
+```
+
+`wildfire_smc ... nulls` reads it when present and adds the spread-rate
+rungs to the physics ladder (E55); without it those rungs are skipped.
+
 ## `external_benchmarks.json`
 
 `validation/external_benchmarks.json` (committed) is the registry of
