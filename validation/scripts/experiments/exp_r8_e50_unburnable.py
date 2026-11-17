@@ -34,9 +34,15 @@ HDF5 and the truth masks only (no model runs):
    `veg_factor` the model is given inside the perimeter and in the 2 km
    ring around it.
 
-Usage: validation/.venv/bin/python validation/scripts/experiments/exp_r8_e50_unburnable.py
+`--fuel lf2016` repeats the whole audit on the pre-fire fuel map
+(LANDFIRE 2016 Remap, from `fetch_landfire.py`, and the `prefire_lf2016`
+scenario variant from `make_fuel_variants.py`) instead of the pack's
+LANDFIRE 2022 layer, and writes `exp50_unburnable_lf2016.json`.
+
+Usage: validation/.venv/bin/python validation/scripts/experiments/exp_r8_e50_unburnable.py [--fuel lf2022|lf2016]
 Writes: validation/results/experiments/exp50_unburnable.json
 """
+import argparse
 import datetime as dt
 import json
 from pathlib import Path
@@ -49,8 +55,12 @@ from r6_common import run_nulls
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
-OUT = ROOT / "results" / "experiments" / "exp50_unburnable.json"
-NULLS_DIR = ROOT / "results" / "experiments" / "exp50_unburnable"
+EXP_DIR = ROOT / "results" / "experiments"
+# fuel source -> (output stem, scenario directory for the nulls run)
+FUEL_SOURCES = {
+    "lf2022": ("exp50_unburnable", None),
+    "lf2016": ("exp50_unburnable_lf2016", DATA / "scenario_variants" / "prefire_lf2016"),
+}
 
 # Same families as convert_pytorchfire.FBFM40_GROUPS.
 BURNABLE_RANGES = [range(101, 110), range(121, 125), range(141, 150),
@@ -94,9 +104,15 @@ def fuel_vintage(codes: np.ndarray, final: np.ndarray, cell_m: float) -> dict:
     }
 
 
-def audit(g: h5py.Group) -> dict:
+def fuel_codes(g: h5py.Group, name: str, fuel: str) -> np.ndarray:
+    """The FBFM40 code per cell from the chosen fuel map."""
+    if fuel == "lf2022":
+        return g["230FBFM40"][()]
+    return np.load(DATA / "landfire" / name / "lf2016.npz")["FBFM40"]
+
+
+def audit(g: h5py.Group, codes: np.ndarray) -> dict:
     cell_m = float(g.attrs["resolution"])
-    codes = g["230FBFM40"][()]
     burnable = np.isin(codes, BURNABLE_CODES)
     dates = sorted(g["fire"].keys())
     t0 = dt.datetime.fromisoformat(dates[0])
@@ -167,12 +183,17 @@ def audit(g: h5py.Group) -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--fuel", choices=sorted(FUEL_SOURCES), default="lf2022")
+    fuel = parser.parse_args().fuel
+    stem, scenario_root = FUEL_SOURCES[fuel]
+    OUT = EXP_DIR / f"{stem}.json"
     report = {}
     with h5py.File(DATA / "dataset.hdf5", "r") as f:
         for name in f.keys():
-            report[name] = audit(f[name])
+            report[name] = audit(f[name], fuel_codes(f[name], name, fuel))
     for name, r in report.items():
-        nulls = run_nulls(NULLS_DIR, name)
+        nulls = run_nulls(EXP_DIR / stem, name, scenario_root=scenario_root)
         delta = [s["radial_barrier_iou"] - s["radial_iou"] for s in nulls["scores"]]
         r["circle"] = {
             "binary_git": nulls["binary_git"],

@@ -15,7 +15,7 @@ from r5_common import BIN, EXP, FIRES, HOLDOUT, VAL
 __all__ = ["BIN", "EXP", "FIRES", "HOLDOUT", "VAL", "run_nulls"]
 
 
-def run_nulls(out_dir, fire, env=None, argv_prefix=()):
+def run_nulls(out_dir, fire, env=None, argv_prefix=(), scenario_root=None):
     """One `wildfire_smc <fire> 0 nulls <out.json>` run. Returns the parsed
     report (all of persistence/Circle/Ellipse-×3, every observation) plus
     the wall time the binary itself measured.
@@ -29,7 +29,10 @@ def run_nulls(out_dir, fire, env=None, argv_prefix=()):
     out_dir.mkdir(parents=True, exist_ok=True)
     rep = out_dir / f"{fire}_nulls.json"
     full_env = {**os.environ, **(env or {})}
-    argv = [*argv_prefix, str(BIN), str(VAL / "data" / "scenarios" / fire), "0", "nulls", str(rep)]
+    # scenario_root: Round 8's scenario-variant directory (r8_common); None =
+    # the committed scenarios, which is what every earlier caller gets.
+    root = scenario_root if scenario_root is not None else VAL / "data" / "scenarios"
+    argv = [*argv_prefix, str(BIN), str(root / fire), "0", "nulls", str(rep)]
     subprocess.run(
         argv,
         check=True,

@@ -223,8 +223,79 @@ in `validation/results/analysis/`.
    `provenance.weather` block in `scenario.json` is filled in for every
    source, and any result quoted against another model or an observation
    names the wind convention, units, height, and averaging on both sides.
+7. No input may post-date the event it is used to predict (added v2.1).
+   A fuel, vegetation or canopy layer mapped after a fire carries that
+   fire's scar. Every static layer's version and mapping year go in
+   `scenario.json` provenance and are checked against the fire's dates;
+   a result on a layer that fails the check is labelled as such wherever
+   it is quoted.
 
 ## 9. Plan changelog
+
+- v2.1 (2026-11-17, before the E52 run; E51's batch was still running
+  and none of its `uniform` rows had been read): pre-fire fuels.
+
+  **New process rule (section 8, rule 7).** An input mapped after the
+  event it is used to predict is not a valid input. Found in E50: the
+  six-fire pack's fuel, canopy and vegetation layers are LANDFIRE 2022.
+
+  **Pre-fire fuel layers.** `validation/scripts/fetch_landfire.py` pulls
+  LANDFIRE 2016 Remap (version 2.0.0: fuel model, canopy cover, height,
+  base height, bulk density, vegetation type, fuel disturbance) and
+  LANDFIRE's yearly disturbance maps for 2015–2020 from LANDFIRE's open
+  Web Coverage Service onto each fire's grid. Grid placement is recovered
+  from terrain only (LANDFIRE's 2020 elevation against the pack's own, at
+  nine half-cell offsets; elevation RMSE 0.9–5.2 m at the chosen offset),
+  never from a fire mask. `make_fuel_variants.py prefire_lf2016` builds
+  the scenario variant: fuel class per cell from the 2016 map, same six
+  classes and first-guess factors, everything else unchanged. Checked
+  before any model run (E50 re-run with `--fuel lf2016`): the step in
+  fuel-family share at the final perimeter that marked the scar in the
+  2022 map is gone on Bear, Brattain, Buck, Ferguson and Pier (Ferguson
+  timber understory 40 % just inside against 36 % just outside; it was
+  15 % against 47 %). **Chimney 2016 is the exception:** LANDFIRE 2016
+  includes 2016 disturbances, its fuel-disturbance layer is set on 98 %
+  of Chimney's final perimeter, and LANDFIRE no longer distributes any
+  earlier fuel map (checked: Web Coverage Service, full-extent
+  downloads, product service, ScienceBase archive). Chimney has no
+  pre-fire fuel map; it is run and reported on the 2016 map but counted
+  in no pre-fire conclusion. LANDFIRE's disturbance map for each fire's
+  own year covers 100 % of the pack's final perimeter on all six fires
+  and 5–7 % of the 2 km ring outside it on five (75 % on Bear, whose
+  mapped area is part of a larger fire).
+
+  **E52 — the recommended configuration on pre-fire fuels.** *Question:*
+  with fuels as mapped before the fire, do the six fuel classes and
+  their first-guess factors tell the model anything about where the
+  fire goes? *Design:* forecast — recommended configuration, seeds 0–4,
+  all six fires, one arm (`prefire`, the `prefire_lf2016` variant), 30
+  runs, one batch, after E51's batch has finished. Runner
+  `exp_r8_e52.py`. *Score family:* as E51. *Noise floor:* E51's `lf2022`
+  five-seed sd per fire. *Compared with:* E51's `lf2022` arm and E51's
+  `uniform` arm. *Prediction, written before the run:* the guessed
+  factors carry little either way. `prefire` is within 2 sd of `uniform`
+  on at least four of the five pre-fire fires. Against `lf2022` it
+  follows which way each map leans (mean factor inside the final
+  perimeter against the 2 km ring: 2022 map / 2016 map): Bear (0.591 vs
+  0.690 / 0.756 vs 0.732, the lean reverses in the footprint's favour)
+  gains beyond 1 sd; Pier (0.927 vs 0.876 / 0.727 vs 0.830, the lean
+  reverses against the footprint) loses beyond 1 sd; Ferguson (0.797 vs
+  0.839 / 0.707 vs 0.753) and Brattain (0.936 vs 0.951 / 0.930 vs
+  0.956) tie; Buck (0.698 vs 0.676 / 0.752 vs 0.703) ties or gains.
+  `prefire` beats the Circle on no fire where `lf2022` did not. *Stop
+  rule:* none. *What each outcome means:* whatever the scores, the
+  pre-fire map is the Round 8 working input for the five fires that have
+  one, because the 2022 map is not a valid input (rule 7); the committed
+  2022 scenarios stay only so earlier numbers can be reproduced. If
+  `prefire` is within 2 sd of `uniform` on four or five fires, six
+  classes with guessed factors are not a "where" signal at any vintage,
+  and the test of whether fuel can carry one moves to per-fuel-code
+  spread rates with moisture (DS-012), built on the 2016 map. If
+  `prefire` beats `uniform` beyond 2 sd on three or more fires, the
+  classes carry signal once the scar is removed, and the factors are
+  worth calibrating. If the per-fire direction does not follow the lean
+  of the maps as predicted, the "lean" reading of E50's inside/ring
+  factors is wrong and is dropped.
 
 - v2.0 (2026-11-17, before the E51 run): Round 8 opens. Two things are
   recorded here.
