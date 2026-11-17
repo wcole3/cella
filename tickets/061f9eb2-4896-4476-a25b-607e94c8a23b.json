@@ -1,0 +1,66 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-10-01T22:41:06.166Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "See section 3.2 in performance doc",
+  "guid": "061f9eb2-4896-4476-a25b-607e94c8a23b",
+  "id": "DS-001",
+  "links": [],
+  "number": 1,
+  "pendingClose": null,
+  "priority": "Low",
+  "record": [
+    {
+      "at": "2026-10-02T00:53:52.341Z",
+      "author": "agent",
+      "text": "Status -> Working: Spike: re-measure fork/join latency on WSL2, survey safe low-latency pool crates, estimate payoff."
+    },
+    {
+      "at": "2026-10-02T01:22:19.070Z",
+      "author": "agent",
+      "text": "Spike: rayon 4w fork/join 166us (WSL2). Best safe crate forte 41us, net loss <=128^2. Unsafe spin 2.5-4x but 20-30x collapse under load."
+    },
+    {
+      "at": "2026-10-02T01:30:40.537Z",
+      "author": "agent",
+      "text": "Close requested via MCP (awaiting human approval): Not worth it under no-unsafe rule. Rayon 4w 166us; best safe crate forte 41us, net loss <=128^2. Unsafe spin pool 2.5-4x but 20-30x collapse under load. Reopen if: native-platform gap + unsafe helper crate allowed. Recorded in perf.md 3.2."
+    },
+    {
+      "at": "2026-10-02T19:45:40.213Z",
+      "author": "user",
+      "text": "Close request approved"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Closed",
+  "statusHistory": [
+    {
+      "at": "2026-10-01T22:41:06.166Z",
+      "by": "user",
+      "status": "Thinking"
+    },
+    {
+      "at": "2026-10-02T00:49:54.770Z",
+      "by": "user",
+      "status": "Planned"
+    },
+    {
+      "at": "2026-10-02T00:53:52.341Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-10-02T19:45:40.213Z",
+      "by": "user",
+      "status": "Closed"
+    }
+  ],
+  "tags": [],
+  "tasks": [],
+  "title": "Reinvestigate the hand rolled spin barrier",
+  "type": "Spike",
+  "updatedAt": "2026-10-02T19:45:40.213Z",
+  "verifyCriteria": ""
+}

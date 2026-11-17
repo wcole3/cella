@@ -1,0 +1,51 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-10-01T22:49:18.560Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "See section 3.7 in perf doc",
+  "guid": "f11daefd-1db3-4828-a95b-6e7b1996d917",
+  "id": "DS-003",
+  "links": [],
+  "number": 3,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-10-02T00:51:54.970Z",
+      "author": "agent",
+      "text": "Close requested via MCP (awaiting human approval): OBE: §3.7 already shipped. 1D packed-u64 Wolfram path (Grid1D::step_packed, perf.md §8 E6, rule30 -43%) and 2D bit-plane SWAR path (Grid2D::step_packed, §8 E7, life-like -58%). E9 generalized bit chain tried and rejected. std::simd still nightly-only. perf.md §3.7 header was stale; fixing."
+    },
+    {
+      "at": "2026-10-02T00:55:05.546Z",
+      "author": "user",
+      "text": "Close request approved"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Closed",
+  "statusHistory": [
+    {
+      "at": "2026-10-01T22:49:18.560Z",
+      "by": "user",
+      "status": "Thinking"
+    },
+    {
+      "at": "2026-10-02T00:49:53.286Z",
+      "by": "user",
+      "status": "Planned"
+    },
+    {
+      "at": "2026-10-02T00:55:05.546Z",
+      "by": "user",
+      "status": "Closed"
+    }
+  ],
+  "tags": [],
+  "tasks": [],
+  "title": "Investigate SIMD for perf",
+  "type": "Spike",
+  "updatedAt": "2026-10-02T00:55:05.546Z",
+  "verifyCriteria": ""
+}

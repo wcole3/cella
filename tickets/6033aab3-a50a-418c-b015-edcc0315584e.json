@@ -1,0 +1,138 @@
+{
+  "attachments": [],
+  "commits": [
+    {
+      "at": "2026-10-02T13:15:57.893Z",
+      "sha": "46a454f"
+    },
+    {
+      "at": "2026-10-02T13:27:27.333Z",
+      "sha": "e56ce19"
+    },
+    {
+      "at": "2026-10-02T13:46:22.283Z",
+      "sha": "4cb7255"
+    }
+  ],
+  "createdAt": "2026-10-02T12:45:16.836Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Wildfire `spread: \"arrival\"` costs ~80-93 ns per cell-step vs ~4.5 for Bernoulli (runtime-guide sweeps, 2026-10-02) because `step_chunk_arrival` visits every cell; add an E8-style sparsity mask so only cells that can change are visited, bit-identically.\n\nExactness argument: a cell changes only if it is Burning (ages/spots) or has a Burning/Burned neighbour (relaxation source); all others hit `any=false` and write nothing. Sources' `arrival` is never written in the step that reads it, so the mask preserves thread-count invariance.",
+  "guid": "6033aab3-a50a-418c-b015-edcc0315584e",
+  "id": "DS-005",
+  "links": [],
+  "number": 5,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-10-02T12:45:16.836Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    },
+    {
+      "at": "2026-10-02T12:45:20.828Z",
+      "author": "agent",
+      "text": "Status -> Working: User asked to pull in and work it."
+    },
+    {
+      "at": "2026-10-02T12:56:52.270Z",
+      "author": "agent",
+      "text": "Profile: ~80% cost is LLVM hoisting arrival_jitter libm (ln/cos/exp) for every fuel cell; inline(never) 100->17.9 ns. Mask still worthwhile."
+    },
+    {
+      "at": "2026-10-02T13:15:57.893Z",
+      "author": "agent",
+      "text": "46a454f: arrival benches, snapshots, golden arrival-hash test, shared test override lock."
+    },
+    {
+      "at": "2026-10-02T13:27:27.333Z",
+      "author": "agent",
+      "text": "jitter inline(never): arrival 5.5-5.7x faster (bench-ab 6/6 sig), Bernoulli control 0/6."
+    },
+    {
+      "at": "2026-10-02T13:46:22.283Z",
+      "author": "agent",
+      "text": "4cb7255 mask: arrival ~100 -> 5.1 ns/cell-step overall; 288-scenario equivalence test, snapshots + goldens unchanged."
+    },
+    {
+      "at": "2026-10-02T13:46:22.330Z",
+      "author": "agent",
+      "text": "Status -> Verification: All tasks done, committed 46a454f/e56ce19/4cb7255."
+    },
+    {
+      "at": "2026-10-02T13:46:22.374Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval): Arrival spread ~100 -> 5.1 ns/cell-step (Bernoulli 4.7), bit-identical: jitter hoist fix e56ce19 + fire-front mask 4cb7255. bench-ab 6/6 significant each step, Bernoulli control 0/6. Coverage 99.03%."
+    },
+    {
+      "at": "2026-10-02T19:45:43.713Z",
+      "author": "user",
+      "text": "Completion request approved"
+    }
+  ],
+  "resolvedAt": "2026-10-02T19:45:43.713Z",
+  "status": "Complete",
+  "statusHistory": [
+    {
+      "at": "2026-10-02T12:45:16.836Z",
+      "by": "agent",
+      "status": "Thinking"
+    },
+    {
+      "at": "2026-10-02T12:45:20.828Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-10-02T13:46:22.330Z",
+      "by": "agent",
+      "status": "Verification"
+    },
+    {
+      "at": "2026-10-02T19:45:43.713Z",
+      "by": "user",
+      "status": "Complete"
+    }
+  ],
+  "tags": [
+    "perf",
+    "wildfire"
+  ],
+  "tasks": [
+    {
+      "done": true,
+      "id": "tmuqyhcbp68o1x8",
+      "text": "Profile arrival step: confirm the full-grid neighbour scan dominates",
+      "updatedAt": "2026-10-02T13:15:57.893Z"
+    },
+    {
+      "done": true,
+      "id": "tmuqyhcbpg2hskf",
+      "text": "Add arrival bench(es) + snapshot and an arrival-array equivalence check at HEAD first",
+      "updatedAt": "2026-10-02T13:15:57.893Z"
+    },
+    {
+      "done": true,
+      "id": "tmuqyhcbpamkn8h",
+      "text": "Implement mask (Burning | dilate(Burning|Burned)) reusing E8 bitmap machinery",
+      "updatedAt": "2026-10-02T13:46:22.283Z"
+    },
+    {
+      "done": true,
+      "id": "tmuqyhcbp7auj7x",
+      "text": "Verify bit-identical cells + arrival arrays at t1/t4/t8; coverage >=99%; clippy",
+      "updatedAt": "2026-10-02T13:46:22.283Z"
+    },
+    {
+      "done": true,
+      "id": "tmuqyhcbp68s4fn",
+      "text": "A/B via make bench-ab; record in perf.md §8 and update runtime-guide",
+      "updatedAt": "2026-10-02T13:46:22.283Z"
+    }
+  ],
+  "title": "Fire-front mask for wildfire arrival spread",
+  "type": "Feature",
+  "updatedAt": "2026-10-02T19:45:43.713Z",
+  "verifyCriteria": "Snapshots byte-identical incl. new arrival bench; arrival array equal to unmasked reference at all thread counts; bench-ab shows significant speedup on arrival benches, no significant regression elsewhere; coverage >=99%."
+}
