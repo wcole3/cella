@@ -1,0 +1,186 @@
+# Round 8 — 2026-11-17: the inputs came from after the fires, a harder score, and a test bench for "where"
+
+_Score family: five-seed forecast consensus IoU against the E33 noise
+floor (E51, E52, E53, E54 part 2); pooled growth IoU and tolerant F1 on
+new fire only, introduced this round (E53 on); deterministic
+area-matched forecasters with a tie bar of the fire's E33 sd or 0.010
+(E50 part 5, E54 part 1, E55) · base = the recommended configuration
+(Bernoulli, 32 members, β 10, σ 0.2, immigrants 0.2, containment only)
+· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.6
+(E50 was not pre-registered; one ladder form was added post-hoc and is
+labelled, v2.5) · terms: [GLOSSARY.md](GLOSSARY.md)_
+
+## What we knew before
+
+Seven rounds left the recommended model under the Circle on five of six
+fires. Round 7's promotion test failed. The working explanations were
+all about the model: a kernel that draws round fires, a filter that
+learns "how much" but not "where", a wind input that is sometimes
+wrong. Nobody had asked whether the comparison itself was fair, whether
+the inputs were valid, or whether the score could see placement skill
+at all. A literature review before this round suggested all three
+questions.
+
+## What we ran
+
+| # | Question | Runs | Result |
+|---|---|---|---|
+| [E50](54-e50-unburnable-cells.md) | Is the model handicapped by cells it cannot burn? | none (audit + nulls) | no, except Brattain; **the fuel map post-dates the fires** |
+| [E51](55-e51-uniform-fuel-control.md) | What has the fuel map's pattern been worth? | 60 | nothing on five fires, 0.016 on Pier |
+| [E52](56-e52-prefire-fuels.md) | Same model on a pre-fire fuel map? | 30 | ties the no-pattern control everywhere; Pier's gain was the scar |
+| [E53](57-e53-growth-scores.md) | Scored on new fire only? | 60 | under a plain ring around yesterday's fire, by more than half, on all six |
+| [E54](58-e54-physics-ladder.md) | Is the gap "how much" or "where"? Which input is at fault? | 60 + ladder | **where**; slope hurts, wind is fire-specific, fuel adds nothing, all three together are worse than any one |
+| [E55](59-e55-rothermel-ladder.md) | Do textbook spread rates do better? | ladder | no: they do not beat a plain ring from yesterday's perimeter |
+
+## What we know now
+
+1. **The dataset's fuel, canopy and vegetation layers are LANDFIRE
+   2022**, two to six years newer than the fires, and carry the burn
+   scars. Pre-fire layers (LANDFIRE 2016) are now fetched and are the
+   working input. Chimney 2016 has no pre-fire map and counts toward no
+   fuel conclusion. New process rule: no input may post-date the event
+   it predicts.
+2. **The leak was worth almost nothing to this model, and a great deal
+   to a model with real fuel contrast.** Our six classes with guessed
+   factors tie a patternless map on either vintage. But Rothermel rates
+   on Chimney's post-fire map gain 0.05–0.13 over a plain ring, and
+   lose it all when every cell is given one fuel. Published models on
+   this dataset read the post-fire layers.
+3. **Cumulative IoU cannot see placement skill.** "Yesterday's map"
+   scores 0.88–0.96 on it. On new fire only, the recommended model
+   overlaps 1–8 %; a plain ring around yesterday's perimeter 17–28 %.
+   Growth IoU and a 375 m-tolerant F1 are now in every report.
+4. **The gap to the Circle is shape.** Handed the true area each day,
+   the ensemble's score moves by −0.04 to +0.03 and it stays under the
+   Circle on the same five fires. No change to the filter, the clock or
+   the containment rule can close it.
+5. **Each "where" input, tested alone on an area-matched ladder:**
+   the model's slope table hurts (Bear, Buck, Pier); daily ERA5 wind
+   helps Ferguson (+0.13) and hurts Bear and Chimney; six-class fuel is
+   neutral to slightly negative; multiplied together they are worse
+   than the best single one on every fire.
+6. **Standard surface-fire physics does not pass the same test.**
+   Rothermel rates on 40 fuel models with slope and daily wind
+   (`cella_lib::wildfire::rothermel`, matching BehavePlus's own test
+   values to six decimals) place new fire no better than a plain ring
+   on any of the five pre-fire fires. They help where wind drove the
+   fire (Ferguson) and hurt where it ran through crowns (Pier).
+7. **Unburnable cells are not the handicap**, except on Brattain,
+   where an eighth of the mapped burn is bare rock. Decision: those
+   cells stay unburnable, and Brattain is judged against the
+   barrier-respecting Circle as well as the Circle. On that bar the
+   model ties.
+
+## Predictions: what held and what did not
+
+Every experiment from E51 on carried written predictions. The ones
+that failed, because they are where the round's own author was wrong:
+
+- E51: expected Bear to gain from removing the fuel map, and Pier to
+  lose less than 2 sd. Neither.
+- E52: the "lean" reading of the fuel maps called two fires of five and
+  is dropped.
+- E53: expected re-seeding to lift new-fire scores on four fires; three.
+- E54: expected the area-matched ensemble to gain on all six fires;
+  Pier fell 0.036. Expected fuel to tie on the pre-fire map; it is
+  slightly negative on both holdout fires.
+- E55: expected Rothermel's fuel contrast to hurt broadly and daily
+  wind to be too weak to matter. The fuel map is neutral on three
+  fires, and wind moves the result by up to 0.08.
+
+One flaw in a pre-registered method was found after its run (the
+ladder's "from the ignition" form restarted its clock each window) and
+handled in the open: the pre-registered form stands as run, a corrected
+form is reported beside it as post-hoc, and a verdict that differs
+between the two is called undetermined (three small ones).
+
+## The rule this round adds
+
+A new "where" input goes on the ladder before it goes into the model.
+It is built in only if, starting from yesterday's observed perimeter
+and handed today's area, it places new fire better than a plain
+barrier-respecting ring. Nothing has passed yet.
+
+## Still open after this round
+
+In order:
+
+1. **Weather on the ladder** (DS-010): hourly wind and real fuel
+   moisture as rungs, against the same bar. Ferguson and Buck show
+   partial signal with daily wind; Bear and Brattain have the wrong
+   sign.
+2. **Crown fire on the ladder** (DS-017): Pier and Bear point to it.
+   Canopy bulk density and base height are already fetched.
+3. **Is exact-cell growth IoU too strict against a 375 m truth?** The
+   tolerant score moved where the strict one did not on Buck, Brattain
+   and Chimney. Settle which is the gate before the next one is
+   written.
+4. **Pier's probability map**: handed the area, the ensemble does worse
+   than its own threshold. Look before changing anything.
+5. **A like-for-like row** against a published protocol (DS-021): our
+   model fitted in-sample on days 1–10 and scored the way the neural-CA
+   paper scores, on pre-fire and post-fire layers.
+6. **A slope-strength sweep on the ladder**, calibration fires only.
+7. Carried from Round 7, untouched: Ferguson's direction-versus-speed
+   split, Brattain's station-wind loss, the gene-spread collapse.
+
+Not run on purpose: the area-matched score for Round 7's Arm B (about
+ten hours; Arm B was rejected).
+
+## Configuration after this round
+
+**The recommended model is unchanged**: Bernoulli spread rule, 32
+members, β 10, σ 0.2, immigrants 0.2, containment-only stopping.
+
+**Its working inputs changed**: fuels from LANDFIRE 2016
+(`prefire_lf2016` scenario variant) for Bear, Brattain, Buck, Ferguson
+and Pier. Five-seed means on those inputs (E52/E54): Bear 0.490,
+Brattain 0.411, Buck 0.626, Chimney 0.438 (not pre-fire), Ferguson
+0.331, Pier 0.516. On the committed 2022 layers the E33 means are
+reproduced to three decimals.
+
+**New in every report**: a `growth` block (growth IoU, tolerant F1,
+within-a-step recall, area ratio) for the consensus, the Circle and the
+lagged Circle; `area_matched_iou`; in `nulls` mode the barrier-obeying
+Circle and the `ladder` block.
+
+**New code, not used by the model**: `cella_lib::wildfire::rothermel`
+(spread rates for the 53 standard fuel models);
+`validation/scripts/fetch_landfire.py`; `layers.json` per scenario
+variant.
+
+**New in every write-up**: a "Published results beside ours" block,
+generated from `validation/external_benchmarks.json` (24 published
+results, each with its protocol).
+
+## Published results beside ours
+
+Same fires, cumulative IoU; not like for like (see
+`validation/external_benchmarks.json` for each row's protocol).
+
+| Fire | Ours, pre-fire fuels (one day ahead, learning as it goes) | Ours, same, handed the observed area | Circle (no model, handed the observed area) | Rothermel rates (no model, handed the observed area) | Lagged persistence (no model, predicts no growth) | Neural CA, 20-day mean (in-sample: fitted on days 1–10 of all six fires; post-fire inputs) | PyTorchFire, best calibrated run (in-sample, per fire; one score per run, read from its figures) |
+|---|---|---|---|---|---|---|---|
+| Bear | 0.490 | 0.509 | 0.541 | 0.526 | 0.902 | 0.74 | 0.408 |
+| Brattain | 0.411 | 0.419 | 0.450 | 0.392 | 0.889 | 0.69 | — |
+| Buck | 0.626 | 0.646 | 0.670 | 0.652 | 0.957 | 0.61 | — |
+| Chimney | 0.438 | 0.435 | 0.372 | 0.504 (not pre-fire) | 0.882 | 0.66 | — |
+| Ferguson* | 0.331 | 0.358 | 0.373 | 0.434 | 0.919 | 0.52 | — |
+| Pier* | 0.516 | 0.477 | 0.559 | 0.471 | 0.953 | 0.69 | 0.525 |
+
+Context, different fires: ELMFIRE, untuned: mean Jaccard 0.178 against
+final burn scars over a large set of US fires. FARSITE, untuned, same
+set: mean Jaccard 0.176. ForeFire, untuned and stopped at the observed
+area (an area-matched test), 80 Corsican fires: best of four spread
+models per fire, mean Jaccard 0.287. WRF-Fire, untuned standard fuels,
+two Israeli fires, four hours: Jaccard 0.13 on both. FireGraphNet,
+held-out fires, new growth only, 12 h: PR-AUC 0.071 against a
+ring-distance null's 0.037.
+
+How to read it. The two published columns are fits to the same
+perimeters they are scored on; ours is a forecast. PyTorchFire's
+calibrated in-sample scores sit below our forecast on Bear and level
+with it on Pier, and below the Circle on both. The neural CA's scores
+are above everything we have, were obtained with the post-fire layers
+as network inputs, and come with no persistence or area-matched null;
+item 5 above is the test that would make that column comparable. No
+published result on these fires reports a growth-only score.
