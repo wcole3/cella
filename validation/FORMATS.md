@@ -212,6 +212,40 @@ committed script creates it.
 }
 ```
 
+## `external_benchmarks.json`
+
+`validation/external_benchmarks.json` (committed) is the registry of
+published results from other wildfire spread models, cellular automaton
+or not, that results tables print beside ours. One row per result:
+
+```jsonc
+{
+  "id": "zhenirovskyy2026-event-mean",    // stable key
+  "model": "...", "family": "...",        // family: cellular automaton, level set,
+                                          // vector, coupled fire-atmosphere, neural, statistical
+  "paper": "...", "url": "...",
+  "same_fires_as_ours": true,             // false: different fires, context only
+  "metric": "IoU, cumulative burned mask, ...",
+  "values": { "Bear_2020": 0.74, ... },   // per fire, or {"mean": ...} for a multi-fire mean
+  "horizon": "...",
+  "protocol": {                           // what makes the number like or unlike ours
+    "fit": "in-sample | held out | untuned, and how",
+    "area": "free-running | area given",
+    "assimilation": "...", "wind": "...", "truth": "...",
+    "nulls_reported": "which dumb forecasters the paper itself scores, if any"
+  },
+  "caveats": [ "..." ],
+  "verified": "full text read <date> | abstract only | second-hand via <source>"
+}
+```
+
+Rules for using it (TEST_PLAN section 4): a published number goes in the
+same table as ours only when the fire and the metric match, and always
+with its `fit` label, so an in-sample fit is never read as a forecast.
+Anything else goes in a separate context block. A number we produced by
+running someone else's model ourselves is a measurement, not a registry
+row.
+
 ## Changelog
 
 - **v2 (2026-09-01):** wind entries carry `from_deg` — the compass bearing

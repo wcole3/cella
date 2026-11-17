@@ -1,0 +1,79 @@
+{
+ "format_version": 1,
+ "note": "Published results from other wildfire spread models, for printing beside ours. One row per result. See validation/FORMATS.md, 'external_benchmarks.json'. A row is only as good as its 'verified' tag; 'protocol' says why a number may not be like for like with ours.",
+ "rows": [
+  {
+   "id": "zhenirovskyy2026-event-mean",
+   "model": "Neural-parameterized cellular automaton",
+   "family": "cellular automaton, neural parameters",
+   "paper": "Zhenirovskyy, Matei, Vuppala, Kurihana, Wong 2026, Ecological Informatics 97:103928",
+   "url": "https://arxiv.org/abs/2606.11676",
+   "same_fires_as_ours": true,
+   "metric": "IoU, cumulative burned mask, mean over a 20-day horizon",
+   "values": {"Bear_2020": 0.74, "Pier_2017": 0.69, "Brattain_2020": 0.69, "Chimney_2016": 0.66, "Buck_2017": 0.61, "Ferguson_2018": 0.52},
+   "horizon": "20 daily masks; days 1-10 are fitted, days 11-20 are forecast with frozen parameters",
+   "protocol": {
+    "fit": "in-sample: one network fitted jointly to days 1-10 of all six fires, per-cell parameters, no fire held out (the shipped configuration lists no test events)",
+    "area": "free-running, with an area term in the training loss",
+    "assimilation": "parameters fitted to observed perimeters for 10 days, then frozen",
+    "wind": "ERA5 10 m u/v as packaged in the six-fire set, daily",
+    "truth": "the six-fire set's daily cumulative masks (Xia and Cheng 2024)",
+    "nulls_reported": "none (no persistence, no area-matched null)"
+   },
+   "caveats": [
+    "The mean includes the ten fitted days.",
+    "The network's inputs include LANDFIRE 2022 fuel model, canopy cover, canopy height and canopy bulk density, mapped after every one of these fires; the fuel model shows the burn scars (validation E50). Not re-run on pre-fire layers."
+   ],
+   "verified": "full text read 2026-11-17 (section 5.1); inputs and training split read from the code repository (src/config.yaml, src/preprocessing.py) the same day"
+  },
+  {
+   "id": "zhenirovskyy2026-72h",
+   "model": "Neural-parameterized cellular automaton",
+   "family": "cellular automaton, neural parameters",
+   "paper": "Zhenirovskyy et al. 2026, Ecological Informatics 97:103928",
+   "url": "https://arxiv.org/abs/2606.11676",
+   "same_fires_as_ours": true,
+   "metric": "IoU, cumulative burned mask, each of the three days after the fitted window",
+   "values": {"Bear_2020": "> 0.6", "Chimney_2016": "> 0.6", "Pier_2017": "> 0.6", "Brattain_2020": "> 0.6"},
+   "horizon": "72 h after a 10-day fitted window",
+   "protocol": {
+    "fit": "as zhenirovskyy2026-event-mean; the forecast days themselves are not fitted",
+    "area": "free-running",
+    "assimilation": "as zhenirovskyy2026-event-mean",
+    "wind": "ERA5 daily",
+    "truth": "the six-fire set's daily cumulative masks",
+    "nulls_reported": "none"
+   },
+   "caveats": [
+    "Stated as a threshold, read from a figure in the paper; Buck and Ferguson are not claimed.",
+    "On a cumulative mask at day 11-13, 'yesterday's mask unchanged' is already a strong forecast; the paper reports no such comparison.",
+    "Post-fire input layers, as above."
+   ],
+   "verified": "full text read 2026-11-17 (abstract, section 5.1)"
+  },
+  {
+   "id": "pytorchfire2025-peak",
+   "model": "PyTorchFire (differentiable cellular automaton)",
+   "family": "cellular automaton",
+   "paper": "Xia and Cheng 2025",
+   "url": "https://arxiv.org/abs/2502.18738",
+   "same_fires_as_ours": true,
+   "metric": "IoU, cumulative burned mask, best single day",
+   "values": {"Bear_2020": 0.408, "Pier_2017": 0.525},
+   "horizon": "peak day (Bear day 8, Pier day 12)",
+   "protocol": {
+    "fit": "in-sample: parameters fitted per fire to the fire they are scored on",
+    "area": "free-running",
+    "assimilation": "parameters fitted to observed perimeters",
+    "wind": "ERA5 daily",
+    "truth": "the six-fire set's daily cumulative masks",
+    "nulls_reported": "none known"
+   },
+   "caveats": [
+    "A peak day, not a mean.",
+    "Fuel taken from canopy layers; 11-65 % of these fires' final burn has no canopy cover (reproduced from the dataset in E50)."
+   ],
+   "verified": "second-hand: values as quoted in Zhenirovskyy et al. 2026 section 5.1 (read in full); the PyTorchFire paper itself not read by us"
+  }
+ ]
+}

@@ -155,7 +155,29 @@ Every scored run includes, on identical truth:
 
 External bars, for context, not as targets to tune toward: neural-CA IoU
 > 0.6 at 72 h (same T0 data, calibrated per fire with 10-day assimilation);
-Cell2Fire F1 0.83 on Dogrib.
+Cell2Fire F1 0.83 on Dogrib. *Corrected v2.3:* the neural-CA model is
+one network fitted jointly to days 1–10 of all six fires, not per fire;
+the "> 0.6" holds on four of the six; and its inputs include LANDFIRE
+2022 layers that post-date the fires (E50). The Cell2Fire figure has not
+been re-read by us.
+
+**Published results beside ours (added v2.3).** Every results table also
+prints what other wildfire spread models report, cellular automaton or
+not, wherever a published number exists. The numbers live in
+`validation/external_benchmarks.json` (layout in FORMATS.md), each with
+its source, its protocol and how it was verified. Rules:
+
+- Same fire and same metric: the published value goes in the same table
+  as ours, with a one-word label for how it was fitted (in-sample, held
+  out, untuned).
+- Different fire or metric: a separate "context" block, never the same
+  column.
+- Where we can, we also score our own model under the paper's protocol
+  (same days, same horizon, the same fitting allowed) so that at least
+  one row is like for like.
+- A reference simulator we run ourselves enters as a measured row.
+- A row whose `verified` field is not "full text read" is printed with
+  that caveat.
 
 ## 5. Starting-point record (2026-08-14, pre-calibration)
 
@@ -248,6 +270,12 @@ in `validation/results/analysis/`.
    it is quoted.
 
 ## 9. Plan changelog
+
+- v2.3 (2026-11-17): published results are reported beside ours
+  (section 4, "Published results beside ours"; registry
+  `validation/external_benchmarks.json`; ticket DS-021). The external-bar
+  sentence in section 4 is corrected against the neural-CA paper's full
+  text and code. No experiment is pre-registered by this version.
 
 - v2.2 (2026-11-17, before the E53 run): growth scores (section 3, item
   5; ticket DS-009). Cumulative IoU is mostly land that burned days ago,
