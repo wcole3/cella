@@ -41,7 +41,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 VAL = REPO / "validation"
 OUT = VAL / "results" / "experiments" / "exp30a_arrival_flat.json"
-BIN = REPO / "cella_lib" / "target" / "release" / "examples" / "wildfire_ros"
+BIN = REPO / "target" / "release" / "examples" / "wildfire_ros"
 
 
 def run_mode(mode: str) -> dict:

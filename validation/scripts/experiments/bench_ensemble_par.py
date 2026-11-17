@@ -65,7 +65,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-BIN = REPO / "cella_lib/target/release/examples/wildfire_smc"
+BIN = REPO / "target/release/examples/wildfire_smc"
 SCENARIOS_DIR = REPO / "validation/data/scenarios"
 RESULTS_PATH = REPO / "validation/results/experiments/bench_ensemble_par.json"
 

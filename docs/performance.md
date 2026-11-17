@@ -1949,7 +1949,7 @@ name — which, per the first "build-system detail" below, defaults to the
 *same* output directory as `release` (`target/release/`, no separate
 `target/bench/`). That means a `cargo build --profile bench --example
 wildfire_smc` could fingerprint-match and silently reuse or overwrite the
-plain-release `cella_lib/target/release/examples/wildfire_smc` every
+plain-release `target/release/examples/wildfire_smc` every
 experiment runner calls — the exact build-root trap this campaign's own
 tooling notes warn about elsewhere, just reachable through a profile name
 instead of a stray `cargo build` in the wrong directory. The profile has
@@ -2085,5 +2085,5 @@ by more than half of (2.5 % of 1195 ms ≈ 30 ms noise vs. (v)'s own ≈ 54 ms
 gain), and fat LTO on its own (ii) is measurably *slower*, not faster, so
 "just turn on more optimization flags" is not a safe default for this
 workload without re-measuring per change. `r5_common`/`r7_common`'s
-runners keep building and calling `cella_lib/target/release/examples/
+runners keep building and calling `target/release/examples/
 wildfire_smc`, unchanged.

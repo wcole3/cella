@@ -25,13 +25,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
-      # The repo has TWO separate cargo build roots (not a workspace), each
-      # with its own target/ directory, so the cache must cover both.
+      # The repo has TWO separate cargo build roots (not a workspace), sharing
+      # one target/ via .cargo/config.toml, so the cache must cover both.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
             . -> target
-            cella_lib -> target
+            cella_lib -> ../target
       # eframe (the GUI) needs these system libraries to compile on Linux.
       - name: Install system packages
         run: |
@@ -51,7 +51,7 @@ jobs:
         with:
           workspaces: |
             . -> target
-            cella_lib -> target
+            cella_lib -> ../target
       - name: Install system packages
         run: |
           sudo apt-get update
@@ -78,5 +78,5 @@ jobs:
         with:
           workspaces: |
             . -> target
-            cella_lib -> target
+            cella_lib -> ../target
       - run: cargo check --package cella_gui --bin cella

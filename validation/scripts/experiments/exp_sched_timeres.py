@@ -15,7 +15,7 @@ REPO = Path(__file__).resolve().parents[3]
 VAL = REPO / "validation"
 EXP = VAL / "results" / "experiments"
 OUT = EXP / "exp13_sched_timeres"
-BIN = REPO / "cella_lib/target/release/examples/wildfire_experiment"
+BIN = REPO / "target/release/examples/wildfire_experiment"
 # (fire, steps/day) -> p0 from E11/E11b best at dur 4.8 h
 P0 = {("Bear_2020", 50): 0.12, ("Bear_2020", 200): 0.03,
       ("Brattain_2020", 50): 0.22, ("Brattain_2020", 200): 0.04,

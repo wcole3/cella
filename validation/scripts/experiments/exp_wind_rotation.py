@@ -32,7 +32,7 @@ def run(fire, p0, dur, label, env_extra):
     cfg["model"]["wildfire"]["params"]["burn_duration"] = dur
     (tmp / "config.json").write_text(json.dumps(cfg))
     rep = OUT / f"{fire}_{label}.json"
-    subprocess.run([str(REPO / "cella_lib/target/release/examples/wildfire_experiment"),
+    subprocess.run([str(REPO / "target/release/examples/wildfire_experiment"),
                     str(tmp), str(SEEDS), str(rep)],
                    check=True, capture_output=True, env={**os.environ, **env_extra})
     r = json.loads(rep.read_text())

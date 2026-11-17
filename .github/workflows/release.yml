@@ -21,12 +21,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
-      # Two cargo build roots, two target/ dirs: cache both.
+      # Two cargo build roots sharing one target/ (.cargo/config.toml): cache both.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
             . -> target
-            cella_lib -> target
+            cella_lib -> ../target
       - name: Install system packages
         run: |
           sudo apt-get update
@@ -81,7 +81,7 @@ jobs:
         with:
           workspaces: |
             . -> target
-            cella_lib -> target
+            cella_lib -> ../target
           key: ${{ matrix.target }}
       - name: Install system packages
         if: runner.os == 'Linux'
@@ -168,7 +168,7 @@ jobs:
         with:
           workspaces: |
             . -> target
-            cella_lib -> target
+            cella_lib -> ../target
       # `cargo publish` verifies by building cella_gui, which needs these.
       - name: Install system packages
         run: |

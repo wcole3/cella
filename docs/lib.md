@@ -890,7 +890,7 @@ fresh threads every step.
 ## Building and testing
 
 `cella_lib` is **not** a workspace member of the root `Cargo.toml`: it is its
-own build root with its own `cella_lib/target/` directory. That is why the
+own build root (it shares the repo-root `target/` via `.cargo/config.toml`). That is why the
 `Makefile` test targets start with `cd cella_lib &&`, and why running plain
 `cargo test` at the repository root tests only the `cella` binary. Use the
 `Makefile` (or `cd cella_lib` first):

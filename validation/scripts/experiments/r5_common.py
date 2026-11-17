@@ -13,7 +13,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 VAL = REPO / "validation"
 EXP = VAL / "results" / "experiments"
-BIN = REPO / "cella_lib/target/release/examples/wildfire_smc"
+BIN = REPO / "target/release/examples/wildfire_smc"
 FIRES = ["Bear_2020", "Brattain_2020", "Buck_2017", "Chimney_2016", "Ferguson_2018", "Pier_2017"]
 HOLDOUT = ("Ferguson_2018", "Pier_2017")
 BASE_ENV = {"SMC_BETA": "10", "SMC_SIGMA": "0.2", "SMC_IMMIGRANTS": "0.2", "SMC_CONTAIN": "1", "SMC_TAU_OFF": "1"}

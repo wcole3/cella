@@ -18,7 +18,7 @@ REPO = Path(__file__).resolve().parents[3]
 VAL = REPO / "validation"
 EXP = VAL / "results" / "experiments"
 OUT = EXP / "exp27_retardant"
-BIN = REPO / "cella_lib/target/release/examples/wildfire_experiment"
+BIN = REPO / "target/release/examples/wildfire_experiment"
 BEST = {"Bear_2020": (0.12, 10), "Brattain_2020": (0.22, 10), "Buck_2017": (0.16, 5), "Chimney_2016": (0.30, 5)}
 SEEDS = 3
 

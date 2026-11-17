@@ -1,0 +1,8 @@
+# One shared target/ for both cargo build roots. cella_lib is its own build
+# root (not a workspace member of the root Cargo.toml), so without this it
+# kept a second cella_lib/target/ that duplicated every dependency build.
+# Cargo resolves this path relative to the directory holding .cargo/, so
+# builds started from the repo root and from cella_lib/ both land in
+# <repo>/target/. CARGO_TARGET_DIR still overrides it (scripts/bench_ab.py).
+[build]
+target-dir = "target"

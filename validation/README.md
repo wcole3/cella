@@ -197,7 +197,7 @@ learning-as-it-burns mode. The `SMC_*` environment variables are
 documented at the top of `cella_lib/examples/wildfire_smc/main.rs`. The
 scripts in `validation/scripts/experiments/` drive these runs for each
 experiment; every experiment file names its runner and output. They call
-the **release binary** at `cella_lib/target/release/examples/`, so run
+the **release binary** at `target/release/examples/` (shared with the repo root via `.cargo/config.toml`), so run
 `cargo build --release --examples` in `cella_lib/` first. A five-seed,
 six-fire batch takes hours. Results land in `validation/results/experiments/`.
 

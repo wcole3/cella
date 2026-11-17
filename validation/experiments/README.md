@@ -118,9 +118,10 @@ report has gained three new fields — `wind_source`,
 `station_fallback_windows`, `contain_growth_floor` — so it is not
 byte-identical to a pre-Round-7 report), and the
 runners in `../scripts/experiments/`. Results land
-in the gitignored `../results/experiments/`. **Build root trap:** runners
-must call `cella_lib/target/release/examples/...`, not the repo-root
-`target/`.
+in the gitignored `../results/experiments/`. **Build root trap (closed):**
+runners call `target/release/examples/...`. Both cargo build roots now share
+the repo-root `target/` via `.cargo/config.toml`, so the stale second
+`cella_lib/target/` that caused the trap no longer exists.
 
 **File order**: files are numbered in the order they were run, which is
 not always experiment-number order (E12 before E11, E19 before E17, E23
