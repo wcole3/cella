@@ -72,6 +72,10 @@ Everything here is restated from the sections listed in brackets.
 - **On new fire only, the model shows no skill yet.** Scored on just the
   land that burned each day, it does worse than a plain ring drawn
   around yesterday's fire, on every fire [5g].
+- **The gap to the Circle is about where, not how much.** Told the
+  fire's true size each day, the model still loses to the Circle on the
+  same five fires. Its slope rule makes shapes worse, its wind input is
+  wrong on some fires, and its fuel map adds nothing [5g].
 
 ---
 
@@ -658,8 +662,8 @@ default, the same rule Round 6 followed.
 
 ## 5g. November 17: the inputs came from after the fires, and a harder score
 
-Details in [experiments/](experiments/README.md) E50, E51, E52, E53, and
-every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
+Details in [experiments/](experiments/README.md) E50, E51, E52, E53, E54,
+and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
 
 **We went looking for a handicap and found a leak.** The model cannot
 burn rock, water or roads, while the Circle grows straight through them.
@@ -702,15 +706,46 @@ fire. A plain ring drawn around yesterday's real perimeter, sized to
 today's true area, overlaps 17-28 %. Giving the model yesterday's real
 perimeter as well lifts it on three fires and does nothing on the other
 three, and it stays below the ring on all six. The ring is told how much
-the fire grows and the model is not, so part of that gap is size and
-part is shape. The next experiment separates the two.
+the fire grows and the model is not, so part of that gap could be size
+and part shape. The next experiment separates the two.
+
+**Size or shape? Shape.** We gave the model the same help the Circle
+gets: each day its forecast was trimmed or padded to the fire's true
+size, keeping the cells it was most sure of (E54). Its score barely
+moved, and it stayed below the Circle on all five fires where it was
+already below. Knowing how much will burn does not help the model,
+because it puts the fire in the wrong places. No amount of work on when
+the fire speeds up or stops can fix that.
+
+**Which ingredient is at fault?** We then built the Circle up one
+ingredient at a time, using the model's own numbers: first make it go
+around rock and water, then add slope, or fuel, or wind, each alone.
+Three things came out.
+
+- *Slope makes it worse.* The model lets fire run uphill ten times
+  faster than on flat ground and downhill ten times slower. Real fires
+  over a whole day also creep downhill and sideways. With the model's
+  slope rule the shape is worse on three fires and better on none.
+- *Wind is right on some fires and wrong on others.* On Ferguson a
+  wind-stretched shape with no fire model at all scores 0.50, far above
+  both the Circle (0.37) and our model (0.33). On Bear and Chimney the
+  same wind data makes the shape worse. One wind reading a day for a
+  whole fire is sometimes pointing the wrong way.
+- *All ingredients together are worse than the best one alone, on
+  every fire.* The model multiplies three partly-wrong factors, and the
+  errors compound.
+
+And the test that matters most for forecasting: starting from
+yesterday's real fire edge, none of these ingredients places today's
+new fire better than a plain ring, apart from slope on one fire.
 
 **What this changes.** The old headline ("the model beats the Circle on
 one fire of six") undersold the problem. The honest summary is that the
 model has not yet shown it knows where new fire goes. The work now moves
 to the inputs that should say where: wind at finer scale, slope, and
-real spread rates per fuel type, each tested on its own before it goes
-into the model. Every table from here on carries the new-fire scores,
+real spread rates per fuel type. Each one now has to pass the
+one-ingredient test first — beat the plain ring from yesterday's edge —
+before it goes into the model. Every table from here on carries the new-fire scores,
 and published results from other models beside ours.
 
 ## 6. Reading any future results table: a checklist
