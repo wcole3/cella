@@ -239,6 +239,10 @@ or not, that results tables print beside ours. One row per result:
 }
 ```
 
+The file's top-level `not_found` list names papers that were looked for
+and gave no usable number (paywalled, or scores shown only as curves),
+with what was tried, so the search is not repeated.
+
 Rules for using it (TEST_PLAN section 4): a published number goes in the
 same table as ours only when the fire and the metric match, and always
 with its `fit` label, so an in-sample fit is never read as a forecast.

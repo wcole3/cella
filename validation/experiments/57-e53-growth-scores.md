@@ -168,7 +168,7 @@ above have no published column. The lagged-persistence column is what
 cumulative IoU without that null beside it cannot be read as placement
 skill.
 
-| Fire | Ours, `base` (one day ahead from ignition, learning as it goes) | Ours, `sc_all` (one day ahead from yesterday's perimeter) | Lagged persistence (no model) | Neural CA, 20-day mean (in-sample: fitted on days 1–10 of all six fires; post-fire inputs) | PyTorchFire, best day (in-sample, per fire; second-hand) |
+| Fire | Ours, `base` (one day ahead from ignition, learning as it goes) | Ours, `sc_all` (one day ahead from yesterday's perimeter) | Lagged persistence (no model) | Neural CA, 20-day mean (in-sample: fitted on days 1–10 of all six fires; post-fire inputs) | PyTorchFire, best calibrated run (in-sample, per fire; one score per run, read from its figures) |
 |---|---|---|---|---|---|
 | Bear | 0.479 | 0.698 | 0.902 | 0.74 | 0.408 |
 | Brattain | 0.416 | 0.658 | 0.889 | 0.69 | — |

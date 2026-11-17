@@ -137,7 +137,7 @@ for like (see `validation/external_benchmarks.json` for each row's
 protocol). Both published models on these fires used the post-fire
 layers.
 
-| Fire | Ours, `prefire` (one day ahead, learning as it goes, pre-fire fuels) | Ours, `lf2022` (same, post-fire fuels) | Neural CA, 20-day mean (in-sample: fitted on days 1–10 of all six fires; post-fire inputs) | PyTorchFire, best day (in-sample, per fire; second-hand) |
+| Fire | Ours, `prefire` (one day ahead, learning as it goes, pre-fire fuels) | Ours, `lf2022` (same, post-fire fuels) | Neural CA, 20-day mean (in-sample: fitted on days 1–10 of all six fires; post-fire inputs) | PyTorchFire, best calibrated run (in-sample, per fire; one score per run, read from its figures) |
 |---|---|---|---|---|
 | Bear | 0.490 | 0.479 | 0.74 | 0.408 |
 | Brattain | 0.411 | 0.416 | 0.69 | — |

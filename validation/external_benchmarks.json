@@ -1,6 +1,6 @@
 {
  "format_version": 1,
- "note": "Published results from other wildfire spread models, for printing beside ours. One row per result. See validation/FORMATS.md, 'external_benchmarks.json'. A row is only as good as its 'verified' tag; 'protocol' says why a number may not be like for like with ours.",
+ "note": "Published results from other wildfire spread models, for printing beside ours. One row per result. See validation/FORMATS.md, 'external_benchmarks.json'. A row is only as good as its 'verified' tag; 'protocol' says why a number may not be like for like with ours. Rows added 2026-11-17 were extracted from the sources by a literature pass in one sitting; each carries the sentence or table it came from in 'caveats'. 'not_found' lists papers that were looked for and gave no usable number, with what was tried.",
  "rows": [
   {
    "id": "zhenirovskyy2026-event-mean",
@@ -64,31 +64,102 @@
    "verified": "full text read 2026-11-17 (abstract, section 5.1)"
   },
   {
-   "id": "pytorchfire2025-peak",
+   "id": "pytorchfire2025-calibrated",
    "model": "PyTorchFire (differentiable cellular automaton)",
    "family": "cellular automaton",
-   "paper": "Xia and Cheng 2025",
+   "paper": "Xia and Cheng 2025, 'PyTorchFire: A GPU-accelerated wildfire simulator with Differentiable Cellular Automata', Environmental Modelling & Software (author accepted manuscript, arXiv:2502.18738v2)",
    "url": "https://arxiv.org/abs/2502.18738",
    "same_fires_as_ours": true,
-   "metric": "IoU, cumulative burned mask, best single day",
+   "metric": "Jaccard index (IoU) of simulated against observed burned area; one number per run printed in the 'Jaccard index' row under Fig. 11 (Bear) and Fig. 13 (Pier); best calibrated run per fire",
    "values": {
     "Bear_2020": 0.408,
     "Pier_2017": 0.525
    },
-   "horizon": "peak day (Bear day 8, Pier day 12)",
+   "horizon": "Bear: daily iterations 0-8 (2020-08-20 to 2020-08-28). Pier: Fig. 13 panels show iterations 0-12 (2017-08-30 to 2017-09-11); the Jaccard curve in Fig. 14 runs to iteration 18. The printed number is consistent with the mean over all plotted iterations, not a single day (see caveats).",
    "protocol": {
-    "fit": "in-sample: parameters fitted per fire to the fire they are scored on",
-    "area": "free-running",
-    "assimilation": "parameters fitted to observed perimeters",
-    "wind": "ERA5 daily",
-    "truth": "the six-fire set's daily cumulative masks",
-    "nulls_reported": "none known"
+    "fit": "in-sample: four parameters (c1, c2, a, p_h) calibrated per fire by gradient descent on the same observed daily burned areas the run is then scored on; two starting guesses per fire (p_h = 0.15 'under estimation', p_h = 0.8 'over estimation'); learning rate chosen per figure (1e-2 Bear, 5e-3 Pier)",
+    "area": "free-running; the loss has an area term (MSE on 4x4 average-pooled masks, 'approximating the number of affected cells')",
+    "assimilation": "parameters fitted to all available observed daily masks ('calibrates the parameters using all available observations'); no state update",
+    "wind": "ERA5-Land daily aggregate (ECMWF/ERA5_LAND/DAILY_AGGR, 10 m u/v), 'dynamic wind data, updated daily'",
+    "truth": "daily burned area from MODIS ('real-world fire observation data obtained daily from satellite imagery of MODIS during the fire event [19]'); 30 m grid",
+    "nulls_reported": "no persistence or area-matched null. The two uncalibrated starting guesses are scored beside the calibrated runs (see pytorchfire2025-all-runs)"
    },
    "caveats": [
-    "A peak day, not a mean.",
-    "Fuel taken from canopy layers; 11-65 % of these fires' final burn has no canopy cover (reproduced from the dataset in E50)."
+    "Source of the numbers: the 'Jaccard index' row of Fig. 11 (Bear: 0.311, 0.197, 0.408, 0.397) and Fig. 13 (Pier: 0.253, 0.468, 0.389, 0.525), columns 'Under estimation p_h=0.15 (initial)', 'Over estimation p_h=0.8 (initial)', 'Under estimation (calibrated)', 'Over estimation (calibrated)'. The numbers are in the figure images only (read from fig11.png / fig13.png of the arXiv HTML v2), not in the body text.",
+    "Best of two starts: 'For the real wildfire data, since we can't repeat the fire nor know if the data reflects the time when it was burning. We report only the metrics of our best run.' Bear's best is the p_h=0.15 start, Pier's the p_h=0.8 start.",
+    "NOT a peak day. The paper does not say how the single number per run is aggregated. Reading the 'Evolution of jaccard index' curves in Fig. 12 (Bear, iterations 0-8) and Fig. 14 (Pier, iterations 0-18) by eye and averaging gives 0.406 / 0.396 / 0.309 for Bear (printed 0.408 / 0.397 / 0.311) and 0.524 / 0.391 / 0.468 for Pier (printed 0.525 / 0.389 / 0.468), so the printed number is the mean over all daily iterations. 'Day 8' and 'day 12' are only the last panels drawn in Figs. 11 and 13. This is our inference from the figures, not a statement in the paper.",
+    "The Jaccard curves start well below 1 at iteration 0 (about 0.45 Bear, 0.65-0.69 Pier, read from Figs. 12 and 14) and fall with time; Pier's best run ends near 0.41 at iteration 18.",
+    "Fuel is taken from canopy layers: 'we used the Forest Canopy Bulk Density Version 2.3.0 ... as our density input, the Forest Canopy Cover Version 2.3.0 ... for canopy data' (Appendix A).",
+    "The authors call the fit a success on scale, not shape: 'We consider it a success if the fire scale is quantitatively similar to the real fire.'",
+    "Replaces the earlier second-hand row 'pytorchfire2025-peak', which labelled these values a peak day following Zhenirovskyy et al. 2026 section 5.1. The figure values were read twice on 2026-11-17, independently."
    ],
-   "verified": "second-hand: values as quoted in Zhenirovskyy et al. 2026 section 5.1 (read in full); the PyTorchFire paper itself not read by us"
+   "verified": "full text read 2026-11-17 (arXiv:2502.18738v2 author accepted manuscript: section 3, Appendix A-C; numbers read from the images of Figs. 11-14)"
+  },
+  {
+   "id": "pytorchfire2025-all-runs",
+   "model": "PyTorchFire (differentiable cellular automaton), calibrated and uncalibrated runs",
+   "family": "cellular automaton",
+   "paper": "Xia and Cheng 2025, Environmental Modelling & Software (arXiv:2502.18738v2)",
+   "url": "https://arxiv.org/abs/2502.18738",
+   "same_fires_as_ours": true,
+   "metric": "Jaccard index (IoU), one number per run as printed under Fig. 11 / Fig. 13 (consistent with a mean over the daily iterations)",
+   "values": {
+    "Bear_2020_calibrated_from_ph0.15": 0.408,
+    "Bear_2020_calibrated_from_ph0.8": 0.397,
+    "Bear_2020_uncalibrated_ph0.15": 0.311,
+    "Bear_2020_uncalibrated_ph0.8": 0.197,
+    "Pier_2017_calibrated_from_ph0.15": 0.389,
+    "Pier_2017_calibrated_from_ph0.8": 0.525,
+    "Pier_2017_uncalibrated_ph0.15": 0.253,
+    "Pier_2017_uncalibrated_ph0.8": 0.468
+   },
+   "horizon": "Bear iterations 0-8 (9 daily masks from 2020-08-20); Pier iterations 0-18 in Fig. 14 (from 2017-08-30)",
+   "protocol": {
+    "fit": "calibrated runs: in-sample, as pytorchfire2025-calibrated. Uncalibrated runs: untuned, a single hand-set p_h (0.15 or 0.8)",
+    "area": "free-running",
+    "assimilation": "calibrated runs: parameters fitted to the observed masks; uncalibrated: none",
+    "wind": "ERA5-Land daily aggregate",
+    "truth": "daily MODIS-derived burned area, 30 m grid",
+    "nulls_reported": "none beyond the uncalibrated runs"
+   },
+   "caveats": [
+    "Fig. 11 'Jaccard index' row: 0.311 | 0.197 | 0.408 | 0.397. Fig. 13 'Jaccard index' row: 0.253 | 0.468 | 0.389 | 0.525.",
+    "On Pier the uncalibrated p_h=0.8 guess (0.468) scores higher than the calibrated run started from p_h=0.15 (0.389). On Bear the uncalibrated p_h=0.15 run, which barely grows after the first day in Fig. 11, scores 0.311 against 0.408 calibrated.",
+    "Manhattan distance (x1e4) in the same figures: Bear 8.01 | 113.84 | 4.93 | 7.06; Pier 176.71 | 271.88 | 49.06 | 95.56."
+   ],
+   "verified": "full text read 2026-11-17 (numbers read from the images of Figs. 11 and 13, arXiv HTML v2)"
+  },
+  {
+   "id": "pytorchfire2025-simulated-targets",
+   "model": "PyTorchFire (differentiable cellular automaton), twin experiment",
+   "family": "cellular automaton",
+   "paper": "Xia and Cheng 2025, Environmental Modelling & Software (arXiv:2502.18738v2), Table 3",
+   "url": "https://arxiv.org/abs/2502.18738",
+   "same_fires_as_ours": false,
+   "metric": "Jaccard index of the calibrated simulation against a SIMULATED target fire run with hidden parameters on the same landscape; mean +/- std over two scenarios x five ignition points",
+   "values": {
+    "Bear_2020_map_small": "0.452 +/- 0.061 (uncalibrated 0.441 +/- 0.072; target vs its own reruns 0.563 +/- 0.113)",
+    "Bear_2020_map_large": "0.907 +/- 0.065 (uncalibrated 0.378 +/- 0.144; target 0.931 +/- 0.018)",
+    "Brattain_2020_map_small": "0.733 +/- 0.092 (uncalibrated 0.021 +/- 0.018; target 0.767 +/- 0.065)",
+    "Brattain_2020_map_large": "0.733 +/- 0.039 (uncalibrated 0.013 +/- 0.005; target 0.687 +/- 0.162)",
+    "Pier_2017_map_small": "0.666 +/- 0.104 (uncalibrated 0.065 +/- 0.098; target 0.693 +/- 0.120)",
+    "Pier_2017_map_large": "0.765 +/- 0.146 (uncalibrated 0.071 +/- 0.102; target 0.774 +/- 0.173)"
+   },
+   "horizon": "whole simulated fire",
+   "protocol": {
+    "fit": "in-sample: parameters calibrated to the simulated target they are scored on",
+    "area": "free-running",
+    "assimilation": "parameters fitted to the target",
+    "wind": "wind updates at fixed intervals on the real landscapes",
+    "truth": "the model's own output with hidden parameters (identical-twin test), not an observed fire",
+    "nulls_reported": "the 'Target' column is a noise ceiling: the Jaccard between repeated stochastic runs of the target itself"
+   },
+   "caveats": [
+    "Source: Table 3, 'Comparative analysis of wildfire parameter calibration results across multiple simulated datasets'.",
+    "Uses the Bear, Brattain and Pier landscapes but not the real fires: context only.",
+    "The noise ceiling is itself low: 'in the Bear 2020 small-scale fire case, the target itself has a low Jaccard Index of 56%, compared to approximately 70% in other cases.'"
+   ],
+   "verified": "full text read 2026-11-17 (Table 3 and section 3)"
   },
   {
    "id": "elmfire-wildfireav",
@@ -147,6 +218,763 @@
     "Different fires from ours and a single final-perimeter score: context, not a like-for-like row."
    ],
    "verified": "web page read in full 2026-11-17; the PDF report not read"
+  },
+  {
+   "id": "freire2019-algarve",
+   "model": "Stochastic cellular automaton with a wind rule reaching non-adjacent cells (Alexandridis-type)",
+   "family": "cellular automaton",
+   "paper": "Freire and DaCamara 2019, Nat. Hazards Earth Syst. Sci. 19:169-179",
+   "url": "https://doi.org/10.5194/nhess-19-169-2019",
+   "same_fires_as_ours": false,
+   "metric": "Timing error: bias and root-mean-square difference (hours) between simulated time of burning and the time derived from MODIS hot spots, at a 0.5 burn-probability threshold over an ensemble of 100 runs. No overlap score is given.",
+   "values": {
+    "rms_h_modified_model": 7.1,
+    "rms_h_baseline_model": 12.9,
+    "bias_h_modified_model": -4.4,
+    "bias_h_baseline_model": 8.3
+   },
+   "horizon": "46 h simulation of one fire (the Tavira wildfire, Algarve, July 2012, approximately 24 800 ha)",
+   "protocol": {
+    "fit": "untuned coefficients taken from Alexandridis et al. 2008 (p0 = 0.58, a_s = 0.078, c1 = 0.045, c2 = 0.131), but c1 and c2 were checked against this fire's scar (Fig. 6) and the new wind rule was designed on this fire: effectively in-sample",
+    "area": "area given for the scored runs: 'burning was confined to the observed burned area by means of an appropriate setting of the model parameters along the boundary of the final observed scar'",
+    "assimilation": "none",
+    "wind": "hourly wind from a WRF 3.1.1 regional simulation",
+    "truth": "MODIS active-fire hot spots for timing; the mapped final scar for the confinement",
+    "nulls_reported": "none; the baseline (nearest-neighbour wind rule) model is the comparison"
+   },
+   "caveats": [
+    "Quote: 'bias of 8.3 h (-4.4 h) of the baseline model (modified model) ... whereas the root-mean-square difference of 12.9 h (7.1 h) points to a behavior closer to observations of the modified model.' Abstract: 'a root-mean-square difference of 7.1 for a simulation period of 46 h (i.e., less than 20 %)'.",
+    "The scored runs cannot leave the observed scar, so a spatial overlap score would be uninformative; the unconstrained ensemble (section 3.2) is described only qualitatively ('a marked decrease outside the limits of the burned scar').",
+    "During the explosive stage (30-36 h, about 55 % of the area) the baseline simulated 'less than 10 %' and the modified model '30 %' of the area.",
+    "A timing metric on one fire: context, not comparable with an IoU."
+   ],
+   "verified": "full text read 2026-11-17"
+  },
+  {
+   "id": "propagator2020-case-studies",
+   "model": "PROPAGATOR (stochastic cellular automaton, ensemble burn probability)",
+   "family": "cellular automaton",
+   "paper": "Trucchia, D'Andrea, Baghino, Fiorucci, Ferraris, Negro, Gollini, Severino 2020, Fire 3(3):26",
+   "url": "https://doi.org/10.3390/fire3030026",
+   "same_fires_as_ours": false,
+   "metric": "Sorensen coefficient of the final simulated burn (cells with burn probability > 0.5) against the mapped burned area; sensitivity and specificity also tabulated",
+   "values": {
+    "Avinyo_2017_with_fire_fighting": 0.81,
+    "Avinyo_2017_no_fire_fighting": 0.22,
+    "Blanes_2016": 0.63,
+    "Fasce_2009": 0.86,
+    "Ittiri_2009": 0.89,
+    "Sant_Fruitos_de_Bages_2017": 0.82,
+    "sensitivity": {
+     "Avinyo": 0.85,
+     "Avinyo_no_fire_fighting": 0.88,
+     "Blanes": 0.98,
+     "Fasce": 0.83,
+     "Ittiri": 0.89,
+     "Sant_Fruitos": 0.89
+    },
+    "specificity": {
+     "Avinyo": 0.96,
+     "Avinyo_no_fire_fighting": 0.63,
+     "Blanes": 0.93,
+     "Fasce": 0.96,
+     "Ittiri": 0.92,
+     "Sant_Fruitos": 0.96
+    }
+   },
+   "horizon": "whole fire, final perimeter only (simulated 12 h Avinyo and Sant Fruitos, 24 h Blanes and Ittiri, 48 h Fasce)",
+   "protocol": {
+    "fit": "not fitted per fire in a stated procedure, but the nominal spread probabilities come from 'a continuous and thorough calibration through all the development of the model' and for Ittiri 'several simulations have been carried out considering different wind directions and wind magnitudes'; no held-out set",
+    "area": "free-running, but the reported runs include fire-fighting lines placed from after-action reports (Catalan fires) or 'along secondary streets where major human intervention is supposed to have been deployed' (Italian fires)",
+    "assimilation": "none",
+    "wind": "single homogeneous wind per time step from incident reports (Catalonia) or anemometers within 10 km (Italy), perturbed stochastically",
+    "truth": "agency burned-area shapefiles (Catalan government; Italian MyDewetra platform); five fires of 30.6 to 5130.7 ha",
+    "nulls_reported": "none. The Avinyo run without fire-fighting lines is the only ablation"
+   },
+   "caveats": [
+    "Source: Table 4, 'Performance of the simulation of the proposed test cases', column Sc. Read from the publisher PDF text; the table is an image in the HTML version.",
+    "The suppression lines are an input derived from what happened: removing them drops Avinyo from 0.81 to 0.22 ('the test case of Avinyo without fire fighting ... performed significantly worse').",
+    "Burned means ensemble burn probability above 0.5: 'a computational cell is considered to be burned by PROPAGATOR when the computed probability of fire arrival u is greater than a threshold, set to 0.5.'",
+    "Final perimeter only, small Mediterranean fires, 20 m cells."
+   ],
+   "verified": "full text read 2026-11-17 (publisher HTML and PDF; Table 4 from the PDF)"
+  },
+  {
+   "id": "cell2fire2021-vs-prometheus",
+   "model": "Cell2Fire (cell-based fire growth, Canadian FBP system)",
+   "family": "cellular automaton",
+   "paper": "Pais, Carrasco, Martell, Weintraub, Woodruff 2021, 'Cell2Fire: A Cell-Based Forest Fire Growth Model to Support Strategic Landscape Management Planning', Frontiers in Forests and Global Change 4:692706 (read as arXiv:1905.09317)",
+   "url": "https://arxiv.org/abs/1905.09317",
+   "same_fires_as_ours": false,
+   "metric": "Agreement with the Prometheus simulator, not with an observed fire: 1 - MSE and SSIM between the two simulators' burn grids",
+   "values": {
+    "Dogrib_22h_mean_one_minus_MSE_pct": 91.82,
+    "Dogrib_22h_mean_SSIM_pct": 87.91,
+    "Dogrib_hour22_one_minus_MSE_pct": 87.97,
+    "Dogrib_hour22_SSIM_pct": 82.49,
+    "BC_10_fires_final_scar_MSE_mean": 0.09,
+    "BC_10_fires_final_scar_SSIM_mean": 0.68,
+    "BC_10_fires_final_scar_SSIM_min": 0.46,
+    "BC_10_fires_final_scar_SSIM_max": 0.85
+   },
+   "horizon": "Dogrib: hourly for 22 h from 2001-10-16 13:00; British Columbia instances: final scar",
+   "protocol": {
+    "fit": "untuned: both simulators run on the same inputs",
+    "area": "free-running",
+    "assimilation": "none",
+    "wind": "Dogrib: recorded weather from the Yaha Tinda automatic station; British Columbia instances: 24-hour weather streams built from historical station data",
+    "truth": "the Prometheus simulation, not the observed fire",
+    "nulls_reported": "none"
+   },
+   "caveats": [
+    "Quote: 'An average of 87.91% of structural similarity and a global average of 91.82% of accuracy (1-MSE) are obtained during the 22 hours of active fire growth.' Table 5 hour 22: 87.97 / 82.49. Table 4 (British Columbia): MSE mean 0.09, SSIM mean 0.68, min 0.46, max 0.85.",
+    "The authors decline the comparison with reality: 'We did not compare either simulator with the realized fire scars in our study because it is difficult to determine the extent to which the final shape of real fires that were fought was or was not influenced by suppression action.'",
+    "1 - MSE counts unburned cells that both simulators leave unburned, so it rises with domain size.",
+    "Read from the arXiv preprint; the journal version was not compared line by line."
+   ],
+   "verified": "full text read 2026-11-17 (arXiv:1905.09317 preprint, section 4); journal version not read"
+  },
+  {
+   "id": "fidn2024-fidn",
+   "model": "Fire-Image-DenseNet (FIDN)",
+   "family": "neural",
+   "paper": "Pang, Cheng, Huang, Jin, Guo, Prentice, Harrison, Arcucci 2025, 'Fire-Image-DenseNet (FIDN) for predicting wildfire burnt area using remote sensing data', Computers & Geosciences (read as arXiv:2412.01400v1)",
+   "url": "https://arxiv.org/abs/2412.01400",
+   "same_fires_as_ours": false,
+   "metric": "SSIM, PSNR, MSE and RRMSE of the predicted final burnt-area image against the observed final burnt area; mean +/- std over 23 test fires",
+   "values": {
+    "SSIM_mean": 0.971,
+    "SSIM_std": 0.015,
+    "SSIM_median": 0.974,
+    "PSNR_mean": 20.993,
+    "MSE_mean": 0.01,
+    "MSE_median": 0.007,
+    "RRMSE_mean": 0.825,
+    "RRMSE_median": 0.821
+   },
+   "horizon": "final burnt area, predicted from the burnt area on days 0, 1 and 2 after ignition",
+   "protocol": {
+    "fit": "held out by time: trained on 243 western-US fires of 2012-2017 (final area > 100 km2), validated and tested on 30 fires each from 2018-2019",
+    "area": "free-running (the network outputs the final mask); it is given the first three days' burnt area",
+    "assimilation": "none beyond the three input masks",
+    "wind": "ERA5 monthly-average 10 m u/v at about 28 km",
+    "truth": "MODIS/VIIRS burnt area at about 275 m",
+    "nulls_reported": "none (no persistence). A cellular automaton and FlamMap MTT are the comparison models"
+   },
+   "caveats": [
+    "Source: Table 3, 'Performance statistics (mean, median and standard deviation) of model predictions of final burnt area summarized over 23 wildfires from the test dataset'. The paper does not say why 23 of the 30 test fires are summarised.",
+    "SSIM, PSNR and MSE are computed on the whole image, so the unburned background counts as agreement; no IoU, Sorensen or kappa is reported.",
+    "No persistence null (the day-2 mask scored as the final area) is reported, although the paper notes for the Camp fire that 'no significant change in terms of burnt area is observed between F(2) (burnt area of day 2) and F(nk) (final burnt area)'.",
+    "The seven fires named in Tables 4-5 are Camp, Ranch, Perry, Sharps, River, Whaleback and Ryan; none of our six is named (Ferguson 2018 falls in the test years but is not named).",
+    "Abstract: 'a mean squared error (MSE) about 82% and 67% lower than those of the predictive models based on cellular automata (CA) and the minimum travel time (MTT) approaches, respectively. Its structural similarity index measure (SSIM) averages 97%'.",
+    "On medians FIDN does not lead everywhere: MTT's median SSIM is 0.978 against FIDN's 0.974, and the CA's median RRMSE is 0.797 against FIDN's 0.821 (Table 3)."
+   ],
+   "verified": "full text read 2026-11-17 (arXiv:2412.01400v1); journal version not read"
+  },
+  {
+   "id": "fidn2024-ca-baseline",
+   "model": "Cellular automaton after Alexandridis et al. 2008, as run by the FIDN authors",
+   "family": "cellular automaton",
+   "paper": "Pang et al. 2025, Computers & Geosciences (read as arXiv:2412.01400v1), Table 3 and Table 5",
+   "url": "https://arxiv.org/abs/2412.01400",
+   "same_fires_as_ours": false,
+   "metric": "SSIM, PSNR, MSE and RRMSE of the simulated final burnt-area image against the observed final burnt area; mean +/- std over 23 test fires",
+   "values": {
+    "SSIM_mean_from_day2": 0.91,
+    "SSIM_std_from_day2": 0.09,
+    "SSIM_median_from_day2": 0.948,
+    "SSIM_mean_from_day0": 0.912,
+    "SSIM_std_from_day0": 0.09,
+    "MSE_mean_from_day2": 0.056,
+    "MSE_median_from_day2": 0.025,
+    "MSE_mean_from_day0": 0.056,
+    "PSNR_mean_from_day2": 17.029,
+    "RRMSE_mean_from_day2": 0.897,
+    "RRMSE_median_from_day2": 0.797,
+    "SSIM_Camp": 0.7564,
+    "SSIM_Ranch_2018": 0.6989,
+    "SSIM_Perry_2018": 0.9461,
+    "SSIM_Sharps_2018": 0.9011,
+    "SSIM_River_2018": 0.8307,
+    "SSIM_Whaleback_2018": 0.9476,
+    "SSIM_Ryan_2018": 0.8507
+   },
+   "horizon": "final burnt area; simulation started from the day-2 (or day-0) burnt area and run for the observed fire duration",
+   "protocol": {
+    "fit": "untuned: no calibration is described; same environmental inputs as FIDN",
+    "area": "free-running in space, but the true duration is given: 'precise wildfire durations are provided specifically for CA and MTT models, but this is unrealistic in actual fire events'",
+    "assimilation": "none",
+    "wind": "ERA5 monthly-average u/v (the fields given to FIDN)",
+    "truth": "MODIS/VIIRS burnt area at about 275 m; 2018-2019 western-US fires",
+    "nulls_reported": "none"
+   },
+   "caveats": [
+    "Source: Table 3, 'Performance statistics (mean, median and standard deviation) of model predictions of final burnt area summarized over 23 wildfires from the test dataset'. The paper does not say why 23 of the 30 test fires are summarised.",
+    "SSIM, PSNR and MSE are computed on the whole image, so the unburned background counts as agreement; no IoU, Sorensen or kappa is reported.",
+    "No persistence null (the day-2 mask scored as the final area) is reported, although the paper notes for the Camp fire that 'no significant change in terms of burnt area is observed between F(2) (burnt area of day 2) and F(nk) (final burnt area)'.",
+    "The seven fires named in Tables 4-5 are Camp, Ranch, Perry, Sharps, River, Whaleback and Ryan; none of our six is named (Ferguson 2018 falls in the test years but is not named).",
+    "Monthly-mean 28 km wind drives the CA, and the CA over-burns on long fires: 'After 13 days of simulation, almost all of the flammable areas with high vegetation density ... in the ecoregion are predicted to be burnt.'",
+    "Table 4 lists the Camp fire with year 2019; the value is copied as printed."
+   ],
+   "verified": "full text read 2026-11-17 (arXiv:2412.01400v1)"
+  },
+  {
+   "id": "fidn2024-flammap-mtt",
+   "model": "FlamMap Minimum Travel Time (MTT), as run by the FIDN authors",
+   "family": "minimum travel time (FlamMap)",
+   "paper": "Pang et al. 2025, Computers & Geosciences (read as arXiv:2412.01400v1), Table 3 and Table 5",
+   "url": "https://arxiv.org/abs/2412.01400",
+   "same_fires_as_ours": false,
+   "metric": "SSIM, PSNR, MSE and RRMSE of the simulated final burnt-area image against the observed final burnt area; mean +/- std over 23 test fires",
+   "values": {
+    "SSIM_mean": 0.953,
+    "SSIM_std": 0.05,
+    "SSIM_median": 0.978,
+    "PSNR_mean": 19.792,
+    "MSE_mean": 0.031,
+    "MSE_median": 0.011,
+    "RRMSE_mean": 1.017,
+    "RRMSE_median": 0.867
+   },
+   "horizon": "final burnt area; started from the day-2 burnt area and run for the observed fire duration",
+   "protocol": {
+    "fit": "untuned: 'MTT also applied the \"Finney\" method for Crown Fire Calculation ..., with other settings at defaults'",
+    "area": "free-running in space; true duration given",
+    "assimilation": "none",
+    "wind": "speed and direction computed from the ERA5 monthly-average u/v given to FIDN",
+    "truth": "MODIS/VIIRS burnt area at about 275 m",
+    "nulls_reported": "none"
+   },
+   "caveats": [
+    "Source: Table 3, 'Performance statistics (mean, median and standard deviation) of model predictions of final burnt area summarized over 23 wildfires from the test dataset'. The paper does not say why 23 of the 30 test fires are summarised.",
+    "SSIM, PSNR and MSE are computed on the whole image, so the unburned background counts as agreement; no IoU, Sorensen or kappa is reported.",
+    "No persistence null (the day-2 mask scored as the final area) is reported, although the paper notes for the Camp fire that 'no significant change in terms of burnt area is observed between F(2) (burnt area of day 2) and F(nk) (final burnt area)'.",
+    "The seven fires named in Tables 4-5 are Camp, Ranch, Perry, Sharps, River, Whaleback and Ryan; none of our six is named (Ferguson 2018 falls in the test years but is not named)."
+   ],
+   "verified": "full text read 2026-11-17 (arXiv:2412.01400v1)"
+  },
+  {
+   "id": "wildfirespreadts2023-baselines",
+   "model": "WildfireSpreadTS benchmark models (UTAE, Res18 U-Net, ConvLSTM, logistic regression) and the persistence baseline",
+   "family": "neural",
+   "paper": "Gerard, Zhao, Sullivan 2023, 'WildfireSpreadTS: A dataset of multi-modal time series for wildfire spread prediction', NeurIPS 2023 Datasets and Benchmarks",
+   "url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/ebd545176bdaa9cd5d45954947bd74b7-Abstract-Datasets_and_Benchmarks.html",
+   "same_fires_as_ours": false,
+   "metric": "Average precision (AP) of the predicted next-day ACTIVE-FIRE mask (VIIRS, 375 m), mean +/- std over a 12-fold cross-validation over years",
+   "values": {
+    "UTAE_5day_vegetation_features": "0.372 +/- 0.088",
+    "UTAE_5day_multi": "0.350 +/- 0.113",
+    "UTAE_5day_all": "0.321 +/- 0.135",
+    "Res18_UNet_5day_multi": "0.344 +/- 0.076",
+    "Res18_UNet_1day_multi": "0.341 +/- 0.085",
+    "ConvLSTM_5day_multi": "0.310 +/- 0.085",
+    "logistic_regression_1day_multi": "0.288 +/- 0.091",
+    "persistence": "0.193 +/- 0.065",
+    "persistence_AP_by_test_year": {
+     "2018": 0.187,
+     "2019": 0.105,
+     "2020": 0.194,
+     "2021": 0.287
+    },
+    "persistence_F1_mean": 0.432
+   },
+   "horizon": "24 h ahead, from one or five days of observations; evaluation starts on day six of each fire",
+   "protocol": {
+    "fit": "held out by year: 12-fold cross-validation over the years 2018-2021 (607 US fire events, 13 607 images)",
+    "area": "free-running; today's active-fire mask is an input",
+    "assimilation": "none; each day's forecast starts from that day's observed active fire",
+    "wind": "GRIDMET daily wind speed and direction (about 4.6 km), plus GFS hourly forecasts (27.83 km)",
+    "truth": "VIIRS active-fire product (VNP14IMG) at 375 m, binarised; active fire, not cumulative burned area",
+    "nulls_reported": "persistence ('predicting the same active fire for tomorrow as was observed today'), in two variants, scored with AP and F1"
+   },
+   "caveats": [
+    "Source: Table 5, 'Baseline results', and Table 2 for persistence by year. Quote: 'All of the parametric models very clearly beat the parameter-free persistence baseline that has an AP of 0.193'.",
+    "The target is tomorrow's active-fire detections, not a cumulative burned mask, so persistence here is a weak forecaster; on a cumulative mask it would be far stronger. Not comparable with an IoU on cumulative area.",
+    "The best score (0.372) uses vegetation features only; adding all features lowers UTAE to 0.321.",
+    "Fold-to-fold spread is as large as the gaps between models (std 0.08-0.13).",
+    "The code repository's README says a dataset-class bug was found after publication and that the corrected class 'leads to slightly higher performance' with the same trends (seen in a search excerpt of the README, not checked in the code)."
+   ],
+   "verified": "full text read 2026-11-17 (NeurIPS proceedings PDF, sections 2 and 5, Tables 2 and 5)"
+  },
+  {
+   "id": "ndws2022-baselines",
+   "model": "Next Day Wildfire Spread convolutional autoencoder, with random forest, logistic regression and persistence",
+   "family": "neural",
+   "paper": "Huot, Hu, Goyal, Sankar, Ihme, Chen 2022, 'Next Day Wildfire Spread: A Machine Learning Dataset to Predict Wildfire Spreading From Remote-Sensing Data', IEEE Trans. Geosci. Remote Sens. 60 (read as arXiv:2112.02447)",
+   "url": "https://arxiv.org/abs/2112.02447",
+   "same_fires_as_ours": false,
+   "metric": "AUC of the precision-recall curve, precision and recall of the fire class for the next-day fire mask, per 1 km pixel (percent)",
+   "values": {
+    "neural_network": {
+     "AUC_PR": 28.4,
+     "precision": 33.6,
+     "recall": 43.1
+    },
+    "random_forest": {
+     "AUC_PR": 22.5,
+     "precision": 26.3,
+     "recall": 46.9
+    },
+    "logistic_regression": {
+     "AUC_PR": 19.8,
+     "precision": 32.5,
+     "recall": 35.3
+    },
+    "persistence": {
+     "AUC_PR": 11.5,
+     "precision": 35.7,
+     "recall": 27.3
+    },
+    "previous_fire_mask_only_network": {
+     "AUC_PR": 22.9,
+     "precision": 29.2,
+     "recall": 49.6
+    },
+    "neural_network_on_six_named_historical_fires": {
+     "AUC_PR": 38.7,
+     "precision": 33.4,
+     "recall": 37.2
+    },
+    "neural_network_binary_label_8x_coarser": {
+     "AUC_PR": 66.3,
+     "precision": 62.1,
+     "recall": 63.1
+    },
+    "persistence_8x_coarser": {
+     "AUC_PR": 41.3,
+     "precision": 64.0,
+     "recall": 52.5
+    }
+   },
+   "horizon": "one day ahead (fire mask at t to fire mask at t + 1 day)",
+   "protocol": {
+    "fit": "held out by week: 'randomly separating all the weeks between 2012 and 2020 according to an 8:1:1 ratio'; 18 545 samples over the contiguous US",
+    "area": "free-running; the previous day's fire mask is an input",
+    "assimilation": "none",
+    "wind": "GRIDMET daily wind speed and direction",
+    "truth": "MODIS MOD14A1 daily fire mask at 1 km, 64 km x 64 km tiles; a daily fire mask, not cumulative burned area",
+    "nulls_reported": "persistence, in Table II and at coarser resolutions in Table III"
+   },
+   "caveats": [
+    "Source: Table II, 'Wildfire spreading prediction metrics', Table III and the text of section V. Quote: 'All trained models achieve higher AUC than the persistence baseline, that has an AUC of 11.5%. The model with the highest AUC is the neural network at 28.4%'.",
+    "Persistence has the highest precision in Table II (35.7 against 33.6 for the network); the network's gain is in recall and ranking.",
+    "A network given only the previous fire mask reaches recall 49.6 %, 'higher than the recall of using all features', with AUC 22.9 %.",
+    "Random split by week, so the same fire can appear in training and test on different weeks.",
+    "The six named fires scored at AUC 38.7 % (Bighorn, CZU Lightning, East Canyon, Evans Canyon, Grizzly Creek, LNU Lightning) are not ours."
+   ],
+   "verified": "full text read 2026-11-17 (arXiv:2112.02447, sections II-V, Tables II-V)"
+  },
+  {
+   "id": "firecast2019-firecast",
+   "model": "FireCast (convolutional network on Landsat, elevation and weather)",
+   "family": "neural",
+   "paper": "Radke, Hessler, Ellsworth 2019, 'FireCast: Leveraging Deep Learning to Predict Wildfire Spread', Proc. IJCAI-19, pp. 4575-4581",
+   "url": "https://www.ijcai.org/proceedings/2019/636",
+   "same_fires_as_ours": false,
+   "metric": "Pixel accuracy, recall, precision and F-score of next-day burn predictions on pixels sampled outside the current perimeter (percent)",
+   "values": {
+    "accuracy": 87.7,
+    "recall": 91.1,
+    "precision": 3.6,
+    "F_score": 6.4,
+    "F_score_14_day_gap": 34.4,
+    "random_accuracy": 50.4,
+    "random_recall": 50.4,
+    "random_F_score": 1.0
+   },
+   "horizon": "24 h ahead, averaged over the mapped days of one test fire (F-score over six consecutive days)",
+   "protocol": {
+    "fit": "held out: trained on other historical fires in the Rocky Mountain region, tested on the 2016 Beaver Creek fire (Colorado)",
+    "area": "free-running from each day's mapped perimeter",
+    "assimilation": "none; every day restarts from the observed perimeter",
+    "wind": "NOAA historical hourly atmospheric data at 3 km, interpolated to 30 m; the 'future' 24 h of observed weather is given",
+    "truth": "GeoMAC daily fire perimeters, 30 m grid",
+    "nulls_reported": "a random prediction model, and FARSITE as the reference simulator; no persistence"
+   },
+   "caveats": [
+    "Quotes: 'we observe an average accuracy of 87.7% for FireCast, 50.4% for the random predictions, 67.8% and 63.6% for Farsite with wet and dry fuel moisture respectively'; 'an average recall of 91.1% for FireCast, 50.4% for the randomly assigned pixels, 74.8% and 81.1% for wet and dry condition Farsite models'; 'FireCast achieves an average precision of 3.6% over six consecutive days of the testing fire, yielding an average F-score of 6.4%. For the same days, the randomly predicted pixels produce an average F-score of 1.0%, and Farsite produces 3.5% and 2.9%'.",
+    "Scored on randomly sampled pixels outside the current perimeter, not on the whole burned mask; almost none of them burn the next day, which is why precision is 3.6 % and F is 6.4 % while accuracy is 87.7 %.",
+    "One test fire. FARSITE had no fuel moisture for the site and was run with a wet and a dry guess.",
+    "Over a 14-day gap in the perimeter record (2016-07-16 to 2016-08-02) FireCast's F-score is 34.4 % against 1.3 % and 1.2 % for FARSITE."
+   ],
+   "verified": "full text read 2026-11-17"
+  },
+  {
+   "id": "firecast2019-farsite",
+   "model": "FARSITE, as run by the FireCast authors",
+   "family": "vector (Huygens wavelets)",
+   "paper": "Radke, Hessler, Ellsworth 2019, 'FireCast: Leveraging Deep Learning to Predict Wildfire Spread', Proc. IJCAI-19, pp. 4575-4581",
+   "url": "https://www.ijcai.org/proceedings/2019/636",
+   "same_fires_as_ours": false,
+   "metric": "Pixel accuracy, recall and F-score of next-day burn predictions on pixels sampled outside the current perimeter (percent), for wet and dry fuel-moisture runs",
+   "values": {
+    "accuracy_wet": 67.8,
+    "accuracy_dry": 63.6,
+    "recall_wet": 74.8,
+    "recall_dry": 81.1,
+    "F_score_wet": 3.5,
+    "F_score_dry": 2.9,
+    "F_score_14_day_gap_wet": 1.3,
+    "F_score_14_day_gap_dry": 1.2
+   },
+   "horizon": "24 h ahead from each mapped perimeter of the 2016 Beaver Creek fire",
+   "protocol": {
+    "fit": "untuned: fuel moisture unknown, bracketed by a wet and a dry run",
+    "area": "free-running from each day's mapped perimeter",
+    "assimilation": "none; every day restarts from the observed perimeter",
+    "wind": "the same NOAA atmospheric data ('initialized to burn from an initial perimeter with known atmospheric data')",
+    "truth": "GeoMAC daily fire perimeters",
+    "nulls_reported": "the random model (accuracy 50.4 %, F 1.0 %)"
+   },
+   "caveats": [
+    "Quotes: 'we observe an average accuracy of 87.7% for FireCast, 50.4% for the random predictions, 67.8% and 63.6% for Farsite with wet and dry fuel moisture respectively'; 'an average recall of 91.1% for FireCast, 50.4% for the randomly assigned pixels, 74.8% and 81.1% for wet and dry condition Farsite models'; 'FireCast achieves an average precision of 3.6% over six consecutive days of the testing fire, yielding an average F-score of 6.4%. For the same days, the randomly predicted pixels produce an average F-score of 1.0%, and Farsite produces 3.5% and 2.9%'.",
+    "Scored on randomly sampled pixels outside the current perimeter, not on the whole burned mask; almost none of them burn the next day, which is why precision is 3.6 % and F is 6.4 % while accuracy is 87.7 %.",
+    "One test fire. FARSITE had no fuel moisture for the site and was run with a wet and a dry guess.",
+    "Over a 14-day gap in the perimeter record (2016-07-16 to 2016-08-02) FireCast's F-score is 34.4 % against 1.3 % and 1.2 % for FARSITE."
+   ],
+   "verified": "full text read 2026-11-17"
+  },
+  {
+   "id": "filippi2014-forefire-80-fires",
+   "model": "ForeFire front-tracking solver with four rate-of-spread models (non-stationary Balbi, stationary Balbi, Rothermel, and a '3 % of wind speed' rule)",
+   "family": "vector (front tracking)",
+   "paper": "Filippi, Mallet, Nader 2014, 'Evaluation of forest fire models on a large observation database', Nat. Hazards Earth Syst. Sci. 14:3077-3091",
+   "url": "https://doi.org/10.5194/nhess-14-3077-2014",
+   "same_fires_as_ours": false,
+   "metric": "(a) Burn probability (share of simulated-burned locations that really burned) and detection skill (share of really burned locations the simulation burned) over 80 fires, Table 3. (b) Best Jaccard among the four models for each fire, Table A1.",
+   "values": {
+    "burn_probability": {
+     "non_stationary_Balbi": 0.29,
+     "stationary_Balbi": 0.25,
+     "Rothermel": 0.31,
+     "three_percent_rule": 0.11
+    },
+    "detection_skill": {
+     "non_stationary_Balbi": 0.41,
+     "stationary_Balbi": 0.35,
+     "Rothermel": 0.36,
+     "three_percent_rule": 0.11
+    },
+    "best_of_four_jaccard_mean_over_80_fires": 0.287,
+    "best_of_four_jaccard_median": 0.265,
+    "best_of_four_jaccard_min": 0.055,
+    "best_of_four_jaccard_max": 0.72,
+    "fires_with_best_jaccard_at_least_0.5": 10,
+    "fires_with_best_jaccard_below_0.2": 26
+   },
+   "horizon": "whole fire, final burned surface only; 80 Corsican fires of 0.12 to 1418 ha (2003-2009), 320 simulations",
+   "protocol": {
+    "fit": "untuned: 'simulations run as first guesses with no tuning for any of the models or cases'; inputs generated automatically",
+    "area": "area given: 'All simulations were carried out at most until the burned area equals the observed final burned area'",
+    "assimilation": "none",
+    "wind": "WindNinja field extrapolated from the nearest of 12 Meteo France stations, held fixed for the whole simulation",
+    "truth": "mapped final burned surfaces with an approximate ignition point",
+    "nulls_reported": "the '3 % model' (fire advances at 3 % of the wind speed) is scored beside the physical models as an empirical floor; no persistence or random-shape null"
+   },
+   "caveats": [
+    "Table 3 as printed: 'Burn probability 0.29 0.25 0.31 0.11' and 'Detection skill 0.41 0.35 0.36 0.11' for non-stationary Balbi, stationary Balbi, Rothermel, 3 %. Text: 'When the Rothermel model predicts that a location will be burned, the real fire burns it in 31 % of all cases. If the real fire reached a given location, the non-stationary Balbi model would predict it in 41 % of all cases.'",
+    "The Jaccard mean (0.287), median, extremes and counts are OUR arithmetic on the 80 'BJ' entries of Table A1 ('the best scores (among the four models) found for Jaccard similarity coefficient'); the paper prints the per-fire values and shows per-model distributions only as curves (Figs. 1-2). A best-of-four is an upper bound on any single model.",
+    "Because every run stops at the observed area, these are area-matched scores: the error is in shape and direction only.",
+    "The authors' own reading: 'the performance may not be good enough for a model to be reliable in operational applications.'",
+    "All fires are assumed to last 24 h; wind direction is fixed."
+   ],
+   "verified": "full text read 2026-11-17; the Jaccard summary statistics computed by us from Table A1 the same day"
+  },
+  {
+   "id": "rochoux2015-enkf-grass-burn",
+   "model": "FIREFLY Eulerian front-tracking simulator (Rothermel rate of spread) with ensemble Kalman filter state estimation",
+   "family": "front tracking with data assimilation",
+   "paper": "Rochoux, Emery, Ricci, Cuenot, Trouve 2015, 'Towards predictive data-driven simulations of wildfire spread - Part II: Ensemble Kalman Filter for the state estimation of a front-tracking simulator of wildfire spread', Nat. Hazards Earth Syst. Sci. 15:1721-1739",
+   "url": "https://doi.org/10.5194/nhess-15-1721-2015",
+   "same_fires_as_ours": false,
+   "metric": "Mean distance (m) between observed and simulated fire-front markers. No overlap score is given.",
+   "values": {
+    "state_estimation_analysis_mean_distance_m": "< 0.1",
+    "reduction_vs_free_run_state_estimation": "factor of at least 5",
+    "reduction_vs_forecast_parameter_estimation": "factor 2"
+   },
+   "horizon": "four assimilation cycles 14 s apart (t = 64, 78, 92, 106 s) on a 4 m x 4 m controlled grass burn",
+   "protocol": {
+    "fit": "assimilated: front position (state estimation) or rate-of-spread parameters (parameter estimation) updated at each observation; scored mainly at the analysis time, i.e. on the observation just assimilated",
+    "area": "front positions corrected toward the observation every cycle",
+    "assimilation": "ensemble Kalman filter on front-marker coordinates, every 14 s",
+    "wind": "constant measured wind, 1 m/s from 307 degrees",
+    "truth": "fire front taken as the 600 K contour of thermal-infrared camera images; measurement error std 0.05 m",
+    "nulls_reported": "a free run without assimilation; no persistence"
+   },
+   "caveats": [
+    "Quotes: 'the mean distance to the observations is reduced by a factor of at least 5 over all assimilation cycles, by performing EnKF updates at 14 s time intervals'; 'the mean distance between observed and SE-based simulated fire fronts remains below 0.1 m for all assimilation cycles'; 'reduced by a factor 2 in the PE approach and by a factor of at least 5 in the SE approach'.",
+    "The forecast between updates is much weaker: 'the persistence of the initial condition is limited to short lead-times (i.e., shorter than 14 s)'.",
+    "A 16 m2 experimental plot over about 100 s: a method demonstration, not a wildfire. The paper's other tests are synthetic twin experiments.",
+    "Analysis-time error after assimilation measures the filter, not forecast skill."
+   ],
+   "verified": "full text read 2026-11-17 (Part II; Part I skimmed for the same experiment)"
+  },
+  {
+   "id": "subramanian2018-rl-alberta",
+   "model": "Fire-as-agent reinforcement learning (A3C, MCTS, value/policy iteration, Q-learning) and a Gaussian-process baseline",
+   "family": "neural (reinforcement learning agent)",
+   "paper": "Ganapathi Subramanian and Crowley 2018, 'Using Spatial Reinforcement Learning to Build Forest Wildfire Dynamics Models From Satellite Images', Frontiers in ICT 5:6",
+   "url": "https://doi.org/10.3389/fict.2018.00006",
+   "same_fires_as_ours": false,
+   "metric": "'Average accuracy' of per-cell burning / not-burning classification (percent); the formula is not given",
+   "values": {
+    "Richardson_2011_next_16_days_exp_B": {
+     "A3C": 53.2,
+     "MCTS": 60.2,
+     "policy_iteration": 38.2,
+     "value_iteration": 25.4,
+     "Q_learning": 10.4,
+     "Gaussian_process": 50.8
+    },
+    "Richardson_2011_fill_in_intermediate_step_exp_A": {
+     "A3C": 87.3,
+     "MCTS": 61.3,
+     "policy_iteration": 73.3,
+     "value_iteration": 72.2,
+     "Q_learning": 67.2,
+     "Gaussian_process": 62.4
+    },
+    "Fort_McMurray_2016_transfer_steps_C_D_E_F": {
+     "A3C": [
+      90.1,
+      81.8,
+      50.8,
+      13.4
+     ],
+     "MCTS": [
+      65.3,
+      55.7,
+      49.7,
+      5.8
+     ],
+     "policy_iteration": [
+      89.3,
+      67.8,
+      35.8,
+      8.9
+     ],
+     "value_iteration": [
+      88.5,
+      68.4,
+      30.1,
+      6.4
+     ],
+     "Q_learning": [
+      84.2,
+      61.4,
+      26.4,
+      5.3
+     ],
+     "Gaussian_process": [
+      60.5,
+      47.9,
+      45.3,
+      20.5
+     ]
+    },
+    "AUC_exp_A": {
+     "A3C": 0.9294,
+     "policy_iteration": 0.8983,
+     "MCTS": 0.8256,
+     "Q_learning": 0.7138,
+     "value_iteration": 0.6806
+    }
+   },
+   "horizon": "16-day steps between Landsat images; one step ahead (B) and one to four steps ahead on a second fire (C-F)",
+   "protocol": {
+    "fit": "experiment A in-sample (interpolating a step between two known images); B forecasts the next image of the training fire; C-F apply the Richardson policy to the 2016 Fort McMurray fire, but 'tune the cap value C using the first transition in the Fort McMurray data'",
+    "area": "the number of spread moves is capped by a value tuned on a later image ('to obtain the correct spread area'), so area is partly given",
+    "assimilation": "none",
+    "wind": "wind speed and direction from historical datasets (Canada Information Portal, WorldClim), 'assumed to be a constant for a small area at a fixed point of time'",
+    "truth": "Landsat thermal images at 30 m, 16 days apart",
+    "nulls_reported": "none (no persistence); a supervised Gaussian process is the comparison"
+   },
+   "caveats": [
+    "Sources: Table 1 ('AUC for all the methods'), Table 2 ('Average accuracy for each algorithm on the different test scenarios'), Table 3 ('Average accuracy of each algorithm trained on the Richardson fire but applied on the Fort McMurray fire for different time durations').",
+    "Accuracy counts unburned cells, and falls to chance-or-worse with lead time: 'The accuracy goes down rapidly, and in the last time step it is only around 10%.' At four steps the Gaussian process (20.5 %) beats every reinforcement learner.",
+    "Two fires in one region; 16-day steps; not comparable with a daily IoU."
+   ],
+   "verified": "full text read 2026-11-17"
+  },
+  {
+   "id": "michael2022-wrffire-israel",
+   "model": "WRF-Fire with standard and satellite-updated fuel maps",
+   "family": "coupled fire-atmosphere",
+   "paper": "Michael, Kozokaro, Brenner, Lensky 2022, 'Improving WRF-Fire Wildfire Simulation Accuracy Using SAR and Time Series of Satellite-Based Vegetation Indices', Remote Sensing 14(12):2941",
+   "url": "https://doi.org/10.3390/rs14122941",
+   "same_fires_as_ours": false,
+   "metric": "Jaccard similarity coefficient of the simulated fire area against the observed wildfire perimeter",
+   "values": {
+    "case_A_standard_Anderson_13_fuels": 0.13,
+    "case_A_with_SAR_biomass": 0.38,
+    "case_A_with_SAR_biomass_and_NDVI_dryness": 0.48,
+    "case_B_standard_Anderson_13_fuels": 0.13,
+    "case_B_with_SAR_biomass": 0.2,
+    "case_B_with_SAR_biomass_and_NDVI_dryness": 0.2
+   },
+   "horizon": "about 4 h after ignition (the maps in Fig. 4 are 'four hours after ignition'), two Israeli wildfires (case A: 23 May 2019)",
+   "protocol": {
+    "fit": "the standard-fuel runs are untuned; the improved fuel maps were developed and scored on the same two fires, so their scores are in-sample",
+    "area": "free-running from an ignition point",
+    "assimilation": "none",
+    "wind": "WRF driven by NCEP GFS 0.25 degree, 3-hourly boundary conditions; fire coupled to the atmosphere",
+    "truth": "final mapped perimeter from the KKL-JNF database ('The perimeter represents all of the burned areas'); ignition point and time estimated from MODIS/VIIRS hot spots and assumed 8:00 local",
+    "nulls_reported": "none"
+   },
+   "caveats": [
+    "Source: Table 3, 'Jaccard similarity coefficient for the three fuel models used for the simulations'. Text: 'In both cases, A and B, the accuracy when using the basic fuel map is quite low with a value of 0.13.'",
+    "A 4 h simulation is compared with a perimeter that 'represents all of the burned areas'; suppression is not modelled ('the results of the simulations will be useful only for the first 3-4 h').",
+    "The abstract's 'increased by 283% on average' is relative to a 0.13 base."
+   ],
+   "verified": "full text read 2026-11-17 (publisher PDF)"
+  },
+  {
+   "id": "szasdi2025-marshall-wrffire-swuift",
+   "model": "WRF-Fire (wildland) coupled offline to SWUIFT (urban spread)",
+   "family": "coupled fire-atmosphere",
+   "paper": "Szasdi-Bardales, Shamsaei, Juliano, Kosovic, Ebrahimian, Elhami-Khorasani 2025, 'An offline coupling of fire spread models to simulate the 2021 Marshall Fire', Int. J. Wildland Fire 34:WF24027",
+   "url": "https://doi.org/10.1071/WF24027",
+   "same_fires_as_ours": false,
+   "metric": "Jaccard index and Sorensen-Dice index of the simulated ignited area against the observed final fire perimeter",
+   "values": {
+    "jaccard_selected_configuration": 0.5,
+    "sorensen_dice_selected_configuration": 0.67,
+    "jaccard_range_over_9_configurations": "0.42-0.51",
+    "sorensen_dice_range_over_9_configurations": "0.59-0.67"
+   },
+   "horizon": "one burning period, 11:08 am to 9:00 pm local time, 30 December 2021; final perimeter only",
+   "protocol": {
+    "fit": "not calibrated in a stated procedure, but the nine community-domain settings (neighbourhood size x minimum structure density) are all scored against the outcome and the wind input and building-type treatment were chosen by comparison with the observed spread: effectively in-sample scenario selection",
+    "area": "free-running",
+    "assimilation": "none",
+    "wind": "surface wind field from WRF on a 111.11 m grid (scenario HRW-NFRS; the text says updated every 5 min, Table 1 says every 15 min), initial and lateral boundaries from HRRR, hourly; a single-station (RAWS) wind scenario scored worse and is not in Table 2",
+    "truth": "the observed final fire perimeter ('A map of the fire's timeline and location is generated using public information')",
+    "nulls_reported": "none"
+   },
+   "caveats": [
+    "Source: Table 2, 'Similarity metrics for comparison of observed and simulated ignited areas': Jaccard 0.46, 0.50, 0.51, 0.42, 0.50, 0.51, 0.45, 0.50, 0.50 and Sorensen-Dice 0.63, 0.67, 0.67, 0.59, 0.67, 0.67, 0.62, 0.66, 0.66 for neighbourhoods of 250, 500, 750 m and thresholds of 0.5, 1.0, 1.5 structures per acre.",
+    "The 'selected configuration' is the one the paper keeps: 'the thresholds originally selected for this study (i.e. 0.25 km2 square-shaped neighbourhood and a minimum density threshold of 247 structures km-2)', i.e. the 500 m / 1.0 row.",
+    "A grass and wildland-urban-interface fire driven by a downslope windstorm over ten hours; a fully coupled high-resolution run on one fire."
+   ],
+   "verified": "full text read 2026-11-17 (accepted-manuscript PDF from the NSF public access repository)"
+  },
+  {
+   "id": "jahdi2015-farsite-iran",
+   "model": "FARSITE with standard and custom fuel models",
+   "family": "vector (Huygens wavelets)",
+   "paper": "Jahdi, Salis, Darvishsefat, Alcasena, Mostafavi, Etemad, Lozano, Spano 2015, 'Calibration of FARSITE simulator in northern Iranian forests', Nat. Hazards Earth Syst. Sci. 15:443-459",
+   "url": "https://doi.org/10.5194/nhess-15-443-2015",
+   "same_fires_as_ours": false,
+   "metric": "Sorensen coefficient (SC) and Cohen's kappa (K) of the simulated against the observed burned area, for the best standard fuel-model combination per fire (Table 4)",
+   "values": {
+    "Toshi_34ha": {
+     "SC": 0.86,
+     "K": 0.82
+    },
+    "Malekroud_24ha": {
+     "SC": 0.81,
+     "K": 0.78
+    },
+    "YekeBermagh_58ha": {
+     "SC": 0.69,
+     "K": 0.68
+    },
+    "Gharangi_10ha": {
+     "SC": 0.76,
+     "K": 0.75
+    },
+    "SC_range_over_all_32_standard_fuel_combinations": "0.13-0.86"
+   },
+   "horizon": "whole fire, final perimeter; four fires of 10 to 58 ha",
+   "protocol": {
+    "fit": "in-sample: between 5 and 10 fuel-model combinations were run per fire and the best is reported; the paper is a calibration study",
+    "area": "free-running in space; the observed ignition location and fire spread duration are inputs",
+    "assimilation": "none",
+    "wind": "hourly weather data of the fire day from the closest weather stations; rate-of-spread adjustment factor fixed at 1.0",
+    "truth": "'burned area perimeters were recorded after the fire events using the Global Positioning System (GPS)'",
+    "nulls_reported": "none"
+   },
+   "caveats": [
+    "Source: Table 4, 'Statistical evaluation of FARSITE performances for different combinations of standard fuel models' (best rows: Toshi III 0.86/0.82, Malekroud II 0.81/0.78, YekeBermagh VI 0.69/0.68, Gharangi I 0.76/0.75). Custom fuel models (Table 5) reach SC 0.91-0.92.",
+    "The spread across fuel-model choices on one fire is as large as 0.13 to 0.69 (YekeBermagh), so the headline is a best case picked with the answer in hand.",
+    "Very small fires with a known duration; kappa counts the unburned background."
+   ],
+   "verified": "full text read 2026-11-17 (Table 4 and section 3; Table 5 values taken from the running text)"
+  },
+  {
+   "id": "firegraphnet2026-12h",
+   "model": "FireGraphNet (directed graph neural network on H3 cells; GINE variant) with a matched U-Net and distance nulls",
+   "family": "neural",
+   "paper": "Paulvannan Kanmani, Esparza, Mostafavi 2026, 'FireGraphNet: Sub-daily wildfire spread prediction with directed graph neural networks', arXiv:2610.19191v1 (preprint)",
+   "url": "https://arxiv.org/abs/2610.19191",
+   "same_fires_as_ours": false,
+   "metric": "PR-AUC (average precision) of 12 h NEW growth over candidate cells within five rings of the current front; the already-burned footprint is excluded from the target",
+   "values": {
+    "in_state_test_GINE": "0.0710 +/- 0.0056",
+    "in_state_test_UNet_trained_on_new_growth": "0.0769 +/- 0.0134",
+    "in_state_test_UNet_trained_on_full_burned_mask": "0.0230 +/- 0.0013",
+    "in_state_test_MLP_no_message_passing": "0.0394 +/- 0.0015",
+    "in_state_null_ring_distance": 0.0369,
+    "in_state_null_wind_slope_heuristic": 0.0182,
+    "in_state_no_skill_prevalence": 0.0165,
+    "out_of_state_GINE_pooled": "0.0964 +/- 0.0057",
+    "out_of_state_null_ring_distance": 0.0595,
+    "out_of_state_lift": "1.62x",
+    "out_of_state_initial_window_under_12h_GINE": "0.4590 +/- 0.0172",
+    "out_of_state_initial_window_null": 0.5366
+   },
+   "horizon": "12 h ahead from each satellite-derived perimeter snapshot",
+   "protocol": {
+    "fit": "held out by fire: 5 sealed California test fires (Bobcat, Creek, Glass 2020; Caldor, Dixie 2021) 'used for no model selection or tuning', plus 5 out-of-state fires evaluated once with a frozen configuration",
+    "area": "free-running; the current perimeter is given and only new growth is scored",
+    "assimilation": "none; each snapshot starts from the observed perimeter",
+    "wind": "HRRR weather inputs",
+    "truth": "satellite-derived fire perimeters at about 12 h spacing",
+    "nulls_reported": "persistence ('Predicts no new spread anywhere'), ring-distance (nearest cells first), a wind-slope heuristic, and the prevalence; every score is printed next to the strongest null"
+   },
+   "caveats": [
+    "Sources: Table 1 ('Pooled sealed in-state test results: 12 h spread prediction on the identical candidate population (512,742 candidates, 8,455 positives, prevalence 0.0165)') and Table 2 (out-of-state transfer).",
+    "A null beats the model in two places: the U-Net trained on the full burned mask scores 0.0230, below the ring-distance null's 0.0369; and in the first 12 h of a fire the model's lift is 0.86x (0.4590 against the null's 0.5366).",
+    "Quote: 'cell features alone carry no pooled skill beyond the distance rule' (MLP 0.0394 against 0.0369).",
+    "The paper states the cumulative-mask problem itself: 'a model can receive credit for reproducing existing burned area or benefit from a candidate region defined using future observations.'",
+    "North Complex 2020, which contains our Bear 2020 fire, is in the corpus as a validation fire and is not scored. Preprint, not peer reviewed."
+   ],
+   "verified": "full text read 2026-11-17 (arXiv:2610.19191v1 preprint: sections 2 and 4, Tables 1-2, Supplementary Tables 1 and 5)"
+  }
+ ],
+ "not_found": [
+  {
+   "paper": "Alexandridis, Vakalis, Siettos, Bafas 2008, 'A cellular automata model for forest fire spread prediction: The case of the wildfire that swept through Spetses Island in 1990', Applied Mathematics and Computation 204:191-201, doi:10.1016/j.amc.2008.06.046",
+   "tried": "Full text is paywalled; no open copy found (OpenAlex lists no repository PDF, Semantic Scholar marks it closed, the NTUA repository record has no file, one PDF web search returned only citing papers). Read the ScienceDirect preview (abstract, introduction, section snippets): it gives no number, only 'predicts in a quite adequate manner the evolution characteristics in space and time of the real incident'. What the preview does establish for the protocol: in-sample ('We used a black-box non-linear optimization approach to fine-tune some of the model's parameters based on ... available data from the real forest fire'), one fire of 'almost 6 km2' lasting about 11 h. Its coefficients (p0 = 0.58, c1 = 0.045, c2 = 0.131) are reused untuned by Freire and DaCamara 2019 and by the CA baseline in the FIDN paper."
+  },
+  {
+   "paper": "Zhang, Collin, Moireau, Trouve, Rochoux 2019, 'State-parameter estimation approach for data-driven wildland fire spread modeling: Application to the 2012 RxCADRE S5 field-scale experiment', Fire Safety Journal",
+   "tried": "Full text read (HAL author copy hal-03484997). Error is reported only as curves of a Chan-Vese contour-fitting functional (Figs. 8, 12, 13); no overlap or distance number is stated. The paper says overlap indices exist but are withheld: 'diagnostics in Fig. 8 are consistent with diagnostics from the literature such as Jaccard's and Sorensen's indices [15, 51] (not shown here).'"
+  },
+  {
+   "paper": "Fox-Hughes, Bridge, Faggian, Jolly, Matthews, Ebert, Jacobs, Brown, Bally 2024, 'An evaluation of wildland fire simulators used operationally in Australia', Int. J. Wildland Fire 33:WF23028; and its parent report, Faggian et al. / Bureau of Meteorology 2017, 'Final Report: An evaluation of fire spread simulators used in Australia'",
+   "tried": "Journal article read in full (publisher HTML). It defines the threat score (= Jaccard), probability of detection and success ratio for Phoenix, Spark, Australis and Prometheus on 10 unsuppressed Australian fires with untuned inputs, but every score is in a figure (Figs. 4, 5, 8, 9: 'Absolute metric values for the worst, median and best-performing simulator are also provided in inset text in the colour legends'); the figure images could not be downloaded (signed URLs returned 403). The text gives only 'no one simulator was universally superior to the others'. The 2017 report with the full tables was not located online."
+  },
+  {
+   "paper": "Cavlina Tomasevic et al. 2024, 'Coupled Fire-Atmosphere Simulations of the Split, Croatia, Wildfire' (WRF-SFIRE), J. Appl. Meteorol. Climatol.",
+   "tried": "Full text read (author proof PDF). Perimeters are compared visually and by area only (e.g. feedback-off final area 58.2 km2); no Sorensen, Jaccard or kappa."
+  },
+  {
+   "paper": "CAWFE case studies (Coen and co-authors) with an overlap score against an observed perimeter",
+   "tried": "One web search for WRF-SFIRE / WRF-Fire / CAWFE papers reporting Sorensen or Jaccard; it surfaced the two WRF-Fire rows above and no CAWFE paper with an overlap score. Not pursued further."
+  },
+  {
+   "paper": "Duff, Chong, Taylor, Tolhurst 2013 and Duff, Chong, Tolhurst 2016 ('Indices for the evaluation of wildfire spread simulations using contemporaneous predictions and observations of burnt area', Environmental Modelling & Software)",
+   "tried": "Only the ScienceDirect abstract listing seen in search results (paywalled); no number extracted, no row made."
+  },
+  {
+   "paper": "Ganapathi Subramanian and Crowley 2020 (MCTS-A3C follow-up)",
+   "tried": "Not fetched; only the 2018 Frontiers in ICT paper was read (row subramanian2018-rl-alberta)."
+  },
+  {
+   "paper": "Filippi, Mallet, Nader 2014, 'Representation and evaluation of wildfire propagation simulations', Int. J. Wildland Fire 23:46-57 (the scoring-method paper)",
+   "tried": "Not read; the companion NHESS evaluation paper was read in full instead (row filippi2014-forefire-80-fires)."
   }
  ]
 }

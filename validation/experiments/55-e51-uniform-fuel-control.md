@@ -100,7 +100,7 @@ recommended configuration on five fires and 0.016 IoU on Pier.
 for like (see `validation/external_benchmarks.json` for each row's
 protocol).
 
-| Fire | Ours, `lf2022` (one day ahead, learning as it goes) | Neural CA, 20-day mean (in-sample: fitted on days 1–10 of all six fires; post-fire inputs) | PyTorchFire, best day (in-sample, per fire; second-hand) |
+| Fire | Ours, `lf2022` (one day ahead, learning as it goes) | Neural CA, 20-day mean (in-sample: fitted on days 1–10 of all six fires; post-fire inputs) | PyTorchFire, best calibrated run (in-sample, per fire; one score per run, read from its figures) |
 |---|---|---|---|
 | Bear | 0.479 | 0.74 | 0.408 |
 | Brattain | 0.416 | 0.69 | — |
