@@ -1,0 +1,66 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-10-01T22:46:25.969Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Need to move to criterion to see if that helps stablize the benchmarking results.",
+  "guid": "04d7468e-f659-4383-84cc-9db12b1e2865",
+  "id": "DS-002",
+  "links": [],
+  "number": 2,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-10-02T00:53:52.427Z",
+      "author": "agent",
+      "text": "Status -> Working: Spike: criterion prototype on 7-bench subset in worktree; compare variance vs legacy harness."
+    },
+    {
+      "at": "2026-10-02T01:16:20.457Z",
+      "author": "agent",
+      "text": "Spike: criterion 0.8 prototype (7 benches). Not more stable than legacy min-of-10; 15x slower; 14% FP quiet, 57% loaded."
+    },
+    {
+      "at": "2026-10-02T01:21:13.058Z",
+      "author": "agent",
+      "text": "Close requested via MCP (awaiting human approval): Tested and rejected: criterion 0.8 on WSL2 no more stable than legacy min-of-10, ~15x slower, 14%/57% false positives quiet/loaded. Replaced by legacy-harness hardening ticket (per user)."
+    },
+    {
+      "at": "2026-10-02T19:45:38.624Z",
+      "author": "user",
+      "text": "Close request approved"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Closed",
+  "statusHistory": [
+    {
+      "at": "2026-10-01T22:46:25.969Z",
+      "by": "user",
+      "status": "Thinking"
+    },
+    {
+      "at": "2026-10-02T00:49:54.071Z",
+      "by": "user",
+      "status": "Planned"
+    },
+    {
+      "at": "2026-10-02T00:53:52.427Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-10-02T19:45:38.624Z",
+      "by": "user",
+      "status": "Closed"
+    }
+  ],
+  "tags": [],
+  "tasks": [],
+  "title": "Migrate benchmarks to criterion",
+  "type": "Refactor",
+  "updatedAt": "2026-10-02T19:45:38.624Z",
+  "verifyCriteria": ""
+}

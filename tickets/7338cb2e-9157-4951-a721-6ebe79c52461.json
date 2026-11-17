@@ -1,0 +1,153 @@
+{
+  "attachments": [],
+  "commits": [
+    {
+      "at": "2026-10-02T14:41:26.097Z",
+      "sha": "927f711"
+    },
+    {
+      "at": "2026-10-02T14:41:26.149Z",
+      "sha": "8273ad4"
+    },
+    {
+      "at": "2026-10-02T14:41:26.195Z",
+      "sha": "ce7ff78"
+    },
+    {
+      "at": "2026-10-02T15:03:04.230Z",
+      "sha": "1dfbfd9"
+    },
+    {
+      "at": "2026-10-02T15:03:04.278Z",
+      "sha": "68cf2db"
+    }
+  ],
+  "createdAt": "2026-10-02T14:05:41.151Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Fix the 7 code bugs the aec4311 comment audit surfaced, each with a regression test first. Headline: under spread=arrival the arrival-time array goes stale whenever cells change outside the arrival stepper (paint, snapshot resume, live switch from Bernoulli, likely spot-fire events), so painted/spotted fire never spreads or fuel ignites instantly.\n\nOthers: thread-override test lock gaps (threads.rs, wildfire tests); CellType Debug missing ')'; metrics agreement/brier silent wrong score on length mismatch; wildfire_smc unknown mode silently runs open; explore example --cell value taken as report path; CELLA_MIN_WORK silently replaces an earlier code override.",
+  "guid": "7338cb2e-9157-4951-a721-6ebe79c52461",
+  "id": "DS-006",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "6033aab3-a50a-418c-b015-edcc0315584e"
+    }
+  ],
+  "number": 6,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-10-02T14:05:41.151Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    },
+    {
+      "at": "2026-10-02T14:05:43.970Z",
+      "author": "agent",
+      "text": "Status -> Working: User approved fixing bugs 1-7."
+    },
+    {
+      "at": "2026-10-02T14:41:26.097Z",
+      "author": "agent",
+      "text": "Bugs 2-7 fixed with failing-first tests: 927f711, 8273ad4, ce7ff78. Arrival: Option A (self-healing) chosen."
+    },
+    {
+      "at": "2026-10-02T15:03:04.278Z",
+      "author": "agent",
+      "text": "68cf2db self-healing arrival + c1/c2 rebuild; 1dfbfd9 design follow-ups. Coverage 99.03%, 457 tests pass."
+    },
+    {
+      "at": "2026-10-02T15:03:04.320Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-10-02T15:03:04.365Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval): All 7 audit bugs + 4 approved design follow-ups fixed with failing-first tests (927f711, 8273ad4, ce7ff78, 1dfbfd9, 68cf2db). Only arrival_spotting snapshot changed (intended). Coverage 99.03%."
+    },
+    {
+      "at": "2026-10-02T19:45:42.894Z",
+      "author": "user",
+      "text": "Completion request approved"
+    }
+  ],
+  "resolvedAt": "2026-10-02T19:45:42.894Z",
+  "status": "Complete",
+  "statusHistory": [
+    {
+      "at": "2026-10-02T14:05:41.151Z",
+      "by": "agent",
+      "status": "Thinking"
+    },
+    {
+      "at": "2026-10-02T14:05:43.970Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-10-02T15:03:04.320Z",
+      "by": "agent",
+      "status": "Verification"
+    },
+    {
+      "at": "2026-10-02T19:45:42.894Z",
+      "by": "user",
+      "status": "Complete"
+    }
+  ],
+  "tags": [
+    "bug",
+    "audit"
+  ],
+  "tasks": [
+    {
+      "done": true,
+      "id": "tmur1cqsf2t33ki",
+      "text": "Arrival-time consistency: paint, resume, live spread switch, spot events (design first)",
+      "updatedAt": "2026-10-02T15:03:04.230Z"
+    },
+    {
+      "done": true,
+      "id": "tmur1cqsfkbarp4",
+      "text": "Thread-override lock gaps in threads.rs and wildfire tests",
+      "updatedAt": "2026-10-02T14:41:26.097Z"
+    },
+    {
+      "done": true,
+      "id": "tmur1cqsf441i4c",
+      "text": "CellType Debug closing paren",
+      "updatedAt": "2026-10-02T14:41:26.097Z"
+    },
+    {
+      "done": true,
+      "id": "tmur1cqsfqnyoue",
+      "text": "metrics agreement/brier length mismatch",
+      "updatedAt": "2026-10-02T14:41:26.097Z"
+    },
+    {
+      "done": true,
+      "id": "tmur1cqsfartagn",
+      "text": "wildfire_smc rejects unknown mode",
+      "updatedAt": "2026-10-02T14:41:26.097Z"
+    },
+    {
+      "done": true,
+      "id": "tmur1cqsfymx4gp",
+      "text": "explore example --cell argument parsing",
+      "updatedAt": "2026-10-02T14:41:26.097Z"
+    },
+    {
+      "done": true,
+      "id": "tmur1cqsf2qnfqe",
+      "text": "CELLA_MIN_WORK vs code override precedence",
+      "updatedAt": "2026-10-02T14:41:26.097Z"
+    }
+  ],
+  "title": "Fix code bugs found by the library doc audit",
+  "type": "Bug",
+  "updatedAt": "2026-10-02T19:45:42.894Z",
+  "verifyCriteria": "Each bug has a test that fails before and passes after; snapshot changes only where a fixed bug changes behaviour, and each such change is explained; make clippy, make test, long suite, coverage >=99% pass."
+}

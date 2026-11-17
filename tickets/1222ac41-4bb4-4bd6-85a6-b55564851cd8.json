@@ -1,0 +1,133 @@
+{
+  "attachments": [],
+  "commits": [
+    {
+      "at": "2026-10-02T12:01:23.565Z",
+      "sha": "fb9e664"
+    }
+  ],
+  "createdAt": "2026-10-02T01:21:18.641Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Make the existing long_suite timing harness give stable, trustworthy A/B numbers on WSL2, since criterion was tested and rejected (DS-002). Adds warm-up, robust stats (min/median), reported outlier detection, an interleaved A/B script, and the missing perf.md §5 benches.\n\nSpike data (DS-002): legacy min-of-10 spread 0.4-2.5% across repeats vs criterion up to 70% under load.",
+  "guid": "1222ac41-4bb4-4bd6-85a6-b55564851cd8",
+  "id": "DS-004",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "04d7468e-f659-4383-84cc-9db12b1e2865"
+    }
+  ],
+  "number": 4,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-10-02T01:21:18.641Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    },
+    {
+      "at": "2026-10-02T01:21:26.453Z",
+      "author": "agent",
+      "text": "Status -> Working: User approved approach in session; starting."
+    },
+    {
+      "at": "2026-10-02T01:56:29.956Z",
+      "author": "agent",
+      "text": "Harness, outliers, load guard, 30 new baseline entries done; snapshots unchanged. A/B gate validation in progress."
+    },
+    {
+      "at": "2026-10-02T01:59:12.359Z",
+      "author": "agent",
+      "text": "A/B gate: p<0.01, |dmed|>2%, |dmin|>2%, same sign. Fresh nulls 0/12. Snapshots 77/77 ok."
+    },
+    {
+      "at": "2026-10-02T01:59:12.402Z",
+      "author": "agent",
+      "text": "Status -> Verification: All tasks done; uncommitted on perf-review pending user commit."
+    },
+    {
+      "at": "2026-10-02T12:01:23.565Z",
+      "author": "agent",
+      "text": "Committed fb9e664 on perf-review."
+    },
+    {
+      "at": "2026-10-02T12:01:23.618Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval): Committed fb9e664 (perf-review). Snapshots 77/77, clippy/test pass, fresh null A/B 0/12 significant, perf.md §4 documents protocol."
+    },
+    {
+      "at": "2026-10-02T19:45:44.220Z",
+      "author": "user",
+      "text": "Completion request approved"
+    }
+  ],
+  "resolvedAt": "2026-10-02T19:45:44.220Z",
+  "status": "Complete",
+  "statusHistory": [
+    {
+      "at": "2026-10-02T01:21:18.641Z",
+      "by": "agent",
+      "status": "Thinking"
+    },
+    {
+      "at": "2026-10-02T01:21:26.453Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-10-02T01:59:12.402Z",
+      "by": "agent",
+      "status": "Verification"
+    },
+    {
+      "at": "2026-10-02T19:45:44.220Z",
+      "by": "user",
+      "status": "Complete"
+    }
+  ],
+  "tags": [],
+  "tasks": [
+    {
+      "done": true,
+      "id": "tmuqa1r1tn00hl5",
+      "text": "Warm-up discard + min/median alongside mean/std in run_benchmark_*",
+      "updatedAt": "2026-10-02T01:56:29.956Z"
+    },
+    {
+      "done": true,
+      "id": "tmuqa1r1t9x935g",
+      "text": "Outlier detection per bench (robust, e.g. MAD/Tukey), reported in output and baseline JSON",
+      "updatedAt": "2026-10-02T01:56:29.956Z"
+    },
+    {
+      "done": true,
+      "id": "tmuqa1r1tydd0as",
+      "text": "Record load average at run start; warn when high",
+      "updatedAt": "2026-10-02T01:56:29.956Z"
+    },
+    {
+      "done": true,
+      "id": "tmuqa1r1tkr5uko",
+      "text": "Interleaved A/B script: two builds, alternating runs, compare min/median, report outliers",
+      "updatedAt": "2026-10-02T01:59:12.359Z"
+    },
+    {
+      "done": true,
+      "id": "tmuqa1r1texy2qq",
+      "text": "New benches: 1d_rule30_65536, history_limit sweep, 12-type counts-heavy, MIN_WORK_PER_CHUNK straddlers, RNG micro-bench",
+      "updatedAt": "2026-10-02T01:56:29.956Z"
+    },
+    {
+      "done": true,
+      "id": "tmuqa1r1t8o8tyy",
+      "text": "Refresh benchmarks_last.json + history-table row; update perf.md §4/§5",
+      "updatedAt": "2026-10-02T01:56:29.956Z"
+    }
+  ],
+  "title": "Harden legacy benchmark harness (min-of-N, outliers, A/B script, gap benches)",
+  "type": "Refactor",
+  "updatedAt": "2026-10-02T19:45:44.220Z",
+  "verifyCriteria": "FNV snapshots byte-identical for existing scenarios; make clippy and make test pass; repeated unchanged-build A/B reports no significant change; perf.md §4 documents the protocol."
+}
