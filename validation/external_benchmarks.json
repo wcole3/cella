@@ -10,7 +10,14 @@
    "url": "https://arxiv.org/abs/2606.11676",
    "same_fires_as_ours": true,
    "metric": "IoU, cumulative burned mask, mean over a 20-day horizon",
-   "values": {"Bear_2020": 0.74, "Pier_2017": 0.69, "Brattain_2020": 0.69, "Chimney_2016": 0.66, "Buck_2017": 0.61, "Ferguson_2018": 0.52},
+   "values": {
+    "Bear_2020": 0.74,
+    "Pier_2017": 0.69,
+    "Brattain_2020": 0.69,
+    "Chimney_2016": 0.66,
+    "Buck_2017": 0.61,
+    "Ferguson_2018": 0.52
+   },
    "horizon": "20 daily masks; days 1-10 are fitted, days 11-20 are forecast with frozen parameters",
    "protocol": {
     "fit": "in-sample: one network fitted jointly to days 1-10 of all six fires, per-cell parameters, no fire held out (the shipped configuration lists no test events)",
@@ -34,7 +41,12 @@
    "url": "https://arxiv.org/abs/2606.11676",
    "same_fires_as_ours": true,
    "metric": "IoU, cumulative burned mask, each of the three days after the fitted window",
-   "values": {"Bear_2020": "> 0.6", "Chimney_2016": "> 0.6", "Pier_2017": "> 0.6", "Brattain_2020": "> 0.6"},
+   "values": {
+    "Bear_2020": "> 0.6",
+    "Chimney_2016": "> 0.6",
+    "Pier_2017": "> 0.6",
+    "Brattain_2020": "> 0.6"
+   },
    "horizon": "72 h after a 10-day fitted window",
    "protocol": {
     "fit": "as zhenirovskyy2026-event-mean; the forecast days themselves are not fitted",
@@ -59,7 +71,10 @@
    "url": "https://arxiv.org/abs/2502.18738",
    "same_fires_as_ours": true,
    "metric": "IoU, cumulative burned mask, best single day",
-   "values": {"Bear_2020": 0.408, "Pier_2017": 0.525},
+   "values": {
+    "Bear_2020": 0.408,
+    "Pier_2017": 0.525
+   },
    "horizon": "peak day (Bear day 8, Pier day 12)",
    "protocol": {
     "fit": "in-sample: parameters fitted per fire to the fire they are scored on",
@@ -74,6 +89,64 @@
     "Fuel taken from canopy layers; 11-65 % of these fires' final burn has no canopy cover (reproduced from the dataset in E50)."
    ],
    "verified": "second-hand: values as quoted in Zhenirovskyy et al. 2026 section 5.1 (read in full); the PyTorchFire paper itself not read by us"
+  },
+  {
+   "id": "elmfire-wildfireav",
+   "model": "ELMFIRE",
+   "family": "level set",
+   "paper": "ELMFIRE User Guide, 'Validation: CONUS automated validation' (WildfireAV pipeline, github.com/nick-cloudfire/WildfireAV)",
+   "url": "https://elmfire.io/validation.html",
+   "same_fires_as_ours": false,
+   "metric": "Jaccard (IoU), Sorensen and Cohen's kappa of the final simulated burn against the observed burn scar; mean over cases",
+   "values": {
+    "mean_jaccard": 0.178,
+    "mean_sorensen": 0.278,
+    "mean_kappa": 0.241
+   },
+   "horizon": "whole fire, final perimeter only",
+   "protocol": {
+    "fit": "untuned: no per-fire calibration",
+    "area": "free-running",
+    "assimilation": "none",
+    "wind": "not stated on the page (see the full report in the ELMFIRE repository's validation/ folder)",
+    "truth": "observed burn scars of historic US fires assembled by WildfireAV",
+    "nulls_reported": "none; ELMFIRE and FARSITE are compared with each other"
+   },
+   "caveats": [
+    "The page gives no case count; it is in the PDF report, not read by us.",
+    "Surface spread with canopy effects only: no spotting, no barriers, no suppression.",
+    "Different fires from ours and a single final-perimeter score: context, not a like-for-like row."
+   ],
+   "verified": "web page read in full 2026-11-17; the PDF report not read"
+  },
+  {
+   "id": "farsite-wildfireav",
+   "model": "FARSITE",
+   "family": "vector (Huygens wavelets)",
+   "paper": "ELMFIRE User Guide, 'Validation: CONUS automated validation' (WildfireAV pipeline, github.com/nick-cloudfire/WildfireAV)",
+   "url": "https://elmfire.io/validation.html",
+   "same_fires_as_ours": false,
+   "metric": "Jaccard (IoU), Sorensen and Cohen's kappa of the final simulated burn against the observed burn scar; mean over cases",
+   "values": {
+    "mean_jaccard": 0.176,
+    "mean_sorensen": 0.274,
+    "mean_kappa": 0.249
+   },
+   "horizon": "whole fire, final perimeter only",
+   "protocol": {
+    "fit": "untuned: no per-fire calibration",
+    "area": "free-running",
+    "assimilation": "none",
+    "wind": "not stated on the page (see the full report in the ELMFIRE repository's validation/ folder)",
+    "truth": "observed burn scars of historic US fires assembled by WildfireAV",
+    "nulls_reported": "none; ELMFIRE and FARSITE are compared with each other"
+   },
+   "caveats": [
+    "The page gives no case count; it is in the PDF report, not read by us.",
+    "Surface spread with canopy effects only: no spotting, no barriers, no suppression.",
+    "Different fires from ours and a single final-perimeter score: context, not a like-for-like row."
+   ],
+   "verified": "web page read in full 2026-11-17; the PDF report not read"
   }
  ]
 }
