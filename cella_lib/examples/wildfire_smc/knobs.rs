@@ -350,6 +350,7 @@ mod e30b_steps_scale_tests {
             grid: GridMeta {
                 width: 4,
                 height: 4,
+                cell_size_m: 30.0,
             },
             wind: vec![],
             steps_per_hour,
@@ -382,6 +383,7 @@ mod e30b_steps_scale_tests {
             format_version: 2,
             observed_at: vec![0.0, 24.0],
             arrival_hours: vec![],
+            spatial_accuracy_m: 375.0,
         };
         let windows = observation_steps(&sc, &truth);
         assert_eq!(

@@ -62,7 +62,11 @@ def run(out_dir, fire, label, env, members=32, mode="assim", argv_prefix=(), sce
            "final_wind_scale_mean": last["wind_scale_mean"], "final_contained": last["contained_fraction"],
            "per_day_consensus": [s["consensus_iou"] for s in r["scores"]],
            "per_day_brier": [s["brier_ensemble"] for s in r["scores"]],
-           "per_day_ess": [s["ess"] for s in r["scores"]]}
+           "per_day_ess": [s["ess"] for s in r["scores"]],
+           # Growth scores (E53): one summary per forecaster, without the
+           # per-window rows. Empty for reports from before the block existed.
+           "growth": {a["arm"]: {k: v for k, v in a.items() if k != "windows"}
+                      for a in r.get("growth", {}).get("arms", [])}}
     print(f"{fire:14s} {label:22s} M={members:3d} consensus {row['mean_consensus_iou']:.3f} "
           f"member {row['mean_member_iou']:.3f} (circle {row['mean_radial_iou']:.3f}) "
           f"Brier {row['mean_brier_ensemble']:.4f} vs {row['mean_brier_radial']:.4f} ESS {row['mean_ess']:.1f} "

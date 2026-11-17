@@ -54,6 +54,12 @@
 //! can be told apart from a round core plus a few cells scattered far away
 //! (spot-fire embers). See [`run_replay`]'s own doc comment.
 //!
+//! Growth scores (validation E53): every `open`/`assim`/`evolve` and
+//! `nulls` report carries a `growth` block scoring only the cells that
+//! burned during each window, strictly and with a space tolerance and a
+//! one-step time tolerance — see `growth.rs`. `SMC_GROWTH_TOL_M` overrides
+//! the space tolerance (default: `truth.json`'s `spatial_accuracy_m`).
+//!
 //! `nulls` mode — scores only the deterministic null forecasters (no
 //! ensemble); implemented in `nulls.rs` (`run_nulls`). Includes the
 //! barrier-obeying Circle (validation E50), which may not cross cells the
@@ -242,6 +248,7 @@ use serde::Deserialize;
 
 mod diag;
 mod knobs;
+mod growth;
 mod modes;
 mod nulls;
 mod priors;
@@ -261,6 +268,21 @@ struct Scenario {
 struct GridMeta {
     width: usize,
     height: usize,
+    /// Cell edge, metres. Read only by the growth scores (to turn the
+    /// truth's accuracy into a distance in cells).
+    #[serde(default = "default_cell_size_m")]
+    cell_size_m: f64,
+}
+
+fn default_cell_size_m() -> f64 {
+    30.0
+}
+
+/// The truth's stated spatial accuracy when `truth.json` does not give
+/// one: the 375 m of the satellite pixels the six-fire pack's masks come
+/// from.
+fn default_spatial_accuracy_m() -> f64 {
+    375.0
 }
 
 #[derive(Deserialize, Clone, Copy)]
@@ -275,6 +297,16 @@ struct Truth {
     format_version: u32,
     observed_at: Vec<f64>,
     arrival_hours: Vec<f64>,
+    /// How finely the observed masks resolve the fire edge, metres. The
+    /// space tolerance of the growth scores (`growth.rs`).
+    #[serde(default = "default_spatial_accuracy_m")]
+    spatial_accuracy_m: f64,
+}
+
+/// The growth scores' space tolerance, metres: `SMC_GROWTH_TOL_M` if set,
+/// else the truth's own stated accuracy.
+fn growth_tolerance_m(truth: &Truth) -> f64 {
+    knobs::env_f64("SMC_GROWTH_TOL_M", truth.spatial_accuracy_m)
 }
 
 fn load<T: for<'de> Deserialize<'de>>(path: &Path) -> T {

@@ -29,6 +29,7 @@ use cella_lib::{CellType, Ensemble, EnsembleConfig, GeneSpec, ParamValue};
 use serde::Serialize;
 
 use crate::diag;
+use crate::growth::{Arm, GrowthReport, GrowthTracker};
 use crate::knobs::{Knobs, WindSource};
 use crate::modes::assim::maybe_assimilate;
 use crate::modes::evolve::FitReport;
@@ -38,7 +39,7 @@ use crate::nulls::{
 };
 use crate::report::{provenance, write_json};
 use crate::score::ObsScore;
-use crate::{Scenario, Truth, mask_at};
+use crate::{Scenario, Truth, growth_tolerance_m, mask_at};
 
 #[derive(Serialize)]
 struct Report {
@@ -93,6 +94,10 @@ struct Report {
     /// so a report says which floor was in force instead of the reader
     /// having to trust the runner's file name.
     contain_growth_floor: f64,
+    /// E53: scores on the cells that burned during each window only, for
+    /// the ensemble consensus, the Circle and the lagged Circle. New block;
+    /// no earlier field changes value. See `crate::growth`.
+    growth: GrowthReport,
 }
 
 /// Mean of a numeric gene over the members, or `fallback` when the gene is
@@ -177,6 +182,30 @@ pub(crate) fn run(
     // starts at the ignition mask, same as `ellipse_mask`, and is only
     // ever read as "yesterday's true perimeter", never grown from itself.
     let mut prev_obs = ignition.clone();
+    // E53 growth scores. The consensus counts as re-seeded only when every
+    // resampled member is rebuilt from the observation; otherwise it runs
+    // free and its growth is measured from its own previous mask.
+    let mut growth = GrowthTracker::new(
+        &[
+            Arm {
+                name: "consensus",
+                seeded: knobs.state_correction == cella_lib::StateCorrection::All,
+            },
+            Arm {
+                name: "circle",
+                seeded: false,
+            },
+            Arm {
+                name: "lagged_circle",
+                seeded: true,
+            },
+        ],
+        &ignition,
+        sc.grid.width,
+        sc.grid.height,
+        growth_tolerance_m(truth),
+        sc.grid.cell_size_m,
+    );
 
     // E48 (Round 7 Task 3) per-window diagnostics, opt-in via SMC_DIAG=1,
     // and Round 7 Task 6 (E46)'s SMC_WIND_SOURCE=station both need the
@@ -307,18 +336,20 @@ pub(crate) fn run(
             // only "previous" mask is the ignition one already reported as
             // persistence/radial.
             let is_first_obs = obs_idx == 1;
+            // At the first window "yesterday's observed mask" is the
+            // ignition, so the lagged Circle is the Circle itself.
+            let lagged_circle = if is_first_obs {
+                radial.clone()
+            } else {
+                radial_mask_from(&prev_obs, sc.grid.width, sc.grid.height, obs_n as usize)
+            };
+            growth.push(t, &obs, &[&consensus_mask, &radial, &lagged_circle]);
             let (lagged_persistence_iou, brier_lagged_persistence, lagged_circle_iou, brier_lagged_circle) =
                 if is_first_obs {
                     (None, None, None, None)
                 } else {
                     let lagged_persistence_prob: Vec<f32> =
                         prev_obs.iter().map(|&b| b as u8 as f32).collect();
-                    let lagged_circle = radial_mask_from(
-                        &prev_obs,
-                        sc.grid.width,
-                        sc.grid.height,
-                        obs_n as usize,
-                    );
                     let lagged_circle_prob: Vec<f32> =
                         lagged_circle.iter().map(|&b| b as u8 as f32).collect();
                     (
@@ -493,6 +524,7 @@ pub(crate) fn run(
         wind_source: knobs.wind_source.as_str().to_string(),
         station_fallback_windows,
         contain_growth_floor,
+        growth: growth.finish(),
     };
     write_json(out, &report);
     eprintln!(

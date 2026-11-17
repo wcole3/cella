@@ -118,6 +118,23 @@ time of the truth, as ensemble means:
    observation cadence. Primary metric for T3+ where perimeter edges are
    coarse but timing is good.
 4. **Burned-area-over-time curves** (recorded in every report JSON).
+5. **Growth scores** (added v2.2; `wildfire_smc`'s `growth` block,
+   `cella_lib/examples/wildfire_smc/growth.rs`). Scored on the cells that
+   burned *during* each window only: target = observed mask minus the
+   previous observed mask; forecast growth = forecast minus what the
+   forecaster already held burned when the window began (the previous
+   observed mask for a forecaster re-seeded from the observation each
+   window, its own previous forecast otherwise). Three families: strict
+   (IoU, precision, recall); space-tolerant (a cell counts if within the
+   truth's stated accuracy, 375 m here, of the other set); time-tolerant
+   (one observation step either side; a re-seeded forecaster is not
+   credited for being a step late, since it is handed those cells).
+   Run summaries are pooled over windows (total hits over total cells),
+   which weights each window by how much burned in it. The floor on
+   these scores is the **lagged Circle** (yesterday's observed mask grown
+   to today's observed area), not persistence, which scores zero on
+   growth by construction. Area error is reported separately as
+   ln(forecast area / observed area).
 
 Ensembles: minimum 3 seeds during development, 10 for reported results;
 report the mean and, for reported results, the min–max across seeds. Never
@@ -231,6 +248,49 @@ in `validation/results/analysis/`.
    it is quoted.
 
 ## 9. Plan changelog
+
+- v2.2 (2026-11-17, before the E53 run): growth scores (section 3, item
+  5; ticket DS-009). Cumulative IoU is mostly land that burned days ago,
+  which is why "yesterday's map" beats every forecast on it (E40), and it
+  treats a 375 m satellite mask as exact. From this version every
+  `open`/`assim`/`evolve`/`nulls` report carries a `growth` block; no
+  earlier field changes value (checked on Bear seed 0, `nulls` and
+  `assim`, against reports from the previous binary).
+
+  **E53 — growth scores for the recommended configuration.** *Question:*
+  judged only on where the new fire goes, how does the recommended
+  ensemble compare with the Circle (same information: the ignition, plus
+  the true area) and, once it is re-seeded from yesterday's observed
+  perimeter, with the lagged Circle (same information: yesterday's
+  perimeter, plus the true area)? *Design:* forecast — recommended
+  configuration, seeds 0–4, all six fires, committed scenarios, two
+  arms: `base` (as E33) and `sc_all` (`SMC_STATE_CORRECTION=all`: every
+  resampled member rebuilt from the observed perimeter, E40b). 60 runs,
+  one batch, after E52's. Runner `exp_r8_e53.py`. The committed 2022
+  fuel map is used so `base` is E33 itself with the new scores added;
+  E52's reports carry the same block on pre-fire fuels. *Score family:*
+  pooled growth IoU, pooled space-tolerant F1, pooled time-tolerant
+  recall, mean |ln area ratio|; cumulative consensus IoU beside them.
+  *Noise floor:* each arm's own five-seed sd. *Disclosure:* one run had
+  been looked at before this was written, while checking the code (Bear,
+  seed 0, `base`: pooled growth IoU 0.041 consensus, 0.064 Circle, 0.278
+  lagged Circle). *Prediction:* (1) `base` consensus is below the lagged
+  Circle on pooled growth IoU and tolerant F1 on all six fires, by more
+  than half. (2) `base` consensus is below the Circle on pooled growth
+  IoU on at least four of six. (3) `sc_all` lifts consensus growth IoU
+  over `base` beyond 2 sd on at least four fires, and still does not
+  reach the lagged Circle on any. (4) On mean |ln area ratio| the
+  ensemble is worse than 0.2 on at least four fires: its area error is
+  not small. *Stop rule:* none. *What each outcome means:* if (1) and
+  (3) hold, the model has no demonstrated skill at placing new fire even
+  when told yesterday's perimeter, the "where" inputs are the gap, and
+  the work goes to the input ladder and spread-rate tickets (DS-008,
+  DS-010, DS-012) before any filter redesign. If `sc_all` reaches or
+  beats the lagged Circle on tolerant F1 on two or more fires, the
+  model does add placement skill once seeded, and active-front
+  assimilation (DS-015) moves ahead of the physics work. From E53 on,
+  every results table reports pooled growth IoU and tolerant F1 beside
+  cumulative IoU, with the lagged Circle as the floor.
 
 - v2.1 (2026-11-17, before the E52 run; E51's batch was still running
   and none of its `uniform` rows had been read): pre-fire fuels.

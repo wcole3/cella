@@ -124,6 +124,19 @@ read [../ANALYSIS.md](../ANALYSIS.md) first.
   instead, so front and back are equal and only long-axis-vs-short-axis
   stretch remains; comparing the two separates "which way the fire runs"
   from "how stretched it is".
+- **Growth scores (growth IoU, tolerant F1, within-a-step recall).**
+  Scores on the cells that burned *during* one window only, not on
+  everything burned so far (E53, TEST_PLAN section 3 item 5). *Growth
+  IoU*: overlap of the newly observed cells with the cells the forecast
+  added. *Tolerant*: a cell counts if it is within the truth's accuracy
+  (375 m) of the other set; precision and recall combined as F1.
+  *Within a step*: a cell counts if the other side burned it one
+  observation step earlier or later. *Pooled*: hits summed over all
+  windows before dividing, so big growth days weigh most. Persistence
+  scores zero on all of them; the floor is the lagged Circle.
+- **Barrier-obeying Circle.** The Circle, but its distance is the
+  shortest path that stays on cells the model can burn (E50). The fair
+  version of the Circle for a model that respects unburnable cells.
 - **Two score families.** Rounds 1–3 quote single-run mean IoU. Rounds
   4–5 quote consensus IoU of a 32-member ensemble that learns from each
   day's mask before forecasting the next. They are not comparable: a

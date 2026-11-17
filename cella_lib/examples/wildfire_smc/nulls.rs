@@ -15,10 +15,11 @@ use cella_lib::explore::metrics::{brier, iou};
 use cella_lib::wildfire::wind_toward_grid_deg;
 use serde::Deserialize;
 
+use crate::growth::{Arm, GrowthReport, GrowthTracker};
 use crate::knobs::WindSource;
 use crate::report::{provenance, write_json};
 use crate::score::NullObsScore;
-use crate::{Scenario, Truth, WindEntry, load, mask_at};
+use crate::{Scenario, Truth, WindEntry, growth_tolerance_m, load, mask_at};
 
 /// Chamfer distance (3-4 mask) from the seed set; basis of the radial null.
 pub(crate) fn chamfer_from(seed_mask: &[bool], w: usize, h: usize) -> Vec<u32> {
@@ -565,6 +566,11 @@ struct NullsReport {
     mean_brier_ellipse_station: Option<f64>,
     mean_brier_ellipse_era5x3: f64,
     mean_brier_ellipse_era5_centred: f64,
+    /// E53: scores on the cells that burned during each window only. The
+    /// lagged Circle (grown from yesterday's observed mask to today's
+    /// observed area) is the floor a forecast has to beat on growth;
+    /// persistence scores zero there by construction. See `crate::growth`.
+    growth: GrowthReport,
 }
 
 /// `nulls` mode (validation E41): no ensemble, just the deterministic
@@ -615,6 +621,25 @@ pub(crate) fn run_nulls(
     let mut ellipse_station = ignition.clone();
     let mut ellipse_era5x3 = ignition.clone();
     let mut ellipse_era5_centred = ignition.clone();
+
+    let free = |name| Arm { name, seeded: false };
+    let mut growth = GrowthTracker::new(
+        &[
+            free("circle"),
+            free("barrier_circle"),
+            free("ellipse_era5"),
+            Arm {
+                name: "lagged_circle",
+                seeded: true,
+            },
+        ],
+        &ignition,
+        w,
+        h,
+        growth_tolerance_m(truth),
+        sc.grid.cell_size_m,
+    );
+    let mut prev_obs = ignition.clone();
 
     let mut scores: Vec<NullObsScore> = Vec::new();
     let mut obs_idx = 1usize;
@@ -678,6 +703,9 @@ pub(crate) fn run_nulls(
             None => (None, None),
         };
 
+        let lagged_circle = radial_mask_from(&prev_obs, w, h, obs_n);
+        growth.push(t, &obs, &[&radial, &radial_barrier, &ellipse_era5, &lagged_circle]);
+
         let prob_of = |m: &[bool]| -> Vec<f32> { m.iter().map(|&b| b as u8 as f32).collect() };
         scores.push(NullObsScore {
             hours: t,
@@ -711,6 +739,7 @@ pub(crate) fn run_nulls(
             scores.last().unwrap().ellipse_era5x3_iou,
             scores.last().unwrap().ellipse_era5_centred_iou,
         );
+        prev_obs = obs;
         obs_idx += 1;
     }
 
@@ -755,6 +784,7 @@ pub(crate) fn run_nulls(
         mean_brier_ellipse_era5x3: mean(&|s| s.brier_ellipse_era5x3),
         mean_brier_ellipse_era5_centred: mean(&|s| s.brier_ellipse_era5_centred),
         scores,
+        growth: growth.finish(),
     };
     write_json(out, &report);
     eprintln!(
@@ -1044,6 +1074,7 @@ mod e46_station_wind_source_tests {
             grid: crate::GridMeta {
                 width: 4,
                 height: 4,
+                cell_size_m: 30.0,
             },
             wind,
             steps_per_hour: 1.0,
