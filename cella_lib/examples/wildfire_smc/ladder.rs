@@ -18,18 +18,30 @@
 //! | `all` | slope, fuel and wind together |
 //!
 //! Every rung obeys the barriers. With rate 1 everywhere the `barrier` rung
-//! is exactly the barrier-obeying Circle (E50), so the ladder starts where
-//! the existing nulls stop. A rung that scores below the rung it was built
+//! grown in one search is exactly the barrier-obeying Circle (E50), so the
+//! ladder starts where the existing nulls stop. A rung that scores below the rung it was built
 //! from carries *negative* information as the model encodes it.
 //!
-//! Each rung is grown two ways, and both are area-matched:
+//! Each rung is grown three ways, and all are area-matched:
 //!
-//! - **from the ignition**: from its own previous mask, window by window
-//!   (the Circle's and the Ellipse's construction);
+//! - **from the ignition** (`ignition`): from its own previous mask, window
+//!   by window (the Ellipse's construction). The travel-time clock restarts
+//!   at every window: every cell already taken starts the next window at
+//!   time zero.
 //! - **lagged**: re-seeded every window from the observed mask one window
 //!   back (the lagged Circle's construction). This is the form that asks
 //!   "given yesterday's true perimeter, does this input say where today's
 //!   fire goes?", and its floor is the lagged Circle.
+//! - **from the ignition, one clock** (`continuous`): a single search from
+//!   the ignition that pauses at each window's area and resumes, so travel
+//!   already under way across a slow step is kept. Added after E54's first
+//!   ladder run showed what the restart costs: progress across any step
+//!   slower than one window's advance is thrown away every window, which
+//!   exaggerates slow directions (downhill, upwind, poor fuel), and even
+//!   the `barrier` rung drifts from the barrier-obeying Circle (Buck 0.639
+//!   against 0.653). In this form the `barrier` rung *is* the
+//!   barrier-obeying Circle, cell for cell, on every window. A step keeps
+//!   the wind of the window it was started in.
 //!
 //! Growth is a shortest-travel-time search: a step of chamfer length 3
 //! (straight) or 4 (diagonal), the weights the Circle uses, costs
@@ -211,54 +223,87 @@ fn rate(t: &Terrain, rung: Rung, wind: Wind, from: usize, to: usize, dx: i32, dy
     r
 }
 
+/// A shortest-travel-time front that keeps its clock between calls: cells
+/// are taken in order of arrival (ties on cell index), never stepping onto
+/// an impassable cell, and the search can be paused at one area and
+/// resumed toward a larger one.
+pub(crate) struct Front {
+    taken: Vec<bool>,
+    best: Vec<f64>,
+    heap: BinaryHeap<Reverse<(u64, usize)>>,
+    count: usize,
+}
+
+impl Front {
+    /// Start from `mask`: every cell of it arrives at time zero.
+    pub(crate) fn new(mask: &[bool]) -> Front {
+        let mut best = vec![f64::INFINITY; mask.len()];
+        let mut heap = BinaryHeap::new();
+        for (i, &m) in mask.iter().enumerate() {
+            if m {
+                best[i] = 0.0;
+                // `f64::to_bits` keeps numeric order for non-negative costs.
+                heap.push(Reverse((0.0f64.to_bits(), i)));
+            }
+        }
+        Front {
+            taken: vec![false; mask.len()],
+            best,
+            heap,
+            count: 0,
+        }
+    }
+
+    /// Take cells until `target` are taken, or no more can be reached.
+    /// Steps out of the cells taken in this call use `wind`.
+    pub(crate) fn advance(&mut self, target: usize, t: &Terrain, rung: Rung, wind: Wind) {
+        while self.count < target {
+            let Some(Reverse((cost_bits, i))) = self.heap.pop() else {
+                break;
+            };
+            if self.taken[i] {
+                continue;
+            }
+            self.taken[i] = true;
+            self.count += 1;
+            let cost = f64::from_bits(cost_bits);
+            let (x, y) = ((i % t.w) as i32, (i / t.w) as i32);
+            for &(dx, dy, len) in &STEPS {
+                let (nx, ny) = (x + dx, y + dy);
+                if nx < 0 || ny < 0 || nx as usize >= t.w || ny as usize >= t.h {
+                    continue;
+                }
+                let ni = ny as usize * t.w + nx as usize;
+                if self.taken[ni] || !t.passable[ni] {
+                    continue;
+                }
+                let r = rate(t, rung, wind, i, ni, dx, dy);
+                if r <= 0.0 {
+                    continue;
+                }
+                let next = cost + len / r;
+                if next < self.best[ni] {
+                    self.best[ni] = next;
+                    self.heap.push(Reverse((next.to_bits(), ni)));
+                }
+            }
+        }
+    }
+
+    /// The cells taken so far.
+    pub(crate) fn mask(&self) -> &[bool] {
+        &self.taken
+    }
+}
+
 /// Grow `mask` to `target` cells by shortest travel time under `rung`'s
 /// spread rate, never stepping onto an impassable cell. Cells are taken in
 /// order of arrival, ties on cell index. Returns fewer than `target` cells
 /// only if no more can be reached.
 pub(crate) fn grow(mask: &[bool], target: usize, t: &Terrain, rung: Rung, wind: Wind) -> Vec<bool> {
-    let mut visited = vec![false; mask.len()];
-    let mut best = vec![f64::INFINITY; mask.len()];
-    let mut heap: BinaryHeap<Reverse<(u64, usize)>> = BinaryHeap::new();
-    for (i, &m) in mask.iter().enumerate() {
-        if m {
-            best[i] = 0.0;
-            heap.push(Reverse((0.0f64.to_bits(), i)));
-        }
-    }
-    let mut accepted = 0usize;
-    // `f64::to_bits` keeps numeric order for the non-negative costs here.
-    while let Some(Reverse((cost_bits, i))) = heap.pop() {
-        if visited[i] {
-            continue;
-        }
-        visited[i] = true;
-        accepted += 1;
-        if accepted >= target {
-            break;
-        }
-        let cost = f64::from_bits(cost_bits);
-        let (x, y) = ((i % t.w) as i32, (i / t.w) as i32);
-        for &(dx, dy, len) in &STEPS {
-            let (nx, ny) = (x + dx, y + dy);
-            if nx < 0 || ny < 0 || nx as usize >= t.w || ny as usize >= t.h {
-                continue;
-            }
-            let ni = ny as usize * t.w + nx as usize;
-            if visited[ni] || !t.passable[ni] {
-                continue;
-            }
-            let r = rate(t, rung, wind, i, ni, dx, dy);
-            if r <= 0.0 {
-                continue;
-            }
-            let next = cost + len / r;
-            if next < best[ni] {
-                best[ni] = next;
-                heap.push(Reverse((next.to_bits(), ni)));
-            }
-        }
-    }
-    visited
+    let mut front = Front::new(mask);
+    front.advance(target, t, rung, wind);
+    front.taken
 }
 
 /// Trim or pad a burn-probability map to exactly `target` cells: the most
@@ -288,7 +333,7 @@ pub(crate) fn area_matched(prob: &[f32], w: usize, h: usize, target: usize) -> V
 #[derive(Serialize)]
 pub(crate) struct LadderArm {
     pub(crate) rung: String,
-    /// "ignition" or "lagged".
+    /// "ignition", "lagged" or "continuous" (see the module docs).
     pub(crate) form: String,
     pub(crate) mean_iou: f64,
     pub(crate) final_iou: f64,
@@ -299,8 +344,8 @@ pub(crate) struct LadderArm {
 #[derive(Serialize)]
 pub(crate) struct LadderReport {
     pub(crate) arms: Vec<LadderArm>,
-    /// Growth scores for the same arms, named `<rung>` (from the ignition)
-    /// and `<rung>_lagged`.
+    /// Growth scores for the same arms, named `<rung>` (from the ignition),
+    /// `<rung>_lagged` and `<rung>_continuous`.
     pub(crate) growth: GrowthReport,
 }
 
@@ -313,6 +358,17 @@ const LAGGED_NAMES: [&str; 6] = [
     "all_lagged",
 ];
 
+const CONTINUOUS_NAMES: [&str; 6] = [
+    "barrier_continuous",
+    "slope_continuous",
+    "fuel_continuous",
+    "slope_fuel_continuous",
+    "wind_continuous",
+    "all_continuous",
+];
+
+const FORMS: [&str; 3] = ["ignition", "lagged", "continuous"];
+
 /// Run every rung, both forms, over the scenario's observation windows.
 pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f64) -> LadderReport {
     let ignition = mask_at(&truth.arrival_hours, 0.0);
@@ -324,6 +380,7 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
         })
         .collect();
     arms.extend(LAGGED_NAMES.iter().map(|&name| Arm { name, seeded: true }));
+    arms.extend(CONTINUOUS_NAMES.iter().map(|&name| Arm { name, seeded: false }));
     let mut growth = GrowthTracker::new(
         &arms,
         &ignition,
@@ -333,7 +390,8 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
         sc.grid.cell_size_m,
     );
     let mut own: Vec<Vec<bool>> = vec![ignition.clone(); RUNGS.len()];
-    let mut ious: Vec<Vec<f64>> = vec![Vec::new(); 2 * RUNGS.len()];
+    let mut fronts: Vec<Front> = RUNGS.iter().map(|_| Front::new(&ignition)).collect();
+    let mut ious: Vec<Vec<f64>> = vec![Vec::new(); FORMS.len() * RUNGS.len()];
     let mut prev_obs = ignition;
     let mut obs_idx = 1usize;
     for win in sc.wind.windows(2) {
@@ -351,10 +409,17 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
         for (k, &rung) in RUNGS.iter().enumerate() {
             own[k] = grow(&own[k], obs_n, terrain, rung, wind);
             lagged.push(grow(&prev_obs, obs_n, terrain, rung, wind));
+            fronts[k].advance(obs_n, terrain, rung, wind);
             ious[k].push(iou(&own[k], &obs));
             ious[RUNGS.len() + k].push(iou(&lagged[k], &obs));
+            ious[2 * RUNGS.len() + k].push(iou(fronts[k].mask(), &obs));
         }
-        let forecasts: Vec<&[bool]> = own.iter().chain(&lagged).map(Vec::as_slice).collect();
+        let forecasts: Vec<&[bool]> = own
+            .iter()
+            .chain(&lagged)
+            .map(Vec::as_slice)
+            .chain(fronts.iter().map(Front::mask))
+            .collect();
         growth.push(next.hours, &obs, &forecasts);
         prev_obs = obs;
         obs_idx += 1;
@@ -364,7 +429,7 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
         .enumerate()
         .map(|(k, v)| LadderArm {
             rung: RUNGS[k % RUNGS.len()].name.to_string(),
-            form: if k < RUNGS.len() { "ignition" } else { "lagged" }.to_string(),
+            form: FORMS[k / RUNGS.len()].to_string(),
             mean_iou: v.iter().sum::<f64>() / v.len().max(1) as f64,
             final_iou: v.last().copied().unwrap_or(0.0),
             iou: v,
@@ -438,6 +503,38 @@ mod tests {
                 expected[i] = true;
             }
             assert_eq!(grow(&s, target, &t, rung("barrier"), CALM), expected);
+        }
+    }
+
+    /// Paused and resumed, the one-clock front gives what a single search
+    /// to the larger area gives. Restarting the clock does not: on a ramp,
+    /// growth in small steps never gets down the slow side.
+    #[test]
+    fn a_resumed_front_is_one_search_and_a_restarted_one_is_not() {
+        let (w, h) = (81, 41);
+        let mut t = flat(w, h);
+        for y in 0..h {
+            for x in 0..w {
+                t.elevation[y * w + x] = x as f32 * 10.0;
+            }
+        }
+        let s = seed(w, h, 40, 20);
+        let steps = [5usize, 9, 20, 21, 60, 200, 201, 600];
+        for name in ["barrier", "slope"] {
+            let mut front = Front::new(&s);
+            let mut restarted = s.clone();
+            for &target in &steps {
+                front.advance(target, &t, rung(name), CALM);
+                restarted = grow(&restarted, target, &t, rung(name), CALM);
+                assert_eq!(front.mask(), grow(&s, target, &t, rung(name), CALM).as_slice(), "{name} {target}");
+            }
+            let downhill = |m: &[bool]| count(m, |i| i % w < 40);
+            if name == "slope" {
+                assert!(
+                    downhill(&restarted) < downhill(front.mask()),
+                    "restarting the clock should starve the downhill side"
+                );
+            }
         }
     }
 

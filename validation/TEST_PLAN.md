@@ -271,6 +271,28 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v2.5 (2026-11-17, after E54's ladder stage, while its ensemble stage
+  was running): a post-hoc form is added to the ladder, and disclosed as
+  such. v2.4 says the `barrier` rung grown from the ignition is "equal to
+  the barrier-obeying Circle". On the fires it is not quite: 0.639
+  against 0.653 on Buck, 0.555 against 0.561 on Pier, within 0.002 on
+  the other four. The cause is in the construction, not the inputs: the
+  from-ignition form grows from its own previous mask window by window,
+  so the travel-time clock restarts at every window and progress across
+  any step slower than one window's advance is thrown away. That
+  penalises slow directions (downhill, upwind, poor fuel) more than the
+  rates say. The pre-registered form and its predictions stand as run.
+  Added beside it, in the same report: a `continuous` form, one search
+  from the ignition that pauses at each window's area and resumes
+  (`ladder::Front`). In that form the `barrier` rung is the
+  barrier-obeying Circle cell for cell (unit-tested; and 0.6529, 0.5411,
+  0.5608 on Buck, Bear, Pier, equal to the nulls' own figure). Run as
+  `exp_r8_e54.py --stage ladder_posthoc` into its own file; the stage
+  checks that the two pre-registered forms reproduce the first run
+  exactly. No prediction is attached. It is reported so that a rung's
+  verdict can be seen not to depend on the restart: a verdict that
+  differs between the two forms is called undetermined.
+
 - v2.4 (2026-11-17, before the E54 run; the ladder code had been run
   only on hand-built grids in its unit tests, on no fire): the
   area-matched physics ladder (ticket DS-008).

@@ -16,11 +16,20 @@ seeds 0-4, six fires, on the committed scenarios (`e33`) and on
 `prefire_lf2016` (`prefire`). Reads `mean_area_matched_iou`: the
 consensus handed the observed area, as the Circle is.
 
+`--stage ladder_posthoc` (deterministic, not pre-registered): the ladder
+again with a binary that also writes each rung's `continuous` form (from
+the ignition on one running clock; see `ladder.rs`). Added after the
+first ladder run showed the `ignition` form's `barrier` rung drifting
+from the barrier-obeying Circle. Written to its own file so the
+pre-registered run stays as it was; the stage checks that the two
+pre-registered forms come out identical to that run.
+
 `--dry-run` prints the ensemble jobs and launches nothing. `--table`
 prints the tables from the results on disk.
 
-Usage: python exp_r8_e54.py [--stage ladder|ensemble|all] [--dry-run] [--table] [--workers N]
-Writes: results/experiments/exp54_ladder.json, exp54_area_matched.json (+ _summary.json)
+Usage: python exp_r8_e54.py [--stage ladder|ensemble|all|ladder_posthoc] [--dry-run] [--table] [--workers N]
+Writes: results/experiments/exp54_ladder.json, exp54_area_matched.json (+ _summary.json),
+        exp54_ladder_posthoc.json
 """
 import json
 import statistics
@@ -33,6 +42,8 @@ import r7_common as r7  # noqa: E402
 import r8_common as c  # noqa: E402
 
 LADDER_OUT = "exp54_ladder.json"
+POSTHOC_OUT = "exp54_ladder_posthoc.json"
+GROWTH_SUFFIX = {"ignition": "", "lagged": "_lagged", "continuous": "_continuous"}
 ENSEMBLE_OUT = "exp54_area_matched.json"
 MAPS = [("lf2022", None), ("lf2016", "prefire_lf2016")]
 ARMS = [("e33", None), ("prefire", "prefire_lf2016")]
@@ -44,12 +55,13 @@ def tie_bar(fire):
     return max(TIE[fire][1], 0.010)
 
 
-def run_ladder():
+def run_ladder(out=LADDER_OUT):
     r7.check_binary_git()
+    raw = out.replace(".json", "")
     rows = []
     for label, variant in MAPS:
         for fire in c.FIRES:
-            rep = r6.run_nulls(c.EXP / "exp54_ladder" / label, fire, argv_prefix=c.NICE_PREFIX,
+            rep = r6.run_nulls(c.EXP / raw / label, fire, argv_prefix=c.NICE_PREFIX,
                                scenario_root=c.scenario_root(variant))
             growth = {a["arm"]: a for a in rep["ladder"]["growth"]["arms"]}
             nulls_growth = {a["arm"]: a for a in rep["growth"]["arms"]}
@@ -61,11 +73,33 @@ def run_ladder():
                          "growth_iou": nulls_growth["lagged_circle"]["pooled_iou"],
                          "growth_f1_tol": nulls_growth["lagged_circle"]["pooled_f1_tol"]})
             for arm in rep["ladder"]["arms"]:
-                g = growth[arm["rung"] if arm["form"] == "ignition" else arm["rung"] + "_lagged"]
+                g = growth[arm["rung"] + GROWTH_SUFFIX[arm["form"]]]
                 rows.append({**base, "rung": arm["rung"], "form": arm["form"], "mean_iou": arm["mean_iou"],
                              "growth_iou": g["pooled_iou"], "growth_f1_tol": g["pooled_f1_tol"]})
-    (c.EXP / LADDER_OUT).write_text(json.dumps(rows, indent=1))
+    (c.EXP / out).write_text(json.dumps(rows, indent=1))
     return rows
+
+
+def posthoc_tables(rows):
+    """The `continuous` form beside the pre-registered `ignition` form, and
+    a check that the pre-registered forms did not move."""
+    key = lambda r: (r["fire"], r["map"], r["rung"], r["form"])  # noqa: E731
+    cell = {key(r): r for r in rows}
+    asrun = {key(r): r for r in json.loads((c.EXP / LADDER_OUT).read_text())}
+    moved = [k for k, r in asrun.items()
+             if any(r[f] != cell[k][f] for f in ("mean_iou", "growth_iou", "growth_f1_tol"))]
+    print(f"\npre-registered forms identical to the first run: {not moved} ({len(asrun)} cells compared)")
+    for label, _ in MAPS:
+        for field, title in (("mean_iou", "mean cumulative IoU"), ("growth_iou", "pooled growth IoU")):
+            print(f"\nFuel map {label}: {title}, from the ignition: one clock (clock restarted each window)\n")
+            print("| Fire | circle | " + " | ".join(RUNGS) + " |")
+            print("|---|" + "---|" * (len(RUNGS) + 1))
+            for fire in c.FIRES:
+                name = fire.split("_")[0] + ("*" if fire in c.HOLDOUT else "")
+                vals = [f"{cell[(fire, label, rung, 'continuous')][field]:.3f} "
+                        f"({cell[(fire, label, rung, 'ignition')][field]:.3f})" for rung in RUNGS]
+                circle = cell[(fire, label, "circle", "ignition")][field]
+                print(f"| {name} | {circle:.3f} | " + " | ".join(vals) + " |")
 
 
 def ladder_tables(rows):
@@ -116,7 +150,7 @@ def ensemble_table(rows):
 
 if __name__ == "__main__":
     p = c.arg_parser(__doc__)
-    p.add_argument("--stage", choices=["ladder", "ensemble", "all"], default="all")
+    p.add_argument("--stage", choices=["ladder", "ensemble", "all", "ladder_posthoc"], default="all")
     p.add_argument("--table", action="store_true", help="print tables from the results on disk; launch nothing")
     args = p.parse_args()
     if args.dry_run:
@@ -124,8 +158,12 @@ if __name__ == "__main__":
     elif args.table:
         if (c.EXP / LADDER_OUT).exists():
             ladder_tables(json.loads((c.EXP / LADDER_OUT).read_text()))
+        if (c.EXP / POSTHOC_OUT).exists():
+            posthoc_tables(json.loads((c.EXP / POSTHOC_OUT).read_text()))
         if (c.EXP / ENSEMBLE_OUT).exists():
             ensemble_table(json.loads((c.EXP / ENSEMBLE_OUT).read_text()))
+    elif args.stage == "ladder_posthoc":
+        posthoc_tables(run_ladder(POSTHOC_OUT))
     else:
         if args.stage in ("ladder", "all"):
             ladder_tables(run_ladder())
