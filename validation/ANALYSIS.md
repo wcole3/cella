@@ -29,10 +29,11 @@ fires.
 - [5d. September 5: checking the machinery itself](#5d-september-5-checking-the-machinery-itself)
 - [5e. September 11-12: nulls, state correction, and a kernel that tells time](#5e-september-11-12-nulls-state-correction-and-a-kernel-that-tells-time)
 - [5f. September 23-25: the promotion test, and why it didn't pass](#5f-september-23-25-the-promotion-test-and-why-it-didnt-pass)
+- [5g. November 17: the inputs came from after the fires, and a harder score](#5g-november-17-the-inputs-came-from-after-the-fires-and-a-harder-score)
 - [6. Reading any future results table: a checklist](#6-reading-any-future-results-table-a-checklist)
 - [7. The rules that keep us honest](#7-the-rules-that-keep-us-honest)
 
-Sections 4 and 5 describe the untuned starting point. Sections 5a-5f are
+Sections 4 and 5 describe the untuned starting point. Sections 5a-5g are
 a dated log of what each batch of experiments (a "round") changed, oldest
 first. You do not have to read the log to know where things stand; the
 next section sums it up.
@@ -64,6 +65,13 @@ Everything here is restated from the sections listed in brackets.
 - **The latest test failed.** A new spread rule with a learned wind
   direction (Round 7) lost on Pier under a rule written before the run,
   so it was not adopted. The recommended model did not change [5f].
+- **The dataset's fuel map was made after the fires.** It shows their
+  burn scars. Swapping in a map from before the fires changed almost
+  nothing, and so did a map with no pattern at all: the model was not
+  using the fuel map to decide where fire goes [5g].
+- **On new fire only, the model shows no skill yet.** Scored on just the
+  land that burned each day, it does worse than a plain ring drawn
+  around yesterday's fire, on every fire [5g].
 
 ---
 
@@ -647,6 +655,63 @@ second fire lost ground under the better-measured wind for reasons we
 still don't understand. Nothing about the model we recommend for real use
 changed this round — every option this round tested stays off by
 default, the same rule Round 6 followed.
+
+## 5g. November 17: the inputs came from after the fires, and a harder score
+
+Details in [experiments/](experiments/README.md) E50, E51, E52, E53, and
+every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
+
+**We went looking for a handicap and found a leak.** The model cannot
+burn rock, water or roads, while the Circle grows straight through them.
+We suspected that was costing the model its comparison. It is not: on
+five fires almost none of the real burn sits on such ground, and a
+Circle forced to respect the same barriers scores about the same as the
+plain one. Brattain is the exception. An eighth of its mapped burn is
+bare rock the satellite map paints over, and there the model ties the
+barrier-respecting Circle (E50).
+
+Checking the fuel map for that test turned up something worse. The
+dataset's vegetation and fuel layers are from 2022. The fires are from
+2016 to 2020. The mapping agency re-labels fuel inside burn scars, so
+the map the model reads already has each fire's outline drawn into it:
+on Ferguson, one fuel type covers 15 % of the ground just inside the
+final fire edge and 47 % just outside. Any model fed these layers is
+being shown part of the answer. That includes the published models
+trained on this dataset.
+
+**What the leak was worth to us: almost nothing.** We ran the
+recommended model three ways. With the 2022 map. With every fuel type
+given the same value, so the map has no pattern (E51). With the same
+agency's 2016 map, made before five of the six fires (E52). All three
+score the same on five fires. On Pier the 2022 map was worth 0.016, and
+that gain disappears on the pre-fire map, so it was the scar. The plain
+reading: our six fuel types with guessed multipliers never told the
+model where fire goes, with or without the leak. From here on we use the
+2016 map. Chimney burned in 2016 and has no clean earlier map, so its
+fuel results count toward nothing.
+
+**A harder score.** The overlap score we have used counts all land
+burned so far. After the first few days most of that is old fire, so a
+forecast that just keeps yesterday's map scores about 0.9 while
+predicting nothing. We added scores that count only the land that burned
+during each day, with a 375 m allowance because the satellite map is no
+sharper than that (E53).
+
+On that score the recommended model overlaps 1-8 % of each day's new
+fire. A plain ring drawn around yesterday's real perimeter, sized to
+today's true area, overlaps 17-28 %. Giving the model yesterday's real
+perimeter as well lifts it on three fires and does nothing on the other
+three, and it stays below the ring on all six. The ring is told how much
+the fire grows and the model is not, so part of that gap is size and
+part is shape. The next experiment separates the two.
+
+**What this changes.** The old headline ("the model beats the Circle on
+one fire of six") undersold the problem. The honest summary is that the
+model has not yet shown it knows where new fire goes. The work now moves
+to the inputs that should say where: wind at finer scale, slope, and
+real spread rates per fuel type, each tested on its own before it goes
+into the model. Every table from here on carries the new-fire scores,
+and published results from other models beside ours.
 
 ## 6. Reading any future results table: a checklist
 
