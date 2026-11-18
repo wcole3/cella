@@ -8,6 +8,10 @@
     {
       "at": "2026-11-18T07:18:27.679Z",
       "sha": "ffe346e"
+    },
+    {
+      "at": "2026-11-18T14:44:30.637Z",
+      "sha": "78cac4f"
     }
   ],
   "createdAt": "2026-11-18T06:26:56.439Z",
@@ -35,7 +39,11 @@
     }
   ],
   "number": 31,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-18T14:44:30.728Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -57,10 +65,25 @@
       "at": "2026-11-18T07:18:27.679Z",
       "author": "agent",
       "text": "E60 (binary 89b0c21): from the recent rim no slope/wind/Rothermel rung beats rate-free rim ring by 0.05 tol-F1 on any pre-fire fire. Buck's E55/E56 gains vanish. Slope +0.04-0.05 Brattain/Chimney, -0.03..-0.06 Bear. Rates stay out of kernel; task 3 not built per gate."
+    },
+    {
+      "at": "2026-11-18T14:44:30.637Z",
+      "author": "agent",
+      "text": "E61 (binary fe221a6, 30 runs): leads 1-3 beside plain and rim rings. Gate fails at every lead (Bear -0.07..-0.17 tol-F1); above plain ring on 4/3/2 of 5 pre-fire fires. Rim ring holds 3 days. Model burns 1.0-3.5x observed growth. Corrects E59: 5-13 % was whole area, not day growth."
+    },
+    {
+      "at": "2026-11-18T14:44:30.682Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-18T14:44:30.728Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-18T06:26:56.439Z",
@@ -71,6 +94,11 @@
       "at": "2026-11-18T06:54:55.397Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-18T14:44:30.682Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -99,14 +127,14 @@
       "updatedAt": "2026-11-18T06:26:56.439Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwlqntx3nuyr19",
       "text": "Lead time 2-3 days; free-running dead flanks",
-      "updatedAt": "2026-11-18T06:26:56.439Z"
+      "updatedAt": "2026-11-18T14:44:30.637Z"
     }
   ],
   "title": "Follow up E59: shape against the active ring, physics on top of the live flank, longer lead",
   "type": "Feature",
-  "updatedAt": "2026-11-18T07:18:27.679Z",
+  "updatedAt": "2026-11-18T14:44:30.728Z",
   "verifyCriteria": "- Area-matched growth scoring for seeded arms explained or fixed, with a unit test; model shape vs active ring reported for all six fires.\n- At least one pre-registered ladder experiment with rates on top of the active ring, and one in the rebuilt model, each with the published-results block.\n- Lead-time table (1, 2, 3 days) for fresh_recent beside the lagged rings."
 }
