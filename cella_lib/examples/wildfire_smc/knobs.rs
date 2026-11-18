@@ -257,6 +257,7 @@ impl Knobs {
                 .and_then(|v| v.parse::<f64>().ok()),
             state_correction: match std::env::var("SMC_STATE_CORRECTION").as_deref() {
                 Ok("all") => StateCorrection::All,
+                Ok("fresh") => StateCorrection::Fresh,
                 Ok("immigrants") => StateCorrection::Immigrants,
                 Ok("none") => StateCorrection::None,
                 // SMC_STATE_CORRECTION unset or unrecognised: fall back to the

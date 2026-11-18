@@ -28,6 +28,16 @@ yesterday's perimeter, plus the true area)?
   observation each resampled member is rebuilt from the observed
   perimeter (E40b). This arm sees what the lagged Circle sees.
 
+  > **Correction, 2026-11-18 ([E58](62-e58-recent-rim-void.md)).** That
+  > description is wrong. Under `all` a member's grid is not rebuilt:
+  > the observation is painted onto a copy of a parent's already-burned
+  > grid. Whatever the member burned outside the observed perimeter
+  > stays, and edge cells it had already burned are put out. So `sc_all`
+  > is not "the model given the lagged Circle's start". The numbers
+  > below stand; the reading "the model cannot place new fire even from
+  > yesterday's perimeter" is not established by them. E59 runs a true
+  > rebuild.
+
 60 runs, one batch, 2 workers, 50 minutes. The committed map is used so
 `base` is E33 with scores added; E52 carries the same scores on pre-fire
 fuels and they differ little (its growth table).

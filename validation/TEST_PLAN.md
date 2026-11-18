@@ -268,8 +268,90 @@ in `validation/results/analysis/`.
    `scenario.json` provenance and are checked against the fire's dates;
    a result on a layer that fails the check is labelled as such wherever
    it is quoted.
+8. A mechanism is checked by running it before an experiment is
+   registered on it (added v2.10). What a code path does is read from
+   its output on a real scenario, not from its comments or its name.
+   E58 spent 60 runs on a switch that could not act, because "rebuilt
+   from the observation" was taken from a comment.
 
 ## 9. Plan changelog
+
+- v2.10 (2026-11-18, after E58 and before the E59 run; the `fresh`
+  rebuild had been run only on hand-built grids in its unit tests, on
+  no fire): E58 is void, and the experiment it was meant to be is
+  re-registered (ticket DS-030).
+
+  **E58 is void.** Its two arms were identical on all 30 run pairs. The
+  cause is not in the fires: `SMC_STATE_CORRECTION=all` does not
+  rebuild a member's grid. Each child is a clone of a resampled
+  parent's stepped grid with the observation painted on top, so a cell
+  seen in an earlier observation is already burned and never counts as
+  rim, and `SMC_SEED_RIM=recent` had nothing to act on. v2.9's
+  predictions cannot be scored. v2.9's description of the mechanism
+  ("it sets the whole rim burning") was wrong, as were the same words
+  in E57 and the description of `sc_all` in v2.2 and E53 ("rebuilt from
+  the observed perimeter ... sees what the lagged Circle sees"). Under
+  `all` a member keeps everything it burned outside the observed
+  perimeter, and an edge cell it had already burned is set burned, not
+  burning. Write-up: experiments/62-e58-recent-rim-void.md.
+
+  **Process rule added.** Before an experiment is registered on a code
+  path's behaviour, that behaviour is checked by running it, not read
+  from its comments. One printed line on one fire would have shown this
+  before 60 runs.
+
+  **E59 — the model started cleanly from yesterday's perimeter.**
+  *Question:* (a) rebuilt each window from yesterday's observed
+  perimeter and nothing else, how well does the recommended model place
+  a day's new fire, beside the plain lagged ring? No arm has ever
+  measured this. (b) Does lighting only the rim that moved, instead of
+  the whole rim, help, as it helped the ring in E57? *Change under
+  test:* `SMC_STATE_CORRECTION=fresh` (`StateCorrection::Fresh`): a
+  corrected child's grid is first put back, cell for cell, to the grid
+  the ensemble was built from, then seeded from the observation.
+  Unit-tested: the child holds the observation on the starting grid and
+  nothing else, and the step counter does not move. With it,
+  `SMC_SEED_RIM=recent` is meaningful (unit-tested in E58's commit).
+  `all` and `immigrants` are unchanged. *Checked by running, per the
+  new rule, before the batch:* Chimney, seed 0, 8 members, a scratch
+  build with one print in the seeding (scores not read, only whether
+  the reports differ). Under `all` a child arrives with 50,316 burning
+  or burned cells outside the observed perimeter on average, and 419
+  rim cells, all newly observed. Under `fresh`: none outside, 2,215
+  rim cells, of which 868 (39 %) burned since the last different
+  observation. The `fresh_whole` and `fresh_recent` reports differ, and
+  both differ from `all`. *Design:* the recommended configuration on the `prefire_lf2016`
+  variant, seeds 0–4, all six fires: `fresh_whole` (whole rim lit: the
+  model's counterpart of the plain lagged ring) and `fresh_recent`
+  (only the rim that moved: its counterpart of the active ring); 60
+  runs. Plus six runs of `sc_all` seed 0 to check E58's rows reproduce
+  exactly on the new binary; E58's 30 `sc_all` rows are the third arm.
+  Runner `exp_r8_e59.py`. *Scores:* as E58. *Prediction, written before
+  the run:*
+  (1) `fresh_whole` is above `sc_all` on tolerant F1 beyond two pooled
+  sd on at least four of six: clearing a member's accumulated burn and
+  re-lighting the true edge is worth more than what the member had
+  learned in its grid.
+  (2) `fresh_recent` is above `fresh_whole` beyond two pooled sd on at
+  least four of six.
+  (3) `fresh_recent` reaches the lagged active ring on no fire, and
+  comes within 0.05 of the plain lagged barrier ring (or above it) on
+  at most two: the model's area is not matched to the truth and the
+  rings' is.
+  (4) Cumulative IoU: `fresh_whole` is above `sc_all` beyond two sd on
+  at least five of six, and below lagged persistence on all six.
+  *Stop rule:* none. *What each outcome
+  means:* if (1) and (2) hold, `fresh` with the recent rim is how an
+  observation is loaded into the model from now on, the comparison
+  with the lagged rings is at last like for like, and what is left is
+  area and spread from a lit rim. If (1) fails, a clean start does not
+  help: the member's own grid was carrying something useful, or a day
+  of the model's spread from any rim is too round and too large to
+  score. If (1) holds and (2) fails, the model's burn-out already
+  leaves old flanks dead within a day and the flank information adds
+  nothing to it. E53's question ("can the model place new fire from
+  yesterday's perimeter?") is answered by `fresh_whole` against the
+  plain lagged ring, for the first time.
 
 - v2.9 (2026-11-17, before the E58 run; the recent-rim seeding had been
   run only on hand-built grids in its unit tests, on no fire): put

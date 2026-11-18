@@ -6,7 +6,7 @@ new fire only, introduced this round (E53 on); deterministic
 area-matched forecasters with a tie bar of the fire's E33 sd or 0.010
 (E50 part 5, E54 part 1, E55) · base = the recommended configuration
 (Bernoulli, 32 members, β 10, σ 0.2, immigrants 0.2, containment only)
-· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.8
+· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.9
 (E50 was not pre-registered; one ladder form was added post-hoc and is
 labelled, v2.5) · terms: [GLOSSARY.md](GLOSSARY.md)_
 
@@ -33,6 +33,7 @@ questions.
 | [E55](59-e55-rothermel-ladder.md) | Do textbook spread rates do better? | ladder | no: they do not beat a plain ring from yesterday's perimeter |
 | [E56](60-e56-hourly-weather-ladder.md) | Was one wind a day hiding the answer? | ladder | no: hourly 3 km wind, gusts and fuel moisture do not beat the plain ring either; hour by hour adds nothing over the day's mean |
 | [E57](61-e57-active-perimeter.md) | Does what the fire did yesterday say where it goes today? | ladder + a count | **yes**: a ring grown from yesterday's new fire beats the plain ring on all six fires; growth follows the wind on one fire of six |
+| [E58](62-e58-recent-rim-void.md) | Does lighting only the rim that moved help the model? | 60 | **void**: the two arms are the same run; the engine never rebuilt a member's grid, so there was no old rim to leave unlit |
 
 ## What we know now
 
@@ -83,10 +84,15 @@ questions.
    fire is nearest to the part of the perimeter that burned the day
    before; a plain ring puts 23–48 % of its cells elsewhere. Growth
    direction persists from day to day on five fires and follows the
-   day's wind on one (Ferguson). The model's own re-seeding from an
-   observed perimeter sets the whole rim burning, so the model has
-   been given the plain ring's assumption.
-9. **Unburnable cells are not the handicap**, except on Brattain,
+   day's wind on one (Ferguson).
+9. **The model has never been started cleanly from yesterday's
+   perimeter** (E58, void as a test). `SMC_STATE_CORRECTION=all` paints
+   the observation onto a copy of a parent's already-burned grid: the
+   member keeps everything it burned outside the perimeter and its fire
+   is put out wherever it had the edge right. The code comment said the
+   grid arrived fresh; E53 and E57 repeated it. Corrected in the code
+   and in both write-ups. A true rebuild (`fresh`) now exists.
+10. **Unburnable cells are not the handicap**, except on Brattain,
    where an eighth of the mapped burn is bare rock. Decision: those
    cells stay unburnable, and Brattain is judged against the
    barrier-respecting Circle as well as the Circle. On that bar the
@@ -117,6 +123,8 @@ that failed, because they are where the round's own author was wrong:
   ring) and its prediction is void. Expected new fire to start from
   yesterday's at 1.5 times a ring's rate on five fires; four. Expected
   growth not to be steered uphill; it is on three fires.
+- E58: all four predictions rested on a mechanism that was not there
+  (see item 9). The arms were identical; nothing could be scored.
 
 One flaw in a pre-registered method was found after its run (the
 ladder's "from the ignition" form restarted its clock each window) and
@@ -143,9 +151,9 @@ is the same under either.
 
 In order:
 
-1. **Put yesterday's growth into the model.** Re-seed ensemble
-   members with only the recently burned rim burning, and see whether
-   the model then reaches the active ring on new fire.
+1. **Start the model cleanly from yesterday's perimeter** (E59,
+   pre-registered): a true rebuild with the whole rim lit, and with
+   only the rim that moved lit, beside the lagged rings.
 2. **Re-ask slope and wind on top of the active ring**: slope on
    Chimney, Ferguson and Brattain, wind on Ferguson, where the count
    says they steer.

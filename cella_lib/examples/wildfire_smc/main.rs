@@ -117,11 +117,15 @@
 //!   member burned area / observed burned area) is below this value, i.e.
 //!   only while the population is under-predicting the observed area. Setting
 //!   it takes the decision away from `SMC_IMM_RESET`, which is then ignored.
-//! - `SMC_STATE_CORRECTION=immigrants|all` (E40/E40b): a child's *grid*, not
-//!   just its state, is rebuilt from the observed perimeter — burned cells
-//!   become the model's burned type, the rim of still-unburned fuel next to a
-//!   burned cell becomes burning at age 0, everything else is untouched from
-//!   a fresh scenario grid. Such children are always uncontained, so
+//! - `SMC_STATE_CORRECTION=immigrants|all|fresh` (E40/E40b/E59): the
+//!   observed perimeter is written onto a child's *grid* — observed cells
+//!   become the model's burned type, except fuel cells on the rim (next to
+//!   unobserved fuel), which become burning at age 0. Under `immigrants`
+//!   and `all` the child's grid is a clone of a parent's stepped grid, so
+//!   whatever the parent burned outside the observation stays, and an
+//!   observed cell the parent had already burned is not fuel and is never
+//!   rim. Under `fresh` the grid is first put back to the scenario's
+//!   starting grid: a true rebuild. Such children are always uncontained, so
 //!   `SMC_IMM_RESET`/`SMC_IMM_RESET_GATE` are ignored for them. `immigrants`
 //!   (E40) corrects only the immigrants; `all` (E40b) corrects every resampled
 //!   child, which keeps its own learned/mutated genome, so learning continues
@@ -133,7 +137,8 @@
 //! - `SMC_SEED_RIM=recent` (E58): with state correction on, only the part
 //!   of the observed rim that burned since the last different observation
 //!   is set burning; the rest of the rim is burnt out. Unset or `whole`:
-//!   the whole rim burns (E40's rule).
+//!   the whole rim burns (E40's rule). Only changes anything with
+//!   `SMC_STATE_CORRECTION=fresh` (E58).
 //!
 //! Genes:
 //! - `SMC_PRIOR=path.json`: a JSON array of genes replacing the default list.

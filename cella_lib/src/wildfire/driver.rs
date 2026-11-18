@@ -142,6 +142,10 @@ pub struct WildfireDriver {
     /// the previous day's new fire (E57). With no earlier observation, or
     /// when none of the rim is recent, the whole rim is lit.
     ///
+    /// Only does anything under `StateCorrection::Fresh`. Under `All` a
+    /// cell observed earlier is already burning or burned in the parent's
+    /// grid, so it is never rim and the flag changes nothing (E58).
+    ///
     /// `skip_serializing_if`: absent from a saved config when `false`, so
     /// configs written before the field existed round-trip byte for byte.
     #[serde(default, skip_serializing_if = "is_false")]
@@ -350,13 +354,18 @@ impl MemberDriver for WildfireDriver {
         Ok(())
     }
 
-    /// State correction (E40): rebuild an immigrant's grid from the
-    /// observation instead of a parent's history (an *immigrant* is a fresh
-    /// member injected into the ensemble; `observed` is the real fire's mask). `sim` arrives with a
-    /// fresh genome already written into the model but never stepped, so
-    /// every cell this loop does not touch is still exactly the scenario's
-    /// original fuel/inert layout — the "fresh scenario grid" the design
-    /// calls for.
+    /// State correction (E40): write the observation onto a child's grid
+    /// (`observed` is the real fire's mask).
+    ///
+    /// What `sim` holds on arrival depends on the ensemble's
+    /// `StateCorrection`. Under `Fresh` it is the scenario's starting
+    /// grid, so every cell this loop does not touch is the original
+    /// fuel/inert layout. Under `Immigrants` and `All` it is a clone of a
+    /// resampled parent's *stepped* grid: cells the parent burned outside
+    /// the observation stay burning or burned, and an observed cell the
+    /// parent had already burned is not fuel, so it cannot be rim and is
+    /// set burned. (Until E58 this comment said the grid always arrived
+    /// fresh. It never did; E58 found that out.)
     ///
     /// `observed`'s cells are read the model-agnostic way the engine
     /// promises: `!= observed.inactive()` means "observed on" here. Three

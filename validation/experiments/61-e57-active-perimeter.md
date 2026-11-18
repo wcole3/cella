@@ -155,6 +155,16 @@ around the previous perimeter.
   (`SMC_STATE_CORRECTION`), the whole rim of unburned fuel around it is
   set burning: the model is handed the plain ring's assumption.
 
+  > **Correction, 2026-11-18 ([E58](62-e58-recent-rim-void.md)).** The
+  > last sentence is wrong, and so is "rebuilt". The observation is
+  > painted onto a copy of a parent's already-burned grid; cells seen
+  > in an earlier observation are already burned there, so only newly
+  > observed cells are lit, and the member keeps everything it burned
+  > outside the perimeter. The E53 scores quoted here are of that arm,
+  > not of the model started cleanly from yesterday's perimeter. No
+  > such arm existed. Consequence 2 and question 1 below are rewritten
+  > as E59.
+
 **Consequences, as pre-registered.**
 
 1. The lagged `active` ring joins the nulls as the floor for placing

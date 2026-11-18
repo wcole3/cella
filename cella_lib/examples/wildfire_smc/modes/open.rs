@@ -194,7 +194,10 @@ pub(crate) fn run(
         &[
             Arm {
                 name: "consensus",
-                seeded: knobs.state_correction == cella_lib::StateCorrection::All,
+                seeded: matches!(
+                    knobs.state_correction,
+                    cella_lib::StateCorrection::All | cella_lib::StateCorrection::Fresh
+                ),
             },
             Arm {
                 name: "circle",

@@ -84,9 +84,10 @@ Everything here is restated from the sections listed in brackets.
 - **The first thing that does say "where" is the fire's own last day.**
   A ring started from the part of the edge that moved yesterday beats
   the plain ring on every fire. Nearly all new fire is next to
-  yesterday's new fire, and little of it goes downwind. The model does
-  not use this yet: when it is restarted from a real fire map it sets
-  the whole edge burning [5g].
+  yesterday's new fire, and little of it goes downwind. Whether the
+  model can use this is not yet known: the setting we took for "restart
+  from yesterday's real fire map" turned out never to have done that
+  [5g].
 
 ---
 
@@ -674,7 +675,7 @@ default, the same rule Round 6 followed.
 ## 5g. November 17: the inputs came from after the fires, and a harder score
 
 Details in [experiments/](experiments/README.md) E50, E51, E52, E53, E54,
-E55, E56, E57 and [round-8.md](experiments/round-8.md), and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
+E55, E56, E57, E58 and [round-8.md](experiments/round-8.md), and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
 
 **We went looking for a handicap and found a leak.** The model cannot
 burn rock, water or roads, while the Circle grows straight through them.
@@ -799,11 +800,21 @@ Ferguson's growth followed the day's wind, and on three fires growth
 ran against or across it more often than with it. That is why every
 wind test read like a coin flip.
 
-This matters for the model in a specific way. Its cells already know
-"burning" from "burnt out". But whenever it is restarted from a real
-fire map, the code sets the entire edge burning, the same assumption
-the plain ring makes. The model has been handed the wrong picture of
-which flank is alive. Fixing that is the next experiment.
+**A mistake of ours, found by the next experiment.** We then tried to
+put this into the model, and the test (E58) came back with its two
+versions identical to the last digit, which cannot happen if the change
+does anything. It did nothing, because of something we had wrong about
+our own code. We had been describing one setting as "restart the model
+from yesterday's real fire map". It never did that. It drew yesterday's
+real fire on top of whatever the model had already burned, and kept all
+of the model's earlier mistakes outside the real fire. It also put the
+fire out wherever the model had been right about the edge. A comment in
+the code said otherwise and we believed it without checking. So two
+earlier statements in this document's sources were wrong: that the
+model "cannot place new fire even when started from yesterday's
+perimeter" (it was never started from it), and that it "sets the whole
+edge burning" when restarted. The scores themselves are unchanged. A
+real restart has now been built and is the next experiment.
 
 **What this changes.** The old headline ("the model beats the Circle on
 one fire of six") undersold the problem. The honest summary is that the

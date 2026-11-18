@@ -136,6 +136,16 @@ pub struct EnsembleConfig {
     ///   resampled-and-mutated genome (or, for an immigrant, its fresh
     ///   draw from the prior), so learning continues exactly as before;
     ///   only the *grid* is corrected, every window, for everyone.
+    /// - `Fresh`: as `All`, on a clean grid (E59).
+    ///
+    /// **What "rebuilt" means.** Every child, immigrant or not, starts as
+    /// a clone of a resampled parent's grid, which has been stepped. Under
+    /// `Immigrants` and `All` the driver's seeding is applied on top of
+    /// that clone: cells the observation covers are set, and everything
+    /// else is left as the parent had it, including whatever the parent
+    /// changed outside the observed cells. Under `Fresh` the clone is
+    /// first put back, cell for cell, to the grid the ensemble was built
+    /// from, so the child holds the observation and nothing else.
     ///
     /// A child whose grid is rebuilt this way (`Immigrants` for an
     /// immigrant, `All` for anyone) always gets a fresh, uncontained
@@ -161,8 +171,15 @@ pub enum StateCorrection {
     None,
     /// Only the immigrants' grids are rebuilt from the observation (E40).
     Immigrants,
-    /// Every resampled child's grid is rebuilt from the observation (E40b).
+    /// The observation is painted onto every resampled child's grid (E40b).
     All,
+    /// Every resampled child's grid is first put back to the ensemble's
+    /// starting grid and then seeded from the observation (validation
+    /// E59): a true rebuild. Under `Immigrants` and `All` a child's grid is
+    /// a clone of a parent's *stepped* grid with the observation painted
+    /// on top, so whatever the parent had changed outside the observed
+    /// cells stays changed.
+    Fresh,
 }
 
 fn default_members() -> usize {
@@ -260,6 +277,9 @@ pub struct Ensemble {
     /// repeat of the same observation leaves it alone, so "what changed
     /// last" survives a quiet window.
     earlier_observed: Option<Sim>,
+    /// The cells of the grid the ensemble was built from, for
+    /// [`StateCorrection::Fresh`]; empty under any other setting.
+    start_cells: Vec<CellType>,
 }
 
 impl std::fmt::Debug for Ensemble {
@@ -369,6 +389,11 @@ impl Ensemble {
             last_area_ratio: None,
             last_observed: None,
             earlier_observed: None,
+            start_cells: if cfg.state_correction == StateCorrection::Fresh {
+                template.cells().to_vec()
+            } else {
+                Vec::new()
+            },
         })
     }
 
@@ -733,7 +758,8 @@ impl Ensemble {
         // immigrant's; either way a corrected child always gets a fresh
         // state too, and the gate/bool above are never consulted for it
         // (see `EnsembleConfig::state_correction`).
-        let correct_all = self.config.state_correction == StateCorrection::All;
+        let fresh_grid = self.config.state_correction == StateCorrection::Fresh;
+        let correct_all = fresh_grid || self.config.state_correction == StateCorrection::All;
         let correct_immigrants =
             matches!(self.config.state_correction, StateCorrection::Immigrants) || correct_all;
 
@@ -804,6 +830,15 @@ impl Ensemble {
                 if corrected
                     && let Some(observed) = &self.last_observed
                 {
+                    if fresh_grid {
+                        // Back to the starting grid first. `paint`, not
+                        // `reset_cells`: the step counter must not move.
+                        for (idx, &start) in self.start_cells.iter().enumerate() {
+                            if sim.cells()[idx] != start {
+                                sim.paint(idx, start)?;
+                            }
+                        }
+                    }
                     d.seed_from_observations(&mut sim, observed, self.earlier_observed.as_ref())?;
                 }
             }
@@ -1387,6 +1422,40 @@ mod tests {
         }
     }
 
+    /// A driver that paints only the observed cells, as the wildfire driver
+    /// does, leaving every other cell as the child had it.
+    #[derive(Clone, Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct OverlayDriver;
+
+    #[typetag::serde(name = "overlay_test_driver")]
+    impl MemberDriver for OverlayDriver {
+        fn apply(
+            &self,
+            _sim: &mut Sim,
+            _genome: &Genome,
+            _space: &GeneSpace,
+            _forcing: &Forcing,
+            _state: &mut MemberState,
+        ) -> Result<(), ModelError> {
+            Ok(())
+        }
+
+        fn seed_from_observation(&self, sim: &mut Sim, observed: &Sim) -> Result<(), ModelError> {
+            let bg = observed.inactive();
+            for (idx, &t) in observed.cells().iter().enumerate() {
+                if t != bg {
+                    sim.paint(idx, t)?;
+                }
+            }
+            Ok(())
+        }
+
+        fn boxed_clone(&self) -> Box<dyn MemberDriver> {
+            Box::new(self.clone())
+        }
+    }
+
     /// A driver that seeds a child with the *earlier* observation when the
     /// engine hands it one, and with the current one otherwise: makes what
     /// the engine passes as `earlier` visible in the members' grids.
@@ -1419,6 +1488,49 @@ mod tests {
         fn boxed_clone(&self) -> Box<dyn MemberDriver> {
             Box::new(self.clone())
         }
+    }
+
+    /// Under `All` a child keeps what its parent changed outside the
+    /// observed cells; under `Fresh` it holds the observation and nothing
+    /// else.
+    #[test]
+    fn fresh_correction_clears_what_the_parent_changed_outside_the_observation() {
+        let alive = CellType::from("Alive");
+        let mut observed = vec![false; 16 * 16];
+        observed[..40].fill(true);
+        let run = |mode: StateCorrection| {
+            let mut e = Ensemble::new(
+                soup(16, 16),
+                &EnsembleConfig {
+                    beta: 0.0,
+                    state_correction: mode,
+                    driver: Some(Box::new(OverlayDriver)),
+                    ..cfg(6)
+                },
+            )
+            .unwrap();
+            e.step_n(6).unwrap();
+            e.assimilate(&observed, &[alive]).unwrap();
+            e
+        };
+        let start = soup(16, 16);
+        let fresh = run(StateCorrection::Fresh);
+        for m in fresh.members() {
+            for (i, &on) in observed.iter().enumerate() {
+                let want = if on { alive } else { start.cells()[i] };
+                assert_eq!(m.sim.cells()[i], want, "cell {i}: the observation on the starting grid");
+            }
+            assert_eq!(m.sim.step_count(), 6, "the step counter does not move");
+        }
+        // `All` with the same driver leaves the parent's stepped cells
+        // outside the observation, so at least one member differs from the
+        // starting grid there.
+        let all = run(StateCorrection::All);
+        let differs = all
+            .members()
+            .iter()
+            .any(|m| (0..observed.len()).any(|i| !observed[i] && m.sim.cells()[i] != start.cells()[i]));
+        assert!(differs, "the soup must have changed somewhere outside the observation");
     }
 
     /// `earlier` is the last observation that differed from the current
