@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-18T04:20:11.136Z",
+      "sha": "e5a2e1e"
+    }
+  ],
   "createdAt": "2026-11-18T04:10:40.806Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -22,7 +27,11 @@
     }
   ],
   "number": 29,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-18T04:20:11.215Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -34,10 +43,25 @@
       "at": "2026-11-18T04:20:05.126Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-18T04:20:11.136Z",
+      "author": "agent",
+      "text": "E57 (binary 7e3c00f): active ring passes gate 5/5 pre-fire fires, +0.06..+0.24 tol-F1 over barrier, all alphas alike. 81-100% of new fire nearest yesterday's. Growth follows wind on Ferguson only. From-ignition form degenerate, dropped. Next: active-rim re-seeding in ensemble."
+    },
+    {
+      "at": "2026-11-18T04:20:11.178Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-18T04:20:11.215Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-18T04:10:40.806Z",
@@ -48,6 +72,11 @@
       "at": "2026-11-18T04:20:05.126Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-18T04:20:11.178Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -58,32 +87,32 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwllslk6xg3x56",
       "text": "Active-perimeter rungs in ladder.rs with unit tests",
-      "updatedAt": "2026-11-18T04:10:40.806Z"
+      "updatedAt": "2026-11-18T04:20:11.136Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwllslk65rvmeg",
       "text": "Growth-direction count script (growth vs previous growth, wind, upslope)",
-      "updatedAt": "2026-11-18T04:10:40.806Z"
+      "updatedAt": "2026-11-18T04:20:11.136Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwllslk63deu8w",
       "text": "Pre-register E57 in TEST_PLAN",
-      "updatedAt": "2026-11-18T04:10:40.806Z"
+      "updatedAt": "2026-11-18T04:20:11.136Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwllslk6674now",
       "text": "Run E57 on all six fires; write experiment file",
-      "updatedAt": "2026-11-18T04:10:40.806Z"
+      "updatedAt": "2026-11-18T04:20:11.136Z"
     }
   ],
   "title": "Yesterday's growth as a 'where' input: active-perimeter rungs and a growth-direction count",
   "type": "Spike",
-  "updatedAt": "2026-11-18T04:20:05.126Z",
+  "updatedAt": "2026-11-18T04:20:11.215Z",
   "verifyCriteria": "- Rungs implemented with unit tests (alpha 0 equals the barrier ring; target area exact; active flank preferred).\n- E57 pre-registered in TEST_PLAN before the run, all six fires, lagged and from-ignition forms, scored against the barrier rung on tolerant F1 and growth IoU.\n- Direction count table for all six fires committed with the write-up.\n- Experiment file with published-results block; ANALYSIS and round report updated."
 }
