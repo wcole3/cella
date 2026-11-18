@@ -75,6 +75,23 @@
 //! holds a `weather.json`, seven more rungs read the weather hour by hour;
 //! see [`crate::hourly`].
 //!
+//! **Active-perimeter rungs (E57, ticket DS-029).** Every rung above
+//! lets the whole of the previous mask's edge spread. These three read
+//! what the fire did in the window before: each edge cell starts late by
+//! `alpha` times its distance, through the burn, to the cells that burned
+//! in the previous window, and then spreads as the `barrier` rung does.
+//!
+//! | rung | `alpha` |
+//! |---|---|
+//! | `active_half` | 0.5 |
+//! | `active` | 1: new fire is taken nearest-first from yesterday's new fire |
+//! | `active_3` | 3 |
+//!
+//! With `alpha` 0 this is the `barrier` rung. Two forms: lagged (the
+//! previous window's *observed* growth) and from the ignition (the rung's
+//! own growth, clock restarted each window). They use no map and no
+//! weather, only past perimeters.
+//!
 //! Also here: [`area_matched`], which trims or pads an ensemble's burn
 //! probability map to the observed area, so the *model* can be scored the
 //! way the Circle is.
@@ -401,6 +418,93 @@ pub(crate) fn grow(mask: &[bool], target: usize, t: &Terrain, rung: Rung, wind: 
     front.taken
 }
 
+/// The active-perimeter rungs: name from the ignition, name lagged, `alpha`.
+pub(crate) const ACTIVE_RUNGS: [([&str; 2], f64); 3] = [
+    (["active_half", "active_half_lagged"], 0.5),
+    (["active", "active_lagged"], 1.0),
+    (["active_3", "active_3_lagged"], 3.0),
+];
+
+/// Grow `mask` to `target` cells as the `barrier` rung does, except that
+/// each cell of `mask` starts late by `alpha` times its chamfer distance,
+/// through `mask`, to the nearest cell of `active` (the cells that burned
+/// most recently; a subset of `mask`). A part of `mask` not joined to any
+/// active cell starts as late as the furthest part that is.
+pub(crate) fn grow_active(mask: &[bool], active: &[bool], alpha: f64, target: usize, t: &Terrain) -> Vec<bool> {
+    let have = mask.iter().filter(|&&b| b).count();
+    let mut out = mask.to_vec();
+    if target <= have {
+        return out;
+    }
+    let neighbours = |i: usize| {
+        let (x, y) = ((i % t.w) as i32, (i / t.w) as i32);
+        STEPS.iter().filter_map(move |&(dx, dy, len)| {
+            let (nx, ny) = (x + dx, y + dy);
+            (nx >= 0 && ny >= 0 && (nx as usize) < t.w && (ny as usize) < t.h)
+                .then(|| (ny as usize * t.w + nx as usize, len))
+        })
+    };
+    // Distance to the active cells, travelling only through the burn.
+    let mut dist = vec![f64::INFINITY; mask.len()];
+    let mut heap: BinaryHeap<Reverse<(u64, usize)>> = BinaryHeap::new();
+    for i in (0..mask.len()).filter(|&i| active[i] && mask[i]) {
+        dist[i] = 0.0;
+        heap.push(Reverse((0.0f64.to_bits(), i)));
+    }
+    while let Some(Reverse((bits, i))) = heap.pop() {
+        let d = f64::from_bits(bits);
+        if d > dist[i] {
+            continue;
+        }
+        for (ni, len) in neighbours(i) {
+            if mask[ni] && d + len < dist[ni] {
+                dist[ni] = d + len;
+                heap.push(Reverse(((d + len).to_bits(), ni)));
+            }
+        }
+    }
+    let far = dist.iter().copied().filter(|d| d.is_finite()).fold(0.0, f64::max);
+    // The ring, each cell of the mask starting at `alpha` times that distance.
+    let mut best = vec![f64::INFINITY; mask.len()];
+    for i in (0..mask.len()).filter(|&i| mask[i]) {
+        best[i] = alpha * dist[i].min(far);
+        heap.push(Reverse((best[i].to_bits(), i)));
+    }
+    let mut done = vec![false; mask.len()];
+    let mut count = have;
+    while let Some(Reverse((bits, i))) = heap.pop() {
+        if done[i] {
+            continue;
+        }
+        done[i] = true;
+        if !mask[i] {
+            out[i] = true;
+            count += 1;
+            if count == target {
+                break;
+            }
+        }
+        let cost = f64::from_bits(bits);
+        for (ni, len) in neighbours(i) {
+            if mask[ni] || done[ni] || !t.passable[ni] {
+                continue;
+            }
+            if cost + len < best[ni] {
+                best[ni] = cost + len;
+                heap.push(Reverse(((cost + len).to_bits(), ni)));
+            }
+        }
+    }
+    out
+}
+
+/// The cells of `now` that are not in `before`; if there are none (no
+/// growth), `fallback` (the last cells that did grow).
+fn newly_burned(now: &[bool], before: &[bool], fallback: &[bool]) -> Vec<bool> {
+    let new: Vec<bool> = now.iter().zip(before).map(|(&n, &b)| n && !b).collect();
+    if new.iter().any(|&b| b) { new } else { fallback.to_vec() }
+}
+
 /// One spread-rate rung: which terms go into the Rothermel rate.
 #[derive(Clone, Copy)]
 pub(crate) struct RosRung {
@@ -710,8 +814,11 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
         })
         .collect();
     // The hourly weather rungs, if the scenario carries the weather too.
+    // `SMC_LADDER_HOURLY=0` skips them (they take most of the run's time).
     let hourly = match (&ros, &terrain.weather) {
-        (Some((layers, ros)), Some(wx)) => Some((wx, *layers, ros)),
+        (Some((layers, ros)), Some(wx)) if std::env::var("SMC_LADDER_HOURLY").as_deref() != Ok("0") => {
+            Some((wx, *layers, ros))
+        }
         _ => None,
     };
     let hourly_n = if hourly.is_some() { HOURLY_RUNGS.len() } else { 0 };
@@ -721,6 +828,19 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
             seeded: form == 1,
         }));
     }
+    for form in 0..2 {
+        arms.extend(ACTIVE_RUNGS.iter().map(|r| Arm {
+            name: r.0[form],
+            seeded: form == 1,
+        }));
+    }
+    let active_n = ACTIVE_RUNGS.len();
+    // Per rung: its own mask and the cells it added in its last growing window.
+    let mut active_own: Vec<Vec<bool>> = vec![ignition.clone(); active_n];
+    let mut active_own_new: Vec<Vec<bool>> = vec![ignition.clone(); active_n];
+    // The cells the observed fire added in its last growing window.
+    let mut obs_new = ignition.clone();
+    let mut active_ious: Vec<Vec<f64>> = vec![Vec::new(); 2 * active_n];
     let mut hourly_own: Vec<Vec<bool>> = vec![ignition.clone(); hourly_n];
     let mut hourly_ious: Vec<Vec<f64>> = vec![Vec::new(); 2 * hourly_n];
     let mut ros_own: Vec<Vec<bool>> = vec![ignition.clone(); ros_n];
@@ -790,6 +910,15 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
                 hourly_ious[hourly_n + k].push(iou(&hourly_lagged[k], &obs));
             }
         }
+        let mut active_lagged = Vec::with_capacity(active_n);
+        for (k, &(_, alpha)) in ACTIVE_RUNGS.iter().enumerate() {
+            let grown = grow_active(&active_own[k], &active_own_new[k], alpha, obs_n, terrain);
+            active_own_new[k] = newly_burned(&grown, &active_own[k], &active_own_new[k]);
+            active_own[k] = grown;
+            active_lagged.push(grow_active(&prev_obs, &obs_new, alpha, obs_n, terrain));
+            active_ious[k].push(iou(&active_own[k], &obs));
+            active_ious[active_n + k].push(iou(&active_lagged[k], &obs));
+        }
         let forecasts: Vec<&[bool]> = own
             .iter()
             .chain(&lagged)
@@ -797,9 +926,11 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
             .chain(fronts.iter().map(Front::mask))
             .chain(ros_own.iter().chain(&ros_lagged).map(Vec::as_slice))
             .chain(ros_fronts.iter().map(Front::mask))
+            .chain(active_own.iter().chain(&active_lagged).map(Vec::as_slice))
             .chain(hourly_own.iter().chain(&hourly_lagged).map(Vec::as_slice))
             .collect();
         growth.push(next.hours, &obs, &forecasts);
+        obs_new = newly_burned(&obs, &prev_obs, &obs_new);
         prev_obs = obs;
         obs_idx += 1;
     }
@@ -820,6 +951,12 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
             .into_iter()
             .enumerate()
             .map(|(k, v)| arm(ROS_RUNGS[k % ros_n].names[0], FORMS[k / ros_n], v)),
+    );
+    arms.extend(
+        active_ious
+            .into_iter()
+            .enumerate()
+            .map(|(k, v)| arm(ACTIVE_RUNGS[k % active_n].0[0], FORMS[k / active_n], v)),
     );
     arms.extend(
         hourly_ious
@@ -1138,6 +1275,47 @@ mod tests {
 
     /// Area-matching keeps the most probable cells when the ensemble burned
     /// too much...
+    /// With `alpha` 0 the active rung is the barrier rung; with `alpha`
+    /// above 0 new fire goes to the side that burned last, and the target
+    /// is still met exactly.
+    #[test]
+    fn the_active_rung_grows_from_where_the_fire_last_grew() {
+        let (w, h) = (61, 41);
+        let mut t = flat(w, h);
+        for y in 0..15 {
+            t.passable[y * w + 45] = false;
+        }
+        // A burned block; its east column is what burned last.
+        let mut mask = vec![false; w * h];
+        let mut active = vec![false; w * h];
+        for y in 15..26 {
+            for x in 20..31 {
+                mask[y * w + x] = true;
+                active[y * w + x] = x == 30;
+            }
+        }
+        let target = 121 + 400;
+        let plain = grow(&mask, target, &t, rung("barrier"), CALM);
+        assert_eq!(grow_active(&mask, &active, 0.0, target, &t), plain);
+        let east = |m: &[bool]| count(m, |i| i % w > 30);
+        let west = |m: &[bool]| count(m, |i| i % w < 20);
+        let mut last = east(&plain);
+        for alpha in [0.5, 1.0, 3.0] {
+            let m = grow_active(&mask, &active, alpha, target, &t);
+            assert_eq!(count(&m, |_| true), target);
+            assert!((0..w * h).all(|i| !mask[i] || m[i]), "the burn is kept");
+            assert_eq!(count(&m, |i| i % w == 45 && i / w < 15), 0, "barriers hold");
+            let (e, wst) = (east(&m), west(&m));
+            assert!(e >= last && e > east(&plain) && e > 2 * wst, "alpha {alpha}: east {e}, west {wst}");
+            last = e;
+        }
+        // No active cell at all (nothing to measure from): the barrier rung again.
+        assert_eq!(grow_active(&mask, &vec![false; w * h], 1.0, target, &t), plain);
+        // No growth this window: the last growth is kept as the active set.
+        assert_eq!(newly_burned(&mask, &mask, &active), active);
+        assert_eq!(count(&newly_burned(&plain, &mask, &active), |_| true), 400);
+    }
+
     #[test]
     fn area_matching_trims_to_the_most_probable_cells() {
         let (w, h) = (10, 1);

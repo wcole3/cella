@@ -271,6 +271,77 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v2.8 (2026-11-17, before the E57 run; the active-perimeter rungs had
+  been run only on a hand-built grid in their unit test, and the
+  direction count on nothing): yesterday's growth as a "where" input
+  (ticket DS-029).
+
+  **E57 — does what the fire did yesterday say where it goes today?**
+  *Question:* slope, fuel, Rothermel rates and hourly weather have all
+  failed the gate (E54–E56). Every one of those rungs lets the whole of
+  yesterday's perimeter spread. Real fires grow from the part that is
+  still active. Does a ring that starts from where the fire last grew
+  beat the plain ring? And, counted directly with no forecaster: does a
+  day's growth go the way the previous day's went, the way the wind
+  blew, or uphill? *Design, part 1 (deterministic, `nulls` mode):*
+  three rungs added to the ladder (`ladder.rs`, `grow_active`), on the
+  `prefire_lf2016` variant. Each is the `barrier` rung except that every
+  cell of the previous mask starts late by alpha times its chamfer
+  distance, through the burn, to the cells that burned in the previous
+  window (the last window that had growth; the ignition for the first):
+  `active_half` (alpha 0.5), `active` (alpha 1: new fire is taken
+  nearest-first from yesterday's new fire), `active_3` (alpha 3). Alpha
+  0 is the `barrier` rung exactly (unit-tested). The three alphas are
+  fixed here and are not tuned. Two forms: lagged (the previous window's
+  *observed* growth; the gate) and from the ignition (the rung's own
+  growth, clock restarted each window). The rungs read no fuel map, no
+  terrain and no weather; only barriers and past perimeters. All six
+  fires; Chimney counts here in the text but is kept out of the
+  five-fire gate count as in E55 and E56, so the gate is the same one.
+  Runner `exp_r8_e57.py`, hourly rungs switched off, with the same
+  check that E55's rungs reproduce exactly. *Gate:* v2.7's (lagged
+  tolerant F1 more than 0.05 above the lagged `barrier` on at least
+  three of five, below on none); growth IoU beside it, bar 0.02.
+  *Design, part 2 (a count, no forecaster, no gate):* for every window
+  with at least 200 new cells: the net direction of growth (mean vector
+  from the nearest previous-perimeter cell to each new cell) and its
+  cosine with (a) the previous window's growth direction, (b) the HRRR
+  day vector-mean wind, (c) the HRRR wind at the windiest hour, (d) the
+  ERA5 day wind; the share of new cells whose nearest perimeter cell
+  burned in the window before, beside the same share for an equal-area
+  ring; the share of new cells higher than their nearest perimeter
+  cell, beside the ring's. This part reads the truth and is
+  descriptive: it says what any forecaster of that kind could hope
+  for. *Prediction, written before either part was run:*
+  (1) `active` passes the gate.
+  (2) More is not better without limit: `active_3` is above `active` by
+  more than 0.02 tolerant F1 on at most one fire, and `active_half`
+  lies between `barrier` and `active` on at least four of six.
+  (3) From the ignition `active` is below `barrier` on at least three
+  of six: fed its own growth it commits to its own mistakes.
+  (4) New fire starts from yesterday's new fire: the pooled share is at
+  least 1.5 times the ring's on at least five of six fires.
+  (5) Growth direction persists: weighted mean cosine with the previous
+  window's direction above +0.3 on at least four of six.
+  (6) Growth does not follow the wind at day scale: weighted mean
+  cosine with the HRRR day wind below +0.3 on at least four of six, and
+  the same for the windiest hour.
+  (7) Growth is not steered uphill: the uphill share is within five
+  points of the ring's on at least four of six.
+  *Stop rule:* none. *What each outcome means:* if (1) holds, this is
+  the first "where" input to pass, and it is one the model's own state
+  already carries (burning against burnt-out cells). The next question
+  is then why the ensemble does not use it (E53's re-seeded arm stayed
+  far under the lagged Circle), starting with how observed perimeters
+  are turned back into burning cells; and the lagged `active` ring
+  joins the nulls as the floor for new-fire placement. If (1) fails
+  while (4) and (5) hold, the information is there but nearest-first
+  from it is the wrong way to use it. If (4) and (5) fail too, a day's
+  growth is close to unpredictable from perimeters alone at this
+  resolution, and the right next step is to measure the ceiling, not to
+  add inputs. If (6) fails (growth does follow the wind), E56's rungs
+  failed on the spread model, not on the input.
+
 - v2.7 (2026-11-17, before the E56 run; the hourly rungs had been run
   only on hand-built grids in their unit tests and, for timing alone,
   once on Chimney with the scores unread): hourly weather on the ladder
