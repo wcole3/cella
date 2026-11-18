@@ -8,6 +8,10 @@
     {
       "at": "2026-11-18T05:27:01.658Z",
       "sha": "b083415"
+    },
+    {
+      "at": "2026-11-18T06:26:56.283Z",
+      "sha": "6e8bfcc"
     }
   ],
   "createdAt": "2026-11-18T04:25:33.405Z",
@@ -27,7 +31,11 @@
     }
   ],
   "number": 30,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-18T06:26:56.363Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -49,10 +57,25 @@
       "at": "2026-11-18T05:27:01.658Z",
       "author": "agent",
       "text": "E58 VOID: arms identical 30/30. State correction never rebuilt a grid (paints obs over parent's burn; ~50k stale cells/child on Chimney), so recent-rim switch could not act. Added StateCorrection::Fresh (true rebuild), fixed wrong comments, corrected E53/E57 text. E59 pre-registered, running."
+    },
+    {
+      "at": "2026-11-18T06:26:56.283Z",
+      "author": "agent",
+      "text": "E59 (binary b083415): fresh rebuild + recent rim: tol-F1 0.64-0.78 (sc_all 0.13-0.48), above plain lagged ring on 5/6 fires, 85-99% of active ring; area within 5-13%. Whole-rim rebuild under plain ring on all six. Not made default; user to decide."
+    },
+    {
+      "at": "2026-11-18T06:26:56.321Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-18T06:26:56.363Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-18T04:25:33.405Z",
@@ -63,6 +86,11 @@
       "at": "2026-11-18T04:26:23.690Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-18T06:26:56.321Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -91,14 +119,14 @@
       "updatedAt": "2026-11-18T04:26:27.458Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwlmbqal50mlns",
       "text": "Run E58 (60 runs) and write the experiment file",
-      "updatedAt": "2026-11-18T04:25:33.405Z"
+      "updatedAt": "2026-11-18T06:26:56.283Z"
     }
   ],
   "title": "Put yesterday's growth into the model: re-light only the recently burned rim",
   "type": "Feature",
-  "updatedAt": "2026-11-18T05:27:01.658Z",
+  "updatedAt": "2026-11-18T06:26:56.363Z",
   "verifyCriteria": "- Hook, driver flag and knob with unit tests; default behaviour byte-identical (flag off).\n- E58 pre-registered before the run; 60 runs, all six fires, five seeds.\n- Experiment file with growth scores beside the lagged nulls and the published-results block.\n- If the recent rim lifts tolerant F1 beyond 2 sd on at least four fires: follow-up ticket for making it the forecast mode and for the free-running (not re-seeded) case."
 }

@@ -1,0 +1,83 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-18T06:26:56.439Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E59: rebuilt daily from the observed perimeter with only the moving rim alight (SMC_STATE_CORRECTION=fresh, SMC_SEED_RIM=recent), the model beats the plain lagged ring on new fire on 5 of 6 fires and sits at 85-99 % of the active ring. Three follow-ups, in order:\n\n1. Area-matched growth score for the rebuilt arm. The report's consensus_area_matched growth IoU is lower than the free consensus for this arm (e.g. Bear 0.109 against 0.222), which is not understood; the trim/pad rule was written for free-running runs. Check it, fix if wrong, then answer: handed the area, is the model's shape better than the active ring's?\n2. Re-ask slope, wind and spread rates now the right flank burns: ladder rungs on top of the active ring (slope on Chimney/Ferguson/Brattain, hourly wind on Ferguson), then the arrival kernel and Rothermel rates in the rebuilt model. Gate: beat the lagged active ring / the fresh_recent arm.\n3. Lead time: two- and three-day forecasts from the last perimeter; and whether a free-running member's own burn-out can keep dead flanks dead without an observation.\n\nDecision for the user: make fresh + recent the documented forecast mode (and default for assim runs) or keep it a knob.",
+  "guid": "b9120612-9310-4138-9ae1-5e0a8ea0fbd6",
+  "id": "DS-031",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "828f9093-7654-4cbd-8b8d-29ecc2eb879c"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "cd52c6a4-2531-456f-9296-fd8e9945f01a"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "0906366d-cc84-4c6c-bbfe-3658d285849e"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "9cb2d3e0-281a-4751-8811-7dc597529904"
+    }
+  ],
+  "number": 31,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-18T06:26:56.439Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-18T06:26:56.439Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "assimilation"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwlqntx34v2397",
+      "text": "Explain or fix area-matched growth scores for seeded arms",
+      "updatedAt": "2026-11-18T06:26:56.439Z"
+    },
+    {
+      "done": false,
+      "id": "tmwlqntx3tlrm26",
+      "text": "Ladder: slope, wind, Rothermel on top of the active ring",
+      "updatedAt": "2026-11-18T06:26:56.439Z"
+    },
+    {
+      "done": false,
+      "id": "tmwlqntx3hinno4",
+      "text": "Model: arrival kernel / rates in the fresh_recent arm",
+      "updatedAt": "2026-11-18T06:26:56.439Z"
+    },
+    {
+      "done": false,
+      "id": "tmwlqntx3nuyr19",
+      "text": "Lead time 2-3 days; free-running dead flanks",
+      "updatedAt": "2026-11-18T06:26:56.439Z"
+    }
+  ],
+  "title": "Follow up E59: shape against the active ring, physics on top of the live flank, longer lead",
+  "type": "Feature",
+  "updatedAt": "2026-11-18T06:26:56.439Z",
+  "verifyCriteria": "- Area-matched growth scoring for seeded arms explained or fixed, with a unit test; model shape vs active ring reported for all six fires.\n- At least one pre-registered ladder experiment with rates on top of the active ring, and one in the rebuilt model, each with the published-results block.\n- Lead-time table (1, 2, 3 days) for fresh_recent beside the lagged rings."
+}
