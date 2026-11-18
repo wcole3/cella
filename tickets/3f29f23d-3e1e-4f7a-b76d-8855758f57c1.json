@@ -20,6 +20,10 @@
     {
       "at": "2026-11-17T21:09:46.371Z",
       "sha": "f3de033"
+    },
+    {
+      "at": "2026-11-18T18:04:41.841Z",
+      "sha": "eae5a67"
     }
   ],
   "createdAt": "2026-11-17T17:05:49.342Z",
@@ -43,7 +47,11 @@
     }
   ],
   "number": 21,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-18T18:04:41.918Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -80,10 +88,25 @@
       "at": "2026-11-17T21:09:46.371Z",
       "author": "agent",
       "text": "round-8.md carries the published table from the registry. Only open criterion: like-for-like run under a published protocol."
+    },
+    {
+      "at": "2026-11-18T18:04:41.841Z",
+      "author": "agent",
+      "text": "E62 (binary aa55736, 140 runs): neural-CA protocol, ours params-only 0.34-0.58 vs published 0.52-0.74 (below on 6/6); rebuilt 0.71-0.84; last-perimeter-seen null 0.72-0.88 beats published on 6/6. PyTorchFire protocol: 0.547/0.535 vs 0.408/0.525, Circle above. 5/5 predictions held. make_figures.py still not wired."
+    },
+    {
+      "at": "2026-11-18T18:04:41.882Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-18T18:04:41.918Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-17T17:05:49.342Z",
@@ -94,6 +117,11 @@
       "at": "2026-11-17T17:41:40.530Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-18T18:04:41.882Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -123,10 +151,10 @@
       "updatedAt": "2026-11-17T19:54:06.291Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwky1l3yyy7ydt",
       "text": "Like-for-like run: score our model under PyTorchFire's and the neural-CA paper's protocols on the shared fires",
-      "updatedAt": "2026-11-17T17:05:49.342Z"
+      "updatedAt": "2026-11-18T18:04:41.841Z"
     },
     {
       "done": true,
@@ -137,6 +165,6 @@
   ],
   "title": "External benchmark table: report published CA and non-CA results beside ours in every comparison",
   "type": "Feature",
-  "updatedAt": "2026-11-17T21:09:46.371Z",
+  "updatedAt": "2026-11-18T18:04:41.918Z",
   "verifyCriteria": "- validation/external_benchmarks.json exists with a documented schema (FORMATS.md) and at least 12 rows, each with a source URL and a verification tag; at least 3 rows are non-CA model families.\n- Every one of our six fires that has a published score shows it in the standard results table, protocol-labelled.\n- At least one like-for-like row: our model scored under a published protocol (same fire, days, metric), beside the published number.\n- TEST_PLAN section 4 states the reporting rule; the next round report includes the table."
 }
