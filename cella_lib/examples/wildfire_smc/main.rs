@@ -256,6 +256,7 @@ use serde::Deserialize;
 mod diag;
 mod knobs;
 mod growth;
+mod hourly;
 mod ladder;
 mod modes;
 mod nulls;
@@ -425,6 +426,7 @@ fn main() {
     if mode == "nulls" {
         let mut terrain = ladder::Terrain::from_config(&mut cfg);
         terrain.layers = ladder::Layers::load(&dir, terrain.w, terrain.h);
+        terrain.weather = hourly::Weather::load(&dir);
         nulls::run_nulls(&sc, &truth, &dir, knobs.wind_rot_deg, &terrain, &out);
         return;
     }

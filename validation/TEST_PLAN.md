@@ -271,6 +271,129 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v2.7 (2026-11-17, before the E56 run; the hourly rungs had been run
+  only on hand-built grids in their unit tests and, for timing alone,
+  once on Chimney with the scores unread): hourly weather on the ladder
+  (ticket DS-010).
+
+  **Change of gate, made before this run and for this reason.** E55's
+  gate was pooled growth IoU, cell for cell. The truth is a 375 m
+  product on a 30 m grid, and E53 and E55 both showed the tolerant F1
+  (new fire within 375 m) moving where the exact-cell score did not
+  (Buck, Brattain, Chimney). From E56 the gate for a "where" input is
+  the tolerant F1 in lagged form; growth IoU is reported beside it with
+  E55's bar. *Bar:* a rung beats the lagged `barrier` on a fire when
+  its pooled tolerant F1 is higher by more than 0.05 (the lagged
+  `barrier` scores 0.56–0.81, so 0.05 is the same relative size as
+  0.02 on a growth IoU of 0.17–0.28). An input passes when it beats
+  the lagged `barrier` on at least three of the five pre-fire fires and
+  falls below it by more than 0.05 on none. For the record, under this
+  gate E55's `ros` rung passes on one fire (Buck, +0.105), `ros_slope`
+  on one (Buck), so E55's verdict is unchanged by it.
+
+  **E56 — does weather by the hour say where fire goes?** *Question:*
+  E54 and E55 gave every wind rung one ERA5 wind per day, 0.1–3 m/s, a
+  vector mean in which the afternoon wind and the night wind cancel.
+  With 3 km HRRR analyses every hour (wind, gust, and the fuel moisture
+  that follows from temperature and humidity), does a forecaster handed
+  yesterday's perimeter and today's area place new fire better than a
+  plain ring? And what does each step buy: the new source, the hour-by-
+  hour resolution, moisture, gusts, a wind per cell? *Inputs:*
+  `weather.json` per fire (`fetch_weather.py`, FORMATS.md), inspected
+  before the run (table below; section 2.1). *Design (deterministic,
+  `nulls` mode, no ensemble):* seven rungs added to the ladder
+  (`cella_lib/examples/wildfire_smc/hourly.rs`), on the
+  `prefire_lf2016` variant, each matched to the observed area every
+  window: `hday` (the E41 ellipse for the window's vector-mean HRRR
+  wind: the existing `wind` rung on the new source), `hwind` (the E41
+  ellipse hour by hour), `ros_hday` (Rothermel fuel, slope and the
+  window's vector-mean HRRR wind: `ros` on the new source), `ros_h`
+  (Rothermel with each hour's wind), `ros_hm` (and each hour's dead
+  fuel moisture), `ros_hm_gust` (the hour's gust as its wind speed),
+  `ros_hm_cell` (wind interpolated to the cell from the 3 km grid). The
+  grid-wide wind is the direction of the vector mean over the fire's
+  grid and the mean of the cell speeds. Live fuel moisture and the
+  fixed-moisture rungs use D2L2, as E55. Because the rate changes on
+  the hour, a step's travel time depends on when it starts; the search
+  integrates across the hour boundaries and stays exact. All rates in a
+  window are multiplied by the one number at which the observed area is
+  reached at the window's end. Two forms: `ignition` (from the rung's
+  own previous mask; the clock restarts each window, as in v2.4) and
+  `lagged`; there is no one-clock form, because the scaling is per
+  window. All six fires; Chimney reported, not counted. Runner
+  `exp_r8_e56.py`, which first checks that every rung E55 ran is
+  reproduced to the last digit. *Scores:* lagged pooled tolerant F1
+  (gate) and growth IoU; mean cumulative IoU from the ignition against
+  the `barrier` rung in the same form. *Known limits, stated before
+  the run:* the daily masks are stamped at 00:00 UTC but the satellite
+  passes they come from are not; one temperature and humidity for the
+  whole grid; no sun correction on fuel moisture; no live fuel moisture
+  data; 3 km winds in terrain that channels wind at 300 m.
+
+  *Weather inspection, done before the run (section 2.1).* Direction:
+  HRRR's wind components lie along its Lambert grid, 14° off true north
+  here; they are turned to this grid's axes using each projection's own
+  direction of north (`fetch_weather.py`). Checked against the nearest
+  ISD station at the station's own position, hours with 3 m/s or more
+  (`--station-check`): HRRR minus station direction, circular mean,
+  Bear +9°, Brattain +13°, Buck −11°, Chimney −31°, Ferguson −12°, Pier
+  +4° (mean absolute 16–43°; stations are valley airports 34–72 km
+  from the fires). A sign slip in the turn would put the same 28° on
+  every fire; the signs are mixed and the mean is −5°. Units m/s at
+  10 m; analyses on the hour, no averaging in time. Hours with no
+  analysis in the archive use the shortest forecast valid at that hour:
+  Bear 0, Brattain 0, Buck 22, Chimney 111, Ferguson 39, Pier 36; none
+  interpolated. Per-window table: `fetch_weather.py --table`. Medians
+  over each fire's windows:
+
+  | Fire | ERA5 wind, m/s | HRRR day vector mean | HRRR mean hourly speed | HRRR hourly max (largest) | Direction, ERA5 against HRRR day mean: median gap, share over 45° | Humidity, day's min to max | 1-hour fuel moisture, min to max |
+  |---|---|---|---|---|---|---|---|
+  | Bear | 0.6 | 1.1 | 2.5 | 4.4 (9.6) | 34°, 36 % | 17–49 % | 3.9–8.9 % |
+  | Brattain | 2.0 | 2.5 | 3.0 | 5.3 (9.5) | 12°, 19 % | 10–40 % | 2.7–7.8 % |
+  | Buck | 1.2 | 2.2 | 2.8 | 4.8 (10.0) | 26°, 21 % | 22–57 % | 4.9–10.3 % |
+  | Chimney | 1.5 | 2.3 | 2.8 | 5.7 (6.7) | 8°, 0 % | 32–74 % | 6.5–13.2 % |
+  | Ferguson | 0.4 | 0.7 | 3.0 | 4.6 (5.6) | 49°, 52 % | 18–35 % | 3.8–6.7 % |
+  | Pier | 0.5 | 1.0 | 2.7 | 4.7 (6.5) | 64°, 63 % | 30–56 % | 5.9–10.2 % |
+
+  The day's vector mean is a third of the mean hourly speed on Ferguson
+  and Pier: most of their wind cancels over a day. The afternoon peak
+  is 4–6 m/s on every fire, which the standard length-to-breadth
+  relation turns into 1.3–1.8, against 1.0–1.2 for the daily winds. On
+  Ferguson and Pier the two sources disagree on the day's direction by
+  more than 45° on more than half the windows; E54's +0.13 for the
+  ERA5 wind rung on Ferguson is therefore not a result about "wind" in
+  general.
+
+  *Prediction, written before the run, after the inspection:*
+  (1) No hourly rung passes the gate. The best one beats the lagged
+  `barrier` by more than 0.05 tolerant F1 on at most two of the five
+  pre-fire fires.
+  (2) The source alone changes little: `hday` is within 0.03 tolerant
+  F1 of `wind`, and `ros_hday` of `ros`, on at least four of six fires
+  each. On Ferguson `hday` is below `wind` (ERA5's direction was the
+  one that helped).
+  (3) Hour by hour is better than the day's mean: `ros_h` is above
+  `ros_hday` by more than 0.01 tolerant F1 on at least three of six
+  fires and below it by more than 0.01 on at most one.
+  (4) Hourly dead fuel moisture does almost nothing to placement:
+  `ros_hm` is within 0.02 of `ros_h` on at least five of six.
+  (5) Gusts overdo it: `ros_hm_gust` is below `ros_hm` by more than
+  0.01 on at least three of six.
+  (6) A wind per cell from a 3 km grid adds little: `ros_hm_cell` is
+  within 0.02 of `ros_hm` on at least five of six.
+  (7) From the ignition, `ros_hm` is still below `barrier` on Bear and
+  on Pier: the slope and crown problems are not weather problems.
+  *Stop rule:* none. *What each outcome means:* if (1) holds, surface
+  spread physics with the best free weather still does not place fire
+  at day scale from yesterday's perimeter, and the remaining candidates
+  for "where" are crown fire (DS-017), spotting, and the observation
+  timing itself; wind stays out of the model's kernel. If a rung passes
+  the gate, that rung's inputs go into the model next (DS-010's
+  `SMC_WIND_SOURCE=hrrr`), and E33 is rerun on them. If (3) fails, the
+  hours are not the problem with the daily wind. If (2) fails on more
+  than Ferguson, earlier wind conclusions (E41, E44–E46, E54) were
+  about ERA5, not about wind.
+
 - v2.6 (2026-11-17, before the E55 run; the spread-rate code had been
   run only against BehavePlus's published test values and hand-built
   grids, on no fire): physical spread rates on the ladder (ticket
