@@ -39,12 +39,7 @@
     }
   ],
   "number": 10,
-  "pendingClose": {
-    "at": "2026-11-18T13:26:48.801Z",
-    "by": "agent",
-    "note": "Hourly HRRR/gridMET data layer done and kept (fetch_weather.py, weather.json, inspection table). Model half not built: weather failed the ladder gate (E56, E60). Unmet criteria: SMC_WIND_SOURCE=hrrr, Ellipse/E33/Arm A on HRRR. Reopen if 12-hourly perimeters (DS-011) arrive.",
-    "target": "Closed"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -101,10 +96,15 @@
       "at": "2026-11-18T13:26:48.801Z",
       "author": "agent",
       "text": "Close requested via MCP (awaiting human approval): Hourly HRRR/gridMET data layer done and kept (fetch_weather.py, weather.json, inspection table). Model half not built: weather failed the ladder gate (E56, E60). Unmet criteria: SMC_WIND_SOURCE=hrrr, Ellipse/E33/Arm A on HRRR. Reopen if 12-hourly perimeters (DS-011) arrive."
+    },
+    {
+      "at": "2026-11-18T14:26:23.717Z",
+      "author": "user",
+      "text": "Close request approved"
     }
   ],
   "resolvedAt": null,
-  "status": "Verification",
+  "status": "Closed",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.346Z",
@@ -120,6 +120,11 @@
       "at": "2026-11-18T13:26:48.768Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-18T14:26:23.717Z",
+      "by": "user",
+      "status": "Closed"
     }
   ],
   "tags": [
@@ -163,6 +168,6 @@
   ],
   "title": "Hourly per-cell weather inputs: HRRR wind/gust/T/RH and gridMET fuel moisture",
   "type": "Feature",
-  "updatedAt": "2026-11-18T13:26:48.801Z",
+  "updatedAt": "2026-11-18T14:26:23.717Z",
   "verifyCriteria": "- All six scenarios carry hourly HRRR weather and daily gridMET layers with complete provenance.weather blocks; converter committed and documented in validation/README.md and FORMATS.md.\n- Inspection table (HRRR vs ERA5 vs station, per window, six fires) committed before any scored comparison.\n- Default (ERA5) runs byte-identical to before on a fixed seed.\n- Ellipse nulls on HRRR, E33 five seeds and Arm A three seeds on HRRR, each beside the Circle, written up as an experiment file with pre-registered predictions."
 }
