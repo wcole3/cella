@@ -22,12 +22,7 @@
   "id": "DS-008",
   "links": [],
   "number": 8,
-  "pendingClose": {
-    "at": "2026-11-18T13:26:48.655Z",
-    "by": "agent",
-    "note": "E54 answers the ticket: gap to Circle is shape; per-layer verdicts in 58-e54-physics-ladder.md. One criterion unmet and documented: area-matched Arm B (five seeds) not run, Arm B was already rejected.",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -64,10 +59,15 @@
       "at": "2026-11-18T13:26:48.655Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval): E54 answers the ticket: gap to Circle is shape; per-layer verdicts in 58-e54-physics-ladder.md. One criterion unmet and documented: area-matched Arm B (five seeds) not run, Arm B was already rejected."
+    },
+    {
+      "at": "2026-11-18T14:26:27.695Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-18T14:26:27.695Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.241Z",
@@ -83,6 +83,11 @@
       "at": "2026-11-18T13:26:48.612Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-18T14:26:27.695Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -126,6 +131,6 @@
   ],
   "title": "Area-matched physics ladder: which input carries the 'where' signal?",
   "type": "Spike",
-  "updatedAt": "2026-11-18T13:26:48.655Z",
+  "updatedAt": "2026-11-18T14:26:27.695Z",
   "verifyCriteria": "- Predictions written into TEST_PLAN (new version) before the run.\n- Table: every layer x {from ignition, lagged} x six fires, mean IoU beside the Circle; deterministic, reproducible from a committed runner.\n- Area-matched E33 (five seeds) and Arm B (five seeds) scores beside free-running scores and the Circle.\n- Verdict per layer (helps / ties / hurts, against the E33 noise floor) and one stated conclusion: is the gap shape or timing?\n- Experiment file added under validation/experiments/ and indexed in its README."
 }
