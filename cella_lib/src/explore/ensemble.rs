@@ -245,6 +245,12 @@ pub struct AssimilationReport {
 }
 
 /// Many copies of one simulation, stepping together. See the module docs.
+///
+/// A clone is a full, independent copy: every member's grid, dice and
+/// driver scratch, and the ensemble's own dice. Stepped with the same
+/// forcing it reproduces the original exactly, so a clone can be run ahead
+/// as a forecast while the original waits for the next observation.
+#[derive(Clone)]
 pub struct Ensemble {
     config: EnsembleConfig,
     space: GeneSpace,
@@ -1531,6 +1537,43 @@ mod tests {
             .iter()
             .any(|m| (0..observed.len()).any(|i| !observed[i] && m.sim.cells()[i] != start.cells()[i]));
         assert!(differs, "the soup must have changed somewhere outside the observation");
+    }
+
+    /// A clone run ahead is a forecast of the original: stepped the same
+    /// number of steps, and assimilating the same observation, the two
+    /// stay cell for cell and genome for genome the same; and stepping the
+    /// clone does not move the original.
+    #[test]
+    fn a_clone_stepped_alike_reproduces_the_original_and_leaves_it_alone() {
+        let alive = CellType::from("Alive");
+        let mut observed = vec![false; 16 * 16];
+        observed[..40].fill(true);
+        let mut e = Ensemble::new(
+            soup(16, 16),
+            &EnsembleConfig {
+                state_correction: StateCorrection::All,
+                driver: Some(Box::new(OverlayDriver)),
+                ..cfg(6)
+            },
+        )
+        .unwrap();
+        e.step_n(4).unwrap();
+        let before: Vec<Vec<CellType>> = e.members().iter().map(|m| m.sim.cells().to_vec()).collect();
+        let mut fork = e.clone();
+        fork.step_n(5).unwrap();
+        fork.assimilate(&observed, &[alive]).unwrap();
+        fork.step_n(3).unwrap();
+        for (m, cells) in e.members().iter().zip(&before) {
+            assert_eq!(m.sim.cells(), &cells[..], "the original has not moved");
+        }
+        e.step_n(5).unwrap();
+        e.assimilate(&observed, &[alive]).unwrap();
+        e.step_n(3).unwrap();
+        assert_eq!(e.genomes(), fork.genomes());
+        for (a, b) in e.members().iter().zip(fork.members()) {
+            assert_eq!(a.sim.cells(), b.sim.cells());
+            assert_eq!(a.seed, b.seed);
+        }
     }
 
     /// `earlier` is the last observation that differed from the current

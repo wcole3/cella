@@ -307,7 +307,7 @@ pub(crate) struct Wind {
 }
 
 /// No wind.
-const CALM: Wind = Wind {
+pub(crate) const CALM: Wind = Wind {
     toward_rad: 0.0,
     lb: 1.0,
     speed_ms: 0.0,
@@ -611,7 +611,7 @@ pub(crate) fn grow_from_rim(
 
 /// The cells of `now` that are not in `before`; if there are none (no
 /// growth), `fallback` (the last cells that did grow).
-fn newly_burned(now: &[bool], before: &[bool], fallback: &[bool]) -> Vec<bool> {
+pub(crate) fn newly_burned(now: &[bool], before: &[bool], fallback: &[bool]) -> Vec<bool> {
     let new: Vec<bool> = now.iter().zip(before).map(|(&n, &b)| n && !b).collect();
     if new.iter().any(|&b| b) { new } else { fallback.to_vec() }
 }

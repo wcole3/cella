@@ -134,7 +134,7 @@ fn minus(a: &[bool], b: &[bool]) -> Vec<bool> {
 /// Cells within `tol_cells` (straight-line cells, measured with the same
 /// 3-4 chamfer weights the Circle null uses) of any true cell of `mask`,
 /// including the mask's own cells.
-fn within(mask: &[bool], w: usize, h: usize, tol_cells: f64) -> Vec<bool> {
+pub(crate) fn within(mask: &[bool], w: usize, h: usize, tol_cells: f64) -> Vec<bool> {
     let limit = (3.0 * tol_cells).floor() as u32;
     chamfer_from(mask, w, h).iter().map(|&d| d <= limit).collect()
 }
@@ -149,6 +149,8 @@ struct Frame {
     /// Per arm: cells added in this window, and the cumulative area.
     fc_growth: Vec<Vec<bool>>,
     fc_area: Vec<u64>,
+    /// Per arm: whether it started this window from the observed mask.
+    seeded: Vec<bool>,
 }
 
 /// Feed one window at a time with [`GrowthTracker::push`]; read the scores
@@ -160,6 +162,9 @@ pub(crate) struct GrowthTracker {
     tol_cells: f64,
     tol_m: f64,
     arms: Vec<Arm>,
+    /// Per arm: whether the next window pushed starts from the observed
+    /// mask. Starts as the arm's own `seeded`; see [`Self::set_seeded`].
+    seeded_now: Vec<bool>,
     /// Per arm: its own previous cumulative forecast (free-running base).
     last_fc: Vec<Vec<bool>>,
     last_obs: Vec<bool>,
@@ -177,6 +182,7 @@ impl GrowthTracker {
             tol_cells: tol_m / cell_m,
             tol_m,
             arms: arms.to_vec(),
+            seeded_now: arms.iter().map(|a| a.seeded).collect(),
             last_fc: vec![ignition.to_vec(); arms.len()],
             last_obs: ignition.to_vec(),
             last2_obs: ignition.to_vec(),
@@ -185,14 +191,26 @@ impl GrowthTracker {
         }
     }
 
+    /// Say whether the arm called `name` starts the next window pushed
+    /// from the observed mask. An ensemble is re-seeded only at the
+    /// observations it assimilates (`SMC_ASSIM_EVERY`, `SMC_ASSIM_UNTIL`),
+    /// so in a window after one it skipped it runs on from its own
+    /// forecast, and its growth must be measured from that. The flag stays
+    /// until it is set again; an arm never told otherwise keeps its own
+    /// `seeded`.
+    pub(crate) fn set_seeded(&mut self, name: &str, seeded: bool) {
+        let i = self.arms.iter().position(|a| a.name == name).expect("a registered arm");
+        self.seeded_now[i] = seeded;
+    }
+
     /// One window: the observed mask at its end and each arm's cumulative
     /// forecast for that time, in the order the arms were given.
     pub(crate) fn push(&mut self, hours: f64, obs: &[bool], forecasts: &[&[bool]]) {
         assert_eq!(forecasts.len(), self.arms.len(), "one forecast per arm");
         let mut fc_growth = Vec::with_capacity(self.arms.len());
         let mut fc_area = Vec::with_capacity(self.arms.len());
-        for (i, arm) in self.arms.iter().enumerate() {
-            let base = if arm.seeded { &self.last_obs } else { &self.last_fc[i] };
+        for i in 0..self.arms.len() {
+            let base = if self.seeded_now[i] { &self.last_obs } else { &self.last_fc[i] };
             fc_growth.push(minus(forecasts[i], base));
             fc_area.push(count(forecasts[i]));
             self.last_fc[i] = forecasts[i].to_vec();
@@ -204,6 +222,7 @@ impl GrowthTracker {
             prev2_obs: self.last2_obs.clone(),
             fc_growth,
             fc_area,
+            seeded: self.seeded_now.clone(),
         });
         self.last2_obs = std::mem::replace(&mut self.last_obs, obs.to_vec());
         // frames = [.., k-1, k, k+1]: window k now has both neighbours.
@@ -230,7 +249,7 @@ impl GrowthTracker {
         let later_obs = next.map_or(&cur.obs, |n| &n.obs);
         let burned_near_in_time = minus(later_obs, &cur.prev2_obs);
         let obs_area = count(&cur.obs);
-        for (i, arm) in self.arms.iter().enumerate() {
+        for i in 0..self.arms.len() {
             let fg = &cur.fc_growth[i];
             let fc_growth = count(fg);
             let hit = count_both(fg, &target);
@@ -245,7 +264,7 @@ impl GrowthTracker {
             if let Some(p) = prev {
                 added.iter_mut().zip(&p.fc_growth[i]).for_each(|(a, &b)| *a |= b);
             }
-            if let (Some(n), false) = (next, arm.seeded) {
+            if let (Some(n), false) = (next, cur.seeded[i]) {
                 added.iter_mut().zip(&n.fc_growth[i]).for_each(|(a, &b)| *a |= b);
             }
             let target_within_a_step = count_both(&target, &added);
@@ -467,6 +486,28 @@ mod tests {
         assert_eq!(r.pooled_iou, Some(28.0 / 30.0));
         assert_eq!(r.pooled_recall, Some(28.0 / 30.0));
         assert_eq!(r.pooled_precision, Some(1.0));
+    }
+
+    /// An ensemble that skipped an assimilation was not re-seeded: in the
+    /// next window its growth is what it added to its own forecast, not
+    /// what it holds beyond the observation.
+    #[test]
+    fn an_arm_can_be_told_it_was_not_reseeded_this_window() {
+        let mut tracker = GrowthTracker::new(&[SEEDED], &front(4), W, H, 0.0, 1.0);
+        // Window 1 (re-seeded at the ignition): forecast 4 -> 8, truth 4 -> 6.
+        tracker.push(1.0, &front(6), &[&front(8)]);
+        // Window 2, no re-seed: the forecast runs on from 8 to 10.
+        tracker.set_seeded("seeded", false);
+        tracker.push(2.0, &front(9), &[&front(10)]);
+        // Window 3, re-seeded from the observed front at 9: forecast to 12.
+        tracker.set_seeded("seeded", true);
+        tracker.push(3.0, &front(11), &[&front(12)]);
+        let report = tracker.finish();
+        let w = &report.arms[0].windows;
+        assert_eq!(w[0].fc_growth, 4 * H as u64, "from the ignition at 4");
+        assert_eq!(w[1].fc_growth, 2 * H as u64, "from its own front at 8, not the observed 6");
+        assert_eq!(w[1].hit, H as u64, "column 8 of the observed 6..9");
+        assert_eq!(w[2].fc_growth, 3 * H as u64, "from the observed front at 9");
     }
 
     /// Two arms tracked together keep separate bases: the seeded arm's

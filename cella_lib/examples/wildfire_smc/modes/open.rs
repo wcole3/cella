@@ -31,7 +31,8 @@ use serde::Serialize;
 use crate::diag;
 use crate::growth::{Arm, GrowthReport, GrowthTracker};
 use crate::knobs::{Knobs, WindSource};
-use crate::ladder::area_matched;
+use crate::ladder::{Terrain, area_matched, newly_burned};
+use crate::lead::{self, Issue, LeadReport, LeadTracker};
 use crate::modes::assim::maybe_assimilate;
 use crate::modes::evolve::FitReport;
 use crate::nulls::{
@@ -104,6 +105,10 @@ struct Report {
     /// because the default changed, so a report must say which mode it ran.
     state_correction: String,
     seed_rim: String,
+    /// E61 (`SMC_LEAD` above 1 only): every forecast scored at each of the
+    /// next observations, beside the lagged nulls. See `crate::lead`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    lead: Option<LeadReport>,
     /// E53: scores on the cells that burned during each window only, for
     /// the ensemble consensus, the Circle and the lagged Circle. New block;
     /// no earlier field changes value. See `crate::growth`.
@@ -216,6 +221,7 @@ pub(crate) fn run(
     knobs: &Knobs,
     fit: Option<FitReport>,
     dir: &Path,
+    terrain: Option<&Terrain>,
 ) {
     let assim = mode == "assim";
     // What a resampled member's grid is rebuilt from, and which part of the
@@ -321,12 +327,38 @@ pub(crate) fn run(
         genes.iter().map(|g| g.key.as_str()).collect::<Vec<_>>()
     );
 
+    // E61: forecasts scored more than one observation ahead. A forecast is
+    // "issued" where every member has just been rebuilt from the observed
+    // perimeter, so this needs a run that does that at every observation.
+    let reseeded_mode = matches!(
+        forecast_mode.state_correction,
+        cella_lib::StateCorrection::All | cella_lib::StateCorrection::Fresh
+    );
+    let mut lead_tracker = (knobs.lead > 1).then(|| {
+        assert!(
+            assim && reseeded_mode && knobs.assim_every == 1 && knobs.assim_until == usize::MAX,
+            "SMC_LEAD needs `assim` mode with SMC_STATE_CORRECTION=fresh or all, and every observation \
+             assimilated (no SMC_ASSIM_EVERY, no SMC_ASSIM_UNTIL)"
+        );
+        LeadTracker::new(&lead::ARMS, knobs.lead, growth_tolerance_m(truth), sc.grid.cell_size_m)
+    });
+    let lead_terrain = terrain.filter(|_| lead_tracker.is_some());
+    // What the next forecast is issued from, and what burned in the window
+    // before it (the ignition itself, at the start).
+    let mut issue = lead_terrain.map(|t| Issue::new(0.0, &ignition, &ignition, t));
+    let mut obs_new = ignition.clone();
+    // Whether the ensemble started the window being stepped from the
+    // observed mask: true at the ignition, then only after an observation
+    // it assimilated with its members rebuilt.
+    let mut reseeded = true;
+
     let mut scores: Vec<ObsScore> = Vec::new();
     let mut steps_done = 0u64;
     let mut obs_idx = 1usize;
     // E49 (SMC_DIAG=1 only): containment draws since the last scored window.
     let mut pending_draws: Vec<diag::ContainDraw> = Vec::new();
-    for (win, driver_win) in sc.wind.windows(2).zip(wind_schedule.windows(2)) {
+    let windows: Vec<_> = sc.wind.windows(2).zip(wind_schedule.windows(2)).collect();
+    for (wi, &(win, driver_win)) in windows.iter().enumerate() {
         let (cur, next) = (&win[0], &win[1]);
         // `driver_cur` is `cur` under the default era5 source, or the
         // station-substituted entry for this window under E46's
@@ -415,7 +447,42 @@ pub(crate) fn run(
             };
             let matched = area_matched(&prob, sc.grid.width, sc.grid.height, obs_n as usize);
             let area_matched_iou = iou(&matched, &obs);
+            if reseeded_mode {
+                growth.set_seeded("consensus", reseeded);
+                growth.set_seeded("consensus_area_matched", reseeded);
+            }
             growth.push(t, &obs, &[&consensus_mask, &radial, &lagged_circle, &matched]);
+            if let (Some(tracker), Some(is), Some(terrain)) = (lead_tracker.as_mut(), issue.as_ref(), lead_terrain) {
+                // Lead 1 is the run itself. For the rest, a copy of the
+                // ensemble as it stands now, before it learns from this
+                // observation, is stepped on through the next windows.
+                tracker.push_forecast(is, 1, t, &obs, &prob, terrain);
+                let issued_at = obs_idx - 1;
+                let mut fork = ens.clone();
+                let (mut fork_steps, mut fork_obs) = (steps_done, obs_idx + 1);
+                for &(fwin, fdriver) in &windows[wi + 1..] {
+                    if fork_obs >= truth.observed_at.len() || fork_obs - issued_at > knobs.lead {
+                        break;
+                    }
+                    fork.set_forcing(forcing(fdriver[0].hours, fdriver[0].speed_ms, fdriver[0].from_deg + rot))
+                        .expect("driver applies the weather");
+                    let fork_target = (fwin[1].hours * sc.steps_per_hour).round() as u64;
+                    fork.step_n(fork_target - fork_steps).expect("members step");
+                    fork_steps = fork_target;
+                    if (truth.observed_at[fork_obs] - fwin[1].hours).abs() < 1e-6 {
+                        let fork_obs_mask = mask_at(&truth.arrival_hours, fwin[1].hours);
+                        tracker.push_forecast(
+                            is,
+                            fork_obs - issued_at,
+                            fwin[1].hours,
+                            &fork_obs_mask,
+                            &fork.state_probability(burnt),
+                            terrain,
+                        );
+                        fork_obs += 1;
+                    }
+                }
+            }
             let (lagged_persistence_iou, brier_lagged_persistence, lagged_circle_iou, brier_lagged_circle) =
                 if is_first_obs {
                     (None, None, None, None)
@@ -537,7 +604,7 @@ pub(crate) fn run(
 
             // The containment draw for the day just scored ran inside step_n
             // at the day boundary (the driver's period); only learning is left.
-            maybe_assimilate(
+            reseeded = maybe_assimilate(
                 &mut ens,
                 assim,
                 &obs,
@@ -545,7 +612,12 @@ pub(crate) fn run(
                 obs_idx,
                 truth.observed_at.len(),
                 knobs.assim_every,
-            );
+                knobs.assim_until,
+            ) && reseeded_mode;
+            if let Some(terrain) = lead_terrain {
+                obs_new = newly_burned(&obs, &prev_obs, &obs_new);
+                issue = Some(Issue::new(t, &obs, &obs_new, terrain));
+            }
             prev_obs = obs;
             obs_idx += 1;
             if scores.len() >= knobs.max_days {
@@ -600,6 +672,7 @@ pub(crate) fn run(
         contain_growth_floor,
         state_correction: forecast_mode.state_correction_name().to_string(),
         seed_rim: forecast_mode.seed_rim_name().to_string(),
+        lead: lead_tracker.map(LeadTracker::finish),
         growth: growth.finish(),
     };
     write_json(out, &report);

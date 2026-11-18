@@ -115,6 +115,15 @@ pub(crate) struct Knobs {
     /// instead of running the whole scenario. `usize::MAX` (unset) runs
     /// every day, same as before this knob existed.
     pub(crate) max_days: usize,
+    /// `SMC_ASSIM_UNTIL=<n>` (E62): the last observation that is
+    /// assimilated, counted like `SMC_MAX_DAYS` (1 = the first scored
+    /// day). After it the ensemble runs on with the parameters and state it
+    /// has. Unset: every observation is assimilated.
+    pub(crate) assim_until: usize,
+    /// `SMC_LEAD=<n>` (E61): also score every forecast at each of the next
+    /// `n` observations, not only the next one. See `crate::lead`. Unset
+    /// or 1: off.
+    pub(crate) lead: usize,
     pub(crate) spot: bool,
     pub(crate) contain: bool,
     pub(crate) tau_off: bool,
@@ -416,6 +425,8 @@ impl Knobs {
             wind_rot_deg: env_f64("SMC_WIND_ROT_DEG", 0.0),
             assim_every: env_f64("SMC_ASSIM_EVERY", 1.0).max(1.0) as usize,
             max_days: env_usize("SMC_MAX_DAYS", usize::MAX),
+            assim_until: env_usize("SMC_ASSIM_UNTIL", usize::MAX),
+            lead: env_usize("SMC_LEAD", 1).max(1),
             spot: env_f64("SMC_SPOT", 0.0) > 0.0,
             contain: env_f64("SMC_CONTAIN", 0.0) > 0.0,
             tau_off: env_f64("SMC_TAU_OFF", 0.0) > 0.0,

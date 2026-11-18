@@ -108,6 +108,19 @@
 //!   the 2026-09-12 ensemble-parallelism benchmark so a timing run does not
 //!   pay for the whole ~23-30 day scenario.
 //!
+//! - `SMC_ASSIM_UNTIL=<n>` (E62; unset = every observation): the last
+//!   observation `assim` mode assimilates, counted like `SMC_MAX_DAYS`.
+//!   After it the ensemble runs on with the parameters and state it has:
+//!   "learn for n days, then forecast".
+//! - `SMC_LEAD=<n>` (E61; unset or 1 = off): also score every forecast at
+//!   each of the next n observations. After each observation is scored, a
+//!   copy of the ensemble is stepped on through the following windows
+//!   without seeing them; the run itself is unchanged. The report gains a
+//!   `lead` block: for each lead, growth since the forecast was issued,
+//!   for the consensus and for the lagged rings (`lead.rs`). Needs `assim`
+//!   mode with every observation assimilated and
+//!   `SMC_STATE_CORRECTION=fresh` or `all`. Costs about n times the run.
+//!
 //! Immigrants and state correction (what a newly resampled member's grid and
 //! driver state look like):
 //! - `SMC_IMM_RESET=1`: immigrants start uncontained, with p0 from their own
@@ -280,6 +293,7 @@ mod knobs;
 mod growth;
 mod hourly;
 mod ladder;
+mod lead;
 mod modes;
 mod nulls;
 mod priors;
@@ -477,6 +491,9 @@ fn main() {
         fit = Some(report);
     }
 
+    // E61: the lagged rings a multi-day forecast is scored beside obey the
+    // same barriers as the ladder's, so they need its view of the terrain.
+    let lead_terrain = (knobs.lead > 1).then(|| ladder::Terrain::from_config(&mut cfg));
     modes::open::run(
         &sc,
         &truth,
@@ -490,6 +507,7 @@ fn main() {
         &knobs,
         fit,
         &dir,
+        lead_terrain.as_ref(),
     );
 }
 

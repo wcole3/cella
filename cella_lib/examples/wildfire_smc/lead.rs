@@ -1,0 +1,401 @@
+//! Forecasts scored more than one observation ahead (validation E61,
+//! ticket DS-031).
+//!
+//! A forecast is **issued** at an observation: every member has just been
+//! rebuilt from that observed perimeter. It is scored at each of the next
+//! `lead` observations without seeing any of them. For a forecast issued
+//! from the observed mask `base` and scored `lead` observations later
+//! against the observed mask `obs`:
+//!
+//! - **target** = everything observed to burn since the forecast was
+//!   issued, `obs \ base`;
+//! - **forecast growth** = everything the forecaster added since then,
+//!   `forecast \ base`.
+//!
+//! At lead 1 these are the E53 growth sets of a re-seeded forecaster
+//! (`growth.rs`), and the strict and space-tolerant counts are the same
+//! counts. The time-tolerant scores of `growth.rs` are not carried over: a
+//! multi-day target already spans several steps.
+//!
+//! Beside the scores, each window records how much of the growth lies
+//! nearer to the **live rim** (the part of the issuing perimeter's edge
+//! that burned in the window before it) than to the rest of that edge. For
+//! the truth, that is how long the dead flanks stayed dead.
+//!
+//! Scores are **pooled over windows** per lead (sum the counts, then
+//! divide), as in `growth.rs`.
+
+use serde::Serialize;
+
+use crate::ladder::{CALM, RUNGS, Terrain, area_matched, grow, grow_from_rim, recent_rim};
+use crate::nulls::chamfer_from;
+
+/// What a forecast is issued from: the observed perimeter, and which part
+/// of its edge is live.
+pub(crate) struct Issue {
+    pub(crate) hours: f64,
+    /// The observed burned mask the forecast starts from.
+    pub(crate) base: Vec<bool>,
+    /// The cells of `base` that burned in the window before it and touch
+    /// passable ground outside it (what `SMC_SEED_RIM=recent` lights).
+    pub(crate) live: Vec<bool>,
+    /// Per cell: the live rim is at least as near as the rest of the edge.
+    near_live: Vec<bool>,
+}
+
+impl Issue {
+    /// `recent` is what burned in the window that ended at `base` (or, if
+    /// nothing did, the last cells that did; the whole of `base` at the
+    /// ignition).
+    pub(crate) fn new(hours: f64, base: &[bool], recent: &[bool], t: &Terrain) -> Issue {
+        let live = recent_rim(base, recent, t);
+        let edge = recent_rim(base, base, t);
+        let dead: Vec<bool> = edge.iter().zip(&live).map(|(&e, &l)| e && !l).collect();
+        let (d_live, d_dead) = (chamfer_from(&live, t.w, t.h), chamfer_from(&dead, t.w, t.h));
+        let near_live = d_live.iter().zip(&d_dead).map(|(&l, &d)| l <= d).collect();
+        Issue {
+            hours,
+            base: base.to_vec(),
+            live,
+            near_live,
+        }
+    }
+
+    /// The plain ring: `base` grown evenly over passable ground to `target`
+    /// cells (the ladder's lagged `barrier` rung).
+    pub(crate) fn ring(&self, target: usize, t: &Terrain) -> Vec<bool> {
+        let barrier = *RUNGS.iter().find(|r| r.name == "barrier").expect("the barrier rung exists");
+        grow(&self.base, target, t, barrier, CALM)
+    }
+
+    /// The rim ring: the same, fire starting only from the live rim (the
+    /// ladder's lagged `rim` rung).
+    pub(crate) fn rim_ring(&self, target: usize, t: &Terrain) -> Vec<bool> {
+        grow_from_rim(&self.base, &self.live, target, t, &|_, _, _, _| 1.0)
+    }
+}
+
+/// One forecaster, one forecast, one lead: the counts every pooled score
+/// is built from.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub(crate) struct LeadWindow {
+    pub(crate) lead: usize,
+    pub(crate) issued_hours: f64,
+    pub(crate) hours: f64,
+    /// Cells observed to burn since the forecast was issued.
+    pub(crate) obs_growth: u64,
+    /// Cells the forecaster added since then.
+    pub(crate) fc_growth: u64,
+    pub(crate) hit: u64,
+    /// Forecast growth cells within the tolerance of a target cell.
+    pub(crate) fc_near_target: u64,
+    /// Target cells within the tolerance of a forecast growth cell.
+    pub(crate) target_near_fc: u64,
+    /// Target cells nearer the live rim than the rest of the edge.
+    pub(crate) obs_from_live: u64,
+    /// Forecast growth cells nearer the live rim than the rest of the edge.
+    pub(crate) fc_from_live: u64,
+    pub(crate) fc_area: u64,
+    pub(crate) obs_area: u64,
+    /// IoU of the whole forecast mask against the whole observed mask.
+    pub(crate) cumulative_iou: f64,
+}
+
+fn count(mask: impl Iterator<Item = bool>) -> u64 {
+    mask.filter(|&b| b).count() as u64
+}
+
+/// Cells of the grid within `tol_cells` (Euclidean, cell centres) of `mask`.
+fn within(mask: &[bool], w: usize, h: usize, tol_cells: f64) -> Vec<bool> {
+    crate::growth::within(mask, w, h, tol_cells)
+}
+
+/// Score one forecast mask at one lead. `w`/`h` are the grid's.
+pub(crate) fn score(
+    issue: &Issue,
+    lead: usize,
+    hours: f64,
+    obs: &[bool],
+    forecast: &[bool],
+    (w, h): (usize, usize),
+    tol_cells: f64,
+) -> LeadWindow {
+    let target: Vec<bool> = obs.iter().zip(&issue.base).map(|(&o, &b)| o && !b).collect();
+    let fg: Vec<bool> = forecast.iter().zip(&issue.base).map(|(&f, &b)| f && !b).collect();
+    let near_target = within(&target, w, h, tol_cells);
+    let near_fc = within(&fg, w, h, tol_cells);
+    let both = |a: &[bool], b: &[bool]| count(a.iter().zip(b).map(|(&x, &y)| x && y));
+    let (inter, union) = forecast.iter().zip(obs).fold((0u64, 0u64), |(i, u), (&f, &o)| {
+        (i + u64::from(f && o), u + u64::from(f || o))
+    });
+    LeadWindow {
+        lead,
+        issued_hours: issue.hours,
+        hours,
+        obs_growth: count(target.iter().copied()),
+        fc_growth: count(fg.iter().copied()),
+        hit: both(&fg, &target),
+        fc_near_target: both(&fg, &near_target),
+        target_near_fc: both(&target, &near_fc),
+        obs_from_live: both(&target, &issue.near_live),
+        fc_from_live: both(&fg, &issue.near_live),
+        fc_area: count(forecast.iter().copied()),
+        obs_area: count(obs.iter().copied()),
+        cumulative_iou: if union == 0 { 1.0 } else { inter as f64 / union as f64 },
+    }
+}
+
+/// One forecaster at one lead, pooled over its windows.
+#[derive(Serialize)]
+pub(crate) struct LeadArm {
+    pub(crate) arm: String,
+    pub(crate) lead: usize,
+    pub(crate) pooled_iou: Option<f64>,
+    pub(crate) pooled_precision_tol: Option<f64>,
+    pub(crate) pooled_recall_tol: Option<f64>,
+    pub(crate) pooled_f1_tol: Option<f64>,
+    /// Share of the forecast growth nearer the live rim than the rest of
+    /// the issuing perimeter's edge.
+    pub(crate) fc_share_from_live: Option<f64>,
+    /// The same share for what was observed to burn (the same for every
+    /// arm at a lead; repeated so a row stands on its own).
+    pub(crate) obs_share_from_live: Option<f64>,
+    pub(crate) mean_cumulative_iou: Option<f64>,
+    /// Mean of |ln(forecast area / observed area)| over windows.
+    pub(crate) mean_abs_log_area_ratio: Option<f64>,
+    /// Mean of |ln(forecast growth / observed growth)| over the windows
+    /// where both grew.
+    pub(crate) mean_abs_log_growth_ratio: Option<f64>,
+    pub(crate) windows: Vec<LeadWindow>,
+}
+
+/// The `lead` block of a report.
+#[derive(Serialize)]
+pub(crate) struct LeadReport {
+    pub(crate) max_lead: usize,
+    pub(crate) tolerance_m: f64,
+    pub(crate) arms: Vec<LeadArm>,
+}
+
+fn ratio(num: u64, den: u64) -> Option<f64> {
+    (den > 0).then(|| num as f64 / den as f64)
+}
+
+fn summarise(arm: &str, lead: usize, windows: Vec<LeadWindow>) -> LeadArm {
+    let sum = |f: &dyn Fn(&LeadWindow) -> u64| windows.iter().map(f).sum::<u64>();
+    let (obs, fc, hit) = (sum(&|s| s.obs_growth), sum(&|s| s.fc_growth), sum(&|s| s.hit));
+    let p_tol = ratio(sum(&|s| s.fc_near_target), fc);
+    let r_tol = ratio(sum(&|s| s.target_near_fc), obs);
+    let mean_of = |vals: Vec<f64>| (!vals.is_empty()).then(|| vals.iter().sum::<f64>() / vals.len() as f64);
+    let log_ratio = |a: u64, b: u64| (a > 0 && b > 0).then(|| (a as f64 / b as f64).ln().abs());
+    LeadArm {
+        arm: arm.to_string(),
+        lead,
+        pooled_iou: ratio(hit, obs + fc - hit),
+        pooled_precision_tol: p_tol,
+        pooled_recall_tol: r_tol,
+        pooled_f1_tol: match (p_tol, r_tol) {
+            (Some(p), Some(r)) if p + r > 0.0 => Some(2.0 * p * r / (p + r)),
+            (Some(_), Some(_)) => Some(0.0),
+            _ => None,
+        },
+        fc_share_from_live: ratio(sum(&|s| s.fc_from_live), fc),
+        obs_share_from_live: ratio(sum(&|s| s.obs_from_live), obs),
+        mean_cumulative_iou: mean_of(windows.iter().map(|s| s.cumulative_iou).collect()),
+        mean_abs_log_area_ratio: mean_of(windows.iter().filter_map(|s| log_ratio(s.fc_area, s.obs_area)).collect()),
+        mean_abs_log_growth_ratio: mean_of(
+            windows.iter().filter_map(|s| log_ratio(s.fc_growth, s.obs_growth)).collect(),
+        ),
+        windows,
+    }
+}
+
+/// The forecasters scored at every lead, in report order: the ensemble's
+/// consensus; the same handed the observed area; the plain ring and the rim
+/// ring, both handed the observed area; and "no growth since the forecast
+/// was issued", which only its cumulative IoU says anything about.
+pub(crate) const ARMS: [&str; 5] = ["consensus", "consensus_area_matched", "ring", "rim", "persistence"];
+
+/// Collects the windows of every forecaster and pools them per lead.
+pub(crate) struct LeadTracker {
+    max_lead: usize,
+    tol_m: f64,
+    tol_cells: f64,
+    arms: Vec<&'static str>,
+    /// `[arm][lead - 1]`.
+    windows: Vec<Vec<Vec<LeadWindow>>>,
+}
+
+impl LeadTracker {
+    pub(crate) fn new(arms: &[&'static str], max_lead: usize, tol_m: f64, cell_m: f64) -> Self {
+        LeadTracker {
+            max_lead,
+            tol_m,
+            tol_cells: tol_m / cell_m,
+            arms: arms.to_vec(),
+            windows: vec![vec![Vec::new(); max_lead]; arms.len()],
+        }
+    }
+
+    pub(crate) fn push(&mut self, arm: &str, window: LeadWindow) {
+        let i = self.arms.iter().position(|&a| a == arm).expect("a registered arm");
+        assert!((1..=self.max_lead).contains(&window.lead), "lead within 1..=max_lead");
+        self.windows[i][window.lead - 1].push(window);
+    }
+
+    /// Score every arm of [`ARMS`] for the forecast issued at `issue` and
+    /// read `lead` observations later: `prob` is the ensemble's burn
+    /// probability at that time, `obs` the observed mask.
+    pub(crate) fn push_forecast(
+        &mut self,
+        issue: &Issue,
+        lead: usize,
+        hours: f64,
+        obs: &[bool],
+        prob: &[f32],
+        t: &Terrain,
+    ) {
+        let n = obs.iter().filter(|&&b| b).count();
+        let consensus: Vec<bool> = prob.iter().map(|&p| p >= 0.5).collect();
+        let masks = [
+            consensus,
+            area_matched(prob, t.w, t.h, n),
+            issue.ring(n, t),
+            issue.rim_ring(n, t),
+            issue.base.clone(),
+        ];
+        for (arm, mask) in ARMS.iter().zip(&masks) {
+            let window = score(issue, lead, hours, obs, mask, (t.w, t.h), self.tol_cells);
+            self.push(arm, window);
+        }
+    }
+
+    pub(crate) fn finish(self) -> LeadReport {
+        let arms = self
+            .arms
+            .iter()
+            .zip(self.windows)
+            .flat_map(|(&arm, by_lead)| {
+                by_lead
+                    .into_iter()
+                    .enumerate()
+                    .map(move |(k, windows)| summarise(arm, k + 1, windows))
+            })
+            .collect();
+        LeadReport {
+            max_lead: self.max_lead,
+            tolerance_m: self.tol_m,
+            arms,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ladder::flat_terrain;
+
+    const W: usize = 40;
+    const H: usize = 9;
+
+    /// Columns `0..x` burned.
+    fn front(x: usize) -> Vec<bool> {
+        (0..W * H).map(|i| i % W < x).collect()
+    }
+
+    /// Columns `a..b` burned.
+    fn band(a: usize, b: usize) -> Vec<bool> {
+        (0..W * H).map(|i| (a..b).contains(&(i % W))).collect()
+    }
+
+    fn issue(base: &[bool], recent: &[bool]) -> Issue {
+        Issue::new(24.0, base, recent, &flat_terrain(W, H))
+    }
+
+    /// A forecast three steps ahead is scored on everything burned since
+    /// it was issued, not on the last step's ring.
+    #[test]
+    fn growth_is_measured_from_the_issuing_perimeter() {
+        let base = front(10);
+        let s = score(&issue(&base, &base), 3, 96.0, &front(16), &front(14), (W, H), 0.0);
+        assert_eq!(s.obs_growth, 6 * H as u64);
+        assert_eq!(s.fc_growth, 4 * H as u64);
+        assert_eq!(s.hit, 4 * H as u64);
+        assert_eq!((s.lead, s.issued_hours, s.hours), (3, 24.0, 96.0));
+        assert_eq!(s.cumulative_iou, 14.0 / 16.0);
+    }
+
+    /// The tolerance forgives a miss of its own size and no more: forecast
+    /// columns 10..12 against observed columns 13..15.
+    #[test]
+    fn the_space_tolerance_forgives_only_small_misses() {
+        let base = front(10);
+        let obs: Vec<bool> = base.iter().zip(band(13, 15)).map(|(&b, o)| b || o).collect();
+        let near = score(&issue(&base, &base), 2, 72.0, &obs, &front(12), (W, H), 2.0);
+        assert_eq!(near.hit, 0);
+        assert_eq!(near.fc_near_target, H as u64, "only column 11 is within 2 of column 13");
+        assert_eq!(near.target_near_fc, H as u64, "only column 13 is within 2 of column 11");
+        let far = score(&issue(&base, &base), 2, 72.0, &obs, &front(12), (W, H), 0.5);
+        assert_eq!((far.fc_near_target, far.target_near_fc), (0, 0));
+    }
+
+    /// A band burning in mid-grid has two edges. Only the right one burned
+    /// last, so growth to the right is "from the live rim" and growth to
+    /// the left is not.
+    #[test]
+    fn growth_is_attributed_to_the_live_rim_or_the_dead_edge() {
+        let base = band(15, 25);
+        let recent = band(22, 25);
+        let is = issue(&base, &recent);
+        assert_eq!(count(is.live.iter().copied()), H as u64, "the live rim is column 24");
+        let right: Vec<bool> = band(15, 28);
+        let left: Vec<bool> = band(12, 25);
+        let s = score(&is, 2, 72.0, &right, &left, (W, H), 0.0);
+        assert_eq!((s.obs_growth, s.obs_from_live), (3 * H as u64, 3 * H as u64));
+        assert_eq!((s.fc_growth, s.fc_from_live), (3 * H as u64, 0));
+    }
+
+    /// With no earlier growth to tell the flanks apart (the ignition), the
+    /// whole edge is live.
+    #[test]
+    fn at_the_ignition_the_whole_edge_is_live() {
+        let base = band(15, 25);
+        let is = issue(&base, &base);
+        let s = score(&is, 1, 48.0, &band(12, 28), &band(12, 28), (W, H), 0.0);
+        assert_eq!(s.obs_from_live, s.obs_growth);
+    }
+
+    /// The rim ring starts from the live rim only; the plain ring from the
+    /// whole edge. Same area, different place.
+    #[test]
+    fn the_nulls_start_from_their_own_edge() {
+        let t = flat_terrain(W, H);
+        let base = band(15, 25);
+        let is = Issue::new(24.0, &base, &band(22, 25), &t);
+        let target = 14 * H;
+        let (ring, rim) = (is.ring(target, &t), is.rim_ring(target, &t));
+        assert_eq!(count(ring.iter().copied()), target as u64);
+        assert_eq!(count(rim.iter().copied()), target as u64);
+        assert_eq!(rim, band(15, 29), "all four new columns to the right");
+        assert_eq!(ring, band(13, 27), "two new columns on each side");
+    }
+
+    #[test]
+    fn scores_are_pooled_per_lead_and_growth_weighted() {
+        let base = front(10);
+        let is = issue(&base, &base);
+        let mut tracker = LeadTracker::new(&["a", "b"], 2, 375.0, 30.0);
+        // Lead 1: a small perfect window and a big empty-handed one.
+        tracker.push("a", score(&is, 1, 48.0, &front(11), &front(11), (W, H), 0.0));
+        tracker.push("a", score(&is, 1, 72.0, &front(19), &front(10), (W, H), 0.0));
+        tracker.push("a", score(&is, 2, 72.0, &front(12), &front(12), (W, H), 0.0));
+        let report = tracker.finish();
+        assert_eq!(report.arms.len(), 4, "two arms by two leads");
+        let a1 = &report.arms[0];
+        assert_eq!((a1.arm.as_str(), a1.lead, a1.windows.len()), ("a", 1, 2));
+        assert_eq!(a1.pooled_iou, Some(1.0 / 10.0), "one column found of ten burned");
+        assert_eq!(report.arms[1].pooled_iou, Some(1.0));
+        assert_eq!(report.arms[1].pooled_f1_tol, Some(1.0));
+        assert!(report.arms[2].windows.is_empty() && report.arms[2].pooled_iou.is_none());
+    }
+}
