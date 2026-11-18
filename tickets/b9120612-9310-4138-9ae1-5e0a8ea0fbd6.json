@@ -80,6 +80,11 @@
       "at": "2026-11-18T14:44:30.728Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-18T14:44:36.768Z",
+      "author": "agent",
+      "text": "For the verifier: task 3 (rates inside the rebuilt model) left unticked; not built because E60, its gate, failed. Criterion 2 is met for the ladder half only. Documented in 64-e60 close-out and round-8 Tickets closed out."
     }
   ],
   "resolvedAt": null,
@@ -135,6 +140,6 @@
   ],
   "title": "Follow up E59: shape against the active ring, physics on top of the live flank, longer lead",
   "type": "Feature",
-  "updatedAt": "2026-11-18T14:44:30.728Z",
+  "updatedAt": "2026-11-18T14:44:36.768Z",
   "verifyCriteria": "- Area-matched growth scoring for seeded arms explained or fixed, with a unit test; model shape vs active ring reported for all six fires.\n- At least one pre-registered ladder experiment with rates on top of the active ring, and one in the rebuilt model, each with the published-results block.\n- Lead-time table (1, 2, 3 days) for fresh_recent beside the lagged rings."
 }
