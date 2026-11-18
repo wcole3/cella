@@ -81,6 +81,12 @@ Everything here is restated from the sections listed in brackets.
   weather, were each tested on their own before being built in. Neither
   places a day's new fire better than a plain ring around yesterday's
   fire, so neither went into the model [5g].
+- **The first thing that does say "where" is the fire's own last day.**
+  A ring started from the part of the edge that moved yesterday beats
+  the plain ring on every fire. Nearly all new fire is next to
+  yesterday's new fire, and little of it goes downwind. The model does
+  not use this yet: when it is restarted from a real fire map it sets
+  the whole edge burning [5g].
 
 ---
 
@@ -668,7 +674,7 @@ default, the same rule Round 6 followed.
 ## 5g. November 17: the inputs came from after the fires, and a harder score
 
 Details in [experiments/](experiments/README.md) E50, E51, E52, E53, E54,
-E55, E56 and [round-8.md](experiments/round-8.md), and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
+E55, E56, E57 and [round-8.md](experiments/round-8.md), and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
 
 **We went looking for a handicap and found a leak.** The model cannot
 burn rock, water or roads, while the Circle grows straight through them.
@@ -779,14 +785,34 @@ small steady push in one direction for weeks, and the hour-by-hour wind
 washes that out. So wind stays out of the model, and "the weather input
 was too crude" is no longer an available explanation.
 
+**What does say where the fire goes: where it went yesterday.** Every
+ingredient above was tested by letting the whole of yesterday's fire
+edge spread. But most of a big fire's edge is dead: burned out, held by
+crews, or up against rock. So we tried the simplest ingredient left,
+one that needs no map and no weather: start the ring only from the
+part of the edge that moved yesterday (E57). It beats the plain ring on
+every fire, by a wide margin, the first ingredient to pass the test. A
+direct count shows why. Between 81 % and 100 % of each day's new fire
+is next to what burned the day before. The same count shows that at a
+one-day scale these fires mostly did not travel downwind: only
+Ferguson's growth followed the day's wind, and on three fires growth
+ran against or across it more often than with it. That is why every
+wind test read like a coin flip.
+
+This matters for the model in a specific way. Its cells already know
+"burning" from "burnt out". But whenever it is restarted from a real
+fire map, the code sets the entire edge burning, the same assumption
+the plain ring makes. The model has been handed the wrong picture of
+which flank is alive. Fixing that is the next experiment.
+
 **What this changes.** The old headline ("the model beats the Circle on
 one fire of six") undersold the problem. The honest summary is that the
 model has not yet shown it knows where new fire goes. The work moved
 to the inputs that should say where: slope, real spread rates per fuel
-type, and wind at finer scale. All three have now failed the test.
-What is left untested is what the fire itself did yesterday (which
-part of its edge was still moving), crown fire, and spotting. Each
-input has to pass the
+type, and wind at finer scale. All three failed the test. What passed
+is what the fire itself did yesterday: which part of its edge was still
+moving. Crown fire and spotting are untested. Each input has to pass
+the
 one-ingredient test first — beat the plain ring from yesterday's edge —
 before it goes into the model. Every table from here on carries the new-fire scores,
 and published results from other models beside ours.

@@ -6,7 +6,7 @@ new fire only, introduced this round (E53 on); deterministic
 area-matched forecasters with a tie bar of the fire's E33 sd or 0.010
 (E50 part 5, E54 part 1, E55) · base = the recommended configuration
 (Bernoulli, 32 members, β 10, σ 0.2, immigrants 0.2, containment only)
-· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.7
+· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.8
 (E50 was not pre-registered; one ladder form was added post-hoc and is
 labelled, v2.5) · terms: [GLOSSARY.md](GLOSSARY.md)_
 
@@ -32,6 +32,7 @@ questions.
 | [E54](58-e54-physics-ladder.md) | Is the gap "how much" or "where"? Which input is at fault? | 60 + ladder | **where**; slope hurts, wind is fire-specific, fuel adds nothing, all three together are worse than any one |
 | [E55](59-e55-rothermel-ladder.md) | Do textbook spread rates do better? | ladder | no: they do not beat a plain ring from yesterday's perimeter |
 | [E56](60-e56-hourly-weather-ladder.md) | Was one wind a day hiding the answer? | ladder | no: hourly 3 km wind, gusts and fuel moisture do not beat the plain ring either; hour by hour adds nothing over the day's mean |
+| [E57](61-e57-active-perimeter.md) | Does what the fire did yesterday say where it goes today? | ladder + a count | **yes**: a ring grown from yesterday's new fire beats the plain ring on all six fires; growth follows the wind on one fire of six |
 
 ## What we know now
 
@@ -74,7 +75,18 @@ questions.
    −0.04 on Pier. Ferguson's wind gain is a steady drift over weeks,
    not the wind of the hour. Earlier wind results were not artefacts of
    ERA5: the same rungs on HRRR's daily mean score within 0.03.
-8. **Unburnable cells are not the handicap**, except on Brattain,
+8. **Yesterday's growth passes the ladder; it is the first input that
+   does.** A barrier ring whose cells start late in proportion to
+   their distance from yesterday's new fire beats the plain ring by
+   0.06–0.24 tolerant F1 (0.05–0.12 growth IoU) on all six fires,
+   whatever the strength of the preference. 81–100 % of a day's new
+   fire is nearest to the part of the perimeter that burned the day
+   before; a plain ring puts 23–48 % of its cells elsewhere. Growth
+   direction persists from day to day on five fires and follows the
+   day's wind on one (Ferguson). The model's own re-seeding from an
+   observed perimeter sets the whole rim burning, so the model has
+   been given the plain ring's assumption.
+9. **Unburnable cells are not the handicap**, except on Brattain,
    where an eighth of the mapped burn is bare rock. Decision: those
    cells stay unburnable, and Brattain is judged against the
    barrier-respecting Circle as well as the Circle. On that bar the
@@ -100,6 +112,11 @@ that failed, because they are where the round's own author was wrong:
   three fires; it does on none. Expected gusts to hurt on three; two.
   Expected the HRRR day wind to lose ERA5's gain on Ferguson; it keeps
   it.
+- E57: the from-ignition form of the active rungs was badly designed
+  (a ring's own last growth is everywhere, so the rung is the plain
+  ring) and its prediction is void. Expected new fire to start from
+  yesterday's at 1.5 times a ring's rate on five fires; four. Expected
+  growth not to be steered uphill; it is on three fires.
 
 One flaw in a pre-registered method was found after its run (the
 ladder's "from the ignition" form restarted its clock each window) and
@@ -112,7 +129,9 @@ between the two is called undetermined (three small ones).
 A new "where" input goes on the ladder before it goes into the model.
 It is built in only if, starting from yesterday's observed perimeter
 and handed today's area, it places new fire better than a plain
-barrier-respecting ring. Nothing has passed yet.
+barrier-respecting ring. One input has passed: yesterday's growth
+(E57). From E57 on, the ring to beat is the one grown from yesterday's
+new fire (`active`, lagged), not the plain one.
 
 From E56 the measure of "better" is the tolerant F1 on new fire (within
 375 m, the truth's own accuracy): more than 0.05 above the plain ring
@@ -124,16 +143,15 @@ is the same under either.
 
 In order:
 
-1. **Yesterday's growth as an input.** A plain ring grows the whole
-   perimeter equally; real fires grow from the part still active. A
-   ring grown only from where the fire grew yesterday needs no weather
-   and no fuel map. Not yet tested by any rung.
-2. **Crown fire on the ladder** (DS-017): Pier and Bear point to it,
+1. **Put yesterday's growth into the model.** Re-seed ensemble
+   members with only the recently burned rim burning, and see whether
+   the model then reaches the active ring on new fire.
+2. **Re-ask slope and wind on top of the active ring**: slope on
+   Chimney, Ferguson and Brattain, wind on Ferguson, where the count
+   says they steer.
+3. **Crown fire on the ladder** (DS-017): Pier and Bear point to it,
    Pier more strongly after E56. Canopy bulk density and base height
    are already fetched.
-3. **Does growth go downwind at all at day scale?** A direct count of
-   each day's growth direction against the day's wind and the upslope
-   direction would say whether any wind model could pass.
 4. **Pier's probability map**: handed the area, the ensemble does worse
    than its own threshold. Look before changing anything.
 5. **A like-for-like row** against a published protocol (DS-021): our
