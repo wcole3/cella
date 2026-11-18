@@ -6,7 +6,7 @@ new fire only, introduced this round (E53 on); deterministic
 area-matched forecasters with a tie bar of the fire's E33 sd or 0.010
 (E50 part 5, E54 part 1, E55) · base = the recommended configuration
 (Bernoulli, 32 members, β 10, σ 0.2, immigrants 0.2, containment only)
-· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.11
+· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.12
 (E50 was not pre-registered; one ladder form was added post-hoc and is
 labelled, v2.5) · terms: [GLOSSARY.md](GLOSSARY.md)_
 
@@ -35,6 +35,7 @@ questions.
 | [E57](61-e57-active-perimeter.md) | Does what the fire did yesterday say where it goes today? | ladder + a count | **yes**: a ring grown from yesterday's new fire beats the plain ring on all six fires; growth follows the wind on one fire of six |
 | [E58](62-e58-recent-rim-void.md) | Does lighting only the rim that moved help the model? | 60 | **void**: the two arms are the same run; the engine never rebuilt a member's grid, so there was no old rim to leave unlit |
 | [E59](63-e59-fresh-rebuild.md) | Started cleanly from yesterday's perimeter, can the model place new fire? | 66 | **yes**: with only the moving rim alight it beats the plain lagged ring on five of six fires; under the active ring on all six (85–99 % of it) |
+| [E60](64-e60-rim-ladder.md) | From the rim that moved, do slope, wind or spread rates add anything? | ladder | no: none beats the rate-free rim ring; Buck's earlier gain was the flank; slope helps two fires and hurts one |
 
 ## What we know now
 
@@ -103,7 +104,14 @@ questions.
    is within 0.05 of the active ring on five fires and 0.08 under it on
    Bear: it equals the ring, and its own spread rule adds no placement
    skill beyond the flank.
-11. **Unburnable cells are not the handicap**, except on Brattain,
+11. **From the right starting line the rates still do not pass**
+   (E60). Started from the rim that moved, no slope, wind or Rothermel
+   rung is above the rate-free rim ring by 0.05 tolerant F1 on any
+   pre-fire fire. Buck's gains of 0.08–0.11 in E55 and E56 fall to
+   zero: the rates had been keeping fire off the dead flank. Slope is
+   worth +0.04–0.05 on Brattain and Chimney and −0.03 to −0.06 on
+   Bear. Wind is worth +0.016 on Ferguson and nothing elsewhere.
+12. **Unburnable cells are not the handicap**, except on Brattain,
    where an eighth of the mapped burn is bare rock. Decision: those
    cells stay unburnable, and Brattain is judged against the
    barrier-respecting Circle as well as the Circle. On that bar the
@@ -138,6 +146,9 @@ that failed, because they are where the round's own author was wrong:
   (see item 9). The arms were identical; nothing could be scored.
 - E59: expected the rebuilt model to get near the plain ring on at most
   two fires; it is above it on five.
+- E60: expected wind to help on Ferguson from the live rim (+0.016,
+  under 0.02), and Rothermel to cost Pier 0.05 on every rung (it costs
+  0.02–0.05).
 
 One flaw in a pre-registered method was found after its run (the
 ladder's "from the ignition" form restarted its clock each window) and
@@ -167,10 +178,10 @@ In order:
 1. **Make the model's spread rule earn something on top of the live
    flank.** Handed the area it only equals the active ring (E59 part
    2), and is under it on Bear.
-2. **Re-ask slope, wind and spread rates now that the right flank is
-   burning**, on the ladder (on top of the active ring) and in the
-   rebuilt model. Slope on Chimney, Ferguson and Brattain, wind on
-   Ferguson, are where the count says they steer.
+2. **How far each part of the live rim runs.** With the flank known
+   and the rates ruled out (E60), this is what is left to predict.
+   Two-day history and a slope-strength gene learned per fire are the
+   candidates that need no new data.
 3. **Crown fire on the ladder** (DS-017): Pier and Bear point to it,
    Pier more strongly after E56. Canopy bulk density and base height
    are already fetched.

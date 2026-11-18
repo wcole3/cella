@@ -678,7 +678,7 @@ default, the same rule Round 6 followed.
 ## 5g. November 17: the inputs came from after the fires, and a harder score
 
 Details in [experiments/](experiments/README.md) E50, E51, E52, E53, E54,
-E55, E56, E57, E58, E59 and [round-8.md](experiments/round-8.md), and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
+E55, E56, E57, E58, E59, E60 and [round-8.md](experiments/round-8.md), and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
 
 **We went looking for a handicap and found a leak.** The model cannot
 burn rock, water or roads, while the Circle grows straight through them.
@@ -840,6 +840,19 @@ rounds used still says "no change since yesterday" wins, as it always
 will; the result is on the new-fire scores. The setting that lights
 the whole edge instead of the moving part does badly, which is what the
 plain ring's weakness predicts.
+
+**Slope, wind and fire physics, asked again from the right place.** The
+earlier one-ingredient tests had all started from the whole edge, which
+we now know is wrong. So each was rerun starting only from the moving
+part (E60). The verdict did not change: none improves on a plain ring
+started from the moving edge, on any fire with a trustworthy fuel map.
+One earlier hopeful sign went away: on Buck the physics had seemed to
+help, but it turns out it was only keeping fire off the dead flank by
+coincidence. Slope does help a little on two fires and hurts on a
+third, so no single slope rule is right for all. Wind helps nowhere at
+a one-day scale, not even on the fire whose growth points downwind.
+The plain conclusion: at one day and 375 m, knowing which part of the
+fire is alive is nearly everything these inputs can tell you.
 
 **What this changes.** The old headline ("the model beats the Circle on
 one fire of six") undersold the problem. The honest summary is that the
