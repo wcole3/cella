@@ -130,6 +130,10 @@
 //!   resampled parent. `SMC_IMM_SOURCE=observed` is an older alias for
 //!   `SMC_STATE_CORRECTION=immigrants` (E40's original runner uses it);
 //!   `SMC_STATE_CORRECTION` wins if both are set.
+//! - `SMC_SEED_RIM=recent` (E58): with state correction on, only the part
+//!   of the observed rim that burned since the last different observation
+//!   is set burning; the rest of the rim is burnt out. Unset or `whole`:
+//!   the whole rim burns (E40's rule).
 //!
 //! Genes:
 //! - `SMC_PRIOR=path.json`: a JSON array of genes replacing the default list.

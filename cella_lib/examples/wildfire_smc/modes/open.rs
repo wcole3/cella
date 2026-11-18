@@ -149,6 +149,7 @@ pub(crate) fn run(
         steps_per_day,
         weather: Vec::new(),
         contain_growth_floor: knobs.contain_growth_floor,
+        seed_recent_rim: knobs.seed_recent_rim,
     };
     // Echoed into the report (E49) from the driver itself, not the knob.
     let contain_growth_floor = driver.contain_growth_floor;

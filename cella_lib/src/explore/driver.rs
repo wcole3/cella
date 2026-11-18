@@ -149,6 +149,26 @@ pub trait MemberDriver: Send + Sync + std::fmt::Debug {
         Ok(())
     }
 
+    /// [`Self::seed_from_observation`] with one more piece of evidence:
+    /// `earlier`, the most recent earlier observation that *differs* from
+    /// `observed` (same throwaway-grid form), or `None` before there has
+    /// been one. The cells observed on now and not then are where the
+    /// system last changed. This is the method the engine calls.
+    ///
+    /// Default: ignore `earlier` and call [`Self::seed_from_observation`].
+    /// A model whose state depends on *when* a cell came on (the wildfire
+    /// driver, which can leave an edge that has stopped moving burnt out)
+    /// overrides this.
+    fn seed_from_observations(
+        &self,
+        sim: &mut Sim,
+        observed: &Sim,
+        earlier: Option<&Sim>,
+    ) -> Result<(), ModelError> {
+        let _ = earlier;
+        self.seed_from_observation(sim, observed)
+    }
+
     /// Clone into a box; lets configs holding a driver be cloned.
     fn boxed_clone(&self) -> Box<dyn MemberDriver>;
 }

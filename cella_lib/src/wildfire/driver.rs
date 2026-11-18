@@ -133,6 +133,23 @@ pub struct WildfireDriver {
         skip_serializing_if = "is_default_contain_growth_floor"
     )]
     pub contain_growth_floor: f64,
+    /// How state correction lights a member rebuilt from an observed
+    /// perimeter. `false` (the default, and E40's rule): the whole rim of
+    /// the observed burn is set burning. `true` (validation E58): only the
+    /// part of the rim that burned since the last different observation;
+    /// the rest of the rim is burnt out, like the interior. Most of a large
+    /// fire's edge is not moving, and nearly all new fire starts beside
+    /// the previous day's new fire (E57). With no earlier observation, or
+    /// when none of the rim is recent, the whole rim is lit.
+    ///
+    /// `skip_serializing_if`: absent from a saved config when `false`, so
+    /// configs written before the field existed round-trip byte for byte.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub seed_recent_rim: bool,
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 /// True when `floor` is usable: finite and greater than 0.
@@ -180,6 +197,7 @@ impl Default for WildfireDriver {
             steps_per_day: default_steps_per_day(),
             weather: Vec::new(),
             contain_growth_floor: default_contain_growth_floor(),
+            seed_recent_rim: false,
         }
     }
 }
@@ -356,9 +374,30 @@ impl MemberDriver for WildfireDriver {
     ///   is never set to the burning type — non-flammable terrain cannot be
     ///   put back on fire just because the mask covers it.
     fn seed_from_observation(&self, sim: &mut Sim, observed: &Sim) -> Result<(), ModelError> {
+        self.seed_from_observations(sim, observed, None)
+    }
+
+    /// As [`Self::seed_from_observation`]; with
+    /// [`WildfireDriver::seed_recent_rim`] set and an `earlier` observation
+    /// to compare with, a rim cell is set burning only if it was not
+    /// observed on in `earlier`, and burned otherwise. If that would leave
+    /// nothing burning the whole rim is lit, as without the flag.
+    fn seed_from_observations(
+        &self,
+        sim: &mut Sim,
+        observed: &Sim,
+        earlier: Option<&Sim>,
+    ) -> Result<(), ModelError> {
         let fresh: Vec<CellType> = sim.cells().to_vec();
         let obs_bg = observed.inactive();
         let obs_on: Vec<bool> = observed.cells().iter().map(|&t| t != obs_bg).collect();
+        let was_on: Option<Vec<bool>> = match earlier {
+            Some(e) if self.seed_recent_rim => {
+                let bg = e.inactive();
+                Some(e.cells().iter().map(|&t| t != bg).collect())
+            }
+            _ => None,
+        };
         let (w, h) = sim.dims();
         let (burning_t, burned_t, fuels) = {
             let model = model_of(sim)?;
@@ -375,6 +414,7 @@ impl MemberDriver for WildfireDriver {
         };
         let is_fuel = |t: CellType| fuels.contains(&t);
         let offsets = neighborhood_offsets(Neighborhood2D::Moore, 1);
+        let mut rim_cells: Vec<usize> = Vec::new();
         for y in 0..h {
             for x in 0..w {
                 let idx = y * w + x;
@@ -390,7 +430,19 @@ impl MemberDriver for WildfireDriver {
                         let nidx = ny as usize * w + nx as usize;
                         !obs_on[nidx] && is_fuel(fresh[nidx])
                     });
+                if rim {
+                    rim_cells.push(idx);
+                }
                 sim.paint(idx, if rim { burning_t } else { burned_t })?;
+            }
+        }
+        // Put out the part of the rim that had already burned by `earlier`,
+        // unless that is all of it.
+        if let Some(was_on) = was_on
+            && rim_cells.iter().any(|&idx| !was_on[idx])
+        {
+            for idx in rim_cells.into_iter().filter(|&idx| was_on[idx]) {
+                sim.paint(idx, burned_t)?;
             }
         }
         Ok(())
@@ -723,6 +775,7 @@ mod tests {
                 steps_per_day: 6,
                 weather: vec![],
                 contain_growth_floor: floor,
+                seed_recent_rim: false,
             };
             let cfg = EnsembleConfig {
                 members: 30,
@@ -818,6 +871,7 @@ mod tests {
                 steps_per_day: 6,
                 weather: vec![],
                 contain_growth_floor: floor,
+                seed_recent_rim: false,
             };
             let cfg = EnsembleConfig {
                 members: 200,
@@ -955,6 +1009,86 @@ mod tests {
             },
         );
         assert!(e.is_err());
+    }
+
+    /// With `seed_recent_rim`, only the part of the rim that burned since
+    /// the earlier observation is left burning; without an earlier
+    /// observation, or when none of the rim is new, the whole rim burns.
+    #[test]
+    fn seed_recent_rim_lights_only_the_edge_that_moved() {
+        let (w, h) = (20usize, 20usize);
+        let forest = CellType::new("Forest");
+        let params = WildfireParams {
+            seed: 0,
+            p0: 0.3,
+            fuels: vec![FuelClass {
+                name: "Forest".into(),
+                veg_factor: 1.0,
+            }],
+            wind_speed: 0.0,
+            wind_from_deg: 270.0,
+            c1: 0.045,
+            c2: 0.131,
+            slope_a: 0.078,
+            cell_size: 30.0,
+            burn_duration: 5,
+            spotting: None,
+            burning_name: None,
+            burned_name: None,
+            spread: "bernoulli".into(),
+            arrival_jitter: 0.2,
+            wind_law: "exponential".into(),
+        };
+        let fresh = || {
+            let mut g = Grid2D::new(w, h, 0, vec![forest; w * h], Rule2D { subrules: vec![] });
+            g.attach_model(Box::new(WildfireModel::new(params.clone(), WildfireEnv::default())))
+                .unwrap();
+            Sim::D2(g)
+        };
+        let burning = CellType::new("Burning");
+        let burned = CellType::new("BurnedOut");
+        // Columns 5..=`east` of rows 5..=14 observed on.
+        let block = |east: usize| {
+            let cells: Vec<CellType> = (0..w * h)
+                .map(|i| {
+                    let (x, y) = (i % w, i / w);
+                    if (5..=east).contains(&x) && (5..=14).contains(&y) { burning } else { CellType::inactive() }
+                })
+                .collect();
+            Sim::D2(Grid2D::new(w, h, 0, cells, Rule2D { subrules: vec![] }))
+        };
+        let (yesterday, today) = (block(10), block(13));
+        let recent = WildfireDriver {
+            seed_recent_rim: true,
+            ..WildfireDriver::default()
+        };
+        let idx = |x: usize, y: usize| y * w + x;
+
+        // The fire moved east: only the rim cells in the new columns burn.
+        let mut sim = fresh();
+        recent.seed_from_observations(&mut sim, &today, Some(&yesterday)).unwrap();
+        assert_eq!(sim.cells()[idx(13, 9)], burning, "the new east edge is alive");
+        assert_eq!(sim.cells()[idx(12, 5)], burning, "the new part of the north edge is alive");
+        assert_eq!(sim.cells()[idx(5, 9)], burned, "the west edge did not move: burnt out");
+        assert_eq!(sim.cells()[idx(8, 5)], burned, "the old part of the north edge: burnt out");
+        assert_eq!(sim.cells()[idx(9, 9)], burned, "the interior is burnt out");
+        assert_eq!(sim.cells()[idx(16, 9)], forest, "unobserved fuel is untouched");
+
+        // Without the flag, or without an earlier observation: the whole rim.
+        let mut whole = fresh();
+        WildfireDriver::default()
+            .seed_from_observations(&mut whole, &today, Some(&yesterday))
+            .unwrap();
+        assert_eq!(whole.cells()[idx(5, 9)], burning);
+        let mut first = fresh();
+        recent.seed_from_observations(&mut first, &today, None).unwrap();
+        assert_eq!(first.cells(), whole.cells());
+        // No part of the rim is new (the earlier observation was larger): the whole rim.
+        let mut same = fresh();
+        recent.seed_from_observations(&mut same, &yesterday, Some(&today)).unwrap();
+        let mut plain = fresh();
+        WildfireDriver::default().seed_from_observation(&mut plain, &yesterday).unwrap();
+        assert_eq!(same.cells(), plain.cells());
     }
 
     #[test]
@@ -1134,6 +1268,7 @@ mod tests {
                 steps_per_day: 6,
                 weather: vec![],
                 contain_growth_floor: bad,
+                seed_recent_rim: false,
             };
             let cfg = fire_config(4, driver);
             let mut e = Ensemble::new(template(8, 8), &cfg).unwrap();

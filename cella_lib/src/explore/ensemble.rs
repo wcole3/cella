@@ -253,6 +253,13 @@ pub struct Ensemble {
     /// A direct call to [`Self::assimilate_scores`] never updates it, same
     /// as `last_area_ratio`.
     last_observed: Option<Sim>,
+    /// The most recent observation before `last_observed` that differed
+    /// from it, in the same form: what
+    /// [`MemberDriver::seed_from_observations`] is handed as `earlier`.
+    /// `None` until two different observations have been assimilated. A
+    /// repeat of the same observation leaves it alone, so "what changed
+    /// last" survives a quiet window.
+    earlier_observed: Option<Sim>,
 }
 
 impl std::fmt::Debug for Ensemble {
@@ -361,6 +368,7 @@ impl Ensemble {
             total,
             last_area_ratio: None,
             last_observed: None,
+            earlier_observed: None,
         })
     }
 
@@ -638,8 +646,15 @@ impl Ensemble {
             area_sum += mask.iter().filter(|&&b| b).count() as f64;
         }
         self.last_area_ratio = Some(area_sum / self.members.len() as f64 / obs_area.max(1.0));
-        self.last_observed = (self.config.state_correction != StateCorrection::None)
+        let now = (self.config.state_correction != StateCorrection::None)
             .then(|| self.observed_as_sim(observed, types));
+        match (self.last_observed.take(), &now) {
+            (Some(before), Some(now)) if before.cells() != now.cells() => {
+                self.earlier_observed = Some(before);
+            }
+            _ => {}
+        }
+        self.last_observed = now;
         self.assimilate_scores(&scores)
     }
 
@@ -789,7 +804,7 @@ impl Ensemble {
                 if corrected
                     && let Some(observed) = &self.last_observed
                 {
-                    d.seed_from_observation(&mut sim, observed)?;
+                    d.seed_from_observations(&mut sim, observed, self.earlier_observed.as_ref())?;
                 }
             }
             children.push(Member {
@@ -1370,6 +1385,74 @@ mod tests {
         fn boxed_clone(&self) -> Box<dyn MemberDriver> {
             Box::new(self.clone())
         }
+    }
+
+    /// A driver that seeds a child with the *earlier* observation when the
+    /// engine hands it one, and with the current one otherwise: makes what
+    /// the engine passes as `earlier` visible in the members' grids.
+    #[derive(Clone, Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct EarlierProbe;
+
+    #[typetag::serde(name = "earlier_probe_test_driver")]
+    impl MemberDriver for EarlierProbe {
+        fn apply(
+            &self,
+            _sim: &mut Sim,
+            _genome: &Genome,
+            _space: &GeneSpace,
+            _forcing: &Forcing,
+            _state: &mut MemberState,
+        ) -> Result<(), ModelError> {
+            Ok(())
+        }
+
+        fn seed_from_observations(
+            &self,
+            sim: &mut Sim,
+            observed: &Sim,
+            earlier: Option<&Sim>,
+        ) -> Result<(), ModelError> {
+            self.seed_from_observation(sim, earlier.unwrap_or(observed))
+        }
+
+        fn boxed_clone(&self) -> Box<dyn MemberDriver> {
+            Box::new(self.clone())
+        }
+    }
+
+    /// `earlier` is the last observation that differed from the current
+    /// one: absent at first, unchanged by a repeat, replaced on a change.
+    #[test]
+    fn the_engine_hands_the_driver_the_last_different_observation() {
+        let alive = CellType::from("Alive");
+        let mut e = Ensemble::new(
+            soup(16, 16),
+            &EnsembleConfig {
+                beta: 0.0,
+                state_correction: StateCorrection::All,
+                driver: Some(Box::new(EarlierProbe)),
+                ..cfg(6)
+            },
+        )
+        .unwrap();
+        let obs = |n: usize| {
+            let mut m = vec![false; 16 * 16];
+            m[..n].fill(true);
+            m
+        };
+        let (a, b, c) = (obs(40), obs(70), obs(90));
+        let seeded = |e: &Ensemble| e.member_mask(0, &[alive]);
+        e.assimilate(&a, &[alive]).unwrap();
+        assert_eq!(seeded(&e), a, "no earlier observation yet: seeded from the current one");
+        e.assimilate(&a, &[alive]).unwrap();
+        assert_eq!(seeded(&e), a, "a repeat is not an earlier observation");
+        e.assimilate(&b, &[alive]).unwrap();
+        assert_eq!(seeded(&e), a, "after a change, earlier is the one before it");
+        e.assimilate(&b, &[alive]).unwrap();
+        assert_eq!(seeded(&e), a, "a quiet window keeps it");
+        e.assimilate(&c, &[alive]).unwrap();
+        assert_eq!(seeded(&e), b, "and the next change moves it on");
     }
 
     #[test]

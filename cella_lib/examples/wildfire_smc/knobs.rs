@@ -137,6 +137,10 @@ pub(crate) struct Knobs {
     pub(crate) immigrant_reset: bool,
     pub(crate) immigrant_reset_gate: Option<f64>,
     pub(crate) state_correction: StateCorrection,
+    /// `SMC_SEED_RIM=recent` (E58): a member rebuilt from an observed
+    /// perimeter has only the recently burned part of its rim burning
+    /// (`WildfireDriver::seed_recent_rim`). Unset or `whole`: the whole rim.
+    pub(crate) seed_recent_rim: bool,
     /// E48 (Round 7 Task 3): opt-in per-window diagnostics (consensus vs
     /// truth head/flank decomposition, learned-gene medians, ERA5/station
     /// wind vectors) added to `ObsScore.diag` — `None`/omitted from the
@@ -262,6 +266,11 @@ impl Knobs {
                     Ok("observed") => StateCorrection::Immigrants,
                     _ => StateCorrection::None,
                 },
+            },
+            seed_recent_rim: match std::env::var("SMC_SEED_RIM").as_deref() {
+                Ok("recent") => true,
+                Ok("whole") | Err(_) => false,
+                Ok(other) => panic!("SMC_SEED_RIM must be `recent` or `whole`, not {other:?}"),
             },
             diag: env_f64("SMC_DIAG", 0.0) > 0.0,
             wind_source: WindSource::from_env(),

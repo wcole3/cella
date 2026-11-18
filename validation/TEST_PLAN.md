@@ -271,6 +271,54 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v2.9 (2026-11-17, before the E58 run; the recent-rim seeding had been
+  run only on hand-built grids in its unit tests, on no fire): put
+  yesterday's growth into the model (ticket DS-030).
+
+  **E58 — re-light only the rim that moved.** *Question:* E57 found
+  that a ring grown from yesterday's new fire beats the plain ring on
+  every fire, and that when the model is rebuilt from an observed
+  perimeter (`SMC_STATE_CORRECTION`, E40) it sets the *whole* rim
+  burning. If only the part of the rim that burned since the last
+  different observation is re-lit and the rest is left burnt out, does
+  the model place new fire better? How close does it get to the active
+  ring? *Change under test:* `WildfireDriver::seed_recent_rim`
+  (`SMC_SEED_RIM=recent`); the engine hands the driver the last
+  observation that differed from the current one
+  (`MemberDriver::seed_from_observations`). With no earlier
+  observation, or when none of the rim is new, the whole rim is lit as
+  before. Off by default; with it off every run is as before. *Design:*
+  the recommended configuration (Bernoulli, 32 members, β 10, σ 0.2,
+  immigrants 0.2, containment only) with `SMC_STATE_CORRECTION=all` on
+  the `prefire_lf2016` variant, seeds 0–4, all six fires, two arms:
+  `sc_all` (whole rim; E53's arm, now on the pre-fire map) and
+  `sc_recent`. 60 runs, one batch, 2 workers. Runner `exp_r8_e58.py`.
+  *Scores:* pooled tolerant F1 on new fire (primary) and growth IoU,
+  beside the lagged Circle and E57's lagged barrier ring and lagged
+  active ring; cumulative consensus IoU; |ln area ratio|. *Noise
+  floor:* the two arms' own five-seed sd, pooled; a difference counts
+  beyond two. *Prediction, written before the run:*
+  (1) `sc_recent` is above `sc_all` on tolerant F1 beyond two pooled sd
+  on at least four of six fires.
+  (2) It reaches the lagged active ring on no fire, and comes within
+  0.05 of the plain lagged barrier ring (or above it) on at most two:
+  the model's area is not matched, and what it grows from a lit rim in
+  a day is still a round bulge.
+  (3) On cumulative IoU `sc_recent` is below `sc_all` beyond two sd on
+  no fire.
+  (4) |ln area ratio| is worse (higher beyond two sd) on at most two
+  fires: fewer burning cells after each rebuild, but the filter's own
+  p0 can make up for it.
+  *Stop rule:* none. *What each outcome means:* if (1) holds, the
+  recent rim becomes how an observed perimeter is loaded into the
+  model, and the remaining gap to the active ring is the model's own
+  spread and area, which is where the work goes next. If (1) fails,
+  what the model is told at the rebuild is not the limit: a day of its
+  spread (50 steps in every direction from every burning cell) erases
+  which flank was alive, and the question moves to the kernel and the
+  burn duration. Either way the free-running forecast (no rebuild) is
+  untouched by this experiment; it is the next one's subject.
+
 - v2.8 (2026-11-17, before the E57 run; the active-perimeter rungs had
   been run only on a hand-built grid in their unit test, and the
   direction count on nothing): yesterday's growth as a "where" input
