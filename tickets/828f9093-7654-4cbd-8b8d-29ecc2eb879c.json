@@ -31,11 +31,7 @@
     }
   ],
   "number": 30,
-  "pendingClose": {
-    "at": "2026-11-18T06:26:56.363Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -72,10 +68,15 @@
       "at": "2026-11-18T06:26:56.363Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-18T12:49:28.673Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-18T12:49:28.673Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-18T04:25:33.405Z",
@@ -91,6 +92,11 @@
       "at": "2026-11-18T06:26:56.321Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-18T12:49:28.673Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -127,6 +133,6 @@
   ],
   "title": "Put yesterday's growth into the model: re-light only the recently burned rim",
   "type": "Feature",
-  "updatedAt": "2026-11-18T06:26:56.363Z",
+  "updatedAt": "2026-11-18T12:49:28.673Z",
   "verifyCriteria": "- Hook, driver flag and knob with unit tests; default behaviour byte-identical (flag off).\n- E58 pre-registered before the run; 60 runs, all six fires, five seeds.\n- Experiment file with growth scores beside the lagged nulls and the published-results block.\n- If the recent rim lifts tolerant F1 beyond 2 sd on at least four fires: follow-up ticket for making it the forecast mode and for the free-running (not re-seeded) case."
 }
