@@ -1,0 +1,69 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-18T14:45:27.628Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Every ring scored so far is handed the observed area, so the only true forecast on the board is the model's. Give the rim ring a forecast area and score it as a forecaster in its own right; on E61's numbers it may be the best we have.\n\nWhy: E61 found the ring grown from the rim that moved holds for three days (tolerant F1 0.67-0.87 at one day, 0.60-0.86 at three, ahead of the model at every fire and lead), dead flanks stay dead (79-100 % of three days' growth is nearer the moving rim), and \"the same growth as yesterday\" guesses a day's amount within a factor of 1.6-2.0 where the model is off by 2-5.5.\n\nBuild: an area source for the ring rungs (observed / yesterday's growth / mean of the last two days; later the growth forecast of DS-014) in ladder.rs and lead.rs. Score at leads 1-3 beside the model's own-area forecast (E61), the plain ring on the same forecast area, and the handed-area rings as the ceiling. Deterministic, `nulls` mode, cheap.\n\nThis does not use the default forecast mode (TEST_PLAN process rule 9: the default is a baseline, not a path). If it beats the model, it becomes the null every later model has to beat.",
+  "guid": "39cd07f8-2030-499b-bad8-ef1facd96b77",
+  "id": "DS-032",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "b9120612-9310-4138-9ae1-5e0a8ea0fbd6"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "c23f74ea-8e2d-4212-bfa6-b26c80b636c7"
+    }
+  ],
+  "number": 32,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-18T14:45:27.628Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-18T14:45:27.628Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "null",
+    "non-default-path"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwm8gxjgs7pyci",
+      "text": "Area source for ring rungs (observed / yesterday's growth / mean of two days) in ladder.rs and lead.rs, unit-tested",
+      "updatedAt": "2026-11-18T14:45:27.628Z"
+    },
+    {
+      "done": false,
+      "id": "tmwm8gxjg3iyays",
+      "text": "Pre-flight on one fire, pre-register in TEST_PLAN, run six fires at leads 1-3",
+      "updatedAt": "2026-11-18T14:45:27.628Z"
+    },
+    {
+      "done": false,
+      "id": "tmwm8gxjgkmo1k7",
+      "text": "Write-up with published block; update the round report's null to beat",
+      "updatedAt": "2026-11-18T14:45:27.628Z"
+    }
+  ],
+  "title": "No-model forecaster: rim ring with a forecast area, leads 1-3",
+  "type": "Feature",
+  "updatedAt": "2026-11-18T14:45:27.628Z",
+  "verifyCriteria": "- Ring rungs can take their area from a forecast, with unit tests; the observed-area rungs are unchanged to the last digit.\n- One pre-registered experiment, six fires, leads 1-3, with the model's E61 scores and the handed-area rings beside it and the published-results block.\n- The write-up says which is the better forecaster per fire and lead, model or forecast-area rim ring."
+}

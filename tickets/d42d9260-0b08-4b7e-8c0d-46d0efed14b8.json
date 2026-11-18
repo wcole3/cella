@@ -1,0 +1,68 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-18T14:45:27.683Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "One day after a clean restart the default forecast mode burns far more than the real fire: summed over forecasts 2.5x the observed growth on Bear, 3.5x on Buck, 1.9x on Pier, 1.4x on Ferguson (E61). Day by day it is off by a factor of 2-5.5, too much on quiet days and too little on big ones; \"same as yesterday\" is closer on all six fires. Handed the right area it is within 0.05 tolerant F1 of the rim ring on three fires at three days, so amount is the larger part of its gap.\n\nSuspects, none checked: (1) members are weighted on cumulative IoU, which after a rebuild is nearly the same for every member and cannot see growth; (2) ignition probability and burn time settle higher once only the live rim is lit (E59); (3) the containment operator's growth state is reset at every restart.\n\nSteps: read E61's per-window reports (model growth / observed growth against p0, duration, contained fraction, rim size); then test weighting members on a growth score (growth-ratio or tolerant-F1 likelihood) in place of cumulative IoU. Judge at leads 1-3 against the plain ring and the forecast-area rim ring (the no-model forecaster ticket).",
+  "guid": "d42d9260-0b08-4b7e-8c0d-46d0efed14b8",
+  "id": "DS-033",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "b9120612-9310-4138-9ae1-5e0a8ea0fbd6"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "01cd02e1-2904-4016-b9f8-276cc8bf3c53"
+    }
+  ],
+  "number": 33,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-18T14:45:27.683Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-18T14:45:27.683Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "model"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwm8gxkzg4iz0w",
+      "text": "Diagnose from E61 reports: over-burn against p0, duration, contained fraction, rim size",
+      "updatedAt": "2026-11-18T14:45:27.683Z"
+    },
+    {
+      "done": false,
+      "id": "tmwm8gxkzscucoz",
+      "text": "Growth-aware member weights behind a knob, unit-tested; default unchanged",
+      "updatedAt": "2026-11-18T14:45:27.683Z"
+    },
+    {
+      "done": false,
+      "id": "tmwm8gxkzo29xf0",
+      "text": "Pre-register and run; write up",
+      "updatedAt": "2026-11-18T14:45:27.683Z"
+    }
+  ],
+  "title": "Rebuilt model over-burns after a clean restart: find the cause, learn against a growth score",
+  "type": "Spike",
+  "updatedAt": "2026-11-18T14:45:27.683Z",
+  "verifyCriteria": "- A diagnosis from existing reports: which of the suspects moves with the over-burn, per fire.\n- If a fix is tried: pre-registered, six fires, five seeds, leads 1-3, growth ratio and tolerant F1 beside the nulls, published-results block.\n- Negative result kept if it fails."
+}

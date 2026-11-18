@@ -21,6 +21,11 @@
       "at": "2026-11-17T20:28:11.924Z",
       "author": "agent",
       "text": "E54: ensemble handed observed area still under Circle on five fires. Gap is shape; growth-day prediction not first."
+    },
+    {
+      "at": "2026-11-18T14:45:27.728Z",
+      "author": "agent",
+      "text": "E61 gives the target: model day-growth off by factor 2-5.5 (mean |ln| 0.7-1.75), same-as-yesterday by 1.6-2.0 (0.49-0.68), six fires. Rank corr of yesterday vs today growth 0.54-0.92. A weather-based growth forecast must beat same-as-yesterday."
     }
   ],
   "resolvedAt": null,
@@ -67,6 +72,6 @@
   ],
   "title": "Predict growth days from fire weather (HDW, ERC, VPD, wind); run the spread-event gate (E29)",
   "type": "Spike",
-  "updatedAt": "2026-11-17T20:28:11.924Z",
+  "updatedAt": "2026-11-18T14:45:27.728Z",
   "verifyCriteria": "- Per-fire table and figure: observed daily growth vs each index; rank correlations; share of area on above-80th-percentile days.\n- Area-forecast metric reported for E33 and for the gated/scaled arm beside area persistence, six fires, pre-registered, five seeds if promoted.\n- Written decision: gate, scale, or leave to the physical moisture cutoff."
 }
