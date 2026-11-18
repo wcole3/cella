@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-18T06:54:55.442Z",
+      "sha": "1f85def"
+    }
+  ],
   "createdAt": "2026-11-18T06:26:56.439Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -33,15 +38,30 @@
       "at": "2026-11-18T06:26:56.439Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-18T06:54:55.397Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-18T06:54:55.442Z",
+      "author": "agent",
+      "text": "Area-matched growth arm was scored as free-running for seeded runs; fixed (2e19982, no unit test added). E59 part 2: handed the area, fresh_recent within 0.05 tol-F1 of active ring on 5 fires, -0.081 on Bear. Model equals the ring; spread rule adds nothing yet."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-18T06:26:56.439Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-18T06:54:55.397Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -52,10 +72,10 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwlqntx34v2397",
       "text": "Explain or fix area-matched growth scores for seeded arms",
-      "updatedAt": "2026-11-18T06:26:56.439Z"
+      "updatedAt": "2026-11-18T06:54:55.442Z"
     },
     {
       "done": false,
@@ -78,6 +98,6 @@
   ],
   "title": "Follow up E59: shape against the active ring, physics on top of the live flank, longer lead",
   "type": "Feature",
-  "updatedAt": "2026-11-18T06:26:56.439Z",
+  "updatedAt": "2026-11-18T06:54:55.442Z",
   "verifyCriteria": "- Area-matched growth scoring for seeded arms explained or fixed, with a unit test; model shape vs active ring reported for all six fires.\n- At least one pre-registered ladder experiment with rates on top of the active ring, and one in the rebuilt model, each with the published-results block.\n- Lead-time table (1, 2, 3 days) for fresh_recent beside the lagged rings."
 }
