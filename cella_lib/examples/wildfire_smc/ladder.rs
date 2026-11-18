@@ -1081,10 +1081,12 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
             .chain(fronts.iter().map(Front::mask))
             .chain(ros_own.iter().chain(&ros_lagged).map(Vec::as_slice))
             .chain(ros_fronts.iter().map(Front::mask))
+            // In the order the arms were registered above: hourly, active, rim.
+            .chain(hourly_own.iter().chain(&hourly_lagged).map(Vec::as_slice))
             .chain(active_own.iter().chain(&active_lagged).map(Vec::as_slice))
             .chain(rim_lagged.iter().map(Vec::as_slice))
-            .chain(hourly_own.iter().chain(&hourly_lagged).map(Vec::as_slice))
             .collect();
+        assert_eq!(forecasts.len(), arms.len(), "one forecast per growth arm");
         growth.push(next.hours, &obs, &forecasts);
         obs_new = newly_burned(&obs, &prev_obs, &obs_new);
         prev_obs = obs;
