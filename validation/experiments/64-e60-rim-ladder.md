@@ -54,9 +54,9 @@ Needed to pass: above on three of five pre-fire fires, below on none.
 No rung is above on any of the five. The one cell over the bar is on
 Chimney, whose fuel map post-dates the fire.
 
-On exact-cell growth IoU (bar 0.02) the Rothermel rungs are below `rim`
-on four or five of the five pre-fire fires; `rim_wind` ties on all
-five; the only cells above are `rim_ros_slope` on Brattain (+0.027) and
+On exact-cell growth IoU (bar 0.02) the Rothermel rungs that read slope
+or wind are below `rim` on four or five of the five pre-fire fires, and
+fuel alone on one; `rim_wind` ties on all five; the only cells above are `rim_ros_slope` on Brattain (+0.027) and
 `rim_slope` on Chimney (+0.036).
 
 **The same rate from two starting lines.** Tolerant F1: from the whole
