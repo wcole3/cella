@@ -31,11 +31,7 @@
     }
   ],
   "number": 9,
-  "pendingClose": {
-    "at": "2026-11-17T19:35:23.207Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -72,10 +68,15 @@
       "at": "2026-11-17T19:35:23.207Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-18T03:12:20.657Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-18T03:12:20.657Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.302Z",
@@ -91,6 +92,11 @@
       "at": "2026-11-17T19:35:23.157Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-18T03:12:20.657Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -133,6 +139,6 @@
   ],
   "title": "Score new growth with truth tolerance; add ring-distance null",
   "type": "Feature",
-  "updatedAt": "2026-11-17T19:35:23.207Z",
+  "updatedAt": "2026-11-18T03:12:20.657Z",
   "verifyCriteria": "- Every pre-existing report field is unchanged in value on a fixed-seed run (diff checked).\n- New fields present in assim/open/nulls reports and documented in FORMATS.md or the report struct docs.\n- Unit tests for each new metric on hand-built masks, including the tolerance band and the persistence-is-zero case.\n- E33 five-seed rerun table with the new metrics beside the lagged Circle for all six fires.\n- TEST_PLAN section 3 (metrics) and GLOSSARY updated."
 }
