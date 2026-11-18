@@ -4,6 +4,10 @@
     {
       "at": "2026-11-18T04:26:27.458Z",
       "sha": "dd15d6b"
+    },
+    {
+      "at": "2026-11-18T05:27:01.658Z",
+      "sha": "b083415"
     }
   ],
   "createdAt": "2026-11-18T04:25:33.405Z",
@@ -40,6 +44,11 @@
       "at": "2026-11-18T04:26:27.458Z",
       "author": "agent",
       "text": "Hook + seed_recent_rim + SMC_SEED_RIM built, 2 new tests, full suite passes. E58 pre-registered (TEST_PLAN v2.9), 60-run batch launched on binary dd15d6b."
+    },
+    {
+      "at": "2026-11-18T05:27:01.658Z",
+      "author": "agent",
+      "text": "E58 VOID: arms identical 30/30. State correction never rebuilt a grid (paints obs over parent's burn; ~50k stale cells/child on Chimney), so recent-rim switch could not act. Added StateCorrection::Fresh (true rebuild), fixed wrong comments, corrected E53/E57 text. E59 pre-registered, running."
     }
   ],
   "resolvedAt": null,
@@ -90,6 +99,6 @@
   ],
   "title": "Put yesterday's growth into the model: re-light only the recently burned rim",
   "type": "Feature",
-  "updatedAt": "2026-11-18T04:26:27.458Z",
+  "updatedAt": "2026-11-18T05:27:01.658Z",
   "verifyCriteria": "- Hook, driver flag and knob with unit tests; default behaviour byte-identical (flag off).\n- E58 pre-registered before the run; 60 runs, all six fires, five seeds.\n- Experiment file with growth scores beside the lagged nulls and the published-results block.\n- If the recent rim lifts tolerant F1 beyond 2 sd on at least four fires: follow-up ticket for making it the forecast mode and for the free-running (not re-seeded) case."
 }
