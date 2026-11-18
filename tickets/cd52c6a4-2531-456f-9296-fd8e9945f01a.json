@@ -29,15 +29,25 @@
       "at": "2026-11-18T04:10:40.806Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-18T04:20:05.126Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-18T04:10:40.806Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-18T04:20:05.126Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -74,6 +84,6 @@
   ],
   "title": "Yesterday's growth as a 'where' input: active-perimeter rungs and a growth-direction count",
   "type": "Spike",
-  "updatedAt": "2026-11-18T04:10:40.806Z",
+  "updatedAt": "2026-11-18T04:20:05.126Z",
   "verifyCriteria": "- Rungs implemented with unit tests (alpha 0 equals the barrier ring; target area exact; active flank preferred).\n- E57 pre-registered in TEST_PLAN before the run, all six fires, lagged and from-ignition forms, scored against the barrier rung on tolerant F1 and growth IoU.\n- Direction count table for all six fires committed with the write-up.\n- Experiment file with published-results block; ANALYSIS and round report updated."
 }
