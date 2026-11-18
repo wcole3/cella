@@ -98,6 +98,12 @@ struct Report {
     /// so a report says which floor was in force instead of the reader
     /// having to trust the runner's file name.
     contain_growth_floor: f64,
+    /// TEST_PLAN v2.13: the forecast mode this run used, as the values of
+    /// `SMC_STATE_CORRECTION` and `SMC_SEED_RIM` that select it — whether
+    /// they were set or came from the default. New fields only; they exist
+    /// because the default changed, so a report must say which mode it ran.
+    state_correction: String,
+    seed_rim: String,
     /// E53: scores on the cells that burned during each window only, for
     /// the ensemble consensus, the Circle and the lagged Circle. New block;
     /// no earlier field changes value. See `crate::growth`.
@@ -125,6 +131,77 @@ fn forcing(hours: f64, speed_ms: f64, from_deg: f64) -> Forcing {
 /// step it window by window, score every observation against the ensemble
 /// and the deterministic nulls, optionally assimilate
 /// ([`maybe_assimilate`]), and write the final [`Report`].
+/// The forecasters every `open`/`assim` report scores on growth (E53), in
+/// the order their masks are handed to the tracker each window.
+///
+/// The consensus counts as re-seeded only when every resampled member is
+/// rebuilt from the observation (`All`, `Fresh`); otherwise it runs free
+/// and its growth is measured from its own previous mask. The area-matched
+/// consensus is the same forecast trimmed or padded to the observed area,
+/// so it starts where the consensus starts and must carry the same flag.
+/// (Until E59 it was always scored as free-running, which measured a
+/// re-seeded run's growth from the wrong mask.)
+fn growth_arms(state_correction: cella_lib::StateCorrection) -> [Arm; 4] {
+    let seeded = matches!(
+        state_correction,
+        cella_lib::StateCorrection::All | cella_lib::StateCorrection::Fresh
+    );
+    [
+        Arm {
+            name: "consensus",
+            seeded,
+        },
+        Arm {
+            name: "circle",
+            seeded: false,
+        },
+        Arm {
+            name: "lagged_circle",
+            seeded: true,
+        },
+        Arm {
+            name: "consensus_area_matched",
+            seeded,
+        },
+    ]
+}
+
+#[cfg(test)]
+mod growth_arm_tests {
+    use super::growth_arms;
+    use cella_lib::StateCorrection;
+
+    /// E59 part 2: a rebuilt run's area-matched forecast starts from the
+    /// observation, like the consensus it is cut from. Scored as
+    /// free-running, its growth was measured from the wrong mask.
+    #[test]
+    fn the_area_matched_consensus_is_seeded_exactly_when_the_consensus_is() {
+        for (sc, seeded) in [
+            (StateCorrection::None, false),
+            (StateCorrection::Immigrants, false),
+            (StateCorrection::All, true),
+            (StateCorrection::Fresh, true),
+        ] {
+            let arms = growth_arms(sc);
+            let flag = |name: &str| arms.iter().find(|a| a.name == name).expect("arm exists").seeded;
+            assert_eq!(flag("consensus"), seeded, "{sc:?}");
+            assert_eq!(flag("consensus_area_matched"), seeded, "{sc:?}");
+        }
+    }
+
+    /// The nulls do not depend on the forecast mode: the Circle grows from
+    /// ignition, the lagged Circle always starts from yesterday's fire.
+    #[test]
+    fn the_nulls_keep_their_own_starting_line() {
+        for sc in [StateCorrection::None, StateCorrection::Fresh] {
+            let arms = growth_arms(sc);
+            assert_eq!(arms.map(|a| a.name), ["consensus", "circle", "lagged_circle", "consensus_area_matched"]);
+            assert!(!arms[1].seeded);
+            assert!(arms[2].seeded);
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run(
     sc: &Scenario,
@@ -141,6 +218,10 @@ pub(crate) fn run(
     dir: &Path,
 ) {
     let assim = mode == "assim";
+    // What a resampled member's grid is rebuilt from, and which part of the
+    // observed rim is lit. Only `assim` ever assimilates, so only it gets
+    // the rebuilt default; see `knobs::resolve_forecast_mode`.
+    let forecast_mode = knobs.forecast_mode(assim);
     let rot = knobs.wind_rot_deg;
     let total = sc.grid.width * sc.grid.height;
 
@@ -149,7 +230,7 @@ pub(crate) fn run(
         steps_per_day,
         weather: Vec::new(),
         contain_growth_floor: knobs.contain_growth_floor,
-        seed_recent_rim: knobs.seed_recent_rim,
+        seed_recent_rim: forecast_mode.seed_recent_rim,
     };
     // Echoed into the report (E49) from the driver itself, not the knob.
     let contain_growth_floor = driver.contain_growth_floor;
@@ -164,7 +245,7 @@ pub(crate) fn run(
         crossover: knobs.crossover,
         immigrant_reset: knobs.immigrant_reset,
         immigrant_reset_gate: knobs.immigrant_reset_gate,
-        state_correction: knobs.state_correction,
+        state_correction: forecast_mode.state_correction,
         driver: Some(Box::new(driver)),
     };
     let template = cfg
@@ -187,36 +268,8 @@ pub(crate) fn run(
     // starts at the ignition mask, same as `ellipse_mask`, and is only
     // ever read as "yesterday's true perimeter", never grown from itself.
     let mut prev_obs = ignition.clone();
-    // E53 growth scores. The consensus counts as re-seeded only when every
-    // resampled member is rebuilt from the observation; otherwise it runs
-    // free and its growth is measured from its own previous mask.
-    let seeded = matches!(
-        knobs.state_correction,
-        cella_lib::StateCorrection::All | cella_lib::StateCorrection::Fresh
-    );
     let mut growth = GrowthTracker::new(
-        &[
-            Arm {
-                name: "consensus",
-                seeded,
-            },
-            Arm {
-                name: "circle",
-                seeded: false,
-            },
-            Arm {
-                name: "lagged_circle",
-                seeded: true,
-            },
-            // The same forecast trimmed or padded to the observed area, so
-            // it starts where the consensus starts. (Until E59 this arm was
-            // always scored as free-running, which measured a re-seeded
-            // run's growth from the wrong mask.)
-            Arm {
-                name: "consensus_area_matched",
-                seeded,
-            },
-        ],
+        &growth_arms(forecast_mode.state_correction),
         &ignition,
         sc.grid.width,
         sc.grid.height,
@@ -545,6 +598,8 @@ pub(crate) fn run(
         wind_source: knobs.wind_source.as_str().to_string(),
         station_fallback_windows,
         contain_growth_floor,
+        state_correction: forecast_mode.state_correction_name().to_string(),
+        seed_rim: forecast_mode.seed_rim_name().to_string(),
         growth: growth.finish(),
     };
     write_json(out, &report);

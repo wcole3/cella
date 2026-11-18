@@ -42,7 +42,7 @@ def dry_run(jobs, out_json):
     out_dir = EXP / out_json.replace(".json", "")
     print(f"[dry-run] {len(jobs)} job(s) -> {out_json} (raw reports under {out_dir})")
     for fire, label, env, members, mode, variant in jobs:
-        env_str = " ".join(f"{k}={v}" for k, v in {**_r5.BASE_ENV, **env}.items())
+        env_str = " ".join(f"{k}={v}" for k, v in {**_r5.BASE_ENV, **_r5.forecast_env(env), **env}.items())
         argv = [*NICE_PREFIX, str(BIN), str(scenario_root(variant) / fire), str(members), mode,
                 str(out_dir / f"{fire}_{label}.json")]
         print(f"  {fire:14s} {label:24s} mode={mode:6s} members={members:3d} variant={variant}")

@@ -50,9 +50,14 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   to the recommended configuration on Pier by 4.60 sd against a
   pre-registered limit of 1 sd. Every option from those rounds is
   off by default.
-- Correcting the ensemble from the observed perimeter helps, but the
-  trivial guess "yesterday's map, unchanged" still beats it on every
-  fire, so it is not a forecasting product.
+- Since Round 8 the default forecast restarts every member each day from
+  the last observed perimeter with only the moving part of the edge
+  alight (E59). It is the first configuration to place new fire better
+  than a plain ring round yesterday's perimeter (five of six fires). It
+  still sits level with or under a ring grown from the moving edge, and
+  on cumulative IoU "yesterday's map, unchanged" still beats it on every
+  fire. It is the baseline to beat, not a fixed path: the earlier modes
+  stay selectable (TEST_PLAN process rule 9).
 - Known limits: the daily ERA5 wind input is weak and sometimes points
   the wrong way; the model cannot draw the long, thin shapes of Brattain,
   Ferguson and Pier at their size (spotting lifts this for Ferguson, and
@@ -225,6 +230,15 @@ SMC_BETA=10 SMC_SIGMA=0.2 SMC_IMMIGRANTS=0.2 SMC_CONTAIN=1 SMC_TAU_OFF=1 \
 cargo run --release --example wildfire_smc -- \
     ../validation/data/scenarios/Bear_2020 32 assim ../validation/results/Bear_smc.json
 ```
+
+With no state-correction knob set, `assim` runs the default forecast mode
+(TEST_PLAN v2.13): each day every member is rebuilt from the last observed
+perimeter and only the part of the edge that moved is set burning. It is
+the same as naming `SMC_STATE_CORRECTION=fresh SMC_SEED_RIM=recent`. The
+mode every result before Round 8's E59 used is `SMC_STATE_CORRECTION=none`
+(members run free between observations; only their parameters are
+learned); `all` and `immigrants` are the older partial corrections. The
+report's `state_correction` and `seed_rim` fields say which one ran.
 
 Arguments: scenario directory, number of members, mode
 (`open`, `assim`, `evolve`, `map`, `replay`), output path. `assim` is the

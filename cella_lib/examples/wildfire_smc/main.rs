@@ -117,28 +117,41 @@
 //!   member burned area / observed burned area) is below this value, i.e.
 //!   only while the population is under-predicting the observed area. Setting
 //!   it takes the decision away from `SMC_IMM_RESET`, which is then ignored.
-//! - `SMC_STATE_CORRECTION=immigrants|all|fresh` (E40/E40b/E59): the
-//!   observed perimeter is written onto a child's *grid* — observed cells
-//!   become the model's burned type, except fuel cells on the rim (next to
-//!   unobserved fuel), which become burning at age 0. Under `immigrants`
-//!   and `all` the child's grid is a clone of a parent's stepped grid, so
-//!   whatever the parent burned outside the observation stays, and an
-//!   observed cell the parent had already burned is not fuel and is never
-//!   rim. Under `fresh` the grid is first put back to the scenario's
-//!   starting grid: a true rebuild. Such children are always uncontained, so
-//!   `SMC_IMM_RESET`/`SMC_IMM_RESET_GATE` are ignored for them. `immigrants`
-//!   (E40) corrects only the immigrants; `all` (E40b) corrects every resampled
-//!   child, which keeps its own learned/mutated genome, so learning continues
-//!   while the grid is corrected every window. Default (and any other value,
-//!   including `none`): no correction — a child's grid is a clone of a
-//!   resampled parent. `SMC_IMM_SOURCE=observed` is an older alias for
+//! - `SMC_STATE_CORRECTION=fresh|all|immigrants|none` (E40/E40b/E59): what
+//!   happens to a resampled child's *grid* at each assimilation.
+//!   - `fresh`: the grid is put back to the scenario's starting grid and the
+//!     observed perimeter is written onto it — observed cells become the
+//!     model's burned type, except fuel cells on the rim (next to unobserved
+//!     fuel), which become burning at age 0. A true rebuild: each forecast
+//!     window starts from the last observed fire.
+//!   - `all` (E40b) and `immigrants` (E40): the observation is written onto
+//!     a clone of a parent's stepped grid — every resampled child under
+//!     `all`, only the immigrants under `immigrants`. Whatever the parent
+//!     burned outside the observation stays, and an observed cell the
+//!     parent had already burned is not fuel and is never rim.
+//!   - `none`: no correction; a child's grid is a clone of a resampled
+//!     parent. This was the default until TEST_PLAN v2.13.
+//!
+//!   Corrected children are always uncontained, so `SMC_IMM_RESET` and
+//!   `SMC_IMM_RESET_GATE` are ignored for them; each keeps its own
+//!   learned/mutated genome, so learning continues. An unrecognised value
+//!   stops the run. `SMC_IMM_SOURCE=observed` is an older alias for
 //!   `SMC_STATE_CORRECTION=immigrants` (E40's original runner uses it);
 //!   `SMC_STATE_CORRECTION` wins if both are set.
-//! - `SMC_SEED_RIM=recent` (E58): with state correction on, only the part
-//!   of the observed rim that burned since the last different observation
-//!   is set burning; the rest of the rim is burnt out. Unset or `whole`:
-//!   the whole rim burns (E40's rule). Only changes anything with
-//!   `SMC_STATE_CORRECTION=fresh` (E58).
+//! - `SMC_SEED_RIM=recent|whole` (E58/E59): `recent` sets burning only the
+//!   part of the observed rim that burned since the last different
+//!   observation and burns out the rest; `whole` sets the whole rim burning
+//!   (E40's rule). Only changes anything under `fresh` (E58).
+//! - **Default** (TEST_PLAN v2.13, decided in one place,
+//!   `knobs::resolve_forecast_mode`): `assim` mode with neither knob set
+//!   runs `fresh` + `recent`, E59's `fresh_recent` arm. Naming
+//!   `SMC_STATE_CORRECTION` gives exactly that value with the whole rim
+//!   unless `SMC_SEED_RIM=recent` is also set, so runs that named it before
+//!   the default changed are unaffected; `SMC_STATE_CORRECTION=none` is the
+//!   old default. `open` and `evolve` never assimilate and are unchanged.
+//!   The report's `state_correction` and `seed_rim` fields say which mode a
+//!   run used. This default is the current baseline, not a commitment: the
+//!   library's own defaults are unchanged.
 //!
 //! Genes:
 //! - `SMC_PRIOR=path.json`: a JSON array of genes replacing the default list.

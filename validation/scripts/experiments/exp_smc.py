@@ -35,7 +35,9 @@ def run(job):
     mode, env = CONFIGS[label]
     rep = OUT / f"{fire}_{label}.json"
     subprocess.run([str(BIN), str(VAL / "data" / "scenarios" / fire), str(M), mode, str(rep)],
-                   check=True, capture_output=True, env={**os.environ, **env})
+                   check=True, capture_output=True,
+                   # "none" was the binary's default when this runner was written (it changed in TEST_PLAN v2.13).
+                   env={**os.environ, "SMC_STATE_CORRECTION": "none", **env})
     r = json.loads(rep.read_text())
     row = {"fire": fire, "config": label, "members": M, "holdout": fire in ("Ferguson_2018", "Pier_2017"),
            "mean_consensus_iou": r["mean_consensus_iou"], "mean_best_threshold_iou": r["mean_best_threshold_iou"],

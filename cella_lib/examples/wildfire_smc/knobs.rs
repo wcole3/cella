@@ -136,11 +136,13 @@ pub(crate) struct Knobs {
     pub(crate) crossover: f64,
     pub(crate) immigrant_reset: bool,
     pub(crate) immigrant_reset_gate: Option<f64>,
-    pub(crate) state_correction: StateCorrection,
-    /// `SMC_SEED_RIM=recent` (E58): a member rebuilt from an observed
-    /// perimeter has only the recently burned part of its rim burning
-    /// (`WildfireDriver::seed_recent_rim`). Unset or `whole`: the whole rim.
-    pub(crate) seed_recent_rim: bool,
+    /// What `SMC_STATE_CORRECTION` (or its older alias `SMC_IMM_SOURCE`)
+    /// asked for; `None` when neither is set. Read it through
+    /// [`Knobs::forecast_mode`], which fills in the default for the mode.
+    pub(crate) state_correction: Option<StateCorrection>,
+    /// What `SMC_SEED_RIM` asked for (`recent` = true, `whole` = false);
+    /// `None` when unset. Read it through [`Knobs::forecast_mode`].
+    pub(crate) seed_recent_rim: Option<bool>,
     /// E48 (Round 7 Task 3): opt-in per-window diagnostics (consensus vs
     /// truth head/flank decomposition, learned-gene medians, ERA5/station
     /// wind vectors) added to `ObsScore.diag` — `None`/omitted from the
@@ -230,6 +232,184 @@ mod contain_growth_floor_tests {
     }
 }
 
+/// How an assimilating ensemble starts each forecast window: what happens
+/// to a resampled member's grid, and which part of the observed rim is
+/// left burning. Resolved by [`Knobs::forecast_mode`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct ForecastMode {
+    pub(crate) state_correction: StateCorrection,
+    pub(crate) seed_recent_rim: bool,
+}
+
+impl ForecastMode {
+    /// The value of `SMC_STATE_CORRECTION` that selects this mode; echoed
+    /// into the report so a file says which mode produced it.
+    pub(crate) fn state_correction_name(&self) -> &'static str {
+        match self.state_correction {
+            StateCorrection::None => "none",
+            StateCorrection::Immigrants => "immigrants",
+            StateCorrection::All => "all",
+            StateCorrection::Fresh => "fresh",
+        }
+    }
+
+    /// The value of `SMC_SEED_RIM` that selects this mode.
+    pub(crate) fn seed_rim_name(&self) -> &'static str {
+        if self.seed_recent_rim {
+            "recent"
+        } else {
+            "whole"
+        }
+    }
+}
+
+/// Parse `SMC_STATE_CORRECTION`, falling back to the older
+/// `SMC_IMM_SOURCE=observed` alias (E40's original runner sets it) when it
+/// is unset. `None` means neither knob chose, so the mode's default
+/// applies. An unrecognised value stops the run: since E59 the default is
+/// not "no correction", so a typo must not silently pick a forecast mode.
+pub(crate) fn state_correction_from(v: Option<&str>, imm_source: Option<&str>) -> Option<StateCorrection> {
+    match v {
+        Some("none") => Some(StateCorrection::None),
+        Some("immigrants") => Some(StateCorrection::Immigrants),
+        Some("all") => Some(StateCorrection::All),
+        Some("fresh") => Some(StateCorrection::Fresh),
+        Some(other) => panic!("SMC_STATE_CORRECTION must be `none`, `immigrants`, `all` or `fresh`, not {other:?}"),
+        None if imm_source == Some("observed") => Some(StateCorrection::Immigrants),
+        None => None,
+    }
+}
+
+/// Parse `SMC_SEED_RIM`: `recent` = true, `whole` = false, unset = `None`.
+pub(crate) fn seed_rim_from(v: Option<&str>) -> Option<bool> {
+    match v {
+        Some("recent") => Some(true),
+        Some("whole") => Some(false),
+        Some(other) => panic!("SMC_SEED_RIM must be `recent` or `whole`, not {other:?}"),
+        None => None,
+    }
+}
+
+/// The one place the default forecast mode is decided.
+///
+/// - Nothing set, assimilating: rebuild every resampled member from the
+///   starting grid and light only the part of the rim that moved
+///   (`fresh` + `recent`). This is E59's `fresh_recent` arm, the default
+///   since TEST_PLAN v2.13.
+/// - Nothing set, not assimilating (`open`, `evolve`): no correction; such
+///   a run never sees an observation, so there is nothing to rebuild from.
+/// - `SMC_STATE_CORRECTION` set: exactly that, and the whole rim unless
+///   `SMC_SEED_RIM=recent` is also set. So every run that named its state
+///   correction before the default changed still gets what it got then,
+///   and `SMC_STATE_CORRECTION=none` is the pre-v2.13 default.
+/// - Only `SMC_SEED_RIM` set, assimilating: `fresh` with that rim.
+///
+/// The default is a baseline, not a commitment: the library's own defaults
+/// (`StateCorrection::None`, `WildfireDriver::seed_recent_rim = false`)
+/// are unchanged, and changing the baseline again means changing this
+/// function and nothing else.
+pub(crate) fn resolve_forecast_mode(
+    state_correction: Option<StateCorrection>,
+    seed_recent_rim: Option<bool>,
+    assimilating: bool,
+) -> ForecastMode {
+    match state_correction {
+        Some(state_correction) => ForecastMode {
+            state_correction,
+            seed_recent_rim: seed_recent_rim.unwrap_or(false),
+        },
+        None if assimilating => ForecastMode {
+            state_correction: StateCorrection::Fresh,
+            seed_recent_rim: seed_recent_rim.unwrap_or(true),
+        },
+        None => ForecastMode {
+            state_correction: StateCorrection::None,
+            seed_recent_rim: seed_recent_rim.unwrap_or(false),
+        },
+    }
+}
+
+#[cfg(test)]
+mod forecast_mode_tests {
+    use super::{resolve_forecast_mode, seed_rim_from, state_correction_from, ForecastMode};
+    use cella_lib::StateCorrection;
+
+    fn mode(state_correction: StateCorrection, seed_recent_rim: bool) -> ForecastMode {
+        ForecastMode {
+            state_correction,
+            seed_recent_rim,
+        }
+    }
+
+    /// TEST_PLAN v2.13: an assimilating run with neither knob set is E59's
+    /// `fresh_recent` arm.
+    #[test]
+    fn an_assimilating_run_defaults_to_a_rebuild_with_the_moving_rim_lit() {
+        assert_eq!(resolve_forecast_mode(None, None, true), mode(StateCorrection::Fresh, true));
+    }
+
+    /// A free run never sees an observation; its growth must keep being
+    /// scored from its own previous mask.
+    #[test]
+    fn a_free_run_defaults_to_no_correction() {
+        assert_eq!(resolve_forecast_mode(None, None, false), mode(StateCorrection::None, false));
+    }
+
+    /// Every runner that named its state correction before the default
+    /// changed (E40, E40b, E53, E58, E59) left `SMC_SEED_RIM` unset and got
+    /// the whole rim. It still does.
+    #[test]
+    fn a_named_state_correction_keeps_the_whole_rim_unless_told_otherwise() {
+        for sc in [
+            StateCorrection::None,
+            StateCorrection::Immigrants,
+            StateCorrection::All,
+            StateCorrection::Fresh,
+        ] {
+            assert_eq!(resolve_forecast_mode(Some(sc), None, true), mode(sc, false));
+            assert_eq!(resolve_forecast_mode(Some(sc), Some(true), true), mode(sc, true));
+        }
+    }
+
+    #[test]
+    fn the_rim_knob_alone_keeps_the_rebuild() {
+        assert_eq!(resolve_forecast_mode(None, Some(false), true), mode(StateCorrection::Fresh, false));
+    }
+
+    #[test]
+    fn state_correction_values_parse_and_the_old_alias_still_works() {
+        assert_eq!(state_correction_from(None, None), None);
+        assert_eq!(state_correction_from(Some("none"), None), Some(StateCorrection::None));
+        assert_eq!(state_correction_from(Some("immigrants"), None), Some(StateCorrection::Immigrants));
+        assert_eq!(state_correction_from(Some("all"), None), Some(StateCorrection::All));
+        assert_eq!(state_correction_from(Some("fresh"), None), Some(StateCorrection::Fresh));
+        assert_eq!(state_correction_from(None, Some("observed")), Some(StateCorrection::Immigrants));
+        // The newer knob wins when both are set.
+        assert_eq!(state_correction_from(Some("all"), Some("observed")), Some(StateCorrection::All));
+    }
+
+    #[test]
+    #[should_panic(expected = "SMC_STATE_CORRECTION must be")]
+    fn a_mistyped_state_correction_stops_the_run() {
+        state_correction_from(Some("frsh"), None);
+    }
+
+    #[test]
+    fn rim_values_parse() {
+        assert_eq!(seed_rim_from(None), None);
+        assert_eq!(seed_rim_from(Some("recent")), Some(true));
+        assert_eq!(seed_rim_from(Some("whole")), Some(false));
+    }
+
+    #[test]
+    fn a_mode_names_the_knob_values_that_select_it() {
+        let m = mode(StateCorrection::Fresh, true);
+        assert_eq!((m.state_correction_name(), m.seed_rim_name()), ("fresh", "recent"));
+        let m = mode(StateCorrection::None, false);
+        assert_eq!((m.state_correction_name(), m.seed_rim_name()), ("none", "whole"));
+    }
+}
+
 impl Knobs {
     pub(crate) fn from_env() -> Self {
         Knobs {
@@ -255,30 +435,23 @@ impl Knobs {
             immigrant_reset_gate: std::env::var("SMC_IMM_RESET_GATE")
                 .ok()
                 .and_then(|v| v.parse::<f64>().ok()),
-            state_correction: match std::env::var("SMC_STATE_CORRECTION").as_deref() {
-                Ok("all") => StateCorrection::All,
-                Ok("fresh") => StateCorrection::Fresh,
-                Ok("immigrants") => StateCorrection::Immigrants,
-                Ok("none") => StateCorrection::None,
-                // SMC_STATE_CORRECTION unset or unrecognised: fall back to the
-                // older SMC_IMM_SOURCE knob (E40's original runner sets it),
-                // then to no correction at all.
-                _ => match std::env::var("SMC_IMM_SOURCE").as_deref() {
-                    Ok("observed") => StateCorrection::Immigrants,
-                    _ => StateCorrection::None,
-                },
-            },
-            seed_recent_rim: match std::env::var("SMC_SEED_RIM").as_deref() {
-                Ok("recent") => true,
-                Ok("whole") | Err(_) => false,
-                Ok(other) => panic!("SMC_SEED_RIM must be `recent` or `whole`, not {other:?}"),
-            },
+            state_correction: state_correction_from(
+                std::env::var("SMC_STATE_CORRECTION").ok().as_deref(),
+                std::env::var("SMC_IMM_SOURCE").ok().as_deref(),
+            ),
+            seed_recent_rim: seed_rim_from(std::env::var("SMC_SEED_RIM").ok().as_deref()),
             diag: env_f64("SMC_DIAG", 0.0) > 0.0,
             wind_source: WindSource::from_env(),
             contain_growth_floor: contain_growth_floor_from(
                 std::env::var("SMC_CONTAIN_GROWTH_FLOOR").ok().as_deref(),
             ),
         }
+    }
+
+    /// The forecast mode this run uses: what the knobs asked for, or the
+    /// default for the mode. See [`resolve_forecast_mode`].
+    pub(crate) fn forecast_mode(&self, assimilating: bool) -> ForecastMode {
+        resolve_forecast_mode(self.state_correction, self.seed_recent_rim, assimilating)
     }
 
     /// Warn, once, when `SMC_WIND_SOURCE=station` or a non-default

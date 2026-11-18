@@ -131,7 +131,7 @@ def dry_run(jobs, out_json):
     out_dir = EXP / out_json.replace(".json", "")
     print(f"[dry-run] {len(jobs)} job(s) -> {out_json} (raw reports under {out_dir})")
     for fire, label, env, members, mode in jobs:
-        full_env = {**_r5.BASE_ENV, **env}
+        full_env = {**_r5.BASE_ENV, **_r5.forecast_env(env), **env}
         env_str = " ".join(f"{k}={v}" for k, v in full_env.items())
         argv = command_for(out_dir, fire, label, env, members, mode)
         print(f"  {fire:14s} {label:24s} mode={mode:6s} members={members:3d}")

@@ -17,6 +17,26 @@ BIN = REPO / "target/release/examples/wildfire_smc"
 FIRES = ["Bear_2020", "Brattain_2020", "Buck_2017", "Chimney_2016", "Ferguson_2018", "Pier_2017"]
 HOLDOUT = ("Ferguson_2018", "Pier_2017")
 BASE_ENV = {"SMC_BETA": "10", "SMC_SIGMA": "0.2", "SMC_IMMIGRANTS": "0.2", "SMC_CONTAIN": "1", "SMC_TAU_OFF": "1"}
+# The two forecast modes, named. Since TEST_PLAN v2.13 the binary's own
+# default for an `assim` run is the rebuilt mode; before it, it was no state
+# correction at all. A runner names the mode it means instead of leaning on
+# the binary's default, so a later change of default cannot move its numbers.
+REBUILT_ENV = {"SMC_STATE_CORRECTION": "fresh", "SMC_SEED_RIM": "recent"}
+LEGACY_ENV = {"SMC_STATE_CORRECTION": "none"}
+
+
+def forecast_env(env):
+    """The forecast-mode knobs a job gets when it names none.
+
+    Every runner written before v2.13 left `SMC_STATE_CORRECTION` unset and
+    meant "no correction", so that is what an unset job is pinned to here:
+    their numbers stay reproducible on a binary whose default has moved. A
+    job that names `SMC_STATE_CORRECTION` (or E40's older `SMC_IMM_SOURCE`)
+    keeps exactly what it named. New runners pass `REBUILT_ENV` (or any
+    other mode) in the job's env.
+    """
+    named = "SMC_STATE_CORRECTION" in env or "SMC_IMM_SOURCE" in env
+    return {} if named else LEGACY_ENV
 
 
 def run(out_dir, fire, label, env, members=32, mode="assim", argv_prefix=(), scenario_root=None):
@@ -35,7 +55,7 @@ def run(out_dir, fire, label, env, members=32, mode="assim", argv_prefix=(), sce
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     rep = out_dir / f"{fire}_{label}.json"
-    full_env = {**os.environ, **BASE_ENV, **env}
+    full_env = {**os.environ, **BASE_ENV, **forecast_env(env), **env}
     root = Path(scenario_root) if scenario_root is not None else VAL / "data" / "scenarios"
     argv = [*argv_prefix, str(BIN), str(root / fire), str(members), mode, str(rep)]
     subprocess.run(argv, check=True, capture_output=True, env=full_env)
@@ -46,6 +66,8 @@ def run(out_dir, fire, label, env, members=32, mode="assim", argv_prefix=(), sce
            # Which binary produced this report; older reports predate these
            # fields, so fall back to "unknown" rather than raising.
            "binary_git": r.get("binary_git", "unknown"), "binary_built_utc": r.get("binary_built_utc", "unknown"),
+           # The forecast mode the binary says it ran (v2.13); absent before.
+           "state_correction": r.get("state_correction"), "seed_rim": r.get("seed_rim"),
            "mean_consensus_iou": r["mean_consensus_iou"], "mean_best_threshold_iou": r["mean_best_threshold_iou"],
            # E54: the consensus handed the observed area. Absent before that.
            "mean_area_matched_iou": r.get("mean_area_matched_iou"),

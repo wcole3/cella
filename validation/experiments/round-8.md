@@ -199,13 +199,21 @@ ten hours; Arm B was rejected).
 
 ## Configuration after this round
 
-**The recommended model is unchanged**: Bernoulli spread rule, 32
+**The default forecast mode changed (TEST_PLAN v2.13, after E59/E60).**
+An `assim` run now rebuilds every resampled member from the last
+observed perimeter and lights only the part of the rim that moved
+(`SMC_STATE_CORRECTION=fresh`, `SMC_SEED_RIM=recent`). Five-seed
+tolerant F1 on new fire: Bear 0.741, Brattain 0.637, Buck 0.740,
+Chimney 0.691, Ferguson 0.756, Pier 0.782. Everything else in the
+recommended configuration is as before: Bernoulli spread rule, 32
 members, β 10, σ 0.2, immigrants 0.2, containment-only stopping.
 
-**New, and recommended for one-day forecasts from a mapped perimeter**
-(not a default in code yet): `SMC_STATE_CORRECTION=fresh` with
-`SMC_SEED_RIM=recent`. Five-seed tolerant F1 on new fire: Bear 0.741,
-Brattain 0.637, Buck 0.740, Chimney 0.691, Ferguson 0.756, Pier 0.782.
+The mode every earlier result used is still there as
+`SMC_STATE_CORRECTION=none`, and every existing runner is pinned to the
+mode it was written for, so its numbers reproduce. The default is the
+baseline to beat, not a commitment (process rule 9): handed the area it
+equals a rate-free ring from the moving rim (E59 part 2), and no slope,
+wind or spread rate adds to that ring (E60).
 
 **Its working inputs changed**: fuels from LANDFIRE 2016
 (`prefire_lf2016` scenario variant) for Bear, Brattain, Buck, Ferguson

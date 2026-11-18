@@ -91,6 +91,12 @@ Everything here is restated from the sections listed in brackets.
   placement. It is still just under the smarter ring that uses the same
   information. Getting here took fixing a setting that had never done
   what its description said [5g].
+- **That daily restart is now how the model runs by default.** Adding
+  slope, wind or textbook spread speeds on top of the moving edge did
+  not improve it, so they stay out [5g]. The older way of running
+  (members left to run free, the Circle as the dummy) is kept and its
+  results stand as run. The new default is the bar the next idea has to
+  clear, whatever kind of method that idea is.
 
 ---
 

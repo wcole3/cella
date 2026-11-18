@@ -273,8 +273,65 @@ in `validation/results/analysis/`.
    its output on a real scenario, not from its comments or its name.
    E58 spent 60 runs on a switch that could not act, because "rebuilt
    from the observation" was taken from a comment.
+9. The default forecast mode is a baseline, not a path (added v2.13).
+   Every runner names the forecast mode it runs instead of leaning on
+   the binary's default, so a later change of default moves no reported
+   number. Earlier modes stay runnable and keep their tests. A new
+   method is judged on the same scores and against the same nulls as
+   the default; it does not have to be built on top of it, and a method
+   that shares none of its machinery (a different model family, a
+   statistical forecaster, a reference simulator) is in scope.
 
 ## 9. Plan changelog
+
+- v2.13 (2026-11-18): the default forecast mode changes (owner
+  decision after E59/E60).
+
+  **What changes.** An `assim` run with no state-correction knob set
+  now rebuilds every resampled member from the scenario's starting grid
+  and the last observed perimeter, and lights only the part of the rim
+  that moved since the observation before it
+  (`SMC_STATE_CORRECTION=fresh`, `SMC_SEED_RIM=recent`; E59's
+  `fresh_recent` arm). Until now the default was no correction at all.
+  The rest of the recommended configuration is unchanged (Bernoulli
+  spread rule, 32 members, β 10, σ 0.2, immigrants 0.2, containment
+  only), as are `open` and `evolve`, which never assimilate.
+
+  **Why.** It is the first configuration to place new fire better than
+  a plain ring drawn round yesterday's perimeter (five of six fires,
+  E59), and "one day ahead from the last mapped perimeter" is the
+  forecast an incident would use.
+
+  **What it is scored against.** A rebuilt run starts each window from
+  yesterday's observed fire, so its nulls are the lagged ones: lagged
+  persistence and the lagged Circle on cumulative IoU, the lagged plain
+  ring and the lagged `rim`/`active` ring on new fire. The Circle grown
+  from ignition is not a like-for-like null for it. The headline number
+  for the free-running model against the Circle (E33 and its Round 8
+  re-runs) stays as run and stays labelled as the no-correction mode.
+
+  **What does not move.** Every existing runner reproduces: one that
+  named `SMC_STATE_CORRECTION` gets exactly that value with the whole
+  rim, as before, and one that named nothing is pinned to
+  `SMC_STATE_CORRECTION=none` by the shared launcher
+  (`r5_common.forecast_env`). Reports gain two fields,
+  `state_correction` and `seed_rim`, that say which mode ran. The
+  default is decided in one function
+  (`knobs::resolve_forecast_mode`); the library's own defaults
+  (`StateCorrection::None`, whole rim) are unchanged. An unrecognised
+  `SMC_STATE_CORRECTION` now stops the run instead of meaning "none".
+
+  **Checked by running it (rule 8), Brattain, seed 0:** no knob set,
+  pre-fire map: mean consensus IoU 0.867073670452843, identical to
+  E59's `fresh_recent` row; launched through the runner with nothing
+  named, committed map: 0.4154548649420188, identical to E53's `base`
+  row; `SMC_STATE_CORRECTION=all`: 0.71961323685795, identical to E53's
+  `sc_all` row.
+
+  **Not a commitment (new process rule 9).** The rebuilt mode equals a
+  rate-free ring from the moving rim when handed the area (E59 part 2),
+  and no slope, wind or spread rate adds to that ring (E60). It is the
+  baseline to beat, by any method.
 
 - v2.12 (2026-11-18, before the E60 run): the "where" inputs asked
   again from the right starting line (ticket DS-031).
