@@ -284,6 +284,138 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v2.14 (2026-11-18, before the E61 and E62 runs): lead time for the
+  rebuilt forecast (ticket DS-031) and one like-for-like comparison
+  with published models (ticket DS-021).
+
+  **E61 — how far ahead does the rebuilt forecast hold?** *Question:*
+  E59's model places the next day's fire better than a plain ring when
+  it is restarted from the last perimeter every day. Does that survive
+  two and three days without a new perimeter, and do the flanks it
+  starts dead stay dead that long, in the model and in the real fire?
+  *Design:* six fires x seeds 0-4, the default forecast mode on the
+  `prefire_lf2016` variant, `SMC_LEAD=3`. After each observation is
+  scored, a copy of the ensemble as it stands (before it learns from
+  that observation) is stepped through the next two windows with no
+  new perimeter, so every forecast is read one, two and three
+  observations after it was issued. The run itself is E59's
+  `fresh_recent` arm. Each forecast is scored on everything that
+  burned since it was issued (`lead.rs`): tolerant F1 (375 m) and IoU
+  on that growth, cumulative IoU, and area and growth ratios. Beside
+  it, grown from the same perimeter and handed the observed area at
+  the scored time: the plain ring (E54's `barrier` rung) and the rim
+  ring (E60's `rim` rung, started from the part of the rim that moved
+  in the window before the forecast); the model handed the same area;
+  and "no growth". Also counted: the share of the growth that lies
+  nearer the rim that moved than the rest of the issuing perimeter's
+  edge, for the real fire, the plain ring and the model. The weather a
+  forecast runs on is the scenario's reanalysis wind for the days
+  being forecast, as in every earlier run: a perfect-weather forecast.
+  Runner `exp_r8_e61.py`, which checks that lead 1 reproduces E59's 30
+  rows and E60's two rungs exactly. *Checked by running before this
+  was written (rule 8), Brattain, seed 0:* the run itself is unchanged
+  to the last digit; lead-1 counts equal the growth block's; the
+  lead-1 rings equal E60's `barrier` and `rim` (0.556, 0.666); and the
+  copy's forecasts issued at day 5 for days 6, 7 and 8 equal, to the
+  last digit, a separate run that stops assimilating at day 5
+  (`SMC_ASSIM_UNTIL=5`). **That pre-flight's scores were seen before
+  the predictions below were written:** Brattain, seed 0, tolerant F1
+  at lead 1/2/3: model 0.637/0.547/0.511, plain ring
+  0.556/0.537/0.545, rim ring 0.666/0.621/0.608, model handed the area
+  0.667/0.609/0.586; share of observed growth nearer the moving rim
+  0.997/0.998/0.998, of the model's 0.878/0.835/0.828. No other fire
+  or seed was seen. *Gate, per lead:* the model passes at a lead when
+  its tolerant F1 is more than 0.05 above the plain ring's on at least
+  three of the five pre-fire fires and more than 0.05 below it on
+  none (Chimney reported, not counted). *Prediction, written before
+  the run:*
+  (1) Lead 1 passes, as E59 found (the same runs).
+  (2) Lead 3 fails: the model is more than 0.05 above the plain ring
+  on at most two pre-fire fires. Lead 2 is not predicted.
+  (3) The rim ring stays above the plain ring at lead 3 on at least
+  five of six fires, by a smaller margin than at lead 1 on at least
+  four.
+  (4) The model's growth error, mean |ln(forecast growth / observed
+  growth)|, is larger at lead 3 than at lead 1 on all six fires.
+  (5) Handed the area, the model at lead 3 is within 0.05 tolerant F1
+  of the rim ring on at least four fires and above it by 0.05 on none.
+  (6) In the real fire the share of growth nearer the moving rim falls
+  from lead 1 to lead 3 on at least four of six fires (flanks wake
+  up), and at lead 3 is still above the plain ring's share on all six.
+  (7) The model's share falls from lead 1 to lead 3 on all six, and
+  at lead 3 is below the real fire's on at least five.
+  *Stop rule:* none. *What each outcome means:* if lead 3 passes, the
+  rebuilt forecast is usable when perimeters arrive every few days
+  and the next step is the 12-hourly perimeters of DS-011 for the
+  opposite direction. If it fails on area (4) while (5) holds, the
+  loss with lead is how much, not where, and growth-day prediction
+  (DS-014) is the lever. If (5) fails, the model's own fire wraps
+  round flanks that stay dead in the real fire (7), and a rule for
+  which parts of the edge go out is the lever (DS-015, DS-016). If (6)
+  shows flanks waking up, no forecaster started from the moving rim
+  can place that fire, and the rim ring's margin (3) says how much it
+  costs.
+
+  **E62 — our model under two published protocols.** *Question:* the
+  two published results on our fires come from protocols unlike ours
+  (parameters fitted to the perimeters they are scored on; no null).
+  Scored their way, where does our model land? *Design:* on the
+  committed scenarios (LANDFIRE 2022 layers, mapped after the fires:
+  the layers both papers' inputs come from; rule 7 label "post-fire
+  inputs") and on `prefire_lf2016`, seeds 0-4.
+  (a) Neural-CA protocol (Zhenirovskyy et al. 2026: one network
+  fitted to days 1-10 of all six fires, days 11-20 forecast with
+  frozen parameters, score = mean cumulative IoU over the 20 daily
+  masks): `assim` mode with the new `SMC_ASSIM_UNTIL=10` and
+  `SMC_MAX_DAYS=20`, two arms. `nca_none`: parameters learned on days
+  1-10, state never corrected (`SMC_STATE_CORRECTION=none`), which is
+  what their model does. `nca_rebuilt`: the default forecast mode, so
+  through day 10 each day starts from the last observed perimeter;
+  this arm sees more than their model does on days 1-10 and is
+  labelled so. Days are observation indices; Chimney has 15. Differences
+  that remain: ours learns each fire on its own, on line, and its
+  day-k score on days 1-10 is a one-day forecast, where theirs is a
+  joint fit scored on the days it was fitted to.
+  (b) PyTorchFire protocol (Xia and Cheng 2025: four parameters
+  calibrated per fire on the daily masks the run is then scored on,
+  free-running from ignition, one score per run = the mean IoU over
+  the daily iterations; best of two starts reported): `evolve` mode
+  with `SMC_FIT_DAYS = SMC_MAX_DAYS`, Bear 9 days (2020-08-20 to
+  08-28), Pier 19 days (2017-08-30 to 09-17, the span of the paper's
+  Fig. 14). Reported: the consensus's mean IoU over those days, mean ±
+  sd over five fits, and the best of the five beside it because the
+  paper reports a best run.
+  No-model rows on the same days: the Circle handed each day's area,
+  and the last perimeter the forecaster was allowed to see
+  (yesterday's on days 1-10, day 10's after that). 140 runs; runner
+  `exp_r8_e62.py`. *Checked by running before this was written (rule
+  8):* `SMC_ASSIM_UNTIL=5` on Brattain (above); `evolve` with
+  `SMC_FIT_DAYS=SMC_MAX_DAYS=9` on Bear, committed layers, seed 0:
+  runs in four minutes, scores nine days, the fit covers nine days.
+  **That pre-flight's score was seen before the predictions were
+  written:** mean consensus IoU 0.547 (Circle 0.555; PyTorchFire's
+  published best run 0.408). *Prediction, written before the run:*
+  (1) `nca_none`, committed layers: below the published neural-CA
+  20-day mean on at least five of six fires.
+  (2) `nca_rebuilt`, committed layers: above the published mean on at
+  least four of six.
+  (3) On days 11-20 neither arm beats the day-10 perimeter left
+  unchanged on more than one fire.
+  (4) PyTorchFire protocol, committed layers: our five-fit mean is
+  above the published best run on Bear by more than 0.05, within 0.05
+  of it on Pier, and below the Circle on both.
+  (5) The two sets of layers give the same picture: each arm's 20-day
+  mean differs by less than 0.03 between them on at least four of the
+  five pre-fire fires.
+  *Stop rule:* none. *What each outcome means:* these rows go into
+  the published-results table as the like-for-like rows it has lacked.
+  If (1) holds and (2) holds, the gap to the neural CA on its own
+  score is what a daily restart buys, not model skill, and (3) says
+  whether either model's days 11-20 would beat doing nothing; the
+  paper reports no such row. If (4) holds, a four-parameter in-sample
+  fit of a CA is not evidence of skill on these fires either way,
+  since the Circle scores as well.
+
 - v2.13 (2026-11-18): the default forecast mode changes (owner
   decision after E59/E60).
 
