@@ -6,7 +6,7 @@ new fire only, introduced this round (E53 on); deterministic
 area-matched forecasters with a tie bar of the fire's E33 sd or 0.010
 (E50 part 5, E54 part 1, E55) · base = the recommended configuration
 (Bernoulli, 32 members, β 10, σ 0.2, immigrants 0.2, containment only)
-· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.6
+· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.7
 (E50 was not pre-registered; one ladder form was added post-hoc and is
 labelled, v2.5) · terms: [GLOSSARY.md](GLOSSARY.md)_
 
@@ -31,6 +31,7 @@ questions.
 | [E53](57-e53-growth-scores.md) | Scored on new fire only? | 60 | under a plain ring around yesterday's fire, by more than half, on all six |
 | [E54](58-e54-physics-ladder.md) | Is the gap "how much" or "where"? Which input is at fault? | 60 + ladder | **where**; slope hurts, wind is fire-specific, fuel adds nothing, all three together are worse than any one |
 | [E55](59-e55-rothermel-ladder.md) | Do textbook spread rates do better? | ladder | no: they do not beat a plain ring from yesterday's perimeter |
+| [E56](60-e56-hourly-weather-ladder.md) | Was one wind a day hiding the answer? | ladder | no: hourly 3 km wind, gusts and fuel moisture do not beat the plain ring either; hour by hour adds nothing over the day's mean |
 
 ## What we know now
 
@@ -65,7 +66,15 @@ questions.
    values to six decimals) place new fire no better than a plain ring
    on any of the five pre-fire fires. They help where wind drove the
    fire (Ferguson) and hurt where it ran through crowns (Pier).
-7. **Unburnable cells are not the handicap**, except on Brattain,
+7. **Hourly weather does not pass either.** With 3 km HRRR wind,
+   gust and fuel moisture every hour (`weather.json`, fetched for all
+   six fires), no rung beats the plain ring by 0.05 tolerant F1 on more
+   than one fire of five, and that fire (Buck) scores the same with no
+   weather. Hourly against daily-mean wind: within 0.01 on five fires,
+   −0.04 on Pier. Ferguson's wind gain is a steady drift over weeks,
+   not the wind of the hour. Earlier wind results were not artefacts of
+   ERA5: the same rungs on HRRR's daily mean score within 0.03.
+8. **Unburnable cells are not the handicap**, except on Brattain,
    where an eighth of the mapped burn is bare rock. Decision: those
    cells stay unburnable, and Brattain is judged against the
    barrier-respecting Circle as well as the Circle. On that bar the
@@ -87,6 +96,10 @@ that failed, because they are where the round's own author was wrong:
 - E55: expected Rothermel's fuel contrast to hurt broadly and daily
   wind to be too weak to matter. The fuel map is neutral on three
   fires, and wind moves the result by up to 0.08.
+- E56: expected hour-by-hour wind to beat the day's mean on at least
+  three fires; it does on none. Expected gusts to hurt on three; two.
+  Expected the HRRR day wind to lose ERA5's gain on Ferguson; it keeps
+  it.
 
 One flaw in a pre-registered method was found after its run (the
 ladder's "from the ignition" form restarted its clock each window) and
@@ -101,20 +114,26 @@ It is built in only if, starting from yesterday's observed perimeter
 and handed today's area, it places new fire better than a plain
 barrier-respecting ring. Nothing has passed yet.
 
+From E56 the measure of "better" is the tolerant F1 on new fire (within
+375 m, the truth's own accuracy): more than 0.05 above the plain ring
+on at least three of the five pre-fire fires, and more than 0.05 below
+it on none. Exact-cell growth IoU is reported beside it. E55's verdict
+is the same under either.
+
 ## Still open after this round
 
 In order:
 
-1. **Weather on the ladder** (DS-010): hourly wind and real fuel
-   moisture as rungs, against the same bar. Ferguson and Buck show
-   partial signal with daily wind; Bear and Brattain have the wrong
-   sign.
-2. **Crown fire on the ladder** (DS-017): Pier and Bear point to it.
-   Canopy bulk density and base height are already fetched.
-3. **Is exact-cell growth IoU too strict against a 375 m truth?** The
-   tolerant score moved where the strict one did not on Buck, Brattain
-   and Chimney. Settle which is the gate before the next one is
-   written.
+1. **Yesterday's growth as an input.** A plain ring grows the whole
+   perimeter equally; real fires grow from the part still active. A
+   ring grown only from where the fire grew yesterday needs no weather
+   and no fuel map. Not yet tested by any rung.
+2. **Crown fire on the ladder** (DS-017): Pier and Bear point to it,
+   Pier more strongly after E56. Canopy bulk density and base height
+   are already fetched.
+3. **Does growth go downwind at all at day scale?** A direct count of
+   each day's growth direction against the day's wind and the upslope
+   direction would say whether any wind model could pass.
 4. **Pier's probability map**: handed the area, the ensemble does worse
    than its own threshold. Look before changing anything.
 5. **A like-for-like row** against a published protocol (DS-021): our
@@ -147,7 +166,9 @@ Circle and the `ladder` block.
 **New code, not used by the model**: `cella_lib::wildfire::rothermel`
 (spread rates for the 53 standard fuel models);
 `validation/scripts/fetch_landfire.py`; `layers.json` per scenario
-variant.
+variant; `validation/scripts/fetch_weather.py` and `weather.json`
+(hourly HRRR weather and gridMET fuel moisture per fire); the hourly
+ladder rungs.
 
 **New in every write-up**: a "Published results beside ours" block,
 generated from `validation/external_benchmarks.json` (24 published

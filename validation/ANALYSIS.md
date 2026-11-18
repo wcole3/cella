@@ -76,6 +76,11 @@ Everything here is restated from the sections listed in brackets.
   fire's true size each day, the model still loses to the Circle on the
   same five fires. Its slope rule makes shapes worse, its wind input is
   wrong on some fires, and its fuel map adds nothing [5g].
+- **Better physics and better weather did not fix "where".** The
+  standard spread formula on 40 fuel types, then hour-by-hour 3 km
+  weather, were each tested on their own before being built in. Neither
+  places a day's new fire better than a plain ring around yesterday's
+  fire, so neither went into the model [5g].
 
 ---
 
@@ -663,7 +668,7 @@ default, the same rule Round 6 followed.
 ## 5g. November 17: the inputs came from after the fires, and a harder score
 
 Details in [experiments/](experiments/README.md) E50, E51, E52, E53, E54,
-E55 and [round-8.md](experiments/round-8.md), and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
+E55, E56 and [round-8.md](experiments/round-8.md), and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
 
 **We went looking for a handicap and found a leak.** The model cannot
 burn rock, water or roads, while the Circle grows straight through them.
@@ -751,14 +756,37 @@ on one where the fire ran through tree crowns, which a ground-fire
 formula cannot see. Its biggest gain by far is on Chimney, the one fire
 whose fuel map was made after it burned — a clear measure of how much a
 post-fire map gives away. So we have not built the formula into the
-model. What it lacks is better weather (one wind reading a day is too
-coarse) and crown fire, and those go on the test bench next.
+model. The two things it most obviously lacked were better weather
+(one wind reading a day is coarse) and crown fire.
+
+**Was the wind simply too coarse?** This had been the leading suspect
+since the second round: our wind was one number per day from a global
+weather record, usually under two metres a second, because a day's
+average cancels the afternoon wind against the night wind. So we
+fetched the US weather service's own hour-by-hour analysis on a 3 km
+grid for every hour of all six fires, plus fuel dryness, and reran the
+one-ingredient test with the fire grown hour by hour (E56). The hourly
+wind is indeed several times stronger than the daily figure. It does
+not help. Starting from yesterday's real fire edge, no version (hourly
+wind, gusts, hourly fuel dryness, a separate wind for every part of
+the map) places today's new fire better than a plain ring on more than
+one fire of five, and that one fire scores just as well with no weather
+at all. Reading the wind hour by hour instead of as a daily average
+changes the score by a hundredth. On Pier, the crown-fire case, more
+detailed weather makes the ground-fire formula worse. One fire, Ferguson,
+does look wind-driven over its whole life, but what helps there is a
+small steady push in one direction for weeks, and the hour-by-hour wind
+washes that out. So wind stays out of the model, and "the weather input
+was too crude" is no longer an available explanation.
 
 **What this changes.** The old headline ("the model beats the Circle on
 one fire of six") undersold the problem. The honest summary is that the
-model has not yet shown it knows where new fire goes. The work now moves
-to the inputs that should say where: wind at finer scale, slope, and
-real spread rates per fuel type. Each one now has to pass the
+model has not yet shown it knows where new fire goes. The work moved
+to the inputs that should say where: slope, real spread rates per fuel
+type, and wind at finer scale. All three have now failed the test.
+What is left untested is what the fire itself did yesterday (which
+part of its edge was still moving), crown fire, and spotting. Each
+input has to pass the
 one-ingredient test first — beat the plain ring from yesterday's edge —
 before it goes into the model. Every table from here on carries the new-fire scores,
 and published results from other models beside ours.
