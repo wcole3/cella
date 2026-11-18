@@ -36,6 +36,7 @@ questions.
 | [E58](62-e58-recent-rim-void.md) | Does lighting only the rim that moved help the model? | 60 | **void**: the two arms are the same run; the engine never rebuilt a member's grid, so there was no old rim to leave unlit |
 | [E59](63-e59-fresh-rebuild.md) | Started cleanly from yesterday's perimeter, can the model place new fire? | 66 | **yes**: with only the moving rim alight it beats the plain lagged ring on five of six fires; under the active ring on all six (85–99 % of it) |
 | [E60](64-e60-rim-ladder.md) | From the rim that moved, do slope, wind or spread rates add anything? | ladder | no: none beats the rate-free rim ring; Buck's earlier gain was the flank; slope helps two fires and hurts one |
+| [E62](66-e62-published-protocols.md) | Scored the way the two published papers score, where do we land? | 140 | below the neural CA on all six as a parameters-only model (0.34–0.58 against 0.52–0.74); above PyTorchFire on Bear, level on Pier; "the last perimeter seen" beats every one of those numbers |
 | [E61](65-e61-lead-time.md) | Does the rebuilt forecast hold two and three days ahead? | 30 | no: its lead over the plain ring is gone by day three, and Bear fails the gate at every lead; the rim ring holds for three days; the model burns 1.0–3.5 times the real growth |
 
 ## What we know now
@@ -127,7 +128,20 @@ questions.
    better than it does on all six fires. Handed the area at three
    days, it is within 0.05 of the rim ring on three fires, ahead on
    Chimney and Ferguson, behind on Bear and Pier.
-13. **Unburnable cells are not the handicap**, except on Brattain,
+13. **Scored their way, the published numbers and ours all sit under
+   "nothing changes"** (E62). Under the neural-CA paper's protocol
+   (learn days 1–10, score the mean cumulative IoU of days 1–20) our
+   model with parameters learned and the fire never redrawn scores
+   0.34–0.58 against the paper's 0.52–0.74: below on all six. Rebuilt
+   daily through day 10 it scores 0.71–0.84. The last perimeter the
+   forecaster was allowed to see scores 0.72–0.88, above the published
+   number on all six fires and above our rebuilt arm on four. On days
+   11–20 only Ferguson's rebuilt run beats the unchanged day-10
+   perimeter. Under PyTorchFire's protocol (fit to the scored days)
+   ours is 0.547 on Bear and 0.535 on Pier against 0.408 and 0.525,
+   with the Circle above all four. Pre-fire and post-fire layers give
+   the same picture.
+14. **Unburnable cells are not the handicap**, except on Brattain,
    where an eighth of the mapped burn is bare rock. Decision: those
    cells stay unburnable, and Brattain is judged against the
    barrier-respecting Circle as well as the Circle. On that bar the
@@ -200,18 +214,18 @@ In order. The default forecast mode is a baseline, not a path
 (TEST_PLAN rule 9): items 1 and 2 do not use the model at all, and
 anything that beats the same nulls is in scope.
 
-1. **A real no-model forecaster.** Every ring so far is handed the
-   observed area, so the only true forecast on the board is the
-   model's. Give the rim ring a forecast area (yesterday's growth, or
-   the mean of the last two days) and score it at leads 1–3 beside the
-   model (E61's reports hold everything needed). On E61's numbers this
-   may be the best forecaster we have.
+1. **A real no-model forecaster** (DS-032). Every ring so far is
+   handed the observed area, so the only true forecast on the board is
+   the model's. Give the rim ring a forecast area (yesterday's growth,
+   or the mean of the last two days) and score it at leads 1–3 beside
+   the model's E61 scores. On E61's numbers this may be the best
+   forecaster we have.
 2. **How much the fire grows, as its own problem** (DS-014). The model
    is off by a factor of 2–5.5 a day and "the same as yesterday" by
    1.6–2.0 (E61). Yesterday's growth plus weather, fitted across fires
    and judged on Ferguson and Pier.
-3. **Why the rebuilt model over-burns** Bear, Buck and Pier by 2–3.5
-   times one day after a clean restart (E61). Its ignition probability
+3. **Why the rebuilt model over-burns** (DS-033): Bear, Buck and Pier
+   by 2–3.5 times one day after a clean restart (E61). Its ignition probability
    and burn time are learned against a cumulative score that cannot
    see growth.
 4. **Make the model's spread rule earn something on top of the live
@@ -227,10 +241,12 @@ anything that beats the same nulls is in scope.
    are already fetched.
 7. **Pier's probability map**: handed the area, the ensemble does worse
    than its own threshold. Look before changing anything.
-8. **A like-for-like row** against a published protocol (DS-021): our
-   model fitted in-sample on days 1–10 and scored the way the neural-CA
-   paper scores, on pre-fire and post-fire layers.
-9. **A slope-strength sweep on the ladder**, calibration fires only.
+8. **A slope-strength sweep on the ladder**, calibration fires only.
+9. **A different model family** (rule 9). The neural CA fits these
+   fires better than our genes do under its own protocol (E62); a
+   per-cell rate field learned from the first days, or the paper's
+   public code run under our nulls (DS-019), would say whether that is
+   skill at placing new fire. Not started.
 10. Carried from Round 7, untouched: Ferguson's direction-versus-speed
    split, Brattain's station-wind loss, the gene-spread collapse.
 
@@ -239,8 +255,9 @@ ten hours; Arm B was rejected).
 
 ## Tickets closed out
 
-Three lines of work ended on a gate that failed, and a fourth (DS-031)
-finished with one task stopped by a gate. Each was stopped where its pre-registration said to stop; what was
+Three lines of work ended on a gate that failed, a fourth (DS-031)
+finished with one task stopped by a gate, and the published-results
+ticket (DS-021) finished. Each was stopped where its pre-registration said to stop; what was
 built is kept, and what was not built is listed with what would reopen
 it.
 
@@ -249,12 +266,14 @@ it.
 | DS-008 | The area-matched physics ladder: which input says where? | Done (E54). The gap to the Circle is shape; slope hurts as encoded, wind is fire-specific, fuel adds nothing. | `ladder.rs`, area-matched scores in every report | The area-matched row for Round 7's Arm B (about ten hours): Arm B was already rejected (E44) and nothing since has turned on it | Taking up the arrival-time rule again |
 | DS-010 | Hourly per-cell weather into the model | Gate failed (E56), and again from the moving rim (E60) | `fetch_weather.py`, `weather.json` for six fires, the hourly ladder rungs, the HRRR/ERA5/station inspection table | `SMC_WIND_SOURCE=hrrr` and the ensemble runs on HRRR: the weather did not place fire on the ladder, so it did not go into the model | 12-hourly perimeters (DS-011): a day may be too long for hourly wind to show |
 | DS-031 | After E59: the model's shape against the active ring, rates on top of the live flank, longer lead | Done (E59 part 2, E60, E61). Handed the area the model equals the rim ring; no rate passes from the rim; the forecast's lead over the plain ring is gone by day three | The area-matched growth score for re-seeded runs, the rim rungs, `SMC_LEAD` and `lead.rs`, `SMC_ASSIM_UNTIL` | The arrival-time rule and Rothermel rates inside the rebuilt model: E60 was their gate and no rung passed | A rate rung passing from the rim; a per-fire slope strength |
+| DS-021 | Published CA and non-CA results beside ours in every comparison | Done. Registry of 24 published results, a block in every write-up from E54 on, and the like-for-like run (E62) | `external_benchmarks.json`, `r8_common.published_block`, `SMC_ASSIM_UNTIL`, the reporting rule in TEST_PLAN section 4 | `make_figures.py` does not draw the published rows | A new paper on these fires; the neural CA's code run under our nulls (DS-019) |
 | DS-012 | Rothermel rates per fuel model in the arrival-time rule | Gate failed three times (E55, E56, E60) | `wildfire::rothermel` (53 fuel models, checked against reference values), FBFM40 per cell, the rate rungs | Rate vectoring in the arrival-time rule, 16/32-neighbour stencils, free and ensemble runs; the shape test and step-cost benchmark that belong to them | A crown-fire rung passing on Pier and Bear (DS-013); a per-fire slope strength |
 
 Each write-up carries its own close-out paragraph:
 [E54](58-e54-physics-ladder.md), [E55](59-e55-rothermel-ladder.md),
 [E56](60-e56-hourly-weather-ladder.md), [E60](64-e60-rim-ladder.md).
-DS-031's lead-time task is [E61](65-e61-lead-time.md).
+DS-031's lead-time task is [E61](65-e61-lead-time.md); DS-021's
+like-for-like run is [E62](66-e62-published-protocols.md).
 
 ## Configuration after this round
 
@@ -324,7 +343,23 @@ How to read it. The two published columns are fits to the same
 perimeters they are scored on; ours is a forecast. PyTorchFire's
 calibrated in-sample scores sit below our forecast on Bear and level
 with it on Pier, and below the Circle on both. The neural CA's scores
-are above everything we have, were obtained with the post-fire layers
-as network inputs, and come with no persistence or area-matched null;
-item 5 above is the test that would make that column comparable. No
-published result on these fires reports a growth-only score.
+are above everything in this table, were obtained with the post-fire
+layers as network inputs, and come with no persistence or area-matched
+null. No published result on these fires reports a growth-only score.
+
+**Like for like (E62).** Our model scored under each paper's own
+protocol, on the paper's layers; mean ± sd over five seeds.
+
+| Fire | Neural CA, published (days 1–20) | Ours, same protocol, parameters only | Ours, same protocol, rebuilt daily through day 10 | Last perimeter seen, same days (no model) | PyTorchFire, published best run | Ours, PyTorchFire's protocol | Circle on PyTorchFire's days (no model, handed the area) |
+|---|---|---|---|---|---|---|---|
+| Bear | 0.74 | 0.469 ± 0.016 | 0.713 ± 0.055 | 0.816 | 0.408 | 0.547 ± 0.001 | 0.555 |
+| Brattain | 0.69 | 0.412 ± 0.008 | 0.835 ± 0.003 | 0.827 | — | — | — |
+| Buck | 0.61 | 0.582 ± 0.013 | 0.799 ± 0.017 | 0.881 | — | — | — |
+| Chimney | 0.66 | 0.428 ± 0.024 | 0.821 ± 0.005 | 0.827 | — | — | — |
+| Ferguson* | 0.52 | 0.336 ± 0.004 | 0.758 ± 0.003 | 0.719 | — | — | — |
+| Pier* | 0.69 | 0.537 ± 0.005 | 0.821 ± 0.017 | 0.870 | 0.525 | 0.535 ± 0.007 | 0.567 |
+
+Run the way the neural CA runs, ours is below it on every fire. A
+forecaster that repeats the last perimeter it saw is above both, on
+every fire against the paper and on four of six against our rebuilt
+arm. On this score none of the three is shown to forecast.

@@ -64,6 +64,11 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   the moving edge holds for three days. The model's weakest part is
   the amount of fire: it burns 1.0–3.5 times the real growth, and "the
   same growth as yesterday" guesses a day's amount better.
+- Scored the way the two published papers on these fires score (E62),
+  our model run as theirs runs is below the neural CA on all six fires
+  and level with or above PyTorchFire. "The last perimeter seen", with
+  no model, beats every one of those numbers, the published ones
+  included.
 - Known limits: the daily ERA5 wind input is weak and sometimes points
   the wrong way; the model cannot draw the long, thin shapes of Brattain,
   Ferguson and Pier at their size (spotting lifts this for Ferguson, and

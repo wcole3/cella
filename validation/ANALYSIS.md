@@ -105,6 +105,12 @@ Everything here is restated from the sections listed in brackets.
   have gone out stay out. The model burns up to three and a half times
   the real growth; guessing "the same growth as yesterday" is closer
   [5g].
+- **Scored the way other teams score, we are behind one and level with
+  the other, and a do-nothing forecast beats all three.** Two papers
+  report results on these same fires. Run under their rules, our model
+  is below the neural-network CA on every fire and about level with
+  PyTorchFire. Simply repeating the last fire map seen scores higher
+  than either paper's number and than ours [5g].
 
 ---
 
@@ -896,7 +902,16 @@ model has not yet shown it knows where new fire goes. The work moved
 to the inputs that should say where: slope, real spread rates per fuel
 type, and wind at finer scale. All three failed the test. What passed
 is what the fire itself did yesterday: which part of its edge was still
-moving. What is now plainly missing is a forecast of how much the fire
+moving. And when we scored our model the way the two published papers
+on these fires score theirs (E62: learn from the first ten days, then
+average the overlap of everything burned over twenty days), ours came
+out below the neural-network model on all six fires when run as theirs
+runs, and level with the other. The more useful finding is that a
+forecaster with no model at all, one that just repeats the last map it
+was shown, scores above both papers' numbers and above ours. Neither
+paper prints that row. So those published scores do not show that
+either model can forecast, and nor do ours on that measure; it is why
+we judge on new fire only. What is now plainly missing is a forecast of how much the fire
 will grow, which no ring has needed so far because the rings are told.
 Crown fire and spotting are untested. Each input has to pass
 the
