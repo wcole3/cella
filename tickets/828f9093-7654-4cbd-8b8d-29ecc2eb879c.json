@@ -1,0 +1,75 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-18T04:25:33.405Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "When an ensemble member is rebuilt from an observed perimeter (state correction, E40), the whole rim is set burning: the plain ring's assumption, which E57 showed is wrong on every fire (81-100 % of new fire starts beside the previous day's new fire). Re-light only the part of the rim that burned since the last different observation; leave the rest burnt out.\n\nBuilt: `MemberDriver::seed_from_observations(sim, observed, earlier)` (engine keeps the last different observation), `WildfireDriver::seed_recent_rim`, knob `SMC_SEED_RIM=recent`.\n\nE58: recommended configuration, pre-fire fuels, `SMC_STATE_CORRECTION=all`, whole rim against recent rim, five seeds, six fires; scored on new fire beside the lagged Circle, lagged barrier ring and lagged active ring.",
+  "guid": "828f9093-7654-4cbd-8b8d-29ecc2eb879c",
+  "id": "DS-030",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "cd52c6a4-2531-456f-9296-fd8e9945f01a"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "3e86d869-5eb3-49ad-8cfa-8d8580f1ab4e"
+    }
+  ],
+  "number": 30,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-18T04:25:33.405Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-18T04:25:33.405Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "assimilation"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwlmbqal975ets",
+      "text": "Engine hook: hand the driver the last different observation",
+      "updatedAt": "2026-11-18T04:25:33.405Z"
+    },
+    {
+      "done": false,
+      "id": "tmwlmbqalvpd90k",
+      "text": "WildfireDriver::seed_recent_rim and SMC_SEED_RIM knob, unit tests",
+      "updatedAt": "2026-11-18T04:25:33.405Z"
+    },
+    {
+      "done": false,
+      "id": "tmwlmbqalqtmdez",
+      "text": "Pre-register E58 in TEST_PLAN",
+      "updatedAt": "2026-11-18T04:25:33.405Z"
+    },
+    {
+      "done": false,
+      "id": "tmwlmbqal50mlns",
+      "text": "Run E58 (60 runs) and write the experiment file",
+      "updatedAt": "2026-11-18T04:25:33.405Z"
+    }
+  ],
+  "title": "Put yesterday's growth into the model: re-light only the recently burned rim",
+  "type": "Feature",
+  "updatedAt": "2026-11-18T04:25:33.405Z",
+  "verifyCriteria": "- Hook, driver flag and knob with unit tests; default behaviour byte-identical (flag off).\n- E58 pre-registered before the run; 60 runs, all six fires, five seeds.\n- Experiment file with growth scores beside the lagged nulls and the published-results block.\n- If the recent rim lifts tolerant F1 beyond 2 sd on at least four fires: follow-up ticket for making it the forecast mode and for the free-running (not re-seeded) case."
+}
