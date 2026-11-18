@@ -260,6 +260,18 @@ handed the area scores 0.37–0.67 on these fires, so a published
 cumulative IoU in that range, from a method fitted to the fire's own
 perimeters, does not by itself show placement skill.
 
+**Close-out (ticket DS-008, 2026-11-18).** Everything the ticket asked
+for is in this file except one row: the area-matched score for Round
+7's Arm B (the arrival-time spread rule with a learned wind direction),
+five seeds. It was not run. Arm B was rejected in E44 before this
+experiment existed, the row costs about ten hours of machine time, and
+nothing decided since has turned on it: the question it would answer
+(is a rejected rule's shape better or worse than the Circle's, handed
+the area) was answered for the rule that is in use, here in part 2 and
+again for the rebuilt model in E59 part 2. It would be worth running
+only if the arrival-time rule is taken up again; the runner
+(`exp_r8_e54.py`) takes it as one more arm.
+
 **Provenance.** Ladder and ensemble: `binary_git df28fe2`, clean tree;
 ensemble batch 1-minute load 1.41 at start, 5.36 at end. Post-hoc
 ladder: `binary_git 364a56c`, clean tree; its two pre-registered forms

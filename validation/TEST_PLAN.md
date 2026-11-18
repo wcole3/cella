@@ -862,8 +862,8 @@ in `validation/results/analysis/`.
   *Stop rule:* none. *What each outcome means:* if (1) holds, surface
   spread physics with the best free weather still does not place fire
   at day scale from yesterday's perimeter, and the remaining candidates
-  for "where" are crown fire (DS-017), spotting, and the observation
-  timing itself; wind stays out of the model's kernel. If a rung passes
+  for "where" are crown fire (DS-013; first written here as DS-017 in
+  error), spotting, and the observation timing itself; wind stays out of the model's kernel. If a rung passes
   the gate, that rung's inputs go into the model next (DS-010's
   `SMC_WIND_SOURCE=hrrr`), and E33 is rerun on them. If (3) fails, the
   hours are not the problem with the daily wind. If (2) fails on more

@@ -124,7 +124,7 @@ does not earn a gene on this evidence. Rothermel rates stay out.
    segment that ran yesterday runs today)? It needs no new data.
 2. Would a slope-strength gene learned per fire help Brattain without
    hurting Bear? The rebuilt model already learns genes daily.
-3. Crown fire is still untested (DS-017); Pier keeps pointing at it.
+3. Crown fire is still untested (DS-013); Pier keeps pointing at it.
 4. The ceiling: the rim ring scores 0.67–0.87 within 375 m. How much
    of the remainder is observation noise in a 375 m product?
 
@@ -161,6 +161,16 @@ physical simulators such as ELMFIRE and FARSITE is a reason for their
 low untuned scores that is not about their physics: run from an
 ignition or a whole perimeter, any spread model lights flanks that are
 no longer burning.
+
+**Close-out of the rates question (ticket DS-031, task 3, 2026-11-18).**
+The ticket's next step after this ladder was to put the arrival-time
+rule and Rothermel rates into the rebuilt model and test them against
+`fresh_recent`. It was not run: this experiment was its gate and no
+rung passed. The model's own slope and fuel terms are already in
+`fresh_recent`, and E59 part 2 found that handed the area it equals
+the rate-free ring from the moving rim. What the per-fire slope signal
+here suggests instead is a slope strength learned per fire, judged on
+the holdout fires; that is listed in the round report, not built.
 
 **Provenance.** `binary_git 89b0c21` on all six reports, clean tree.
 Raw reports in `results/experiments/exp60_rim_ladder/`. A first launch

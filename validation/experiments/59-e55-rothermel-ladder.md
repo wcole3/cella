@@ -149,7 +149,7 @@ shrub rates respond steeply to even a little wind.
 1. Does hourly wind turn Ferguson's and Buck's partial signals into a
    pass, and fix the sign on Bear and Brattain? (DS-010.)
 2. Does a crown-fire rate (canopy bulk density and base height are
-   already fetched) reverse Pier and Bear? (DS-017.)
+   already fetched) reverse Pier and Bear? (DS-013.)
 3. Is exact-cell growth IoU at one-day steps too strict for any
    physical model against a 375 m truth? The tolerant score moved where
    the strict one did not on Buck, Brattain and Chimney. Worth settling
@@ -186,6 +186,35 @@ scores 0.39–0.65 here against their mean of 0.29, on much larger fires
 scored cumulatively day by day, so the two are not comparable in
 level; they agree that untuned physical rates sit near or below a
 circle.
+
+**Close-out (ticket DS-012, 2026-11-18).** The ticket was to put
+Rothermel spread rates per fuel model, with a moisture cutoff, into the
+model's arrival-time spread rule. Its first step was this gate, and the
+rates did not pass it, here or in the two later tests on better
+footing:
+
+| Test | Starting line | Weather | Result |
+|---|---|---|---|
+| E55 (this file) | whole of yesterday's perimeter | daily ERA5 wind, fixed moisture | no rung beats the plain ring by the bar on the pre-fire fires |
+| [E56](60-e56-hourly-weather-ladder.md) | whole of yesterday's perimeter | hourly 3 km HRRR wind and gusts, moisture from hourly temperature and humidity and from gridMET | fails; Pier worse by 0.11–0.13 |
+| [E60](64-e60-rim-ladder.md) | only the rim that moved | both of the above | no rate rung beats the rate-free rim ring on any pre-fire fire; Buck's earlier gain was the flank, not the rate |
+
+What was built and is kept: `cella_lib::wildfire::rothermel` (the 53
+standard fuel models, matched to the BehavePlus reference values to
+1e-6, zero at the moisture of extinction), the full FBFM40 code per
+cell in `layers.json`, hourly dead-fuel moisture in `weather.json`,
+and the ladder rungs that use them. They are not used by the model.
+
+What was not built, because the gate came first and failed: the
+wind-and-slope vectoring of the rate inside the arrival-time rule, the
+16- and 32-neighbour stencils, and the free-running and ensemble runs
+that would have followed. The ticket's flat-grid shape test and step
+cost benchmark belong to that unbuilt code and were not run.
+
+What would reopen it: a crown-fire rung passing on Pier and Bear
+(DS-013), since surface rates are furthest off on the two fires with
+the longest runs; or a per-fire strength learned for slope, which E60
+found helps Brattain and Chimney by 0.04–0.05 and costs Bear as much.
 
 **Provenance.** `binary_git 9c355b1` on all 12 reports, clean tree.
 Raw reports in `results/experiments/exp55_ros_ladder/<moisture>/`.

@@ -182,7 +182,7 @@ In order:
    and the rates ruled out (E60), this is what is left to predict.
    Two-day history and a slope-strength gene learned per fire are the
    candidates that need no new data.
-3. **Crown fire on the ladder** (DS-017): Pier and Bear point to it,
+3. **Crown fire on the ladder** (DS-013): Pier and Bear point to it,
    Pier more strongly after E56. Canopy bulk density and base height
    are already fetched.
 4. **Pier's probability map**: handed the area, the ensemble does worse
@@ -196,6 +196,22 @@ In order:
 
 Not run on purpose: the area-matched score for Round 7's Arm B (about
 ten hours; Arm B was rejected).
+
+## Tickets closed out
+
+Three lines of work ended on a gate that failed. Each was stopped where
+its pre-registration said to stop; what was built is kept, and what was
+not built is listed with what would reopen it.
+
+| Ticket | What it set out to do | How it ended | Kept | Not built, and why | Would reopen it |
+|---|---|---|---|---|---|
+| DS-008 | The area-matched physics ladder: which input says where? | Done (E54). The gap to the Circle is shape; slope hurts as encoded, wind is fire-specific, fuel adds nothing. | `ladder.rs`, area-matched scores in every report | The area-matched row for Round 7's Arm B (about ten hours): Arm B was already rejected (E44) and nothing since has turned on it | Taking up the arrival-time rule again |
+| DS-010 | Hourly per-cell weather into the model | Gate failed (E56), and again from the moving rim (E60) | `fetch_weather.py`, `weather.json` for six fires, the hourly ladder rungs, the HRRR/ERA5/station inspection table | `SMC_WIND_SOURCE=hrrr` and the ensemble runs on HRRR: the weather did not place fire on the ladder, so it did not go into the model | 12-hourly perimeters (DS-011): a day may be too long for hourly wind to show |
+| DS-012 | Rothermel rates per fuel model in the arrival-time rule | Gate failed three times (E55, E56, E60) | `wildfire::rothermel` (53 fuel models, checked against reference values), FBFM40 per cell, the rate rungs | Rate vectoring in the arrival-time rule, 16/32-neighbour stencils, free and ensemble runs; the shape test and step-cost benchmark that belong to them | A crown-fire rung passing on Pier and Bear (DS-013); a per-fire slope strength |
+
+Each write-up carries its own close-out paragraph:
+[E54](58-e54-physics-ladder.md), [E55](59-e55-rothermel-ladder.md),
+[E56](60-e56-hourly-weather-ladder.md), [E60](64-e60-rim-ladder.md).
 
 ## Configuration after this round
 

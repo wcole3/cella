@@ -167,7 +167,7 @@ destroys. They do not, on this test.
    hourly rungs stay as bench equipment.
 2. The remaining candidates for "where", in the order the evidence
    points: what the fire did yesterday (which part of the perimeter was
-   active; no rung reads this yet), crown fire (DS-017; Pier, Bear),
+   active; no rung reads this yet), crown fire (DS-013; Pier, Bear),
    spotting, and the timing of the observations themselves.
 3. From here the gate is tolerant F1 with growth IoU beside it, as
    v2.7 set out.
@@ -182,7 +182,7 @@ destroys. They do not, on this test.
    spread model fed with wind; a direct count (direction of each day's
    growth against the day's wind and against the upslope direction)
    would say whether any wind model could pass.
-3. Does a crown-fire rate reverse Pier? (DS-017.)
+3. Does a crown-fire rate reverse Pier? (DS-013.)
 
 **Verdict.** Finding. Hourly weather does not pass the ladder.
 
@@ -218,6 +218,28 @@ closest published analogue of our gate, and it reports the same kind of
 margin: a learned model twice a ring-distance null on a score where
 both are under 0.08. No published result on these six fires reports a
 growth-only score or a lagged null.
+
+**Close-out (ticket DS-010, 2026-11-18).** The ticket was to give the
+model hourly per-cell weather. The data half is done and kept: all six
+fires carry hourly 3 km HRRR wind, gust, temperature and humidity and
+daily gridMET fuel moisture in `weather.json`, fetched by
+`validation/scripts/fetch_weather.py` and documented in
+`validation/README.md` and `FORMATS.md`; the HRRR, ERA5 and station
+winds were set side by side per window before any score was read
+(TEST_PLAN v2.7); runs on the default ERA5 wind are unchanged.
+
+The model half was not built, because this experiment was its gate and
+the gate failed: there is no `SMC_WIND_SOURCE=hrrr`, and the ensemble
+runs the ticket lists (the Ellipse nulls on HRRR, five seeds of the
+recommended configuration, three of Arm A) were not run. [E60](64-e60-rim-ladder.md)
+asked the same weather again from the rim that moved, the right
+starting line, and it still added nothing (hourly wind +0.016 on
+Ferguson, less elsewhere).
+
+What would reopen it: 12-hourly perimeters (DS-011). A day is long
+enough for the wind to turn right round, and a daily perimeter cannot
+show which hours the fire ran in; a half-day one might. The fetch
+script and the hourly rungs would be used as they are.
 
 **Provenance.** `binary_git f46bd20` on all six reports, clean tree.
 Raw reports in `results/experiments/exp56_hourly_ladder/`. HRRR and
