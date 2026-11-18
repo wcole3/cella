@@ -84,10 +84,13 @@ Everything here is restated from the sections listed in brackets.
 - **The first thing that does say "where" is the fire's own last day.**
   A ring started from the part of the edge that moved yesterday beats
   the plain ring on every fire. Nearly all new fire is next to
-  yesterday's new fire, and little of it goes downwind. Whether the
-  model can use this is not yet known: the setting we took for "restart
-  from yesterday's real fire map" turned out never to have done that
-  [5g].
+  yesterday's new fire, and little of it goes downwind [5g].
+- **Restarted each day from the real fire map, with only the moving
+  edge alight, the model beats the plain ring on new fire on five fires
+  of six.** It is the first like-for-like dummy it has beaten on
+  placement. It is still just under the smarter ring that uses the same
+  information. Getting here took fixing a setting that had never done
+  what its description said [5g].
 
 ---
 
@@ -675,7 +678,7 @@ default, the same rule Round 6 followed.
 ## 5g. November 17: the inputs came from after the fires, and a harder score
 
 Details in [experiments/](experiments/README.md) E50, E51, E52, E53, E54,
-E55, E56, E57, E58 and [round-8.md](experiments/round-8.md), and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
+E55, E56, E57, E58, E59 and [round-8.md](experiments/round-8.md), and every term in [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
 
 **We went looking for a handicap and found a leak.** The model cannot
 burn rock, water or roads, while the Circle grows straight through them.
@@ -813,8 +816,28 @@ the code said otherwise and we believed it without checking. So two
 earlier statements in this document's sources were wrong: that the
 model "cannot place new fire even when started from yesterday's
 perimeter" (it was never started from it), and that it "sets the whole
-edge burning" when restarted. The scores themselves are unchanged. A
-real restart has now been built and is the next experiment.
+edge burning" when restarted. The scores themselves are unchanged.
+
+**The model, restarted properly, places new fire.** With a real restart
+built, we ran the experiment the last one was meant to be (E59). Each
+day every copy of the model is wiped back to the blank map, yesterday's
+real fire is drawn in, and only the part of its edge that moved since
+the day before is set alight. The model then forecasts one day. Scored
+on new fire within 375 m, it reaches 0.64–0.78, against 0.13–0.48 for
+the old setting. That is better than a plain ring around yesterday's
+fire on five fires of six, even though the ring is told how much fire
+there will be and the model has to work that out (it gets the day's
+growth within about 5–13 %). This is the first time the model has
+beaten a like-for-like dummy forecaster at saying where fire goes.
+
+Two cautions. First, it does not yet beat the smarter ring from E57,
+the one started from yesterday's new fire: the model is at 85–99 % of
+it. So the model is now as good as the simplest use of the same
+information, not better. Second, the cumulative score that earlier
+rounds used still says "no change since yesterday" wins, as it always
+will; the result is on the new-fire scores. The setting that lights
+the whole edge instead of the moving part does badly, which is what the
+plain ring's weakness predicts.
 
 **What this changes.** The old headline ("the model beats the Circle on
 one fire of six") undersold the problem. The honest summary is that the

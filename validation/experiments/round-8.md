@@ -6,7 +6,7 @@ new fire only, introduced this round (E53 on); deterministic
 area-matched forecasters with a tie bar of the fire's E33 sd or 0.010
 (E50 part 5, E54 part 1, E55) · base = the recommended configuration
 (Bernoulli, 32 members, β 10, σ 0.2, immigrants 0.2, containment only)
-· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.9
+· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.10
 (E50 was not pre-registered; one ladder form was added post-hoc and is
 labelled, v2.5) · terms: [GLOSSARY.md](GLOSSARY.md)_
 
@@ -34,6 +34,7 @@ questions.
 | [E56](60-e56-hourly-weather-ladder.md) | Was one wind a day hiding the answer? | ladder | no: hourly 3 km wind, gusts and fuel moisture do not beat the plain ring either; hour by hour adds nothing over the day's mean |
 | [E57](61-e57-active-perimeter.md) | Does what the fire did yesterday say where it goes today? | ladder + a count | **yes**: a ring grown from yesterday's new fire beats the plain ring on all six fires; growth follows the wind on one fire of six |
 | [E58](62-e58-recent-rim-void.md) | Does lighting only the rim that moved help the model? | 60 | **void**: the two arms are the same run; the engine never rebuilt a member's grid, so there was no old rim to leave unlit |
+| [E59](63-e59-fresh-rebuild.md) | Started cleanly from yesterday's perimeter, can the model place new fire? | 66 | **yes**: with only the moving rim alight it beats the plain lagged ring on five of six fires; under the active ring on all six (85–99 % of it) |
 
 ## What we know now
 
@@ -92,7 +93,14 @@ questions.
    is put out wherever it had the edge right. The code comment said the
    grid arrived fresh; E53 and E57 repeated it. Corrected in the code
    and in both write-ups. A true rebuild (`fresh`) now exists.
-10. **Unburnable cells are not the handicap**, except on Brattain,
+10. **Rebuilt daily with only the moving rim alight, the model places
+   new fire better than the plain lagged ring** on five fires of six
+   (E59): tolerant F1 0.64–0.78 against the old setting's 0.13–0.48,
+   the plain ring's 0.53–0.81 and the active ring's 0.66–0.87; growth
+   area within 5–13 %. Lighting the whole rim instead is under the
+   plain ring on every fire. The model is at 85–99 % of the active
+   ring, which is handed the true area.
+11. **Unburnable cells are not the handicap**, except on Brattain,
    where an eighth of the mapped burn is bare rock. Decision: those
    cells stay unburnable, and Brattain is judged against the
    barrier-respecting Circle as well as the Circle. On that bar the
@@ -125,6 +133,8 @@ that failed, because they are where the round's own author was wrong:
   growth not to be steered uphill; it is on three fires.
 - E58: all four predictions rested on a mechanism that was not there
   (see item 9). The arms were identical; nothing could be scored.
+- E59: expected the rebuilt model to get near the plain ring on at most
+  two fires; it is above it on five.
 
 One flaw in a pre-registered method was found after its run (the
 ladder's "from the ignition" form restarted its clock each window) and
@@ -151,12 +161,13 @@ is the same under either.
 
 In order:
 
-1. **Start the model cleanly from yesterday's perimeter** (E59,
-   pre-registered): a true rebuild with the whole rim lit, and with
-   only the rim that moved lit, beside the lagged rings.
-2. **Re-ask slope and wind on top of the active ring**: slope on
-   Chimney, Ferguson and Brattain, wind on Ferguson, where the count
-   says they steer.
+1. **Is the rebuilt model's shape better than the active ring's?**
+   The area-matched score for this arm needs checking before it is
+   read (E59, question 1).
+2. **Re-ask slope, wind and spread rates now that the right flank is
+   burning**, on the ladder (on top of the active ring) and in the
+   rebuilt model. Slope on Chimney, Ferguson and Brattain, wind on
+   Ferguson, are where the count says they steer.
 3. **Crown fire on the ladder** (DS-017): Pier and Bear point to it,
    Pier more strongly after E56. Canopy bulk density and base height
    are already fetched.
@@ -176,6 +187,11 @@ ten hours; Arm B was rejected).
 
 **The recommended model is unchanged**: Bernoulli spread rule, 32
 members, β 10, σ 0.2, immigrants 0.2, containment-only stopping.
+
+**New, and recommended for one-day forecasts from a mapped perimeter**
+(not a default in code yet): `SMC_STATE_CORRECTION=fresh` with
+`SMC_SEED_RIM=recent`. Five-seed tolerant F1 on new fire: Bear 0.741,
+Brattain 0.637, Buck 0.740, Chimney 0.691, Ferguson 0.756, Pier 0.782.
 
 **Its working inputs changed**: fuels from LANDFIRE 2016
 (`prefire_lf2016` scenario variant) for Bear, Brattain, Buck, Ferguson
