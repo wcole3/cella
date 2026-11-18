@@ -4,6 +4,10 @@
     {
       "at": "2026-11-17T21:08:30.166Z",
       "sha": "5c399d9"
+    },
+    {
+      "at": "2026-11-18T13:26:48.839Z",
+      "sha": "aa55736"
     }
   ],
   "createdAt": "2026-11-17T15:54:53.444Z",
@@ -31,7 +35,12 @@
     }
   ],
   "number": 12,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-18T13:26:48.904Z",
+    "by": "agent",
+    "note": "rothermel.rs (53 fuel models, reference-checked), FBFM40 per cell and rate rungs kept. Rates never beat the plain ring (E55, E56) or the rim ring (E60), so kernel vectoring, stencils, free and ensemble runs were not built; their shape test and benchmark criteria are unmet. Reopen on a crown-fire pass (DS-013).",
+    "target": "Closed"
+  },
   "priority": "High",
   "record": [
     {
@@ -58,10 +67,25 @@
       "at": "2026-11-17T21:08:30.166Z",
       "author": "agent",
       "text": "rothermel.rs matches BehavePlus tests to 1e-6. E55: no ros rung beats lagged barrier by >0.02 on pre-fire fires. Kernel tasks paused per pre-registration; weather next."
+    },
+    {
+      "at": "2026-11-18T13:26:48.839Z",
+      "author": "agent",
+      "text": "Closed as documentation per owner (2026-11-18). Moisture inputs done on ladder (E56). Rothermel rates failed gate 3x (E55, E56, E60). NOT built: rate vectoring in arrival kernel, 16/32 stencils, free/ensemble runs. Close-out in 59-e55 write-up."
+    },
+    {
+      "at": "2026-11-18T13:26:48.870Z",
+      "author": "agent",
+      "text": "Status -> Verification: Gate failed three times; kernel work not built by pre-registered rule. Documented."
+    },
+    {
+      "at": "2026-11-18T13:26:48.904Z",
+      "author": "agent",
+      "text": "Close requested via MCP (awaiting human approval): rothermel.rs (53 fuel models, reference-checked), FBFM40 per cell and rate rungs kept. Rates never beat the plain ring (E55, E56) or the rim ring (E60), so kernel vectoring, stencils, free and ensemble runs were not built; their shape test and benchmark criteria are unmet. Reopen on a crown-fire pass (DS-013)."
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.444Z",
@@ -72,6 +96,11 @@
       "at": "2026-11-17T20:32:56.733Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-18T13:26:48.870Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -96,10 +125,10 @@
       "updatedAt": "2026-11-17T15:54:53.444Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid8kunvnfq",
       "text": "Moisture inputs: hourly equilibrium moisture from T/RH; gridMET fm100/fm1000 for slow classes",
-      "updatedAt": "2026-11-17T15:54:53.444Z"
+      "updatedAt": "2026-11-18T13:26:48.839Z"
     },
     {
       "done": false,
@@ -114,14 +143,14 @@
       "updatedAt": "2026-11-17T21:08:30.166Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid8k81dckk",
       "text": "Pre-register; run ladder layer, free runs, ensemble; write experiment files",
-      "updatedAt": "2026-11-17T15:54:53.444Z"
+      "updatedAt": "2026-11-18T13:26:48.839Z"
     }
   ],
   "title": "Rothermel rate of spread per FBFM40 fuel code with a moisture cutoff, in the arrival kernel",
   "type": "Feature",
-  "updatedAt": "2026-11-17T21:08:30.166Z",
+  "updatedAt": "2026-11-18T13:26:48.904Z",
   "verifyCriteria": "- Unit tests: head speed for at least five fuel models (grass, shrub, timber litter, timber understory, slash) within 5 % of published BehavePlus/reference values at two winds and two moistures; speed is exactly zero at moisture of extinction.\n- Flat-grid test: shape matches the target length-to-breadth within 5 % for LB <= 3 on the chosen stencil.\n- `spread = \"bernoulli\"` and existing arrival runs byte-identical on fixed seeds; golden arrival hashes unchanged.\n- Six-fire results (pre-registered, five seeds for anything promoted) beside the Circle, E33 and Arm B, on cumulative, growth-only and area-matched scores.\n- Long-suite benchmark shows arrival-rule step cost not regressed by more than 10 % on the 8-neighbour path."
 }

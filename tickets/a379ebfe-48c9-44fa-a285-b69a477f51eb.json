@@ -12,6 +12,10 @@
     {
       "at": "2026-11-18T04:09:42.099Z",
       "sha": "53dc4ff"
+    },
+    {
+      "at": "2026-11-18T13:26:48.702Z",
+      "sha": "aa55736"
     }
   ],
   "createdAt": "2026-11-17T15:54:53.346Z",
@@ -35,7 +39,12 @@
     }
   ],
   "number": 10,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-18T13:26:48.801Z",
+    "by": "agent",
+    "note": "Hourly HRRR/gridMET data layer done and kept (fetch_weather.py, weather.json, inspection table). Model half not built: weather failed the ladder gate (E56, E60). Unmet criteria: SMC_WIND_SOURCE=hrrr, Ellipse/E33/Arm A on HRRR. Reopen if 12-hourly perimeters (DS-011) arrive.",
+    "target": "Closed"
+  },
   "priority": "High",
   "record": [
     {
@@ -77,10 +86,25 @@
       "at": "2026-11-18T04:09:42.099Z",
       "author": "agent",
       "text": "Correction: E56 write-up commit is 53dc4ff. The sha 6f0b0a0 on the previous entry was my typing error and matches no commit."
+    },
+    {
+      "at": "2026-11-18T13:26:48.702Z",
+      "author": "agent",
+      "text": "Final task closed as documentation per owner (2026-11-18): close-out in 60-e56 write-up + round-8.md. SMC_WIND_SOURCE=hrrr and HRRR ensemble runs NOT built: gate failed in E56, again from moving rim in E60."
+    },
+    {
+      "at": "2026-11-18T13:26:48.768Z",
+      "author": "agent",
+      "text": "Status -> Verification: Gate failed; remaining build task not done by pre-registered rule. Documented."
+    },
+    {
+      "at": "2026-11-18T13:26:48.801Z",
+      "author": "agent",
+      "text": "Close requested via MCP (awaiting human approval): Hourly HRRR/gridMET data layer done and kept (fetch_weather.py, weather.json, inspection table). Model half not built: weather failed the ladder gate (E56, E60). Unmet criteria: SMC_WIND_SOURCE=hrrr, Ellipse/E33/Arm A on HRRR. Reopen if 12-hourly perimeters (DS-011) arrive."
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.346Z",
@@ -91,6 +115,11 @@
       "at": "2026-11-18T03:54:33.390Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-18T13:26:48.768Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -126,14 +155,14 @@
       "updatedAt": "2026-11-18T03:54:33.431Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvid5vjhq9k4",
       "text": "Pre-register and run: Ellipse nulls on HRRR, E33 x5, Arm A x3; write experiment file",
-      "updatedAt": "2026-11-17T15:54:53.347Z"
+      "updatedAt": "2026-11-18T13:26:48.702Z"
     }
   ],
   "title": "Hourly per-cell weather inputs: HRRR wind/gust/T/RH and gridMET fuel moisture",
   "type": "Feature",
-  "updatedAt": "2026-11-18T04:09:42.099Z",
+  "updatedAt": "2026-11-18T13:26:48.801Z",
   "verifyCriteria": "- All six scenarios carry hourly HRRR weather and daily gridMET layers with complete provenance.weather blocks; converter committed and documented in validation/README.md and FORMATS.md.\n- Inspection table (HRRR vs ERA5 vs station, per window, six fires) committed before any scored comparison.\n- Default (ERA5) runs byte-identical to before on a fixed seed.\n- Ellipse nulls on HRRR, E33 five seeds and Arm A three seeds on HRRR, each beside the Circle, written up as an experiment file with pre-registered predictions."
 }

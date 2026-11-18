@@ -8,6 +8,10 @@
     {
       "at": "2026-11-17T20:28:11.663Z",
       "sha": "eef9e2c"
+    },
+    {
+      "at": "2026-11-18T13:26:48.566Z",
+      "sha": "aa55736"
     }
   ],
   "createdAt": "2026-11-17T15:54:53.241Z",
@@ -18,7 +22,12 @@
   "id": "DS-008",
   "links": [],
   "number": 8,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-18T13:26:48.655Z",
+    "by": "agent",
+    "note": "E54 answers the ticket: gap to Circle is shape; per-layer verdicts in 58-e54-physics-ladder.md. One criterion unmet and documented: area-matched Arm B (five seeds) not run, Arm B was already rejected.",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -40,10 +49,25 @@
       "at": "2026-11-17T20:28:11.663Z",
       "author": "agent",
       "text": "E54 done: gap is shape not timing; slope hurts as encoded, wind fire-specific, fuel nothing, all < best single. Arm B area-matched NOT run (owner call: ~10 h)."
+    },
+    {
+      "at": "2026-11-18T13:26:48.566Z",
+      "author": "agent",
+      "text": "Close-out written in E54 write-up and round-8.md. All tasks done. Only unmet criterion: Arm B area-matched x5 (~10 h) not run; Arm B rejected in E44, nothing since turned on it."
+    },
+    {
+      "at": "2026-11-18T13:26:48.612Z",
+      "author": "agent",
+      "text": "Status -> Verification: Owner instruction 2026-11-18: close out with documentation."
+    },
+    {
+      "at": "2026-11-18T13:26:48.655Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval): E54 answers the ticket: gap to Circle is shape; per-layer verdicts in 58-e54-physics-ladder.md. One criterion unmet and documented: area-matched Arm B (five seeds) not run, Arm B was already rejected."
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.241Z",
@@ -54,6 +78,11 @@
       "at": "2026-11-17T19:32:18.718Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-18T13:26:48.612Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -97,6 +126,6 @@
   ],
   "title": "Area-matched physics ladder: which input carries the 'where' signal?",
   "type": "Spike",
-  "updatedAt": "2026-11-17T20:28:11.663Z",
+  "updatedAt": "2026-11-18T13:26:48.655Z",
   "verifyCriteria": "- Predictions written into TEST_PLAN (new version) before the run.\n- Table: every layer x {from ignition, lagged} x six fires, mean IoU beside the Circle; deterministic, reproducible from a committed runner.\n- Area-matched E33 (five seeds) and Arm B (five seeds) scores beside free-running scores and the Circle.\n- Verdict per layer (helps / ties / hurts, against the E33 noise floor) and one stated conclusion: is the gap shape or timing?\n- Experiment file added under validation/experiments/ and indexed in its README."
 }
