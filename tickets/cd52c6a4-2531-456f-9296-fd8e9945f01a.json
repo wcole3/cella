@@ -1,0 +1,79 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-18T04:10:40.806Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Test whether what the fire did yesterday says where it goes today, before anything else is added to the model. Slope, fuel, Rothermel rates and hourly weather have all failed the ladder gate (E54-E56); every one of them grows the whole of yesterday's perimeter, but real fires grow from the part that is still active.\n\nTwo pieces, both from past observations only:\n- Ladder rungs `active_half`, `active`, `active_3`: a barrier ring in which each perimeter cell starts late by alpha x its distance, through the burn, to the cells that burned in the previous window (alpha 0.5, 1, 3; alpha 0 is the plain barrier ring). Lagged form is the gate (TEST_PLAN v2.7: tolerant F1, +0.05 on 3 of 5 pre-fire fires, below on none).\n- A direct count, no forecaster: each window's net growth direction against (a) the previous window's growth direction, (b) the day's HRRR wind, (c) the hourly peak wind, (d) upslope. Says whether any wind or slope model could pass, and how persistent growth direction is.\n\nIf an active rung passes: the model's burning/burnt state already holds this information, so the question becomes why the ensemble does not use it (E53: re-seeded arm still far under the lagged Circle).",
+  "guid": "cd52c6a4-2531-456f-9296-fd8e9945f01a",
+  "id": "DS-029",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "be495545-ec50-4e4a-89c3-921563d011f6"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "a379ebfe-48c9-44fa-a285-b69a477f51eb"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "9cb2d3e0-281a-4751-8811-7dc597529904"
+    }
+  ],
+  "number": 29,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-18T04:10:40.806Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-18T04:10:40.806Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "wildfire",
+    "validation",
+    "round-8",
+    "ladder"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwllslk6xg3x56",
+      "text": "Active-perimeter rungs in ladder.rs with unit tests",
+      "updatedAt": "2026-11-18T04:10:40.806Z"
+    },
+    {
+      "done": false,
+      "id": "tmwllslk65rvmeg",
+      "text": "Growth-direction count script (growth vs previous growth, wind, upslope)",
+      "updatedAt": "2026-11-18T04:10:40.806Z"
+    },
+    {
+      "done": false,
+      "id": "tmwllslk63deu8w",
+      "text": "Pre-register E57 in TEST_PLAN",
+      "updatedAt": "2026-11-18T04:10:40.806Z"
+    },
+    {
+      "done": false,
+      "id": "tmwllslk6674now",
+      "text": "Run E57 on all six fires; write experiment file",
+      "updatedAt": "2026-11-18T04:10:40.806Z"
+    }
+  ],
+  "title": "Yesterday's growth as a 'where' input: active-perimeter rungs and a growth-direction count",
+  "type": "Spike",
+  "updatedAt": "2026-11-18T04:10:40.806Z",
+  "verifyCriteria": "- Rungs implemented with unit tests (alpha 0 equals the barrier ring; target area exact; active flank preferred).\n- E57 pre-registered in TEST_PLAN before the run, all six fires, lagged and from-ignition forms, scored against the barrier rung on tolerant F1 and growth IoU.\n- Direction count table for all six fires committed with the write-up.\n- Experiment file with published-results block; ANALYSIS and round report updated."
+}
