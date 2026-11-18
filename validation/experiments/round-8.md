@@ -6,7 +6,7 @@ new fire only, introduced this round (E53 on); deterministic
 area-matched forecasters with a tie bar of the fire's E33 sd or 0.010
 (E50 part 5, E54 part 1, E55) · base = the recommended configuration
 (Bernoulli, 32 members, β 10, σ 0.2, immigrants 0.2, containment only)
-· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.10
+· all six fires in every experiment · pre-registered TEST_PLAN v2.0–v2.11
 (E50 was not pre-registered; one ladder form was added post-hoc and is
 labelled, v2.5) · terms: [GLOSSARY.md](GLOSSARY.md)_
 
@@ -99,7 +99,10 @@ questions.
    the plain ring's 0.53–0.81 and the active ring's 0.66–0.87; growth
    area within 5–13 %. Lighting the whole rim instead is under the
    plain ring on every fire. The model is at 85–99 % of the active
-   ring, which is handed the true area.
+   ring, which is handed the true area. Handed the area too, the model
+   is within 0.05 of the active ring on five fires and 0.08 under it on
+   Bear: it equals the ring, and its own spread rule adds no placement
+   skill beyond the flank.
 11. **Unburnable cells are not the handicap**, except on Brattain,
    where an eighth of the mapped burn is bare rock. Decision: those
    cells stay unburnable, and Brattain is judged against the
@@ -161,9 +164,9 @@ is the same under either.
 
 In order:
 
-1. **Is the rebuilt model's shape better than the active ring's?**
-   The area-matched score for this arm needs checking before it is
-   read (E59, question 1).
+1. **Make the model's spread rule earn something on top of the live
+   flank.** Handed the area it only equals the active ring (E59 part
+   2), and is under it on Bear.
 2. **Re-ask slope, wind and spread rates now that the right flank is
    burning**, on the ladder (on top of the active ring) and in the
    rebuilt model. Slope on Chimney, Ferguson and Brattain, wind on

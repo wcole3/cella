@@ -832,8 +832,10 @@ beaten a like-for-like dummy forecaster at saying where fire goes.
 
 Two cautions. First, it does not yet beat the smarter ring from E57,
 the one started from yesterday's new fire: the model is at 85–99 % of
-it. So the model is now as good as the simplest use of the same
-information, not better. Second, the cumulative score that earlier
+it. Told the day's area as the ring is, the model draws about the same
+new fire as that ring on five fires and a worse one on Bear. So the
+model is now as good as the simplest use of the same information, not
+better: its own rules about fuel and slope add nothing yet. Second, the cumulative score that earlier
 rounds used still says "no change since yesterday" wins, as it always
 will; the result is on the new-fire scores. The setting that lights
 the whole edge instead of the moving part does badly, which is what the

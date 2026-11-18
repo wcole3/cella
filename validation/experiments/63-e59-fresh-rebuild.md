@@ -92,6 +92,41 @@ forecaster on it.
 | Ferguson* | 0.919 | 0.915 | 0.792 ± 0.016 | 0.831 ± 0.002 | 0.882 ± 0.001 |
 | Pier* | 0.953 | 0.946 | 0.701 ± 0.024 | 0.800 ± 0.003 | 0.922 ± 0.002 |
 
+**Part 2: handed the area, is the model's shape better than the active
+ring's?** (TEST_PLAN v2.11, registered after part 1 and before this
+rerun.) Every report carries the consensus trimmed or padded to the
+observed area. For re-seeded runs its new-fire scores were being
+measured from the wrong mask (a flag; fixed in `2e19982`), so
+`fresh_recent` was rerun, 30 runs. Each reproduces part 1's consensus
+scores exactly; only the area-matched growth scores are new. Now both
+columns on the right are handed the area.
+
+| Fire | Lagged barrier ring | Lagged active ring | `fresh_recent`, its own area | `fresh_recent`, handed the area | Handed the area − active ring |
+|---|---|---|---|---|---|
+| Bear | 0.811 | 0.869 | 0.741 ± 0.003 | 0.788 ± 0.002 | −0.081 |
+| Brattain | 0.556 | 0.663 | 0.637 ± 0.001 | 0.666 ± 0.002 | +0.003 |
+| Buck | 0.621 | 0.856 | 0.740 ± 0.010 | 0.818 ± 0.003 | −0.037 |
+| Chimney (not pre-fire) | 0.531 | 0.696 | 0.691 ± 0.004 | 0.730 ± 0.004 | +0.034 |
+| Ferguson* | 0.627 | 0.782 | 0.756 ± 0.002 | 0.780 ± 0.001 | −0.003 |
+| Pier* | 0.624 | 0.809 | 0.782 ± 0.003 | 0.792 ± 0.002 | −0.018 |
+
+Tolerant F1 above. On growth IoU the differences from the active ring
+are Bear −0.105, Brattain +0.009, Buck −0.068, Chimney +0.019, Ferguson
+−0.028, Pier −0.057.
+
+*Prediction (within 0.05 of the active ring on at least four of six;
+above it by more than 0.05 on at most one):* **held**: within 0.05 on
+five, above by more than 0.05 on none. Bear is 0.081 below.
+
+What part 2 says: handed the area, the model draws about the same new
+fire as a ring grown nearest-first from yesterday's new fire. On
+Brattain, Chimney and Ferguson its deficit in part 1 was area, and
+with the area it is level or a little ahead. On Bear, and on Buck and
+Pier cell for cell, its shape is worse than the ring's. Nowhere does
+the model's own spread rule (fuel classes, slope table, learned rates)
+add placement skill beyond knowing which flank is alive. That is the
+next thing to earn.
+
 **Against the predictions.**
 
 | # | Prediction | Outcome |
@@ -155,11 +190,10 @@ that score is no longer the one to read.
 
 **Questions this raises.**
 
-1. Handed the true area, is the model's shape better than the active
-   ring's? The report's area-matched consensus scores lower than the
-   free one on growth IoU for this arm, which I do not yet understand;
-   the trimming rule was written for free-running runs and needs
-   checking before it is quoted.
+1. Answered in part 2: handed the area the model equals the active
+   ring on five fires and is under it on Bear. What on Bear (and, cell
+   for cell, Buck and Pier) makes a day of the model's spread worse
+   than nearest-first?
 2. Now that the right flank is burning, do wind, slope and fuel rates
    add anything? They were tested against a ring that was wrong about
    the flank. Both the ladder (rates on top of the active ring) and the
@@ -213,3 +247,5 @@ exact-cell growth IoU, with a ring that is handed the area.
 minutes at 2 workers. Raw reports in
 `results/experiments/exp59_fresh_rebuild/`. `sc_all` rows from E58
 (`binary_git dd15d6b`), reproduced exactly on this binary for seed 0.
+Part 2: `binary_git 2e19982`, 30 reports in
+`results/experiments/exp59_shape/`, 26 minutes.
