@@ -92,6 +92,23 @@
 //! own growth, clock restarted each window). They use no map and no
 //! weather, only past perimeters.
 //!
+//! **Rim rungs (E60, ticket DS-031).** The earlier rungs' rates, asked
+//! again from the right starting line: fire starts only from the *recent
+//! rim* (cells of the previous observed mask that burned in the window
+//! before and touch unburned ground), which is how the fire model is
+//! re-lit under `SMC_SEED_RIM=recent`. Lagged form only.
+//!
+//! | rung | spread rate | needs |
+//! |---|---|---|
+//! | `rim` | 1 (the base the others are compared with) | |
+//! | `rim_slope` | the model's slope term | |
+//! | `rim_wind` | the E41 ellipse for the window's wind | |
+//! | `rim_ros_fuel`, `rim_ros_slope`, `rim_ros` | as `ros_fuel`, `ros_slope`, `ros` | `layers.json` |
+//! | `rim_hwind`, `rim_ros_hm` | as `hwind`, `ros_hm` | and `weather.json` |
+//!
+//! If the recent rim is walled in before the area is reached, the rest
+//! is grown from the whole edge of what was reached.
+//!
 //! Also here: [`area_matched`], which trims or pads an ensemble's burn
 //! probability map to the observed area, so the *model* can be scored the
 //! way the Circle is.
@@ -107,7 +124,7 @@ use cella_lib::wildfire::{WildfireModel, wind_toward_grid_deg};
 use serde::{Deserialize, Serialize};
 
 use crate::growth::{Arm, GrowthReport, GrowthTracker};
-use crate::hourly::{HOURLY_RUNGS, Weather, Window, grow_hourly};
+use crate::hourly::{HOURLY_RUNGS, Weather, Window, grow_hourly, grow_hourly_from};
 use crate::nulls::{anderson_lb, chamfer_from, ellipse_step_cost};
 use crate::{Scenario, Truth, growth_tolerance_m, load, mask_at};
 
@@ -498,6 +515,100 @@ pub(crate) fn grow_active(mask: &[bool], active: &[bool], alpha: f64, target: us
     out
 }
 
+/// The rim rungs: (rung name, growth-score arm name, the rung whose rate it uses).
+const RIM_PLAIN: [(&str, &str, &str); 3] = [
+    ("rim", "rim_lagged", "barrier"),
+    ("rim_slope", "rim_slope_lagged", "slope"),
+    ("rim_wind", "rim_wind_lagged", "wind"),
+];
+const RIM_ROS: [(&str, &str, &str); 3] = [
+    ("rim_ros_fuel", "rim_ros_fuel_lagged", "ros_fuel"),
+    ("rim_ros_slope", "rim_ros_slope_lagged", "ros_slope"),
+    ("rim_ros", "rim_ros_lagged", "ros"),
+];
+const RIM_HOURLY: [(&str, &str, &str); 2] = [
+    ("rim_hwind", "rim_hwind_lagged", "hwind"),
+    ("rim_ros_hm", "rim_ros_hm_lagged", "ros_hm"),
+];
+
+/// The cells of `mask` that are in `recent` and touch a passable cell
+/// outside `mask`: the part of the fire's edge that just burned.
+pub(crate) fn recent_rim(mask: &[bool], recent: &[bool], t: &Terrain) -> Vec<bool> {
+    (0..mask.len())
+        .map(|i| {
+            mask[i] && recent[i] && {
+                let (x, y) = ((i % t.w) as i32, (i / t.w) as i32);
+                STEPS.iter().any(|&(dx, dy, _)| {
+                    let (nx, ny) = (x + dx, y + dy);
+                    nx >= 0 && ny >= 0 && (nx as usize) < t.w && (ny as usize) < t.h && {
+                        let ni = ny as usize * t.w + nx as usize;
+                        !mask[ni] && t.passable[ni]
+                    }
+                })
+            }
+        })
+        .collect()
+}
+
+/// Grow `mask` to `target` cells by shortest travel time, fire starting
+/// only from the cells in `rim`, the rate for a step given by `rate` (as
+/// [`Front::advance_by`]). If `target` cannot be reached from `rim`, the
+/// rest is grown from the whole edge of what was reached.
+pub(crate) fn grow_from_rim(
+    mask: &[bool],
+    rim: &[bool],
+    target: usize,
+    t: &Terrain,
+    rate: &impl Fn(usize, usize, i32, i32) -> f64,
+) -> Vec<bool> {
+    let mut count = mask.iter().filter(|&&b| b).count();
+    let mut out = mask.to_vec();
+    if target <= count {
+        return out;
+    }
+    let mut best = vec![f64::INFINITY; mask.len()];
+    let mut done = vec![false; mask.len()];
+    let mut heap: BinaryHeap<Reverse<(u64, usize)>> = BinaryHeap::new();
+    for i in (0..mask.len()).filter(|&i| rim[i] && mask[i]) {
+        best[i] = 0.0;
+        heap.push(Reverse((0.0f64.to_bits(), i)));
+    }
+    while let Some(Reverse((bits, i))) = heap.pop() {
+        if done[i] {
+            continue;
+        }
+        done[i] = true;
+        if !mask[i] {
+            out[i] = true;
+            count += 1;
+            if count == target {
+                return out;
+            }
+        }
+        let cost = f64::from_bits(bits);
+        let (x, y) = ((i % t.w) as i32, (i / t.w) as i32);
+        for &(dx, dy, len) in &STEPS {
+            let (nx, ny) = (x + dx, y + dy);
+            if nx < 0 || ny < 0 || nx as usize >= t.w || ny as usize >= t.h {
+                continue;
+            }
+            let ni = ny as usize * t.w + nx as usize;
+            if mask[ni] || done[ni] || !t.passable[ni] {
+                continue;
+            }
+            let r = rate(i, ni, dx, dy);
+            if r > 0.0 && cost + len / r < best[ni] {
+                best[ni] = cost + len / r;
+                heap.push(Reverse((best[ni].to_bits(), ni)));
+            }
+        }
+    }
+    // The rim is walled in: the rest from the whole edge.
+    let mut front = Front::new(&out);
+    front.advance_by(target, t, rate);
+    front.taken
+}
+
 /// The cells of `now` that are not in `before`; if there are none (no
 /// growth), `fallback` (the last cells that did grow).
 fn newly_burned(now: &[bool], before: &[bool], fallback: &[bool]) -> Vec<bool> {
@@ -841,6 +952,18 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
     // The cells the observed fire added in its last growing window.
     let mut obs_new = ignition.clone();
     let mut active_ious: Vec<Vec<f64>> = vec![Vec::new(); 2 * active_n];
+    // The rim rungs this scenario can run, in report order.
+    let rim_rungs: Vec<(&str, &str, &str)> = RIM_PLAIN
+        .iter()
+        .chain(RIM_ROS.iter().take(if ros.is_some() { RIM_ROS.len() } else { 0 }))
+        .chain(RIM_HOURLY.iter().take(if hourly.is_some() { RIM_HOURLY.len() } else { 0 }))
+        .copied()
+        .collect();
+    arms.extend(rim_rungs.iter().map(|r| Arm {
+        name: r.1,
+        seeded: true,
+    }));
+    let mut rim_ious: Vec<Vec<f64>> = vec![Vec::new(); rim_rungs.len()];
     let mut hourly_own: Vec<Vec<bool>> = vec![ignition.clone(); hourly_n];
     let mut hourly_ious: Vec<Vec<f64>> = vec![Vec::new(); 2 * hourly_n];
     let mut ros_own: Vec<Vec<bool>> = vec![ignition.clone(); ros_n];
@@ -919,6 +1042,38 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
             active_ious[k].push(iou(&active_own[k], &obs));
             active_ious[active_n + k].push(iou(&active_lagged[k], &obs));
         }
+        // Rim rungs: the same rates, fire starting from the recent rim only.
+        let rim = recent_rim(&prev_obs, &obs_new, terrain);
+        let mut rim_lagged: Vec<Vec<bool>> = Vec::with_capacity(rim_rungs.len());
+        for &(_, _, source) in &rim_rungs {
+            let grown = if let Some(&rung) = RUNGS.iter().find(|r| r.name == source) {
+                grow_from_rim(&prev_obs, &rim, obs_n, terrain, &|from, to, dx, dy| {
+                    rate(terrain, rung, wind, from, to, dx, dy)
+                })
+            } else if let Some(k) = ROS_RUNGS.iter().position(|r| r.names[0] == source) {
+                let (layers, ros) = ros.as_ref().expect("spread-rate rim rungs are listed only with layers");
+                let windy;
+                let field: &[CellSpread] = match &fixed[k] {
+                    Some(f) => f,
+                    None => {
+                        windy = ros.field(layers, ROS_RUNGS[k], wind);
+                        &windy
+                    }
+                };
+                grow_from_rim(&prev_obs, &rim, obs_n, terrain, &|_, to, dx, dy| field[to].toward(dx, dy))
+            } else {
+                let (wx, layers, ros) = hourly.expect("hourly rim rungs are listed only with weather");
+                let rung = *HOURLY_RUNGS
+                    .iter()
+                    .find(|r| r.names[0] == source)
+                    .expect("a rim rung names a known rung");
+                let window = Window::new(rung, wx, terrain, layers, ros, cur.hours, next.hours);
+                let spread = |i: usize, hour: usize| window.spread(i, hour);
+                grow_hourly_from(&prev_obs, Some(&rim), obs_n, terrain, window.hours(), &spread)
+            };
+            rim_ious[rim_lagged.len()].push(iou(&grown, &obs));
+            rim_lagged.push(grown);
+        }
         let forecasts: Vec<&[bool]> = own
             .iter()
             .chain(&lagged)
@@ -927,6 +1082,7 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
             .chain(ros_own.iter().chain(&ros_lagged).map(Vec::as_slice))
             .chain(ros_fronts.iter().map(Front::mask))
             .chain(active_own.iter().chain(&active_lagged).map(Vec::as_slice))
+            .chain(rim_lagged.iter().map(Vec::as_slice))
             .chain(hourly_own.iter().chain(&hourly_lagged).map(Vec::as_slice))
             .collect();
         growth.push(next.hours, &obs, &forecasts);
@@ -958,6 +1114,7 @@ pub(crate) fn run_ladder(sc: &Scenario, truth: &Truth, terrain: &Terrain, rot: f
             .enumerate()
             .map(|(k, v)| arm(ACTIVE_RUNGS[k % active_n].0[0], FORMS[k / active_n], v)),
     );
+    arms.extend(rim_ious.into_iter().zip(&rim_rungs).map(|(v, r)| arm(r.0, FORMS[1], v)));
     arms.extend(
         hourly_ious
             .into_iter()
@@ -1314,6 +1471,49 @@ mod tests {
         // No growth this window: the last growth is kept as the active set.
         assert_eq!(newly_burned(&mask, &mask, &active), active);
         assert_eq!(count(&newly_burned(&plain, &mask, &active), |_| true), 400);
+    }
+
+    /// From the whole edge the rim rung is the barrier rung; from part of
+    /// it, fire grows from that part; walled in, the area is still met.
+    #[test]
+    fn the_rim_rung_starts_from_the_recent_edge_only() {
+        let (w, h) = (61, 41);
+        let mut t = flat(w, h);
+        let mut mask = vec![false; w * h];
+        let mut east = vec![false; w * h];
+        for y in 15..26 {
+            for x in 20..31 {
+                mask[y * w + x] = true;
+                east[y * w + x] = x >= 29;
+            }
+        }
+        let one = |_: usize, _: usize, _: i32, _: i32| 1.0;
+        let target = 121 + 300;
+        let all_rim = recent_rim(&mask, &mask, &t);
+        assert_eq!(count(&all_rim, |_| true), 40, "the block's outer ring of cells");
+        assert_eq!(grow_from_rim(&mask, &all_rim, target, &t, &one), grow(&mask, target, &t, rung("barrier"), CALM));
+        let rim = recent_rim(&mask, &east, &t);
+        assert_eq!(count(&rim, |i| i % w < 29), 0, "only recent cells are rim");
+        assert!(count(&rim, |i| i % w == 29) > 0, "a recent cell on the north or south edge is rim too");
+        let m = grow_from_rim(&mask, &rim, target, &t, &one);
+        assert_eq!(count(&m, |_| true), target);
+        assert_eq!(count(&m, |i| i % w < 20), 0, "nothing grows from the west edge");
+        // Wall the recent edge into a 17-cell pocket: the pocket is taken,
+        // the wall is not, and the rest comes from the whole edge.
+        for y in 13..28 {
+            t.passable[y * w + 32] = false;
+        }
+        for x in 28..33 {
+            t.passable[13 * w + x] = false;
+            t.passable[27 * w + x] = false;
+        }
+        t.passable[14 * w + 28] = false;
+        t.passable[26 * w + 28] = false;
+        let m = grow_from_rim(&mask, &recent_rim(&mask, &east, &t), target, &t, &one);
+        assert_eq!(count(&m, |_| true), target);
+        assert!(m[20 * w + 31] && m[14 * w + 29], "the pocket is taken");
+        assert!(count(&m, |i| i % w < 20) > 0, "the rest comes from the other sides");
+        assert_eq!(count(&m, |i| !t.passable[i]), 0, "the wall holds");
     }
 
     #[test]

@@ -339,6 +339,21 @@ pub(crate) fn grow_hourly(
     hours: usize,
     spread: impl Fn(usize, usize) -> CellSpread,
 ) -> Vec<bool> {
+    grow_hourly_from(mask, None, target, t, hours, &spread)
+}
+
+/// [`grow_hourly`] with the fire starting only from the cells of `mask`
+/// that are in `starts` (E60's rim rungs); `None`: from all of its edge.
+/// If `target` cannot be reached from those cells at any speed, the rest
+/// is grown from the whole edge of what was reached.
+pub(crate) fn grow_hourly_from(
+    mask: &[bool],
+    starts: Option<&[bool]>,
+    target: usize,
+    t: &Terrain,
+    hours: usize,
+    spread: &impl Fn(usize, usize) -> CellSpread,
+) -> Vec<bool> {
     let have = mask.iter().filter(|&&b| b).count();
     let mut out = mask.to_vec();
     if target <= have || hours == 0 {
@@ -355,7 +370,8 @@ pub(crate) fn grow_hourly(
     };
     // Only the mask's edge can start a step.
     let edge: Vec<usize> = (0..mask.len())
-        .filter(|&i| mask[i] && neighbours(i).any(|(ni, ..)| !mask[ni] && t.passable[ni]))
+        .filter(|&i| mask[i] && starts.is_none_or(|s| s[i]))
+        .filter(|&i| neighbours(i).any(|(ni, ..)| !mask[ni] && t.passable[ni]))
         .collect();
     let cache: RefCell<HashMap<u64, CellSpread>> = RefCell::new(HashMap::new());
     let rate = |to: usize, k: usize, dx: i32, dy: i32| {
@@ -440,8 +456,13 @@ pub(crate) fn grow_hourly(
             }
         }
     }
-    for i in run(hi) {
+    let taken = run(hi);
+    let short = taken.len() < need;
+    for i in taken {
         out[i] = true;
+    }
+    if short && starts.is_some() {
+        return grow_hourly_from(&out, None, target, t, hours, spread);
     }
     out
 }
@@ -525,6 +546,43 @@ mod tests {
         let east = (0..w * h).filter(|&i| got[i]).map(|i| i % w).max().unwrap() - 40;
         let south = (0..w * h).filter(|&i| got[i]).map(|i| i / w).max().unwrap() - 40;
         assert!(east * 2 > south && south * 2 > east, "east {east}, south {south}");
+    }
+
+    /// Started from part of the edge, fire grows from that part; if that
+    /// part is walled in, the rest of the area comes from the whole edge.
+    #[test]
+    fn hourly_growth_can_start_from_part_of_the_edge() {
+        let (w, h) = (41, 41);
+        let mut t = flat_terrain(w, h);
+        let mut mask = vec![false; w * h];
+        let mut east = vec![false; w * h];
+        for y in 15..26 {
+            for x in 15..26 {
+                mask[y * w + x] = true;
+                east[y * w + x] = x == 25;
+            }
+        }
+        let calm = |_: usize, _: usize| ellipse(1.0, 1.0, 0.0, 0.0);
+        let got = grow_hourly_from(&mask, Some(&east), 121 + 150, &t, 6, &calm);
+        assert_eq!(count(&got, |_| true), 271);
+        assert_eq!(count(&got, |i| i % w < 15), 0, "nothing grows from the west edge");
+        assert!((0..w * h).all(|i| !mask[i] || got[i]));
+        // Wall the east edge into a 15-cell pocket: the area is still met,
+        // from the other sides.
+        for y in 13..28 {
+            t.passable[y * w + 27] = false;
+        }
+        for x in 24..28 {
+            t.passable[13 * w + x] = false;
+            t.passable[27 * w + x] = false;
+        }
+        t.passable[14 * w + 24] = false;
+        t.passable[26 * w + 24] = false;
+        let got = grow_hourly_from(&mask, Some(&east), 271, &t, 6, &calm);
+        assert_eq!(count(&got, |_| true), 271);
+        assert!(got[20 * w + 26], "the pocket is taken");
+        assert!(count(&got, |i| i % w < 15) > 0);
+        assert_eq!(count(&got, |i| !t.passable[i]), 0);
     }
 
     /// The target is met exactly, barriers are never entered, and a

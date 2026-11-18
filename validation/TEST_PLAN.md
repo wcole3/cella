@@ -276,6 +276,60 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v2.12 (2026-11-18, before the E60 run): the "where" inputs asked
+  again from the right starting line (ticket DS-031).
+
+  **E60 — do slope, wind and spread rates place fire, started from the
+  rim that moved?** *Question:* E54–E56 let the whole of yesterday's
+  perimeter spread at each input's rate and scored the result against
+  a plain ring. None passed. E57 and E59 showed the whole perimeter is
+  the wrong starting line: most of it is dead, and a forecaster that
+  does not know that is wrong by 0.06–0.24 before any rate is applied.
+  With the starting line fixed, does any of those rates now add
+  placement skill? *Design (deterministic, `nulls` mode):* eight rungs
+  added to the ladder (`ladder.rs`), lagged form only, on the
+  `prefire_lf2016` variant. Fire starts only from the recent rim: the
+  cells of yesterday's observed fire that burned in the window before
+  and touch unburned ground (what `SMC_SEED_RIM=recent` lights in the
+  model). If that rim is walled in before the area is reached, the rest
+  is grown from the whole edge of what was reached. `rim` (rate 1; the
+  base), `rim_slope` (the model's slope table), `rim_wind` (the E41
+  ellipse, ERA5 day wind), `rim_ros_fuel`, `rim_ros_slope`, `rim_ros`
+  (Rothermel, D2L2, ERA5 day wind), `rim_hwind` (the E41 ellipse hour
+  by hour, HRRR) and `rim_ros_hm` (Rothermel with hourly HRRR wind and
+  dead fuel moisture). All six fires; Chimney reported, not counted for
+  the fuel-reading rungs. Runner `exp_r8_e60.py`, which checks every
+  rung of E55, E56 and E57 reproduces exactly. *Checked by running
+  before this was written (rule 8):* Chimney: all eight rungs run, give
+  eight different masks, and `rim` differs from both `active` and
+  `barrier`; no score was read. *Gate:* a rate rung passes when its
+  pooled tolerant F1 on new fire is more than 0.05 above `rim` on at
+  least three of the five pre-fire fires and more than 0.05 below it on
+  none; growth IoU beside it, bar 0.02. *Prediction, written before the
+  run:*
+  (1) `rim` is within 0.03 tolerant F1 of `active` on at least five of
+  six: the hard and the soft way of using the flank agree.
+  (2) No rate rung passes the gate.
+  (3) Slope helps where E57's count said growth runs uphill:
+  `rim_ros_slope` is above `rim` by more than 0.02 on at least two of
+  Brattain, Chimney and Ferguson, and not above it by 0.02 on Bear or
+  Buck.
+  (4) Wind helps on Ferguson and hardly anywhere else: `rim_wind` or
+  `rim_hwind` is above `rim` by more than 0.02 on Ferguson, and on at
+  most one other fire.
+  (5) On Pier every Rothermel rim rung is below `rim` by more than
+  0.05, as from the whole perimeter (crown fire).
+  *Stop rule:* none. *What each outcome means:* if a rung passes, that
+  input goes into the rebuilt model next (the arrival kernel for wind,
+  Rothermel rates for fuel and slope) and is tested there against
+  `fresh_recent`. If none passes but (3) or (4) holds, the inputs carry
+  fire-specific signal that a single fixed rule cannot use on all
+  fires; the model's per-fire learned genes are then the place to put
+  them (a slope-strength gene, a wind-strength gene), judged on the
+  holdout fires. If nothing moves at all, a day's placement beyond the
+  flank is not in these inputs at this resolution, and the next
+  candidates are crown fire, spotting and two-day history.
+
 - v2.11 (2026-11-18, after E59's batch, before the rerun described
   here): a scoring fix found after the fact, and one question added to
   E59 with it.
