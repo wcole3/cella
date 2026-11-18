@@ -67,8 +67,13 @@ old setting on five fires (Buck ties); lighting only the rim that
 moved adds a further 0.19–0.45 on all six. Every one of those
 differences is beyond two pooled sd.
 
-**Result, how much.** |ln(predicted growth / observed growth)|, lower
-is better; 0.1 is about 10 % off.
+**Result, how much.** |ln(predicted burned area / observed burned
+area)| for the whole fire, lower is better; 0.1 is about 10 % off.
+*Corrected 2026-11-18:* this table was headed "predicted growth /
+observed growth". The column is `mean_abs_log_area_ratio`, the whole
+burned area, which is mostly yesterday's fire and so is easy to get
+close. The day's growth is off by far more, a typical factor of 2 to
+5.5 on these runs ([E61](65-e61-lead-time.md)).
 
 | Fire | `sc_all` | `fresh_whole` | `fresh_recent` |
 |---|---|---|---|
@@ -142,8 +147,9 @@ next thing to earn.
   which part of the edge was moving, it beats a plain ring around
   yesterday's fire on five fires of six within 375 m, and on four of
   six cell for cell (Buck ties, Bear is below). The ring has the day's
-  true area; the model predicts its own, and gets it within 5–13 %
-  as a typical error. No earlier configuration had beaten a
+  true area; the model predicts its own, and gets the whole burned
+  area within 5–13 % as a typical error (not the day's growth: see the
+  correction above). No earlier configuration had beaten a
   like-for-like null on a new-fire score.
 - **Two things were hiding that.** Both were in how the comparison was
   set up, not in the spread rule. First, the "start from yesterday's

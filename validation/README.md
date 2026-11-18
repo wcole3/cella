@@ -58,6 +58,12 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   on cumulative IoU "yesterday's map, unchanged" still beats it on every
   fire. It is the baseline to beat, not a fixed path: the earlier modes
   stay selectable (TEST_PLAN process rule 9).
+- That placement lead does not last (E61). Read two and three days
+  after a forecast is issued, it is gone by the third day, and on Bear
+  the model is under the plain ring at every lead. The ring grown from
+  the moving edge holds for three days. The model's weakest part is
+  the amount of fire: it burns 1.0–3.5 times the real growth, and "the
+  same growth as yesterday" guesses a day's amount better.
 - Known limits: the daily ERA5 wind input is weak and sometimes points
   the wrong way; the model cannot draw the long, thin shapes of Brattain,
   Ferguson and Pier at their size (spotting lifts this for Ferguson, and

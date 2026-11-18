@@ -25,6 +25,7 @@ Usage: python exp_r8_e61.py [--dry-run] [--table] [--workers N]
 Writes: results/experiments/exp61_lead_time.json (+ _summary.json)
 """
 import json
+import math
 import statistics
 import sys
 from pathlib import Path
@@ -62,8 +63,27 @@ def reports(fire):
     return [json.loads((out_dir / f"{fire}_lead3_seed{seed}.json").read_text()) for seed in range(5)]
 
 
+def growth_amount(reps):
+    """How well the amount of a day's growth is guessed, lead 1, days 2 on:
+    the model's own, and "the same as yesterday's". Mean |ln ratio|; None,
+    None, 0 if no day qualifies."""
+    model, yesterday, days = [], None, 0
+    for r in reps:
+        w = next(a for a in r["lead"]["arms"] if a["arm"] == "consensus" and a["lead"] == 1)["windows"]
+        obs, fc = [x["obs_growth"] for x in w], [x["fc_growth"] for x in w]
+        ok = [k for k in range(1, len(w)) if obs[k] > 0 and fc[k] > 0 and obs[k - 1] > 0]
+        model.append(statistics.mean(abs(math.log(fc[k] / obs[k])) for k in ok))
+        yesterday, days = statistics.mean(abs(math.log(obs[k - 1] / obs[k])) for k in ok), len(ok)
+    return {"model": list(stats(model)), "same_as_yesterday": yesterday, "days": days}
+
+
 KEYS = ("pooled_f1_tol", "pooled_iou", "mean_cumulative_iou", "mean_abs_log_growth_ratio", "mean_abs_log_area_ratio",
-        "fc_share_from_live", "obs_share_from_live")
+        "fc_share_from_live", "obs_share_from_live", "pooled_precision_tol", "pooled_recall_tol")
+
+
+def pooled_growth_ratio(cell):
+    """All the fire an arm forecast since issue over all that burned, summed over its forecasts."""
+    return sum(w["fc_growth"] for w in cell["windows"]) / sum(w["obs_growth"] for w in cell["windows"])
 
 
 def summarise():
@@ -81,8 +101,10 @@ def summarise():
                     assert all(x["windows"] == cells[0]["windows"] for x in cells), f"{fire} {arm} lead {lead}"
                 block[f"{arm}@{lead}"] = {k: list(stats([x[k] for x in cells])) for k in KEYS}
                 block[f"{arm}@{lead}"]["windows"] = len(cells[0]["windows"])
+                block[f"{arm}@{lead}"]["pooled_growth_ratio"] = list(stats([pooled_growth_ratio(x) for x in cells]))
         block["growth_block_f1_tol"] = [next(a for a in r["growth"]["arms"] if a["arm"] == "consensus")["pooled_f1_tol"]
                                         for r in reps]
+        block["growth_amount"] = growth_amount(reps)
         block["lead1_f1_tol"] = [b[("consensus", 1)]["pooled_f1_tol"] for b in by]
         out[fire] = block
     return out
@@ -148,6 +170,24 @@ def print_tables(summary):
         cells = [fmt(s[f"consensus@{lead}"][k])
                  for k in ("mean_abs_log_growth_ratio", "mean_abs_log_area_ratio") for lead in LEADS]
         print(f"| {name(fire)} | " + " | ".join(cells) + " |")
+    print("\nThe model's fire since the forecast was issued over the real fire's, summed over forecasts "
+          "(1 = the right amount; added after the run, from the same reports), and what that does to the "
+          "tolerant score: precision (the model's new fire that is near real new fire) and recall\n")
+    print("| Fire | Lead | Model growth / observed growth | Precision within 375 m | Recall within 375 m |")
+    print("|---|---|---|---|---|")
+    for fire in c.FIRES:
+        s = summary[fire]
+        for lead in LEADS:
+            m = s[f"consensus@{lead}"]
+            print(f"| {name(fire)} | {lead} | {fmt(m['pooled_growth_ratio'])} | {fmt(m['pooled_precision_tol'])} "
+                  f"| {fmt(m['pooled_recall_tol'])} |")
+    print("\nThe amount of one day's growth, days 2 on: mean |ln(guess / observed)| for the model and for "
+          "\"the same as yesterday's growth\" (0.69 is a factor of two; added after the run)\n")
+    print("| Fire | Days | Model | Same as yesterday |")
+    print("|---|---|---|---|")
+    for fire in c.FIRES:
+        g = summary[fire]["growth_amount"]
+        print(f"| {name(fire)} | {g['days']} | {fmt(g['model'])} | {g['same_as_yesterday']:.3f} |")
     print("\nShare of the growth that lies nearer the rim that moved than the rest of the issuing perimeter's edge\n")
     print("| Fire | Lead | Observed fire | Plain ring | Model |")
     print("|---|---|---|---|---|")

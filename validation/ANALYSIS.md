@@ -97,6 +97,14 @@ Everything here is restated from the sections listed in brackets.
   (members left to run free, the Circle as the dummy) is kept and its
   results stand as run. The new default is the bar the next idea has to
   clear, whatever kind of method that idea is.
+- **Its lead lasts about a day, and its weak point is how much fire,
+  not where.** Asked for two and three days ahead with no new map, the
+  model's advantage over the plain ring fades to nothing, and on one
+  fire (Bear) it was never ahead. A ring started from the moving edge,
+  with no model in it, stays good for three days, because flanks that
+  have gone out stay out. The model burns up to three and a half times
+  the real growth; guessing "the same growth as yesterday" is closer
+  [5g].
 
 ---
 
@@ -832,8 +840,9 @@ the day before is set alight. The model then forecasts one day. Scored
 on new fire within 375 m, it reaches 0.64–0.78, against 0.13–0.48 for
 the old setting. That is better than a plain ring around yesterday's
 fire on five fires of six, even though the ring is told how much fire
-there will be and the model has to work that out (it gets the day's
-growth within about 5–13 %). This is the first time the model has
+there will be and the model has to work that out (it gets the whole
+burned area within about 5–13 %; the day's growth, we found next, is
+much further off). This is the first time the model has
 beaten a like-for-like dummy forecaster at saying where fire goes.
 
 Two cautions. First, it does not yet beat the smarter ring from E57,
@@ -860,13 +869,36 @@ a one-day scale, not even on the fire whose growth points downwind.
 The plain conclusion: at one day and 375 m, knowing which part of the
 fire is alive is nearly everything these inputs can tell you.
 
+**Two and three days ahead.** A forecast is more useful the longer it
+holds, so each one-day forecast was also read two and three days after
+it was made, with no new map in between (E61). Three things came out.
+First, the model's lead over the plain ring shrinks every day and is
+gone by the third; on Bear the model was behind the plain ring even at
+one day, which a stricter reading of the earlier result would have
+caught. Second, the ring started from the moving edge barely weakens
+over three days. In the real fires, between 79 and 100 % of three
+days' growth lies closer to the part of the edge that was moving than
+to the rest: once a flank goes out it stays out, at least for days.
+Third, the model's biggest error is the amount of fire. On three fires
+it burns two to three and a half times what really burned, and day by
+day it is off by a factor of two to five, too much on quiet days and
+too little on big ones. The one-line guess "today's growth will be the
+same as yesterday's" is closer on every fire. An earlier sentence in
+this section said the model got the day's growth within 5–13 %; that
+figure was the fire's whole area, not the day's growth, and has been
+corrected. Given the right amount, the model's shapes are about as
+good as the moving-edge ring's, a little better on two fires and worse
+on two.
+
 **What this changes.** The old headline ("the model beats the Circle on
 one fire of six") undersold the problem. The honest summary is that the
 model has not yet shown it knows where new fire goes. The work moved
 to the inputs that should say where: slope, real spread rates per fuel
 type, and wind at finer scale. All three failed the test. What passed
 is what the fire itself did yesterday: which part of its edge was still
-moving. Crown fire and spotting are untested. Each input has to pass
+moving. What is now plainly missing is a forecast of how much the fire
+will grow, which no ring has needed so far because the rings are told.
+Crown fire and spotting are untested. Each input has to pass
 the
 one-ingredient test first — beat the plain ring from yesterday's edge —
 before it goes into the model. Every table from here on carries the new-fire scores,

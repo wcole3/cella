@@ -36,6 +36,7 @@ questions.
 | [E58](62-e58-recent-rim-void.md) | Does lighting only the rim that moved help the model? | 60 | **void**: the two arms are the same run; the engine never rebuilt a member's grid, so there was no old rim to leave unlit |
 | [E59](63-e59-fresh-rebuild.md) | Started cleanly from yesterday's perimeter, can the model place new fire? | 66 | **yes**: with only the moving rim alight it beats the plain lagged ring on five of six fires; under the active ring on all six (85–99 % of it) |
 | [E60](64-e60-rim-ladder.md) | From the rim that moved, do slope, wind or spread rates add anything? | ladder | no: none beats the rate-free rim ring; Buck's earlier gain was the flank; slope helps two fires and hurts one |
+| [E61](65-e61-lead-time.md) | Does the rebuilt forecast hold two and three days ahead? | 30 | no: its lead over the plain ring is gone by day three, and Bear fails the gate at every lead; the rim ring holds for three days; the model burns 1.0–3.5 times the real growth |
 
 ## What we know now
 
@@ -97,8 +98,9 @@ questions.
 10. **Rebuilt daily with only the moving rim alight, the model places
    new fire better than the plain lagged ring** on five fires of six
    (E59): tolerant F1 0.64–0.78 against the old setting's 0.13–0.48,
-   the plain ring's 0.53–0.81 and the active ring's 0.66–0.87; growth
-   area within 5–13 %. Lighting the whole rim instead is under the
+   the plain ring's 0.53–0.81 and the active ring's 0.66–0.87; whole
+   burned area within 5–13 % (the day's growth is off by a factor of
+   2–5.5, item 12). Lighting the whole rim instead is under the
    plain ring on every fire. The model is at 85–99 % of the active
    ring, which is handed the true area. Handed the area too, the model
    is within 0.05 of the active ring on five fires and 0.08 under it on
@@ -111,7 +113,21 @@ questions.
    zero: the rates had been keeping fire off the dead flank. Slope is
    worth +0.04–0.05 on Brattain and Chimney and −0.03 to −0.06 on
    Bear. Wind is worth +0.016 on Ferguson and nothing elsewhere.
-12. **Unburnable cells are not the handicap**, except on Brattain,
+12. **The rebuilt model is a one-day forecaster at best, and its
+   weakest part is how much it burns** (E61). Read two and three days
+   after issue with no new perimeter, its tolerant F1 is more than
+   0.05 above the plain ring on four, three and then two of the five
+   pre-fire fires; Bear is more than 0.05 below at every lead, so the
+   gate fails at all three. The rim ring, with no model, scores
+   0.67–0.87 at one day and 0.60–0.86 at three and is ahead of the
+   model everywhere. In the real fire 79–100 % of three days' growth
+   lies nearer the rim that was moving at issue than the rest of the
+   edge: dead flanks stay dead. The model burns 1.0–3.5 times the real
+   growth, and "the same growth as yesterday" guesses a day's amount
+   better than it does on all six fires. Handed the area at three
+   days, it is within 0.05 of the rim ring on three fires, ahead on
+   Chimney and Ferguson, behind on Bear and Pier.
+13. **Unburnable cells are not the handicap**, except on Brattain,
    where an eighth of the mapped burn is bare rock. Decision: those
    cells stay unburnable, and Brattain is judged against the
    barrier-respecting Circle as well as the Circle. On that bar the
@@ -149,6 +165,13 @@ that failed, because they are where the round's own author was wrong:
 - E60: expected wind to help on Ferguson from the live rim (+0.016,
   under 0.02), and Rothermel to cost Pier 0.05 on every rung (it costs
   0.02–0.05).
+- E61: expected lead 1 to pass the gate "as E59 found". E59 never
+  applied the gate, and its own table had Bear 0.07 under the plain
+  ring: an error in the prediction, not a surprise in the data.
+  Expected the model's growth error to build with lead; it is as
+  large on day one. Expected the model handed the area to stay within
+  0.05 of the rim ring on four fires at three days; three, with
+  Chimney ahead and Bear and Pier behind.
 
 One flaw in a pre-registered method was found after its run (the
 ladder's "from the ignition" form restarted its clock each window) and
@@ -173,25 +196,42 @@ is the same under either.
 
 ## Still open after this round
 
-In order:
+In order. The default forecast mode is a baseline, not a path
+(TEST_PLAN rule 9): items 1 and 2 do not use the model at all, and
+anything that beats the same nulls is in scope.
 
-1. **Make the model's spread rule earn something on top of the live
-   flank.** Handed the area it only equals the active ring (E59 part
-   2), and is under it on Bear.
-2. **How far each part of the live rim runs.** With the flank known
-   and the rates ruled out (E60), this is what is left to predict.
+1. **A real no-model forecaster.** Every ring so far is handed the
+   observed area, so the only true forecast on the board is the
+   model's. Give the rim ring a forecast area (yesterday's growth, or
+   the mean of the last two days) and score it at leads 1–3 beside the
+   model (E61's reports hold everything needed). On E61's numbers this
+   may be the best forecaster we have.
+2. **How much the fire grows, as its own problem** (DS-014). The model
+   is off by a factor of 2–5.5 a day and "the same as yesterday" by
+   1.6–2.0 (E61). Yesterday's growth plus weather, fitted across fires
+   and judged on Ferguson and Pier.
+3. **Why the rebuilt model over-burns** Bear, Buck and Pier by 2–3.5
+   times one day after a clean restart (E61). Its ignition probability
+   and burn time are learned against a cumulative score that cannot
+   see growth.
+4. **Make the model's spread rule earn something on top of the live
+   flank.** Handed the area it only equals the rim ring (E59 part 2).
+   At three days it is ahead on Ferguson (+0.02) and Chimney (+0.07)
+   and behind on Bear and Pier (E61).
+5. **How far each part of the live rim runs.** With the flank known
+   and the rates ruled out (E60), this is what is left of "where".
    Two-day history and a slope-strength gene learned per fire are the
    candidates that need no new data.
-3. **Crown fire on the ladder** (DS-013): Pier and Bear point to it,
+6. **Crown fire on the ladder** (DS-013): Pier and Bear point to it,
    Pier more strongly after E56. Canopy bulk density and base height
    are already fetched.
-4. **Pier's probability map**: handed the area, the ensemble does worse
+7. **Pier's probability map**: handed the area, the ensemble does worse
    than its own threshold. Look before changing anything.
-5. **A like-for-like row** against a published protocol (DS-021): our
+8. **A like-for-like row** against a published protocol (DS-021): our
    model fitted in-sample on days 1–10 and scored the way the neural-CA
    paper scores, on pre-fire and post-fire layers.
-6. **A slope-strength sweep on the ladder**, calibration fires only.
-7. Carried from Round 7, untouched: Ferguson's direction-versus-speed
+9. **A slope-strength sweep on the ladder**, calibration fires only.
+10. Carried from Round 7, untouched: Ferguson's direction-versus-speed
    split, Brattain's station-wind loss, the gene-spread collapse.
 
 Not run on purpose: the area-matched score for Round 7's Arm B (about
@@ -199,19 +239,22 @@ ten hours; Arm B was rejected).
 
 ## Tickets closed out
 
-Three lines of work ended on a gate that failed. Each was stopped where
-its pre-registration said to stop; what was built is kept, and what was
-not built is listed with what would reopen it.
+Three lines of work ended on a gate that failed, and a fourth (DS-031)
+finished with one task stopped by a gate. Each was stopped where its pre-registration said to stop; what was
+built is kept, and what was not built is listed with what would reopen
+it.
 
 | Ticket | What it set out to do | How it ended | Kept | Not built, and why | Would reopen it |
 |---|---|---|---|---|---|
 | DS-008 | The area-matched physics ladder: which input says where? | Done (E54). The gap to the Circle is shape; slope hurts as encoded, wind is fire-specific, fuel adds nothing. | `ladder.rs`, area-matched scores in every report | The area-matched row for Round 7's Arm B (about ten hours): Arm B was already rejected (E44) and nothing since has turned on it | Taking up the arrival-time rule again |
 | DS-010 | Hourly per-cell weather into the model | Gate failed (E56), and again from the moving rim (E60) | `fetch_weather.py`, `weather.json` for six fires, the hourly ladder rungs, the HRRR/ERA5/station inspection table | `SMC_WIND_SOURCE=hrrr` and the ensemble runs on HRRR: the weather did not place fire on the ladder, so it did not go into the model | 12-hourly perimeters (DS-011): a day may be too long for hourly wind to show |
+| DS-031 | After E59: the model's shape against the active ring, rates on top of the live flank, longer lead | Done (E59 part 2, E60, E61). Handed the area the model equals the rim ring; no rate passes from the rim; the forecast's lead over the plain ring is gone by day three | The area-matched growth score for re-seeded runs, the rim rungs, `SMC_LEAD` and `lead.rs`, `SMC_ASSIM_UNTIL` | The arrival-time rule and Rothermel rates inside the rebuilt model: E60 was their gate and no rung passed | A rate rung passing from the rim; a per-fire slope strength |
 | DS-012 | Rothermel rates per fuel model in the arrival-time rule | Gate failed three times (E55, E56, E60) | `wildfire::rothermel` (53 fuel models, checked against reference values), FBFM40 per cell, the rate rungs | Rate vectoring in the arrival-time rule, 16/32-neighbour stencils, free and ensemble runs; the shape test and step-cost benchmark that belong to them | A crown-fire rung passing on Pier and Bear (DS-013); a per-fire slope strength |
 
 Each write-up carries its own close-out paragraph:
 [E54](58-e54-physics-ladder.md), [E55](59-e55-rothermel-ladder.md),
 [E56](60-e56-hourly-weather-ladder.md), [E60](64-e60-rim-ladder.md).
+DS-031's lead-time task is [E61](65-e61-lead-time.md).
 
 ## Configuration after this round
 

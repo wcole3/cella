@@ -137,6 +137,23 @@ read [../ANALYSIS.md](../ANALYSIS.md) first.
 - **Barrier-obeying Circle.** The Circle, but its distance is the
   shortest path that stays on cells the model can burn (E50). The fair
   version of the Circle for a model that respects unburnable cells.
+- **Plain ring, rim ring.** Two no-model forecasters grown from the last
+  observed perimeter and handed the area observed at the scored time.
+  The *plain ring* grows outward from the whole perimeter (the ladder's
+  `barrier` rung, E54). The *rim ring* grows only from the part of the
+  rim that moved in the window before (the `rim` rung, E60; the
+  `active` rung of E57 is its soft version and scores the same).
+  Neither is a forecast until something predicts the area for it.
+- **Lead (`SMC_LEAD`).** How many observations ahead a forecast is
+  read. After an observation is scored, a copy of the ensemble is
+  stepped on through the next windows with no new perimeter, and
+  scored at each on all the fire burned since it was issued, beside
+  rings grown from the same perimeter (E61). Lead 1 is the ordinary
+  one-day forecast.
+- **Live-rim share.** Of the fire burned since a forecast was issued,
+  the fraction nearer the rim that was moving at issue than the rest
+  of the issuing perimeter's edge (E61). Near 1 means dead flanks
+  stayed dead.
 - **Two score families.** Rounds 1–3 quote single-run mean IoU. Rounds
   4–5 quote consensus IoU of a 32-member ensemble that learns from each
   day's mask before forecasting the next. They are not comparable: a
