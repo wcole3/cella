@@ -8,6 +8,10 @@
     {
       "at": "2026-11-18T04:09:36.942Z",
       "sha": "6f0b0a0"
+    },
+    {
+      "at": "2026-11-18T04:09:42.099Z",
+      "sha": "53dc4ff"
     }
   ],
   "createdAt": "2026-11-17T15:54:53.346Z",
@@ -68,6 +72,11 @@
       "at": "2026-11-18T04:09:36.942Z",
       "author": "agent",
       "text": "E56 (binary f46bd20): hourly HRRR on ladder fails gate. No rung >+0.05 tol-F1 on more than 1 of 5 fires (Buck, no weather needed); Pier -0.11. Hourly vs daily wind within 0.01 on 5. SMC_WIND_SOURCE=hrrr and E33-on-HRRR not built, per pre-registration."
+    },
+    {
+      "at": "2026-11-18T04:09:42.099Z",
+      "author": "agent",
+      "text": "Correction: E56 write-up commit is 53dc4ff. The sha 6f0b0a0 on the previous entry was my typing error and matches no commit."
     }
   ],
   "resolvedAt": null,
@@ -125,6 +134,6 @@
   ],
   "title": "Hourly per-cell weather inputs: HRRR wind/gust/T/RH and gridMET fuel moisture",
   "type": "Feature",
-  "updatedAt": "2026-11-18T04:09:36.942Z",
+  "updatedAt": "2026-11-18T04:09:42.099Z",
   "verifyCriteria": "- All six scenarios carry hourly HRRR weather and daily gridMET layers with complete provenance.weather blocks; converter committed and documented in validation/README.md and FORMATS.md.\n- Inspection table (HRRR vs ERA5 vs station, per window, six fires) committed before any scored comparison.\n- Default (ERA5) runs byte-identical to before on a fixed seed.\n- Ellipse nulls on HRRR, E33 five seeds and Arm A three seeds on HRRR, each beside the Circle, written up as an experiment file with pre-registered predictions."
 }
