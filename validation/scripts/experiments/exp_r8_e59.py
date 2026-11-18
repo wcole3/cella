@@ -144,11 +144,56 @@ def print_tables(summary):
     ]))
 
 
+OUT_SHAPE = "exp59_shape.json"
+
+
+def shape_jobs():
+    return [(fire, f"fresh_recent_seed{seed}", {**ARMS[1][1], "SMC_SEED": str(seed)}, 32, "assim", VARIANT)
+            for fire in c.FIRES for seed in range(5)]
+
+
+def shape_table(rows):
+    """The model handed the observed area, beside the active ring (TEST_PLAN v2.11)."""
+    rings = {(r["fire"], r["rung"]): r for r in json.loads((c.EXP / "exp57_active_ladder.json").read_text())
+             if r["form"] == "lagged"}
+    for key, ring_key, title in (("pooled_f1_tol", "growth_f1_tol", "tolerant F1 on new fire"),
+                                 ("pooled_iou", "growth_iou", "growth IoU")):
+        print(f"\n{title}: the model handed the observed area (mean ± sd over five seeds)\n")
+        print("| Fire | Lagged barrier ring | Lagged active ring | `fresh_recent`, its own area | `fresh_recent`, handed "
+              "the area | handed the area − active ring |")
+        print("|---|---|---|---|---|---|")
+        for fire in c.FIRES:
+            mine = [r for r in rows if r["fire"] == fire]
+            free = stats([r["growth"]["consensus"][key] for r in mine])
+            matched = stats([r["growth"]["consensus_area_matched"][key] for r in mine])
+            ring = rings[(fire, "active")][ring_key]
+            print(f"| {name(fire)} | {rings[(fire, 'barrier')][ring_key]:.3f} | {ring:.3f} | {fmt(free)} | {fmt(matched)} "
+                  f"| {matched[0] - ring:+.3f} |")
+
+
+def run_shape(workers):
+    rows, _ = c.run_all(shape_jobs(), OUT_SHAPE, workers=workers)
+    old = {(r["fire"], r["config"]): r for r in json.loads((c.EXP / OUT).read_text())}
+    for r in rows:
+        o = old[(r["fire"], r["config"])]
+        assert r["mean_consensus_iou"] == o["mean_consensus_iou"] and r["growth"]["consensus"] == o["growth"]["consensus"], \
+            f"{r['fire']} {r['config']}: not E59's run"
+    print("E59's fresh_recent runs are reproduced exactly; only the area-matched growth scores are new")
+    return rows
+
+
 if __name__ == "__main__":
     p = c.arg_parser(__doc__)
     p.add_argument("--table", action="store_true", help="rebuild the tables from the rows on disk; launch nothing")
+    p.add_argument("--stage", choices=["main", "shape"], default="main",
+                   help="shape: rerun fresh_recent with the area-matched growth arm scored as re-seeded (v2.11)")
     args = p.parse_args()
-    if args.dry_run:
+    if args.stage == "shape":
+        if args.dry_run:
+            c.dry_run(shape_jobs(), OUT_SHAPE)
+        else:
+            shape_table(json.loads((c.EXP / OUT_SHAPE).read_text()) if args.table else run_shape(args.workers))
+    elif args.dry_run:
         c.dry_run(jobs(), OUT)
     elif args.table:
         print_tables(summarise(json.loads((c.EXP / OUT).read_text())))

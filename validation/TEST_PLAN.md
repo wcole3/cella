@@ -276,6 +276,38 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v2.11 (2026-11-18, after E59's batch, before the rerun described
+  here): a scoring fix found after the fact, and one question added to
+  E59 with it.
+
+  **The fix.** Every `assim` report carries growth scores for
+  `consensus_area_matched`: the consensus trimmed or padded to the
+  observed area. That arm was always scored as free-running (its new
+  fire measured from its own previous mask). For a run that is
+  re-seeded each window that is the wrong mask, and E59's
+  `fresh_recent` showed it: area-matched growth IoU 0.109 on Bear
+  against 0.222 for the same forecast untrimmed. The arm is now scored
+  as re-seeded whenever the consensus is. Runs without state correction
+  are unaffected; E54's area-matched numbers are cumulative IoU and do
+  not use this.
+
+  **E59, part 2 — is the model's shape better than the active ring's?**
+  *Design:* `fresh_recent` rerun on the fixed binary, seeds 0–4, six
+  fires, 30 runs (`exp_r8_e59.py --stage shape`); the runner checks
+  each run reproduces E59's consensus scores exactly, so only the
+  area-matched growth scores are new. Compared with E57's lagged active
+  ring, which is also handed the area. *Prediction, written before the
+  rerun:* handed the area, the model's tolerant F1 is within 0.05 of
+  the active ring's on at least four of six fires, and above it by more
+  than 0.05 on at most one. A day's Bernoulli spread from a lit rim is
+  close to a noisy ring from the same rim. *What each outcome means:*
+  above the active ring on three or more fires: the model's spread
+  rule (fuel classes, slope table, learned rates) adds placement skill
+  beyond knowing the flank, for the first time. Within 0.05: the model
+  equals the ring; its remaining deficit in E59 was area. Below on
+  three or more: its shape from a lit rim is worse than nearest-first,
+  and the spread rule is the next thing to change.
+
 - v2.10 (2026-11-18, after E58 and before the E59 run; the `fresh`
   rebuild had been run only on hand-built grids in its unit tests, on
   no fire): E58 is void, and the experiment it was meant to be is

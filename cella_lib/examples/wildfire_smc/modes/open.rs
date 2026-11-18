@@ -190,14 +190,15 @@ pub(crate) fn run(
     // E53 growth scores. The consensus counts as re-seeded only when every
     // resampled member is rebuilt from the observation; otherwise it runs
     // free and its growth is measured from its own previous mask.
+    let seeded = matches!(
+        knobs.state_correction,
+        cella_lib::StateCorrection::All | cella_lib::StateCorrection::Fresh
+    );
     let mut growth = GrowthTracker::new(
         &[
             Arm {
                 name: "consensus",
-                seeded: matches!(
-                    knobs.state_correction,
-                    cella_lib::StateCorrection::All | cella_lib::StateCorrection::Fresh
-                ),
+                seeded,
             },
             Arm {
                 name: "circle",
@@ -207,9 +208,13 @@ pub(crate) fn run(
                 name: "lagged_circle",
                 seeded: true,
             },
+            // The same forecast trimmed or padded to the observed area, so
+            // it starts where the consensus starts. (Until E59 this arm was
+            // always scored as free-running, which measured a re-seeded
+            // run's growth from the wrong mask.)
             Arm {
                 name: "consensus_area_matched",
-                seeded: false,
+                seeded,
             },
         ],
         &ignition,
