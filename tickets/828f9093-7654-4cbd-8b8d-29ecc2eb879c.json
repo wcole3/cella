@@ -25,15 +25,25 @@
       "at": "2026-11-18T04:25:33.405Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-18T04:26:23.690Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-18T04:25:33.405Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-18T04:26:23.690Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -70,6 +80,6 @@
   ],
   "title": "Put yesterday's growth into the model: re-light only the recently burned rim",
   "type": "Feature",
-  "updatedAt": "2026-11-18T04:25:33.405Z",
+  "updatedAt": "2026-11-18T04:26:23.690Z",
   "verifyCriteria": "- Hook, driver flag and knob with unit tests; default behaviour byte-identical (flag off).\n- E58 pre-registered before the run; 60 runs, all six fires, five seeds.\n- Experiment file with growth scores beside the lagged nulls and the published-results block.\n- If the recent rim lifts tolerant F1 beyond 2 sd on at least four fires: follow-up ticket for making it the forecast mode and for the free-running (not re-seeded) case."
 }
