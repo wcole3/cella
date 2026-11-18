@@ -110,6 +110,21 @@ reproduced ([E51](experiments/55-e51-uniform-fuel-control.md),
 [E52](experiments/56-e52-prefire-fuels.md)). Published results on this
 pack used the 2022 layers too.
 
+**Hourly weather (optional, from E56).** The scenarios carry one ERA5
+wind per day. `fetch_weather.py` adds a `weather.json`
+([FORMATS.md](FORMATS.md)) beside every scenario and variant: hourly
+3 km HRRR wind, gust, temperature and humidity, the dead fuel moistures
+that follow from them, and gridMET's daily 100-hour moisture. About
+3,500 hourly files are read by byte range (25 GB passes through, 60 MB
+is kept, 20 minutes). Nothing committed changes, and the fire model
+does not read the file; the ladder's hourly rungs do.
+
+```bash
+validation/.venv/bin/python validation/scripts/fetch_weather.py                  # all six fires
+validation/.venv/bin/python validation/scripts/fetch_weather.py --table          # per window: ERA5 beside HRRR
+validation/.venv/bin/python validation/scripts/fetch_weather.py --station-check  # HRRR direction against the nearest station
+```
+
 (Create `validation/data/` first if it does not exist.) Open-access
 papers behind the dataset and the metrics were saved by hand into
 `validation/papers/`; nothing needs them to run. The two paywalled

@@ -235,6 +235,57 @@ like `initial`.
 `wildfire_smc ... nulls` reads it when present and adds the spread-rate
 rungs to the physics ladder (E55); without it those rungs are skipped.
 
+## `weather.json` (optional)
+
+Hourly weather for one fire, written beside every scenario and scenario
+variant by `scripts/fetch_weather.py`: 3 km HRRR analyses and gridMET's
+daily 100-hour fuel moisture. Not committed (it is under `data/`), and
+not read by the fire model. Rows start 72 hours before `t0` (the
+fuel-moisture spin-up) and run to the last observation.
+
+```jsonc
+{
+  "format_version": 1,
+  "fire": "Bear_2020",
+  "t0_utc": "2020-08-19T00:00:00Z",
+  "hours": [ -72, -71, ... ],          // hours since t0, consecutive; every array below has one entry per hour
+  "mean": {                            // over the scenario grid
+    "from_deg": [ ... ],               // direction of the vector-mean 10 m wind, compass bearing it blows FROM
+    "speed_ms": [ ... ],               // mean of the cell speeds (scalar mean), 10 m, m/s
+    "speed_vector_ms": [ ... ],        // speed of the vector mean; never larger than speed_ms
+    "gust_ms": [ ... ],                // HRRR surface gust, m/s
+    "temp_c": [ ... ], "rh_pct": [ ... ],   // 2 m; humidity from temperature and dew point
+    "fm1_pct": [ ... ], "fm10_pct": [ ... ],   // dead fuel moisture: equilibrium moisture with a 1 h / 10 h lag
+    "fm100_pct": [ ... ]               // gridMET's value for the day containing the hour
+  },
+  "grid": {                            // the coarse grid `cells` is stored on, row 0 north
+    "crs": "EPSG:3310", "cell_size_m": 3000.0, "width": 10, "height": 9,
+    "upper_left": [ -102456.9, 199422.0 ],
+    "scenario_upper_left_cells": [ 1.0, 1.0 ],   // the 30 m grid's upper-left corner, in coarse cells
+    "scenario_cell_size_m": 30.0
+  },
+  "cells": {                           // per hour, a row-major list of width * height values
+    "u_ms": [ [ ... ], ... ],          // wind toward grid east
+    "v_ms": [ [ ... ], ... ],          // wind toward grid north
+    "gust_ms": [ [ ... ], ... ]
+  },
+  "daily": { "day": [ "2020-08-15", ... ], "fm100": [ ... ], "fm1000": [ ... ],
+             "erc": [ ... ], "vpd": [ ... ] },   // gridMET, mean over the fire's box; its day D ends at 07:00 UTC on D+1
+  "hour_source": [ 0, 0, 1, ... ],     // 0 = HRRR analysis; k = k-hour forecast valid at that hour; -1 = interpolated
+  "provenance": { /* retrieved, converter, and a full `weather` block (TEST_PLAN section 2.1) */ }
+}
+```
+
+The wind components in `cells` are along the grid's own axes: HRRR
+stores them along its Lambert grid, about 14 degrees off true north in
+California, and the script turns them. The fuel moistures use one
+temperature and humidity for the whole grid and no correction for sun
+on the fuel; they are a first input, not a fuel-moisture model.
+
+`wildfire_smc ... nulls` reads the file when it is present together
+with `layers.json` and adds the hourly weather rungs to the physics
+ladder (E56; `hourly.rs`).
+
 ## `external_benchmarks.json`
 
 `validation/external_benchmarks.json` (committed) is the registry of

@@ -55,7 +55,9 @@ def station_index() -> pd.DataFrame:
 def fetch_station_year(sid: str, year: str) -> Path | None:
     out = ISD / f"{year}_{sid}.csv"
     if not out.exists():
-        url = f"https://www.ncei.noaa.gov/data/global-hourly/access/{year}/{sid}.csv"
+        # NCEI's own address for these files now redirects to an HTML page;
+        # the same archive is served from NOAA's open-data bucket.
+        url = f"https://noaa-global-hourly-pds.s3.amazonaws.com/{year}/{sid}.csv"
         if subprocess.run(["curl", "-sSfL", "-o", str(out), url]).returncode != 0:
             return None
     return out
@@ -136,7 +138,7 @@ def convert(fire: str, hist: pd.DataFrame, h5: h5py.File) -> None:
                     "raw_wind_coverage": round(coverage, 2)},
         "provenance": {
             "source": "NOAA Integrated Surface Database (ISD) global-hourly CSV",
-            "source_url": f"https://www.ncei.noaa.gov/data/global-hourly/access/{year}/{sid}.csv",
+            "source_url": f"https://noaa-global-hourly-pds.s3.amazonaws.com/{year}/{sid}.csv",
             "retrieved": dt.date.today().isoformat(),
             "converter": "validation/scripts/wind_station.py",
             "weather": {

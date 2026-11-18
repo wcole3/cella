@@ -118,7 +118,7 @@ def build(variant: str) -> None:
         shutil.copyfile(src / "truth.json", dst / "truth.json")
         for name, content in extras.items():
             (dst / name).write_text(json.dumps(content))
-        for extra in ("station_hourly.json", "containment.json"):
+        for extra in ("station_hourly.json", "containment.json", "weather.json"):
             if (src / extra).exists():
                 shutil.copyfile(src / extra, dst / extra)
         shown = {k: v for k, v in note.items()
