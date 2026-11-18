@@ -25,6 +25,11 @@
       "at": "2026-11-17T15:54:53.786Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-18T18:04:47.263Z",
+      "author": "agent",
+      "text": "E62: under its own protocol the neural CA (Zhenirovskyy 2026) outscores our params-only model on 6/6 fires, but last-perimeter-seen beats its published number on 6/6. Candidate for this ticket: run its released code under our nulls and growth-only scores."
     }
   ],
   "resolvedAt": null,
@@ -64,6 +69,6 @@
   ],
   "title": "Run a reference simulator (ELMFIRE or Cell2Fire) on the six fires under the same nulls",
   "type": "Spike",
-  "updatedAt": "2026-11-17T15:54:54.118Z",
+  "updatedAt": "2026-11-18T18:04:47.263Z",
   "verifyCriteria": "- Reference simulator arrival-time grids for all six fires, produced from committed configs.\n- Scores through our harness (cumulative, growth-only, area-matched) beside the Circle and E33, one table.\n- One-paragraph conclusion: CA problem or input/truth problem."
 }
