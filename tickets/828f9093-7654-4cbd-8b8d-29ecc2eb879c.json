@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-18T04:26:27.458Z",
+      "sha": "dd15d6b"
+    }
+  ],
   "createdAt": "2026-11-18T04:25:33.405Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -30,6 +35,11 @@
       "at": "2026-11-18T04:26:23.690Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-18T04:26:27.458Z",
+      "author": "agent",
+      "text": "Hook + seed_recent_rim + SMC_SEED_RIM built, 2 new tests, full suite passes. E58 pre-registered (TEST_PLAN v2.9), 60-run batch launched on binary dd15d6b."
     }
   ],
   "resolvedAt": null,
@@ -54,22 +64,22 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwlmbqal975ets",
       "text": "Engine hook: hand the driver the last different observation",
-      "updatedAt": "2026-11-18T04:25:33.405Z"
+      "updatedAt": "2026-11-18T04:26:27.458Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwlmbqalvpd90k",
       "text": "WildfireDriver::seed_recent_rim and SMC_SEED_RIM knob, unit tests",
-      "updatedAt": "2026-11-18T04:25:33.405Z"
+      "updatedAt": "2026-11-18T04:26:27.458Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwlmbqalqtmdez",
       "text": "Pre-register E58 in TEST_PLAN",
-      "updatedAt": "2026-11-18T04:25:33.405Z"
+      "updatedAt": "2026-11-18T04:26:27.458Z"
     },
     {
       "done": false,
@@ -80,6 +90,6 @@
   ],
   "title": "Put yesterday's growth into the model: re-light only the recently burned rim",
   "type": "Feature",
-  "updatedAt": "2026-11-18T04:26:23.690Z",
+  "updatedAt": "2026-11-18T04:26:27.458Z",
   "verifyCriteria": "- Hook, driver flag and knob with unit tests; default behaviour byte-identical (flag off).\n- E58 pre-registered before the run; 60 runs, all six fires, five seeds.\n- Experiment file with growth scores beside the lagged nulls and the published-results block.\n- If the recent rim lifts tolerant F1 beyond 2 sd on at least four fires: follow-up ticket for making it the forecast mode and for the free-running (not re-seeded) case."
 }
