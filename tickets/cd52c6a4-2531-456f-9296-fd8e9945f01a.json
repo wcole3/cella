@@ -27,11 +27,7 @@
     }
   ],
   "number": 29,
-  "pendingClose": {
-    "at": "2026-11-18T04:20:11.215Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -58,10 +54,15 @@
       "at": "2026-11-18T04:20:11.215Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-18T12:49:31.486Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-18T12:49:31.486Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-18T04:10:40.806Z",
@@ -77,6 +78,11 @@
       "at": "2026-11-18T04:20:11.178Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-18T12:49:31.486Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -113,6 +119,6 @@
   ],
   "title": "Yesterday's growth as a 'where' input: active-perimeter rungs and a growth-direction count",
   "type": "Spike",
-  "updatedAt": "2026-11-18T04:20:11.215Z",
+  "updatedAt": "2026-11-18T12:49:31.486Z",
   "verifyCriteria": "- Rungs implemented with unit tests (alpha 0 equals the barrier ring; target area exact; active flank preferred).\n- E57 pre-registered in TEST_PLAN before the run, all six fires, lagged and from-ignition forms, scored against the barrier rung on tolerant F1 and growth IoU.\n- Direction count table for all six fires committed with the write-up.\n- Experiment file with published-results block; ANALYSIS and round report updated."
 }
