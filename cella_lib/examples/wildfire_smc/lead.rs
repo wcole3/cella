@@ -50,6 +50,10 @@ pub(crate) struct Issue {
     pub(crate) live: Vec<bool>,
     /// Per cell: the live rim is at least as near as the rest of the edge.
     near_live: Vec<bool>,
+    /// Observation time (hours) and burned cells of every observation up
+    /// to and including this one, oldest first: what an area forecast made
+    /// when the forecast is issued may use.
+    history: Vec<(f64, u64)>,
 }
 
 impl Issue {
@@ -67,7 +71,25 @@ impl Issue {
             base: base.to_vec(),
             live,
             near_live,
+            history: vec![(hours, count(base.iter().copied()))],
         }
+    }
+
+    /// The same issue, knowing the fire's area at the earlier observations
+    /// too (`history` ends with this one).
+    pub(crate) fn with_history(mut self, history: &[(f64, u64)]) -> Issue {
+        assert_eq!(history.last(), self.history.last(), "the history ends at the issuing observation");
+        self.history = history.to_vec();
+        self
+    }
+
+    /// The area this fire is forecast to have at `hours` if it keeps
+    /// growing at the rate of the window before the forecast ("the same
+    /// growth as yesterday", E63). At the ignition, with no window before,
+    /// no growth.
+    pub(crate) fn area_from_yesterday(&self, hours: f64) -> usize {
+        let base = self.history.last().map_or(0, |&(_, a)| a);
+        (base + forecast_growth(&self.history, hours, 1, 1.0).unwrap_or(0)) as usize
     }
 
     /// The plain ring: `base` grown evenly over passable ground to `target`
@@ -221,9 +243,20 @@ fn summarise(arm: &str, lead: usize, windows: Vec<LeadWindow>) -> LeadArm {
 
 /// The forecasters scored at every lead, in report order: the ensemble's
 /// consensus; the same handed the observed area; the plain ring and the rim
-/// ring, both handed the observed area; and "no growth since the forecast
-/// was issued", which only its cumulative IoU says anything about.
-pub(crate) const ARMS: [&str; 5] = ["consensus", "consensus_area_matched", "ring", "rim", "persistence"];
+/// ring, both handed the observed area; "no growth since the forecast was
+/// issued", which only its cumulative IoU says anything about; and two
+/// that take their area from "the same growth as yesterday" (E63, E66):
+/// the ensemble's burn probability cut at that area, and the rim ring
+/// grown to it.
+pub(crate) const ARMS: [&str; 7] = [
+    "consensus",
+    "consensus_area_matched",
+    "ring",
+    "rim",
+    "persistence",
+    "consensus_area_yesterday",
+    "rim_yesterday",
+];
 
 /// Collects the windows of every forecaster and pools them per lead.
 pub(crate) struct LeadTracker {
@@ -266,12 +299,15 @@ impl LeadTracker {
     ) {
         let n = obs.iter().filter(|&&b| b).count();
         let consensus: Vec<bool> = prob.iter().map(|&p| p >= 0.5).collect();
+        let forecast_n = issue.area_from_yesterday(hours);
         let masks = [
             consensus,
             area_matched(prob, t.w, t.h, n),
             issue.ring(n, t),
             issue.rim_ring(n, t),
             issue.base.clone(),
+            area_matched(prob, t.w, t.h, forecast_n),
+            issue.rim_ring(forecast_n, t),
         ];
         for (arm, mask) in ARMS.iter().zip(&masks) {
             let window = score(issue, lead, hours, obs, mask, (t.w, t.h), self.tol_cells);
@@ -655,5 +691,18 @@ mod tests {
         let advance = rim_advance(&front(20), &band(14, 20), &t);
         assert!((0..H).all(|y| advance[y * W + 19] == 6.0 && advance[y * W + 14] == 1.0));
         assert!(rim_advance(&front(20), &front(20), &t).iter().all(|&d| d == 1.0), "the ignition: all alike");
+    }
+
+    /// An issue carries the areas observed before it, and forecasts
+    /// "the same growth as yesterday" from them.
+    #[test]
+    fn an_issue_forecasts_its_area_from_the_window_before() {
+        let (first, second) = (front(10), front(12));
+        let at_ignition = issue(&first, &first);
+        assert_eq!(at_ignition.area_from_yesterday(48.0), 10 * H, "no window before: no growth");
+        let later = Issue::new(24.0, &second, &band(10, 12), &flat_terrain(W, H))
+            .with_history(&[(0.0, 10 * H as u64), (24.0, 12 * H as u64)]);
+        assert_eq!(later.area_from_yesterday(48.0), 14 * H);
+        assert_eq!(later.area_from_yesterday(72.0), 16 * H);
     }
 }

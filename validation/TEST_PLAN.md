@@ -284,6 +284,67 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.3 (2026-11-18, before the E66 run): the model's shape on the
+  ring's amount (ticket DS-033).
+
+  **E66 — is the model's shape worth anything once its amount is
+  fixed?** *Question:* the rebuilt model burns 1.1-3.9 times the real
+  growth, and its amount follows how much rim was lit, not the day
+  (E63, from E61's reports). Take the amount from "the same growth as
+  yesterday" instead and keep only the model's shape: cut its
+  burn-probability map at that area, most probable cells first. Is
+  that a better forecaster than the model's own 0.5 threshold (gate
+  A), and than the rim ring on the same area (gate B)? *Design:*
+  E61's 30 runs again (six fires x seeds 0-4, the default forecast
+  mode named explicitly, `prefire_lf2016`, `SMC_LEAD=3`) on a binary
+  whose lead block records two more forecasters at every lead:
+  `consensus_area_yesterday` (the probability map cut at the issuing
+  area plus yesterday's growth rate times the hours ahead) and
+  `rim_yesterday` (E63's primary, grown to the same area). The runs
+  themselves are unchanged. Runner `exp_r9_e66.py`, which checks that
+  every forecaster E61 recorded is unchanged seed for seed and window
+  for window, and that `rim_yesterday` equals E63's. *Checked by
+  running before this was written (rule 8), Brattain, seed 0:* E61's
+  five forecasters and the run's mean IoU unchanged to the last
+  digit; `rim_yesterday` equals E63's at all three leads; the cut map
+  from the first observed perimeter adds exactly the ring's 12,808
+  cells. At the ignition the cut map adds 189 cells where the ring
+  adds none: the area is the same, but the most probable cells are
+  not exactly the ignition's. **Seen before the predictions were
+  written:** Brattain, seed 0, tolerant F1 at lead 1/2/3: model
+  0.637/0.547/0.511, cut map 0.637/0.545/0.483, rim ring
+  0.627/0.552/0.498; cumulative IoU 0.867/0.806/0.770,
+  0.863/0.800/0.750, 0.864/0.807/0.759. Brattain is the fire whose
+  amount the model gets nearly right (1.1 times); no other fire was
+  seen. *Gates, per lead, tolerant F1, pre-fire fires:* A: the cut
+  map more than 0.05 above the model's own forecast on at least
+  three of five and more than 0.05 below on none. B: the cut map more
+  than 0.05 above the rim ring on the same area on at least three of
+  five and more than 0.05 below on none. *Prediction, written before
+  the run:*
+  (1) Gate A fails at every lead: on tolerant F1 the cut map is more
+  than 0.05 above the model on Bear at most. Tolerant F1 forgives the
+  over-burn the cut removes.
+  (2) Where over-burn is counted the cut helps: cumulative IoU at
+  lead 1 is higher for the cut map than for the model on Bear, Buck,
+  Ferguson and Pier, and strict IoU on Bear and Buck.
+  (3) Gate B fails at every lead: the cut map is within 0.05 of the
+  rim ring on at least four of six fires at lead 1 and below it on
+  Bear.
+  (4) On Chimney, whose fuel map carries the scar, the cut map is
+  above the rim ring at every lead.
+  *Stop rule:* none. *What each outcome means:* if gate B passes, the
+  spread rule places fire that geometry does not, the cut map becomes
+  the forecast the model reports, and learning the amount inside the
+  filter (DS-033's growth-aware weights) is worth building. If B
+  fails and (2) holds, the model's shape is the rim ring's with noise
+  and its amount is worse than a rule of thumb: the cut map is kept
+  as the cheaper repair of the over-burn, growth-aware weights are
+  not built, and work on the model waits for an input that says
+  *which part* of the lit rim runs (E64, DS-011). If (2) fails, the
+  probability map is not ordered the way the fire spreads and the
+  0.5 threshold was hiding that.
+
 - v3.2 (2026-11-18, before the E65 run): the amount of growth as its
   own problem (ticket DS-014, step 1).
 

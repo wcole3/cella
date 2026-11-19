@@ -347,6 +347,8 @@ pub(crate) fn run(
     // before it (the ignition itself, at the start).
     let mut issue = lead_terrain.map(|t| Issue::new(0.0, &ignition, &ignition, t));
     let mut obs_new = ignition.clone();
+    // Every observed area so far, for the area forecasts of `lead.rs`.
+    let mut area_history = vec![(0.0, ignition.iter().filter(|&&b| b).count() as u64)];
     // Whether the ensemble started the window being stepped from the
     // observed mask: true at the ignition, then only after an observation
     // it assimilated with its members rebuilt.
@@ -616,7 +618,8 @@ pub(crate) fn run(
             ) && reseeded_mode;
             if let Some(terrain) = lead_terrain {
                 obs_new = newly_burned(&obs, &prev_obs, &obs_new);
-                issue = Some(Issue::new(t, &obs, &obs_new, terrain));
+                area_history.push((t, obs_n));
+                issue = Some(Issue::new(t, &obs, &obs_new, terrain).with_history(&area_history));
             }
             prev_obs = obs;
             obs_idx += 1;
