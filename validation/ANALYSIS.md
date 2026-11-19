@@ -1139,6 +1139,20 @@ five. That is now the yardstick at all three leads: whatever a model
 says about where fire will be, it has to say it better than a table
 of distances.
 
+**Where the missing skill is.** We then tried to improve the table
+with more facts taken from the fire's own outline: how far each part
+of the edge ran yesterday (E84), and how surrounded a spot already is
+by burned ground (E85). Both look promising in the fires the table
+was built from, and both add nothing on new fires. So we asked how
+good a forecast *could* be if it were told things no forecaster
+knows. Told exactly how much the fire will grow tomorrow, the table's
+score goes from 0.14 to 0.20 (on a scale where doing nothing is 0 and
+a perfect forecast is 1). Told also exactly how far out it will
+reach, 0.28. Everything else, about seven tenths, comes down to one
+question: *which side* of the fire will run. Nothing in the fire's
+outline answers it. All our work on weather and on "how much" was
+aimed at the small part; the large part is direction.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

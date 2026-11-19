@@ -41,6 +41,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E80](83-e80-weather-terms.md) | Which weather terms carry the gain, and how fresh must they be? | none (44 test fires, ten fits; 56 training fires out of fold as a second sample) | the day's own weather, mostly: a day old it keeps between none and half of the gain (−8 % and 50 % on the two samples), three days old none; VPD, wind, humidity, temperature and rain alone do at least as well as all fourteen terms; changes carry more than levels |
 | [E83](84-e83-table-leads.md) | Does the distance table beat doing nothing two and three days out, and by more? | none (44 test fires, 1,411 forecasts per lead) | **yes**, on all 44 fires at both leads; median Brier skill +0.138 / +0.152 / +0.151 at one / two / three days: a little more than at one day, then flat |
 | [E84](85-e84-table-run.md) | Does the table do better if it knows how far each stretch of the edge ran yesterday? | none (44 test fires) | no: ahead of the "grew yesterday" split on 24 of 44, median gain +0.0025; the pattern is real by cell count (odds ratio 1.5–1.7 within a fire-day, both samples) and a coin toss by day |
+| [E85](86-e85-table-surround.md) | Does the table do better if it knows how surrounded a cell is? | none (44 test fires); a ceiling on both sets | no: +0.0005 (26 of 44); moving edge nearby +0.0026 (36 of 44). Ceiling: with each day's true amount the table would reach +0.20, with the true depth too +0.28; the other 0.72 is which side burns |
 
 ## What we know now
 
@@ -173,9 +174,19 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     0.13 to 0.24; as odds in the table, on a hundred fires, it is
     worth nothing over "grew yesterday". From the perimeters alone,
     the moving edge is the only thing found that places fire.
+22. **Seven tenths of the error is direction** (E85). On the Brier
+    scale, with "no growth" at 0 and a perfect forecast at 1, the
+    table is at 0.14 one day ahead. A forecast that knew tomorrow's
+    true amount of growth would be at 0.20; one that also knew how
+    deep it goes at every distance, 0.28. Neither knows which side
+    burns, and that is the remaining 0.72. All the work on the amount
+    was aimed at 0.06 of the scale. The same on the training fires
+    and the unseen ones.
 
 ## Predictions that failed
 
+- E85 (1): fire fills the bays in its own perimeter, so a table that
+  knows how surrounded a cell is would gain 0.01. +0.0005.
 - E84 (1, 5): yesterday's run, as four classes in the table, would
   beat the "grew yesterday" split on 60 % of fires by 0.01. 24 of 44,
   +0.0025.
@@ -233,11 +244,12 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 Proposals, each with the question it answers. Anything that beats the
 same rows is in scope (TEST_PLAN rule 9).
 
-1. **Place half the new cells right.** That is the bar at one day
-   (E74), and depth along the rim is what a ring lacks (E71). The E71
-   count on the hundred fires, starting with what needs no new data
-   (the fire's geometry, 12-hourly history, gridMET wind direction
-   against the rim's facing), then terrain and fuel for the set.
+1. **Direction.** Which stretches of the edge run is 0.72 of the
+   error on the Brier scale (E85), and nothing in the perimeters says
+   it: not speed, run, surroundings or active fire (E64, E70, E71,
+   E84, E85). What is untested on the hundred fires is the ground
+   ahead: fuel, slope and barriers for the set (DS-018's remaining
+   fetch), then wind direction against the edge's facing.
 1a. **The model against the table** (E75, question 3). The model's
    burn-probability map on the six fires against the distance table
    learned from the hundred, both as Brier skill over "no growth".
