@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T03:20:27.220Z",
+      "sha": "99d8edf"
+    }
+  ],
   "createdAt": "2026-11-17T15:54:53.539Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -9,7 +14,11 @@
   "id": "DS-014",
   "links": [],
   "number": 14,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-19T03:20:27.298Z",
+    "by": "agent",
+    "target": "Closed"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -26,15 +35,45 @@
       "at": "2026-11-18T14:45:27.728Z",
       "author": "agent",
       "text": "E61 gives the target: model day-growth off by factor 2-5.5 (mean |ln| 0.7-1.75), same-as-yesterday by 1.6-2.0 (0.49-0.68), six fires. Rank corr of yesterday vs today growth 0.54-0.92. A weather-based growth forecast must beat same-as-yesterday."
+    },
+    {
+      "at": "2026-11-19T03:20:27.174Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T03:20:27.220Z",
+      "author": "agent",
+      "text": "E65 (69-e65-growth-weather.md): gate failed. Weather change vs growth change: pooled rank corr all <0.17, 5 of 8 signs wrong; ridge 5-8% better than same-as-yesterday vs gate 10%. Decision: leave it; E29 gate/scale arms not built."
+    },
+    {
+      "at": "2026-11-19T03:20:27.259Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T03:20:27.298Z",
+      "author": "agent",
+      "text": "Close requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.539Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T03:20:27.174Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-11-19T03:20:27.259Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -46,16 +85,16 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvidb7jngh1y",
       "text": "Compute daily indices per fire from HRRR + gridMET",
-      "updatedAt": "2026-11-17T15:54:53.539Z"
+      "updatedAt": "2026-11-19T03:20:27.220Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvidb7pxgizo",
       "text": "Observed growth vs index table, figure, rank correlations",
-      "updatedAt": "2026-11-17T15:54:53.539Z"
+      "updatedAt": "2026-11-19T03:20:27.220Z"
     },
     {
       "done": false,
@@ -64,14 +103,14 @@
       "updatedAt": "2026-11-17T15:54:53.539Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvidb74h8fv2",
       "text": "Write experiment file and decision",
-      "updatedAt": "2026-11-17T15:54:53.539Z"
+      "updatedAt": "2026-11-19T03:20:27.220Z"
     }
   ],
   "title": "Predict growth days from fire weather (HDW, ERC, VPD, wind); run the spread-event gate (E29)",
   "type": "Spike",
-  "updatedAt": "2026-11-18T14:45:27.728Z",
+  "updatedAt": "2026-11-19T03:20:27.298Z",
   "verifyCriteria": "- Per-fire table and figure: observed daily growth vs each index; rank correlations; share of area on above-80th-percentile days.\n- Area-forecast metric reported for E33 and for the gated/scaled arm beside area persistence, six fires, pre-registered, five seeds if promoted.\n- Written decision: gate, scale, or leave to the physical moisture cutoff."
 }
