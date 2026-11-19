@@ -59,9 +59,10 @@ TRAIN_YEARS, TEST_YEARS = (2016, 2017, 2018, 2019), (2020, 2021)
 GATE_AUC, GATE_GAIN = 0.03, 0.10
 
 
-def fire_days(f):
+def fire_days(f, with_steps=False):
     """Rows for one fire: (day index, growth cells, growth of the three days before, age, ln area, weather levels,
-    weather changes). One row per local day that starts and ends at a night pass."""
+    weather changes). One row per local day that starts and ends at a night pass. With `with_steps` (E74), also
+    the (opening step, closing step) of each row's day."""
     z = np.load(DATA / f["file"], allow_pickle=False)
     wx = json.loads((DATA / "weather" / f"{f['key']}.json").read_text())
     arrival = z["arrival_step"]
@@ -70,7 +71,7 @@ def fire_days(f):
     am = [s for s in range(n) if str(z["step_ampm"][s]) == "AM"]
     last_seen = max(s for s in range(n) if z["step_newpixels"][s] > 0)
     day_of = {d: i for i, d in enumerate(wx["day"])}
-    rows = []
+    rows, steps = [], []
     growth = []
     for a, b in zip(am, am[1:]):
         if a > last_seen:
@@ -84,8 +85,10 @@ def fire_days(f):
             change = [float(wx[k][i]) - float(wx[k][i - 1]) for k in WX]
             rows.append([len(growth), g, *[math.log1p(x) for x in growth[-1:-4:-1]], len(growth),
                          math.log(max(area[a], 1)), *level, *change])
+            steps.append((a, b))
         growth.append(g)
-    return np.array(rows, float).reshape(-1, 2 + len(HISTORY) + 2 * len(WX))
+    table = np.array(rows, float).reshape(-1, 2 + len(HISTORY) + 2 * len(WX))
+    return (table, steps) if with_steps else table
 
 
 def load():

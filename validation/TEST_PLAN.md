@@ -289,6 +289,58 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.11 (2026-11-19, before the E74 run): the fitted amount, scored
+  on the map (ticket DS-018).
+
+  **E74 — a ring that knows when not to grow.** *Question:* E73's
+  gate A passed, and the plan for that outcome puts the fitted
+  amount into the rim ring and scores it on the whole mask against
+  "no growth", which beat every ring in E72. Does a ring that grows
+  only when the weather-aware fit expects growth beat doing nothing?
+  *Design:* day by day on the fires of 2020-2021 that have at least
+  five scored days (37 of the 44; 1,261 days), everything fitted on
+  the 56 fires of 2016-2019 (E73's table and predictors). A forecast
+  is issued at the night pass that opens a local day and scored at
+  the night pass that closes it. Unlike E72, every day up to the
+  fire's last detection counts, the days it does not grow included.
+  The shape is the rim ring throughout. Amounts: nothing; yesterday's
+  growth; boosted trees' median forecast of the day's growth on
+  history; the same with the day's weather; **gated** (the primary,
+  named now): yesterday's growth, or the mean of the last three
+  days' if yesterday was nothing, when E73's classifier with weather
+  gives at least an even chance of growth, else nothing; and the
+  observed growth, a ceiling. Scores per fire: cumulative IoU (mean
+  over days), strict IoU and tolerant F1 on new fire (pooled over
+  days, so growth forecast on a day with none counts against it).
+  Runner `exp_r9_e74.py`. *Checked by running before this was
+  written (rule 8):* the fit and the amounts on one test fire
+  (2020_43464, 17 days: the fire grew on 13, "yesterday" forecasts
+  growth on 14, the gate on 12; totals 1,994, 2,482 and 2,243
+  cells). No map score was computed.
+  *Gate:* the gated ring is at or above "no growth" on cumulative
+  IoU on at least 60 % of the fires, and its median tolerant F1 is
+  not more than 0.02 below that of "yesterday's growth".
+  *Prediction, written before the run:*
+  (1) The gate fails on its first half: the gated ring is at or
+  above "no growth" on fewer than 60 % of fires.
+  (2) Gating helps where it should: the gated ring is above
+  "yesterday's growth" on cumulative IoU on at least 60 % of fires.
+  (3) Even handed the observed growth, the rim ring is above "no
+  growth" on cumulative IoU on at least 70 % of fires but by a
+  median of less than 0.03: the ceiling is low.
+  (4) Weather adds on the map: the trees with weather are above the
+  trees on history on cumulative IoU on more than half the fires.
+  *Stop rule:* none. *What each outcome means:* if the gate passes,
+  this is the first forecaster of the campaign to beat persistence
+  on the whole mask out of sample, and the weather a real forecaster
+  would have (not the day's own) is the next test. If it fails while
+  (3) holds, the limit is not the amount but the shape: a ring with
+  the right amount barely beats doing nothing, so on this truth
+  placement, not growth, is what a forecaster has to get right, and
+  that is the result to take back to the model. If (3) fails too,
+  cumulative IoU on a 12-hourly hull is not a usable score for
+  one-day forecasts and the new-fire scores are the ones to keep.
+
 - v3.10 (2026-11-19, before the E73 run): the amount of growth, on
   a hundred fires (ticket DS-018).
 
