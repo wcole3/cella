@@ -303,6 +303,48 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.22 (2026-11-19, before the E84 run): yesterday's run in the
+  probability table (ticket DS-018).
+
+  **E84 — does the table do better if it knows how far each stretch
+  of the edge ran yesterday?** *Question:* the table that beats "no
+  growth" knows a cell's distance from the edge that moved. E71
+  found the best single clue to how deep a stretch of rim runs is
+  how far it ran the day before; E64 put that into a ring and made
+  it worse. A table does not have to commit. Does the clue help
+  there? *Design:* E83's forecasts and split exactly (tables from
+  the 56 FEDS fires of 2016-2019; the 44 of 2020-2021; every night
+  pass; one, two and three days ahead). Each cell outside the
+  perimeter gets its distance from the edge that moved and the class
+  of yesterday's run of the nearest stretch of that edge (the
+  stretch's distance from the perimeter of the day before): none
+  (under 125 m), short (to 375 m), medium (to 1 km), long (over
+  1 km). One table of burn share by distance per class and lead; a
+  bin with under 200 training cells takes the pooled value. Beside
+  it E83's pooled table and its split by "grew yesterday". Runner
+  `exp_r9_e84.py`. *Checked by running before this was written
+  (rule 8):* `--check` counts the training cells and stops: within
+  1 km of the moving edge, 0.40 / 0.98 / 0.42 / 0.45 million cells
+  in the four classes; no bin of the one-day tables is under 200
+  cells. No probability and no score was looked at. *Gate, at one
+  day:* the run table's skill is above the split table's on at
+  least 60 % of fires, with a median gain of at least 0.01.
+  *Prediction, written before the run:*
+  (1) The gate passes.
+  (2) The gain is smaller at three days than at one.
+  (3) The median gain at one day is under 0.05: E71 called the clue
+  weak.
+  (4) In the one-day table, at 250 m and at 500 m the share burned
+  rises with the class: long above medium above short above none.
+  (5) The run table has skill above zero on at least 42 of 44 fires
+  at every lead.
+  *Stop rule:* none. *What each outcome means:* a pass is the first
+  improvement in *placement* found in this round that survives out
+  of sample, and the class goes into the reference table. A fail
+  says the fire's own run yesterday does not say where it runs
+  today even as odds, and what a table lacks has to come from
+  outside the perimeters (terrain, fuel, wind).
+
 - v3.21 (2026-11-19, before the E83 run): the probability table two
   and three days ahead (ticket DS-018).
 
