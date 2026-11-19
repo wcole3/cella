@@ -303,6 +303,45 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.27 (2026-11-19, before the E89 run): distance through burnable
+  ground (ticket DS-045).
+
+  **E89 — does a distance that goes round what cannot burn beat a
+  straight line?** *Question:* per-cell facts about the ground add
+  nothing (E87); the model, which burns through the ground between
+  the edge and a cell, adds something on six fires (E76). The
+  simplest no-model thing that looks at what lies between is the
+  length of the shortest path that stays on burnable ground.
+  *Design:* E83's forecasts on the pre-fire fires: tables counted on
+  the 47 FEDS fires of 2017-2019, scored on the 44 of 2020-2021,
+  every night pass, one to three days ahead, split by yesterday's
+  growth. Three tables: straight-line distance from the edge that
+  moved (the reference); the shortest path over the grid's eight
+  directions with nothing in the way (up to 8 % longer than the
+  straight line: the fair partner); and the shortest such path that
+  crosses no cell at least half of which cannot burn (LANDFIRE
+  2016), with cells no path reaches read from a table of their own
+  by straight-line distance. Runner `exp_r9_e89.py`. *Checked by
+  running before this was written (rule 8):* `--check` counts and
+  stops: of 39.5 million training cells within 10 km, 7.5 % are a
+  125 m step or more further through fuel than by the open grid
+  path, and 6.5 % are cut off (mostly the cells that cannot burn
+  themselves). No probability and no score was looked at. *Gate, at
+  one day:* the through-fuel table above the straight-line reference
+  on at least 60 % of test fires, with a median gain of at least
+  0.01. *Prediction, written before the run:*
+  (1) The gate fails on size: barriers move one cell in thirteen.
+  (2) Through fuel is above the open grid path on more than half the
+  fires, by a median under 0.005.
+  (3) The open grid path is within 0.003 of the straight line
+  (median): the metric is not the matter.
+  *Stop rule:* none. *What each outcome means:* a pass says what
+  lies between does matter and a path length is enough to see it,
+  with no fire model. A fail, beside whatever E88 shows for the
+  model on the same fires, says either that the model's spreading
+  knows more than a path length, or that neither knows anything at
+  this grain.
+
 - v3.26 (2026-11-19, before the E88 run): the model on the hundred
   fires (ticket DS-045).
 
