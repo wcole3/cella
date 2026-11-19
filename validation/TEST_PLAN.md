@@ -284,6 +284,62 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.6 (2026-11-18, before the E70 run): the satellite's active fire
+  as an input (ticket DS-011).
+
+  **E70 — does the satellite's active fire say which edge runs?**
+  *Question:* E64 left "which part of the lit edge runs" open and
+  showed the fire's own earlier perimeters do not answer it. The
+  FEDS product records where active fire was detected at each pass.
+  Does starting the ring from the edge near those detections place
+  the next day's fire better than starting it from the edge that
+  moved? *Design:* deterministic, `nulls` mode, `SMC_LEAD=3`, six
+  fires, `prefire_lf2016`; E63's and E64's forecasters plus five
+  shapes, each on the observed area and on yesterday's growth, each
+  grown evenly from a chosen part of the issuing perimeter's edge.
+  The issuing mask's real time is its label plus 34 h
+  (`SMC_TRUTH_LAG_H=34`, E67); only passes up to 3 h after that time
+  are read, so nothing later than the mask is used. `rim_hot`: the
+  whole edge within 750 m (`SMC_HOT_REACH_M`, two satellite pixels)
+  of a new fire pixel in the passes of the 24 h before. `rim_hot_last`:
+  the same from the last pass only (6 h). `rim_hotline`: the whole
+  edge within 750 m of FEDS's active fire line, 24 h.
+  `rim_live_hot` and `rim_live_hot_last`: the edge that moved in the
+  last window, kept only where it is within 750 m of a new fire pixel
+  (24 h / last pass). A shape with no hot edge at an issue falls back
+  to the edge that moved. Runner `exp_r9_e70.py` (E64's tables),
+  which checks every earlier forecaster is unchanged. *Checked by
+  running before this was written (rule 8), Ferguson, on a separate
+  build:* earlier forecasters unchanged window for window; unit tests
+  cover the pass window, the reach and the fallback. **Seen before
+  the predictions were written:** Ferguson, the three whole-edge
+  shapes only, tolerant F1 at lead 1/2/3 handed the observed area:
+  even rim ring 0.783/0.734/0.707, `rim_hot` 0.629/0.603/0.592,
+  `rim_hot_last` 0.639/0.614/0.604, `rim_hotline` 0.672/0.643/0.632
+  (and 0.60-0.65 at lead 1 on yesterday's growth against 0.755);
+  their share of growth nearer the edge that moved 0.75-0.83 against
+  the even ring's 0.94. The two pruned shapes were added after that
+  and have not been run on any fire. *Gate, per shape and lead:*
+  tolerant F1 on yesterday's growth more than 0.05 above the even
+  rim ring on at least three of the five pre-fire fires and more
+  than 0.05 below it on none. *Prediction, written before the run:*
+  (1) The three whole-edge shapes are below the even rim ring at
+  lead 1 on at least five of six fires, on both areas.
+  (2) No shape passes the gate at any lead.
+  (3) The two pruned shapes are within 0.03 of the even rim ring at
+  lead 1 on at least four of six fires.
+  (4) Among the whole-edge shapes the active fire line is the best
+  on at least four fires at lead 1.
+  *Stop rule:* none. *What each outcome means:* if a pruned shape
+  passes, the satellite sees which part of the moving edge has gone
+  out, and it becomes the no-model forecaster and the model's
+  re-lighting rule. If (1) holds and the pruned shapes tie, active
+  fire at the last pass adds nothing to "the edge that moved": fire
+  seen at night is mostly fire burning out behind the edge, and the
+  moving rim already holds what the detections know. If the pruned
+  shapes are worse, the reach or the clock is wrong for this use and
+  one of the two gets a second look before the input is dropped.
+
 - v3.5 (2026-11-18, before the E68 run): wind, asked again on the
   right day.
 

@@ -33,6 +33,7 @@
 use rayon::prelude::*;
 use serde::Serialize;
 
+use crate::feds::{Feds, Layer};
 use crate::ladder::{
     CALM, RUNGS, Terrain, area_matched, grow, grow_from_rim, grow_from_rim_speeds, newly_burned, recent_rim,
 };
@@ -405,6 +406,62 @@ pub(crate) const RING_ARMS: [(&str, Shape, usize); 14] = [
     ("rim_speed_yesterday", Shape::Speed(1.0), 1),
 ];
 
+/// The truth's time labels run this many hours behind the real time of the
+/// satellite pass they hold (validation E67), when `SMC_TRUTH_LAG_H` is not
+/// set.
+pub(crate) const DEFAULT_TRUTH_LAG_H: f64 = 34.0;
+
+/// An edge cell counts as hot within this distance of active fire, metres,
+/// when `SMC_HOT_REACH_M` is not set: two of the satellite's 375 m pixels.
+pub(crate) const DEFAULT_HOT_REACH_M: f64 = 750.0;
+
+/// Where the satellite saw active fire, for the hot-rim forecasters (E70).
+pub(crate) struct Hot<'a> {
+    pub(crate) feds: &'a Feds,
+    /// Real time of a truth mask minus its label, hours.
+    pub(crate) lag_h: f64,
+    pub(crate) reach_m: f64,
+}
+
+/// The hot-rim forecasters: name, the layer read, how many hours of
+/// passes before the issuing mask's real time count, which edge is
+/// eligible (`false`: the whole edge; `true`: only the live rim, so this
+/// prunes the rim that moved to the part still hot), and the area (as in
+/// [`RING_ARMS`]). Each grows evenly from the eligible cells of the
+/// issuing perimeter's edge that lie within reach of active fire in those
+/// passes.
+pub(crate) const HOT_ARMS: [(&str, Layer, f64, bool, usize); 10] = [
+    ("rim_hot", Layer::NewPixels, 24.0, false, 0),
+    ("rim_hot_yesterday", Layer::NewPixels, 24.0, false, 1),
+    ("rim_hot_last", Layer::NewPixels, 6.0, false, 0),
+    ("rim_hot_last_yesterday", Layer::NewPixels, 6.0, false, 1),
+    ("rim_hotline", Layer::FireLine, 24.0, false, 0),
+    ("rim_hotline_yesterday", Layer::FireLine, 24.0, false, 1),
+    ("rim_live_hot", Layer::NewPixels, 24.0, true, 0),
+    ("rim_live_hot_yesterday", Layer::NewPixels, 24.0, true, 1),
+    ("rim_live_hot_last", Layer::NewPixels, 6.0, true, 0),
+    ("rim_live_hot_last_yesterday", Layer::NewPixels, 6.0, true, 1),
+];
+
+/// A pass this long after the issuing mask's real time still belongs to
+/// it: the passes of one overpass can be 100 minutes apart.
+const PASS_SLACK_H: f64 = 3.0;
+
+impl Hot<'_> {
+    /// The cells of `issue`'s edge (of its live rim only, with `live_only`)
+    /// within reach of what `layer` shows in the passes of the last
+    /// `back_h` hours before the issuing mask's real time. If there are
+    /// none (no active fire seen), the live rim.
+    fn rim(&self, issue: &Issue, layer: Layer, back_h: f64, live_only: bool, t: &Terrain) -> Vec<bool> {
+        let at = issue.hours + self.lag_h;
+        let seen = self.feds.cells(layer, at - back_h, at + PASS_SLACK_H, issue.base.len());
+        let near = within(&seen, t.w, t.h, self.reach_m / t.cell_m);
+        let edge = if live_only { issue.live.clone() } else { recent_rim(&issue.base, &issue.base, t) };
+        let hot: Vec<bool> = edge.iter().zip(&near).map(|(&e, &n)| e && n).collect();
+        if hot.iter().any(|&b| b) { hot } else { issue.live.clone() }
+    }
+}
+
 /// How far each cell of `base` is, in cells, from the fire as it stood
 /// before `recent` burned: for a cell on the live rim, how far the fire ran
 /// to reach it in the window before. `1.0` everywhere when `recent` is the
@@ -422,6 +479,12 @@ pub(crate) fn rim_advance(base: &[bool], recent: &[bool], t: &Terrain) -> Vec<f6
 pub(crate) struct RingForecasts {
     /// The `damping` of the `damped` area source (`SMC_AREA_DAMPING`).
     pub(crate) area_damping: f64,
+    /// E70: the truth's lag and the reach used for the hot-rim forecasters;
+    /// absent when the scenario has no `feds.json` (and so no such arms).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) truth_lag_h: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) hot_reach_m: Option<f64>,
     #[serde(flatten)]
     pub(crate) lead: LeadReport,
 }
@@ -442,6 +505,7 @@ pub(crate) fn run_forecast_rings(
     max_lead: usize,
     (tol_m, cell_m): (f64, f64),
     damping: f64,
+    hot: Option<Hot>,
 ) -> RingForecasts {
     let sources = [
         AreaSource::Observed,
@@ -451,6 +515,9 @@ pub(crate) fn run_forecast_rings(
     ];
     let mut arms: Vec<&'static str> = RING_ARMS.iter().map(|&(name, _, _)| name).collect();
     arms.push("persistence");
+    if hot.is_some() {
+        arms.extend(HOT_ARMS.iter().map(|&(name, ..)| name));
+    }
     let mut tracker = LeadTracker::new(&arms, max_lead, tol_m, cell_m);
     let tol_cells = tracker.tol_cells;
     let times = &truth.observed_at;
@@ -470,6 +537,12 @@ pub(crate) fn run_forecast_rings(
             issue.live.clone()
         };
         let advance = rim_advance(&masks[k], &recent, t);
+        let hot_rims: Vec<Vec<bool>> = hot.as_ref().map_or_else(Vec::new, |h| {
+            HOT_ARMS
+                .iter()
+                .map(|&(_, layer, back_h, live_only, _)| h.rim(&issue, layer, back_h, live_only, t))
+                .collect()
+        });
         for lead in 1..=max_lead.min(masks.len() - 1 - k) {
             let (hours, obs) = (times[k + lead], &masks[k + lead]);
             let targets = sources.map(|source| match source {
@@ -500,10 +573,16 @@ pub(crate) fn run_forecast_rings(
                 tracker.push(arm, window);
             }
             tracker.push("persistence", score(&issue, lead, hours, obs, &issue.base, (t.w, t.h), tol_cells));
+            for (&(arm, _, _, _, source), rim) in HOT_ARMS.iter().zip(&hot_rims) {
+                let mask = grow_from_rim(&issue.base, rim, targets[source], t, &|_, _, _, _| 1.0);
+                tracker.push(arm, score(&issue, lead, hours, obs, &mask, (t.w, t.h), tol_cells));
+            }
         }
     }
     RingForecasts {
         area_damping: damping,
+        truth_lag_h: hot.as_ref().map(|h| h.lag_h),
+        hot_reach_m: hot.as_ref().map(|h| h.reach_m),
         lead: tracker.finish(),
     }
 }
@@ -655,7 +734,7 @@ mod tests {
             arrival_hours: arrival,
             spatial_accuracy_m: 0.0,
         };
-        let report = run_forecast_rings(&truth, &t, 2, (0.0, 30.0), 0.5);
+        let report = run_forecast_rings(&truth, &t, 2, (0.0, 30.0), 0.5, None);
         assert_eq!(report.area_damping, 0.5);
         let arm = |name: &str, lead: usize| {
             report.lead.arms.iter().find(|a| a.arm == name && a.lead == lead).unwrap_or_else(|| panic!("{name}@{lead}"))
@@ -704,5 +783,36 @@ mod tests {
             .with_history(&[(0.0, 10 * H as u64), (24.0, 12 * H as u64)]);
         assert_eq!(later.area_from_yesterday(48.0), 14 * H);
         assert_eq!(later.area_from_yesterday(72.0), 16 * H);
+    }
+
+    /// A band with two edges. The satellite saw fire just beyond the left
+    /// one a day before the mask's real time, so the hot rim is the left
+    /// edge although the right edge burned last; with nothing seen, the
+    /// hot rim falls back to the live rim.
+    #[test]
+    fn the_hot_rim_is_the_edge_near_active_fire() {
+        let t = flat_terrain(W, H);
+        let base = band(15, 25);
+        let is = Issue::new(48.0, &base, &band(22, 25), &t);
+        let pixel = 4 * W + 13;
+        let passes = [(0, 60.0), (1, 82.0), (2, 120.0)];
+        let feds = crate::feds::test_feds(&passes, &[(1, &[pixel]), (2, &[4 * W + 30])], &[]);
+        let hot = Hot {
+            feds: &feds,
+            lag_h: 34.0,
+            reach_m: 60.0,
+        };
+        let rim = hot.rim(&is, Layer::NewPixels, 24.0, false, &t);
+        let on: Vec<usize> = (0..W * H).filter(|&i| rim[i]).collect();
+        assert_eq!(on, [4 * W + 15], "column 15 of row 4 is two cells from the pixel; the pass at 120 h is too late");
+        assert_eq!(hot.rim(&is, Layer::FireLine, 24.0, false, &t), is.live, "no line seen: the live rim");
+        // The pass at 82 h is the last before 48 + 34 h.
+        assert_eq!(hot.rim(&is, Layer::NewPixels, 6.0, false, &t), rim);
+        // Restricted to the live rim (column 24), nothing is near the pixel: the live rim itself.
+        assert_eq!(hot.rim(&is, Layer::NewPixels, 24.0, true, &t), is.live);
+        // A pixel beside the live rim keeps only the part of it within reach.
+        let beside = crate::feds::test_feds(&passes, &[(1, &[4 * W + 26])], &[]);
+        let pruned = Hot { feds: &beside, ..hot }.rim(&is, Layer::NewPixels, 24.0, true, &t);
+        assert_eq!((0..W * H).filter(|&i| pruned[i]).collect::<Vec<_>>(), [4 * W + 24]);
     }
 }

@@ -289,6 +289,7 @@ use cella_lib::{CellType, GeneSpec};
 use serde::Deserialize;
 
 mod diag;
+mod feds;
 mod knobs;
 mod growth;
 mod hourly;
@@ -473,7 +474,14 @@ fn main() {
         let forecast_rings = (knobs.lead > 1).then(|| {
             let damping = knobs::env_f64("SMC_AREA_DAMPING", lead::DEFAULT_AREA_DAMPING);
             let tol = (growth_tolerance_m(&truth), sc.grid.cell_size_m);
-            lead::run_forecast_rings(&truth, &terrain, knobs.lead, tol, damping)
+            // E70: where the satellite saw active fire, if `feds.json` is there.
+            let feds = feds::Feds::load(&dir);
+            let hot = feds.as_ref().map(|feds| lead::Hot {
+                feds,
+                lag_h: knobs::env_f64("SMC_TRUTH_LAG_H", lead::DEFAULT_TRUTH_LAG_H),
+                reach_m: knobs::env_f64("SMC_HOT_REACH_M", lead::DEFAULT_HOT_REACH_M),
+            });
+            lead::run_forecast_rings(&truth, &terrain, knobs.lead, tol, damping, hot)
         });
         let extras = nulls::NullsExtras {
             forecast_rings,

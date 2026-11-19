@@ -40,6 +40,9 @@ SHAPES = (("rim2", "Rim of two windows"), ("rim_speed_half", "Rim, speed to the 
           ("rim_speed", "Rim, yesterday's speed"))
 AREAS = (("", "handed the observed area"), ("_yesterday", "on yesterday's growth (the gate)"))
 E63_DIR = c.EXP / "exp63_ring_forecaster"
+PUBLISHED = (("Even rim ring on yesterday's growth, one day ahead (no model)", "rim_yesterday"),
+             ("Rim, yesterday's speed, same area, one day ahead (no model)", "rim_speed_yesterday"),
+             ("Rim of two windows, same area, one day ahead (no model)", "rim2_yesterday"))
 
 
 def run():
@@ -66,7 +69,7 @@ def summarise():
                 block[str(lead)][arm]["share_from_live"] = sum(w["fc_from_live"] for w in ws) / sum(w["fc_growth"] for w in ws)
         out[fire] = block
     (c.EXP / OUT).write_text(json.dumps(out, indent=1))
-    print("Every E63 forecaster is unchanged, window for window (six fires, three leads)")
+    print(f"Every forecaster in {E63_DIR.name} is unchanged, window for window (six fires, three leads)")
     return out
 
 
@@ -104,11 +107,7 @@ def tables(s):
             print(f"| {r9.name(fire)} | {lead} | {x['share_obs_from_live']:.3f} | {x['rim']['share_from_live']:.3f} | "
                   + " | ".join(f"{x[shape]['share_from_live']:.3f}" for shape, _ in SHAPES) + " |")
     cum = lambda arm, lead: {f: s[f][str(lead)][arm]["cum_iou"] for f in c.FIRES}  # noqa: E731
-    print("\n" + c.published_block([
-        ("Even rim ring on yesterday's growth, one day ahead (no model)", cum("rim_yesterday", 1)),
-        ("Rim, yesterday's speed, same area, one day ahead (no model)", cum("rim_speed_yesterday", 1)),
-        ("Rim of two windows, same area, one day ahead (no model)", cum("rim2_yesterday", 1)),
-    ]))
+    print("\n" + c.published_block([(title, cum(arm, 1)) for title, arm in PUBLISHED]))
 
 
 if __name__ == "__main__":
