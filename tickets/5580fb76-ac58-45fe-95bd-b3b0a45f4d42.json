@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T03:34:47.887Z",
+      "sha": "88f0b6a"
+    }
+  ],
   "createdAt": "2026-11-19T03:15:43.524Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -14,7 +19,12 @@
     }
   ],
   "number": 34,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-19T03:34:47.975Z",
+    "by": "agent",
+    "note": "All tasks done; negative result written up in 68-e64-rim-shapes.md.",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -26,10 +36,25 @@
       "at": "2026-11-19T03:15:48.033Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T03:34:47.887Z",
+      "author": "agent",
+      "text": "E64 done (68-e64-rim-shapes.md): no shape passes. Yesterday's speed -0.01..-0.09 F1, half-power +-0.03, two-day rim -0.01..-0.05. Even one-day rim stays. Follow-up: E67 rim survival, DS-011 active fire line."
+    },
+    {
+      "at": "2026-11-19T03:34:47.932Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T03:34:47.975Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval): All tasks done; negative result written up in 68-e64-rim-shapes.md."
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-19T03:15:43.524Z",
@@ -40,6 +65,11 @@
       "at": "2026-11-19T03:15:48.033Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-19T03:34:47.932Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -48,26 +78,26 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwmz9s10yto0cd",
       "text": "Shapes in ladder.rs / lead.rs, unit-tested",
-      "updatedAt": "2026-11-19T03:15:43.524Z"
+      "updatedAt": "2026-11-19T03:34:47.887Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwmz9s10dxjh6y",
       "text": "Pre-flight Bear, pre-register v3.1, run six fires",
-      "updatedAt": "2026-11-19T03:15:43.524Z"
+      "updatedAt": "2026-11-19T03:34:47.887Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwmz9s10j59rxk",
       "text": "Write-up, round-9 row, follow-up proposal",
-      "updatedAt": "2026-11-19T03:15:43.524Z"
+      "updatedAt": "2026-11-19T03:34:47.887Z"
     }
   ],
   "title": "E64: how far each part of the rim runs (per-cell speed from yesterday, two-day rim)",
   "type": "Spike",
-  "updatedAt": "2026-11-19T03:15:48.033Z",
+  "updatedAt": "2026-11-19T03:34:47.975Z",
   "verifyCriteria": "- Three shapes built with unit tests; E63 forecasters unchanged window for window.\n- Pre-registered, six fires, leads 1-3, tolerant F1 and strict IoU against the even rim ring, published block.\n- Write-up 68-e64 with predictions scored and the follow-up it points to."
 }
