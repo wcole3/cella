@@ -21,15 +21,25 @@
       "at": "2026-11-19T14:10:10.649Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T14:14:43.638Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T14:10:10.649Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T14:14:43.638Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -58,6 +68,6 @@
   ],
   "title": "E79: use weather only when a fire has stopped following its own record (running-error switch), 44 unseen fires",
   "type": "Spike",
-  "updatedAt": "2026-11-19T14:10:10.649Z",
+  "updatedAt": "2026-11-19T14:14:43.638Z",
   "verifyCriteria": "- Pre-registered; cut fixed on 2016-2019 fires only.\n- Brier and AUC of switch vs both fits, bootstrap over fires; campaign six reported.\n- E75 per-fire skill difference vs history-only AUC.\n- Write-up with predictions scored and published-results block."
 }
