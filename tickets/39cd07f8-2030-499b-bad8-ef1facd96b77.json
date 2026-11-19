@@ -25,15 +25,25 @@
       "at": "2026-11-18T14:45:27.628Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T02:53:32.282Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-18T14:45:27.628Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T02:53:32.282Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -64,6 +74,6 @@
   ],
   "title": "No-model forecaster: rim ring with a forecast area, leads 1-3",
   "type": "Feature",
-  "updatedAt": "2026-11-18T14:45:27.628Z",
+  "updatedAt": "2026-11-19T02:53:32.282Z",
   "verifyCriteria": "- Ring rungs can take their area from a forecast, with unit tests; the observed-area rungs are unchanged to the last digit.\n- One pre-registered experiment, six fires, leads 1-3, with the model's E61 scores and the handed-area rings beside it and the published-results block.\n- The write-up says which is the better forecaster per fire and lead, model or forecast-area rim ring."
 }
