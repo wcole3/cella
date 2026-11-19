@@ -1,0 +1,92 @@
+{
+  "attachments": [],
+  "commits": [
+    {
+      "at": "2026-11-19T05:56:33.122Z",
+      "sha": "e8fcda8"
+    }
+  ],
+  "createdAt": "2026-11-19T05:56:33.024Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Count, per 300 m stretch of lit rim, whether slope ahead, right-day wind, fuel and canopy ahead, yesterday run or position on the fire rank the stretches by depth of the next day run. Gate for building a learned per-stretch speed for the ring. Pre-registered TEST_PLAN v3.8; no model, Python only.\n\nResult: gate failed (boosted trees 0.21 Ferguson, 0.10 Pier vs 0.30). Best single clue is yesterday run (0.13-0.24 on five fires); slope and wind at zero or below. Write-up 74-e71-rim-depth.md.",
+  "guid": "5e7925ef-558b-4245-b78e-4ec86284437c",
+  "id": "DS-037",
+  "links": [],
+  "number": 37,
+  "pendingClose": {
+    "at": "2026-11-19T05:56:33.185Z",
+    "by": "agent",
+    "note": "Run, scored and written up; negative result.",
+    "target": "Complete"
+  },
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-19T05:56:33.024Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T05:56:33.056Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T05:56:33.122Z",
+      "author": "agent",
+      "text": "E71 done: gate failed (0.21 / 0.10 vs 0.30). Negative result kept in 74-e71-rim-depth.md. Next: larger FEDS fire set (DS-018)."
+    },
+    {
+      "at": "2026-11-19T05:56:33.149Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T05:56:33.185Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval): Run, scored and written up; negative result."
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Verification",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T05:56:33.024Z",
+      "by": "agent",
+      "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T05:56:33.056Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-11-19T05:56:33.149Z",
+      "by": "agent",
+      "status": "Verification"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "no-model"
+  ],
+  "tasks": [
+    {
+      "done": true,
+      "id": "tmwn50lmokq6f26",
+      "text": "Runner and feature check",
+      "updatedAt": "2026-11-19T05:56:33.122Z"
+    },
+    {
+      "done": true,
+      "id": "tmwn50lmolottdn",
+      "text": "Pre-register, run, write up",
+      "updatedAt": "2026-11-19T05:56:33.122Z"
+    }
+  ],
+  "title": "E71: what predicts how deep each stretch of the lit rim runs (per-stretch feature count, learned ranker gate)",
+  "type": "Spike",
+  "updatedAt": "2026-11-19T05:56:33.185Z",
+  "verifyCriteria": "- Pre-registered; six fires; holdout gate and leave-one-fire-out table.\n- Write-up with predictions scored and what follows."
+}
