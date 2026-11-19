@@ -1,0 +1,74 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-19T14:17:40.457Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E80: the weather gain in \"does the fire grow tomorrow\" is entirely in the day own fast weather (VPD, wind, humidity, temperature, rain); one-day-old weather keeps none of it. So E73/E74/E75 weather results are perfect-forecast upper bounds.\n\nFetch archived day-ahead forecasts (HRRR forecast hours, or GFS) of the fast terms for the 100 FEDS fires boxes, 2016-2021, and re-score the fast-terms fit with forecast in place of analysis. Also: the ten E80 fits scored out of fold on the training fires (is fast-only really better than all fourteen?).",
+  "guid": "9a03ef29-40e9-46cb-a7eb-fcd665cb30e9",
+  "id": "DS-044",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "c3aedd92-9b5c-4590-934e-57223c8ee747"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "611059df-30ce-4ffa-a932-1ab7b43ceb0b"
+    }
+  ],
+  "number": 44,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-19T14:17:40.457Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T14:17:40.457Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "weather",
+    "data"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwnmx1t5llwclt",
+      "text": "Confirm HRRR/GFS forecast archive coverage 2016-2021; fetch for 100 fires",
+      "updatedAt": "2026-11-19T14:17:40.457Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnmx1t5bhouts",
+      "text": "Out-of-fold check of E80 fits",
+      "updatedAt": "2026-11-19T14:17:40.457Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnmx1t5axeflk",
+      "text": "Pre-register; run",
+      "updatedAt": "2026-11-19T14:17:40.457Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnmx1t5lt80s3",
+      "text": "Write-up",
+      "updatedAt": "2026-11-19T14:17:40.457Z"
+    }
+  ],
+  "title": "E81: how much of the weather gain survives a real day-ahead forecast? (HRRR forecast hours, hundred fires)",
+  "type": "Spike",
+  "updatedAt": "2026-11-19T14:17:40.457Z",
+  "verifyCriteria": "- Fetch script with provenance (source, run time, forecast hour, variables, box averaging), cached, re-runnable offline.\n- Pre-registered; share of the perfect-forecast gain kept, bootstrap over fires.\n- Out-of-fold check of the ten E80 fits.\n- Write-up with predictions scored and published-results block."
+}
