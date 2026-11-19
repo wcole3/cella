@@ -38,7 +38,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E77](80-e77-restamp.md) | Does the pack on its real clock agree better with everything else, and does moving the files change any number? | 12 `nulls` + 7 model (against stored reports) | **re-stamped**: every time 34 h later, the shift knobs gone; stored reports reproduced digit for digit; against FEDS the detection gap is −0.5 to +1.1 h (was +33.5 to +35.1); a second, independent test (the hundred-fire weather fit on the pack) had no power and said nothing |
 | [E78](81-e78-weather-where.md) | Does weather help only on the days a fire's history leaves open? | none (44 test fires, 1,279 days) | no: its gain is the same on days history calls confidently (+0.015 Brier on "sure grow", +0.015 on open, +0.008 on "sure quiet"); a fire-by-fire reading (it helps the fires whose history is a poor guide) was overstated and is corrected in E79 |
 | [E79](82-e79-follow-the-leader.md) | Can a forecaster tell, while the fire burns, whether to listen to the weather? | none (44 test fires) | no: following whichever fit is ahead on the fire so far scores between the two (0.1442; history 0.1498, weather 0.1374) and is worse than always using the weather; which fit is ahead does not last within a fire (11 of 23) |
-| [E80](83-e80-weather-terms.md) | Which weather terms carry the gain, and how fresh must they be? | none (44 test fires, ten fits) | the day's own fast weather, and only that: one-day-old weather keeps −8 % of the gain, three-day-old is worse than none; VPD, wind, humidity, temperature and rain alone (0.1329) beat all fourteen terms (0.1374); the seasonal terms add nothing |
+| [E80](83-e80-weather-terms.md) | Which weather terms carry the gain, and how fresh must they be? | none (44 test fires, ten fits; 56 training fires out of fold as a second sample) | the day's own weather, mostly: a day old it keeps between none and half of the gain (−8 % and 50 % on the two samples), three days old none; VPD, wind, humidity, temperature and rain alone do at least as well as all fourteen terms; changes carry more than levels |
 
 ## What we know now
 
@@ -150,21 +150,21 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     that it is −0.38 on 23 fires. On the campaign's six the weather
     adds nothing, which is why E77's second test had nothing to work
     with.
-19. **The weather that helps is tomorrow's, not yesterday's** (E80).
-    The gain is in the day's own fast weather (VPD, wind, humidity,
-    temperature, rain) and mostly in its change from the day before.
-    Weather a day old keeps none of it; the season (ERC, fuel
-    moisture) adds nothing once the fire's last three days are
-    known. So every result here that used the day's own weather is
-    an upper bound, and what a real day-ahead forecast keeps is
-    unmeasured.
+19. **The weather that helps is mostly tomorrow's** (E80). The gain
+    fades with the weather's age: a day old it keeps between none and
+    half (the two samples disagree), three days old none. The fast
+    terms alone (VPD, wind, humidity, temperature, rain) do at least
+    as well as all fourteen, and their change from the day before
+    carries more than their level. So every result here that used the
+    day's own weather is an upper bound, and what a real day-ahead
+    forecast keeps is unmeasured.
 
 ## Predictions that failed
 
 - E80 (1, 2, 4): yesterday's weather would carry most of the gain,
-  and levels more than changes. Yesterday's carries none (−8 %),
-  three-day-old weather is worse than none, and changes carry more
-  than levels.
+  and levels more than changes. Yesterday's carries half at most
+  (−8 % on the test fires, 50 % on a second sample), three-day-old
+  weather none, and changes carry more than levels.
 - E79 (2, 3, 5): a forecaster choosing its fit by the fire's record
   so far would at least beat the history-only fit clearly, protect
   the fires the weather hurts, and show up in E75's tables. None of

@@ -1,4 +1,14 @@
-# E80 — what the weather-aware fit uses · FINDING (the gate fails) — the weather's gain is in the day's own fast weather and nowhere else: yesterday's weather keeps none of it (−8 %), the slow seasonal terms add nothing, and the five fast terms alone do better than all fourteen; every "perfect weather forecast" result in this round is therefore an upper bound
+# E80 — what the weather-aware fit uses · FINDING (the gate fails) — the weather's gain fades fast with the weather's age: a day old it keeps between none and half (−8 % on the test fires, 50 % on a second sample), three days old none; the five fast terms alone do at least as well as all fourteen; every "perfect weather forecast" result in this round is therefore an upper bound
+
+> **Read with the second sample (added the same day, after the run).**
+> The first version of this write-up said yesterday's weather keeps
+> *none* of the gain and the seasonal terms add *nothing*, from the
+> test fires alone. The same ten fits scored on the training fires
+> out of fold (the last section) agree on the direction and not on
+> the size: there, one-day-old weather keeps half the gain and the
+> slow terms alone keep nearly all of it. What both samples support
+> is stated in "What this means"; the summary below has been
+> corrected to match.
 
 _Round 9 (2026-11-19) · no model: E73's fit of "does the fire grow tomorrow" with ten sets of weather terms, fitted on 1,865 days of 56 FEDS fires of 2016–2019, scored on the 1,279 days of the 44 fires of 2020–2021 · runner `exp_r9_e80.py` · results `exp80_weather_terms.json` · pre-registered TEST_PLAN v3.18 · ticket DS-043 · terms: [GLOSSARY.md](GLOSSARY.md)_
 
@@ -7,18 +17,18 @@ will-it-grow-tomorrow forecast a little better, and gave the fit the
 weather of the very day being forecast, which no forecaster has. I
 expected that not to matter much: weather today looks like weather
 yesterday, so yesterday's should carry most of the gain. It carries
-none. With one-day-old weather the fit is level with using no weather
-at all (Brier 0.1507 against 0.1498); with three-day-old weather it
-is worse than no weather, clearly. What helps is the day's own fast
-weather: vapour pressure deficit, wind, humidity, temperature and
-rain alone give a better fit than all fourteen terms (0.1329 against
-0.1374), and their day-to-day *changes* carry more than their levels.
-The slow terms that describe the season (ERC, 100-hour fuel moisture)
-add nothing on top, and their levels alone make the fit worse than
-history. So the gain is news: what tomorrow's weather does that
-today's did not. A forecaster can have it only through a weather
-forecast, and how much of it survives a real one is not measured
-here.
+at most half. On the test fires one-day-old weather leaves the fit
+level with using no weather at all (Brier 0.1507 against 0.1498); on
+a second sample (the training fires, out of fold) it keeps half the
+gain; on both, three-day-old weather keeps none. What helps most is
+the day's own fast weather: vapour pressure deficit, wind, humidity,
+temperature and rain alone do at least as well as all fourteen terms
+on both samples, and the day-to-day *changes* carry more than the
+levels on both. Adding the slow seasonal terms (ERC, 100-hour fuel
+moisture) to the fast ones gains nothing. So most of the gain is
+news: what tomorrow's weather does that today's did not. A
+forecaster can have that part only through a weather forecast, and
+how much survives a real one is not measured here.
 
 **Question.** Which weather terms carry the gain, and how fresh must
 they be?
@@ -59,9 +69,9 @@ beats history in 40 % of resamples. It fails.
 
 Reading the table:
 
-- *Freshness.* The gain is gone at one day and negative at three
-  (interval −0.0168 to −0.0010). Old weather is worse than none: the
-  trees fit to it and it misleads.
+- *Freshness.* On these fires the gain is gone at one day and
+  negative at three (interval −0.0168 to −0.0010). The second sample,
+  below, puts one day at half the gain and three days at none.
 - *Fast against slow.* The five fast terms alone are the best fit on
   the table, ahead of the slow terms alone in 99 % of resamples and
   ahead of all fourteen together. Adding ERC and fuel moisture to the
@@ -124,11 +134,15 @@ nothing.
 - Every weather result in this round that used the day's own weather
   (E73's +0.030 AUC, E74's gated ring, E75's weather-split table) is
   an upper bound on what a forecaster could have. With no weather
-  forecast, the bound collapses to zero.
-- The season does not help say whether a fire grows tomorrow, once
-  the fire's own last three days are known. ERC is a fine index of
-  fire danger across places and weeks; within a burning fire, the
-  fire has already read it.
+  forecast and yesterday's weather instead, between none and half of
+  it is left; with weather three days old, none (both samples).
+- The fast terms alone are at least as good as all fourteen (both
+  samples), and changes carry more than levels (both samples). The
+  slow terms *in place of* the fast ones are a different matter: they
+  keep 61 % of the gain on the test fires and 93 % on the second
+  sample. Their day-to-day changes move with the day's weather too,
+  so this does not say the season matters; their two levels alone,
+  which is the season, are the worst weather fit on both.
 - For the campaign's model this cuts the other way from E68 and E69
   (wind on the right day changes nothing for *where*): for *whether*,
   the day's weather is the only weather that matters, and it has to
@@ -146,8 +160,36 @@ network at AP 0.372 on vegetation features only and 0.321 with all
 features, weather included: there too, adding weather did not raise
 the score.
 
+**The second sample (after the run, not pre-registered;
+`diag_r9_e80_out_of_fold.py`).** Ten fits compared on one test set,
+with a full gain whose own interval nearly reaches zero, invite
+over-reading. The same ten fits on the 56 training fires (1,865
+days), each fire forecast by fits that had not seen it (five folds by
+fire):
+
+| Fit: history plus | Brier score | AUC | Gain | Share of the full gain | Share on the test fires (above) |
+|---|---|---|---|---|---|
+| nothing (history only) | 0.1670 | 0.840 | | | |
+| All weather, the day itself | 0.1503 | 0.880 | +0.0167 | 100 % | 100 % |
+| Levels only | 0.1529 | 0.873 | +0.0141 | 85 % | 42 % |
+| Day-to-day changes only | 0.1471 | 0.880 | +0.0199 | 119 % | 76 % |
+| Slow terms only | 0.1515 | 0.877 | +0.0155 | 93 % | 61 % |
+| Fast terms only | 0.1479 | 0.878 | +0.0191 | 114 % | 137 % |
+| Slow terms, levels only | 0.1610 | 0.855 | +0.0060 | 36 % | −65 % |
+| All weather, one day old | 0.1586 | 0.867 | +0.0084 | 50 % | −8 % |
+| All weather, two days old | 0.1654 | 0.849 | +0.0016 | 10 % | −39 % |
+| All weather, three days old | 0.1681 | 0.846 | −0.0011 | −6 % | −70 % |
+
+Agreed by both samples: the gain falls with the weather's age and is
+gone by three days; fast terms alone are no worse than all fourteen;
+changes beat levels; the slow levels alone are the weakest weather
+fit. Not agreed: how much is left at one day (half, or none), and how
+well the slow terms stand in for the fast ones. The pre-registered
+gate (60 % kept at one day) fails on both.
+
 **Disclosures.** Only row counts were printed before the plan was
-written. Ten fits are compared on one test set; the pairwise
+written. The first version of this write-up drew its conclusions from
+the test fires alone and was corrected after the second sample. Ten fits are compared on one test set; the pairwise
 resample shares are not corrected for that. "Fast" and "slow" were
 fixed in the plan. The intervals resample fires, with their days kept
 together.
