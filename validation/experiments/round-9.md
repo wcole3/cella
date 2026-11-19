@@ -40,6 +40,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E78](81-e78-weather-where.md) | Does weather help only on the days a fire's history leaves open? | none (44 test fires, 1,279 days) | no: its gain is the same on days history calls confidently (+0.015 Brier on "sure grow", +0.015 on open, +0.008 on "sure quiet"); a fire-by-fire reading (it helps the fires whose history is a poor guide) was overstated and is corrected in E79 |
 | [E79](82-e79-follow-the-leader.md) | Can a forecaster tell, while the fire burns, whether to listen to the weather? | none (44 test fires) | no: following whichever fit is ahead on the fire so far scores between the two (0.1442; history 0.1498, weather 0.1374) and is worse than always using the weather; which fit is ahead does not last within a fire (11 of 23) |
 | [E80](83-e80-weather-terms.md) | Which weather terms carry the gain, and how fresh must they be? | none (44 test fires, ten fits; 56 training fires out of fold as a second sample) | the day's own weather, mostly: a day old it keeps between none and half of the gain (−8 % and 50 % on the two samples), three days old none; VPD, wind, humidity, temperature and rain alone do at least as well as all fourteen terms; changes carry more than levels |
+| [E82](93-e82-wind-sources.md) | Does the model do better with a wind worth the name? | 60 + 12 `nulls` | not on the masks (largest change +0.046; gate fails for the airport's wind and for HRRR's burning-hours wind). It burns less and its probability map improves on all six fires; what it knows about place does not change with the wind |
 | [E83](84-e83-table-leads.md) | Does the distance table beat doing nothing two and three days out, and by more? | none (44 test fires, 1,411 forecasts per lead) | **yes**, on all 44 fires at both leads; median Brier skill +0.138 / +0.152 / +0.151 at one / two / three days: a little more than at one day, then flat |
 | [E84](85-e84-table-run.md) | Does the table do better if it knows how far each stretch of the edge ran yesterday? | none (44 test fires) | no: ahead of the "grew yesterday" split on 24 of 44, median gain +0.0025; the pattern is real by cell count (odds ratio 1.5–1.7 within a fire-day, both samples) and a coin toss by day |
 | [E85](86-e85-table-surround.md) | Does the table do better if it knows how surrounded a cell is? | none (44 test fires); a ceiling on both sets | no: +0.0005 (26 of 44); moving edge nearby +0.0026 (36 of 44). Ceiling: with each day's true amount the table would reach +0.20, with the true depth too +0.28; the other 0.72 is which side burns |
@@ -231,8 +232,20 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     that is direction" is the records' own uncertainty about which
     day a cell burned. Over three days they agree at 0.77 to 0.88.
 
+27. **Wind sets how much the model burns, not where** (E82, with E68
+    and E69). Three winds, two clocks: the mask scores do not move.
+    Under a real afternoon wind (3 to 4 m/s against the pack's 0.4 to
+    1.8) the model's over-burn falls by 2 to 14 % and the Brier skill
+    of its map rises on all six fires. The calm daily wind had been
+    inflating its growth. What its map adds to distance is the same
+    under every wind.
+
 ## Predictions that failed
 
+- E82 (3, 4, 5, 6): a stronger wind would be turned down by the
+  filter and what was left would show as more over-burn. The filter
+  turns it up slightly, the model burns *less*, and its probability
+  map improves.
 - E88 (5): the model's addition would be no larger at three
   observations ahead than at one. It doubles (+0.004 to +0.008).
 - E87 (1, 2, 4): the ground would help a little, mostly through what
