@@ -17,7 +17,7 @@ Failed experiments stay (TEST_PLAN §8 rule 5). Every term is defined in
 [../ANALYSIS.md](../ANALYSIS.md) first. Here, start with the six fires and
 the two score families below, then the table; open a file when you need
 its numbers. Each round also has a summary file (`round-1.md` to
-`round-7.md`, `round-8.md`).
+`round-7.md`, `round-8.md`, `round-9.md`).
 
 Round 1's raw results (E1–E8) are no longer on disk, so those files carry
 only the numbers recorded at the time.
@@ -212,3 +212,5 @@ sources behind E26–E30.
 | E60 | [slope, wind and spread rates from the rim that moved](64-e60-rim-ladder.md) | finding: with the starting line right, no rate adds placement skill; Buck's earlier "physics signal" was the flank | all six incl. holdout; deterministic ladder, 8 rim rungs, pre-fire map, HRRR weather | no rung above `rim` by 0.05 tolerant F1 on any pre-fire fire; slope +0.04–0.05 on Brattain and Chimney, −0.03 to −0.06 on Bear; wind +0.016 on Ferguson | Round 8 |
 | E61 | [how far ahead the rebuilt forecast holds](65-e61-lead-time.md) | finding: the model's lead over a plain ring is gone by day three and Bear fails the gate at every lead; the ring from the rim that moved holds for three days; the model's main fault is how much it burns | all six incl. holdout, 5 seeds, default forecast mode, leads 1–3, pre-fire map | tolerant F1 at lead 1/3: model 0.64–0.78 / 0.52–0.70, plain ring 0.53–0.81 / 0.46–0.79, rim ring 0.67–0.87 / 0.60–0.86; model growth 1.0–3.5 times the real growth | Round 8 |
 | E62 | [our model under two published protocols](66-e62-published-protocols.md) | finding: scored the neural-CA paper's way our parameters-only model is below its numbers on all six fires; under PyTorchFire's it is above on Bear, level on Pier; "the last perimeter seen" beats every one of those numbers | all six incl. holdout, 5 seeds, post-fire and pre-fire layers; learn days 1–10, score days 1–20; in-sample fits on Bear and Pier | 20-day mean IoU: ours 0.34–0.58 (parameters only), 0.71–0.84 (rebuilt daily to day 10); neural CA 0.52–0.74; last perimeter seen 0.72–0.88 | Round 8 |
+| — | **Round 9 — 2026-11-18 on: the forecast itself, and forecasters with no model in them** | | | | [round-9.md](round-9.md) |
+| E63 | [the rings as forecasters](67-e63-ring-forecaster.md) | finding: a ring from the rim that moved, grown to "the same growth as yesterday", with no model, is within 0.03 of the model on four pre-fire fires and ahead on Bear; its gate (0.05 ahead on three) fails at every lead | all six incl. holdout, deterministic, leads 1–3, pre-fire map; model = E61's 30 runs | tolerant F1 at lead 1/3: rim ring on yesterday's growth 0.63–0.82 / 0.50–0.76, model 0.64–0.78 / 0.52–0.70, rim ring handed the area 0.67–0.87 / 0.60–0.83; cumulative IoU at one day ring ahead on four of six | Round 9 |

@@ -125,6 +125,17 @@ def tables(s):
             print(f"| {r9.name(fire)} | {lead} | {r9.num(x['model']['precision'][0])} "
                   f"| {r9.num(x['model']['recall'][0])} | {r9.num(x[PRIMARY]['precision'])} "
                   f"| {r9.num(x[PRIMARY]['recall'])} | {r9.num(x['rim']['precision'])} | {r9.num(x['rim']['recall'])} |")
+    print("\nStrict IoU on fire since the forecast was issued, every forecast (no tolerance; pooled over forecasts; "
+          "added after the run, from the same reports)\n")
+    print("| Fire | Lead | Model | Plain ring, yesterday's growth | Rim ring, yesterday's growth "
+          "| Rim ring, handed the observed area | Rim ring (yesterday) − model |")
+    print("|---|---|---|---|---|---|---|")
+    for fire in c.FIRES:
+        for lead in r9.LEADS:
+            x = s[fire][f"all@{lead}"]
+            print(f"| {r9.name(fire)} | {lead} | {r9.pm(x['model']['iou'])} | {r9.num(x['ring_yesterday']['iou'])} "
+                  f"| {r9.num(x[PRIMARY]['iou'])} | {r9.num(x['rim']['iou'])} "
+                  f"| {r9.num(x[PRIMARY]['iou'] - x['model']['iou'][0], True)} |")
     print("\nCumulative IoU (whole burned mask; mean over every forecast)\n")
     print("| Fire | Lead | No growth since the forecast | Model | Plain ring, yesterday's growth "
           "| Rim ring, yesterday's growth | Rim ring, handed the observed area |")

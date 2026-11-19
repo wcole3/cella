@@ -1,0 +1,76 @@
+# Round 9 — 2026-11-18 on: the forecast itself, and forecasters with no model in them
+
+_Score family: forecasts issued from an observed perimeter and scored
+one, two and three observations ahead on everything that burned since
+(`lead.rs`): pooled tolerant F1 at 375 m (the gate), strict growth IoU,
+cumulative IoU, and the amount of growth · six fires, `prefire_lf2016`
+variant (Chimney's map is not pre-fire and is reported, not counted) ·
+the model beside every row is the default forecast mode's 30 runs of
+E61 unless a row says otherwise · pre-registered TEST_PLAN v3.0 on ·
+terms: [GLOSSARY.md](GLOSSARY.md)_
+
+## What we knew before
+
+Round 8 ended with the model, restarted daily from the last perimeter,
+ahead of a plain ring on new fire for a day and no longer by day three
+(E61), and behind a ring grown from the rim that moved at every fire
+and lead. But every ring had been handed the observed area. The model
+was the only thing on the board that forecast how much the fire would
+grow, and it got that wrong by a factor of 2–5.5 a day.
+
+## What we ran
+
+| # | Question | Runs | Result |
+|---|---|---|---|
+| [E63](67-e63-ring-forecaster.md) | Given an area forecast from the fire's own growth, is a ring a better forecaster than the model? | 6 (no ensemble) | level: the rim ring on "the same growth as yesterday" is within 0.03 of the model on four pre-fire fires and 0.08–0.14 ahead on Bear; the gate (0.05 ahead on three) fails at every lead; on cumulative IoU the ring is ahead on four fires of six |
+
+## What we know now
+
+1. **A forecaster with no model in it matches the model** (E63). The
+   ring grown from the rim that moved, to yesterday's growth carried
+   forward: tolerant F1 0.63–0.82 at one day and 0.50–0.76 at three,
+   against the model's 0.64–0.78 and 0.52–0.70. Ahead on Bear, level
+   on Brattain, Buck, Ferguson and Pier, behind on Chimney.
+2. **The model's amount is set by yesterday's growth, with a bias**
+   (E63, from E61's reports). Its growth ranks with yesterday's real
+   growth (0.74–0.96) more than with the day's own, because the amount
+   of rim lit is yesterday's growth. Its ignition probability hardly
+   moves while the over-burn runs from 1.2 to 20 times.
+3. **Tolerant F1 mostly hides over-burn; strict and cumulative IoU do
+   not** (E63). The model trades precision for recall and comes out
+   level on F1. On cumulative IoU at one day "no growth" beats it on
+   four fires.
+4. **The losses, smallest first** (E63, rim ring at one day): not
+   knowing the area 0.03–0.12; starting from the whole edge instead of
+   the rim that moved 0.06–0.22; and with both right, 0.13–0.33 is
+   still missing: how far each part of the edge runs.
+
+## Predictions that failed
+
+- E63 (3): the ring would pass its gate at three days. One fire above
+  the model, not three. Tolerant F1 forgives the model's over-burn.
+- E63 (6): not knowing the area would cost at most 0.10. Buck: 0.116.
+- E63 (1), half: Buck is ahead of the model only once the forecast
+  issued at the ignition is set aside.
+
+## Still open
+
+Proposals, each with the question it answers. Anything that beats the
+same rows is in scope (TEST_PLAN rule 9).
+
+1. **How far each part of the edge runs** (E64, next). Each rim cell
+   keeps the speed it had in the window before; a rim of the last two
+   windows. No new data.
+2. **Which days grow more than yesterday** (DS-014). Fire weather
+   against the change in growth, leave-one-fire-out.
+3. **The model's shape on the ring's amount.** Cut the model's
+   probability map at yesterday's growth and compare with the rim ring
+   on the same area. Says whether the spread rule places anything.
+4. **Why the rebuilt model over-burns** (DS-033): weight members on
+   growth, not on the whole burned mask.
+5. **A forecaster learned from the fires themselves** (rule 9): rank
+   the cells outside the perimeter by features (distance to the rim
+   that moved, yesterday's local advance, slope, fuel, wind), fitted
+   on the other fires.
+6. Carried from Round 8: crown fire on the ladder (DS-013), 12-hourly
+   perimeters (DS-011), the neural CA's code under our nulls (DS-019).
