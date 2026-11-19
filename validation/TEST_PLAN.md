@@ -289,6 +289,76 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.13 (2026-11-19, before the E77 run): re-stamping the six-fire
+  pack (ticket DS-036; operator: "if restamping makes results more
+  consistent we should do it").
+
+  **E77 — does the pack on its real clock agree better with
+  everything else?** *Question:* the pack's masks are the fire about
+  34 hours after the times our converter gave them (E67). Since then
+  three knobs have carried the correction (`SMC_WEATHER_SHIFT_H=34`,
+  `SMC_WIND_SHIFT_DAYS=1`, `SMC_TRUTH_LAG_H=34`), and every file
+  still says the old time. Re-stamping means: `t0` moves 34 hours on
+  in every file of every scenario and variant, each window's daily
+  wind becomes the next pack day's (what the knob did), the hourly
+  weather, the station log and the FEDS layers are re-keyed to the
+  new `t0`, and the knobs go. Should we? *Design, part A (a test
+  that does not use E67's evidence):* E73's fits of "does the fire
+  grow tomorrow" are fitted on all hundred FEDS fires, whose clock is
+  the satellite's own, and applied to the pack's masks on the six
+  fires (128 windows from the fourth on). The only thing varied is
+  the gridMET day paired with a window: the day the old stamps imply
+  (the day before the closing mask's date), the day the re-stamped
+  clock implies (the closing mask's date), and two controls either
+  side. Score: what the weather adds to the AUC of the history-only
+  fit (which no offset changes); beside it the rank correlation of
+  the weather-aware regressor's forecast growth with the observed.
+  2,000 resamples of windows within each fire. Runner
+  `exp_r9_e77.py`. *Part B (the re-stamped files):*
+  `scripts/restamp_pack.py`, with the old files kept under
+  `data/clock_v2/`. Checks: (B1) against FEDS, the median of
+  (detection time minus our arrival time) is within 3 hours of zero
+  on all six fires (it was +33.5 to +35.1); (B2) the binary on the
+  re-stamped files with no knob gives, digit for digit, the scores
+  it gives on the old files with the three knobs: `nulls` mode with
+  the forecast rings at leads 1-3 on all six fires, and a model
+  forecast (`open` mode named, one seed) on each; (B3) the old files
+  with no knob give a stored pre-E67 report digit for digit; (B4)
+  the binary refuses a shift knob on a re-stamped scenario and
+  refuses a `weather.json` whose `t0` is not the scenario's.
+  *Checked by running before this was written (rule 8):* `--check`
+  builds the pack's rows and stops: 128 windows, the fire grows in 81
+  (Chimney in all 12 of its own, so it has no AUC of its own). No fit
+  and no score was looked at. *Gate (part A):* the re-stamped day has
+  the largest gain of the five offsets and beats the old day in at
+  least 90 % of resamples. *Decision rule, fixed here:* the re-stamp
+  is adopted if part B passes and part A does not contradict it
+  (contradiction: the old day beats the re-stamped one in at least
+  90 % of resamples). Part A passing is support from a second,
+  independent direction; part A neither passing nor contradicting
+  leaves E67's audit as the evidence, which is enough to act on, and
+  is reported as such. *Prediction, written before the run:*
+  (1) The part A gate passes. E67's hourly version of this peaked at
+  +24 to +34 h and was gone at 0 and +48 h.
+  (2) The weather's gain at the re-stamped day is between +0.01 and
+  +0.05 (it was +0.030 on the unseen FEDS fires in E73) and under
+  +0.01 at the old day and at the day after.
+  (3) The rank correlation is highest at the re-stamped day.
+  (4) Fire by fire, the re-stamped day's gain is at or above the old
+  day's on at least four of the five fires that have an AUC.
+  (5) Part B passes on every check, exactly: the re-stamp is a
+  relabelling and is built to change no number.
+  *Stop rule:* if B2 or B3 differs in any digit, the re-stamp is not
+  applied until the difference is explained. *What each outcome
+  means:* adopted, the pack's files say what time it is, the three
+  knobs go, rule 6 loses its sentence about naming a shift, and
+  nothing reported in Round 9 with the knobs moves; numbers from
+  before E67 stay as the audit (`70a-clock-audit-rounds-1-8.md`)
+  marks them and can be re-made from `data/clock_v2/`. Contradicted,
+  the knobs stay and E67's audit is re-opened. Not decided here:
+  whether Bear's last nine days, where the truth stops and the fire
+  did not, are cut.
+
 - v3.12 (2026-11-19, before the E75 run): forecasts as probability
   maps (ticket DS-018).
 
