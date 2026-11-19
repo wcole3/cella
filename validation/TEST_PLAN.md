@@ -284,6 +284,52 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.1 (2026-11-18, before the E64 run): the rim ring's shape.
+
+  **E64 — how far does each part of the rim run?** *Question:* handed
+  the exact area, the even rim ring still misses 0.13-0.33 of a
+  perfect tolerant F1 (E63). It moves every lit cell the same
+  distance. Does what each part of the rim did before the forecast
+  say how far it will run next? *Design:* deterministic, `nulls` mode
+  with `SMC_LEAD=3`, six fires, `prefire_lf2016`; E63's forecasters
+  plus three shapes, each on the observed area and on yesterday's
+  growth. `rim_speed`: each cell of the live rim spreads at its own
+  speed, its distance (cells) from the fire as it stood before the
+  last window, and fire carries the speed of the rim cell it came
+  from. `rim_speed_half`: the same speed to the power 0.5. `rim2`: the
+  live rim is the edge that burned in the last two windows. Runner
+  `exp_r9_e64.py`, which checks every E63 forecaster is unchanged
+  window for window. *Checked by running before this was written
+  (rule 8), Bear:* E63's forecasters unchanged; the speed shapes put
+  98-100 % of their growth nearer the live rim (the even rim ring
+  93 %), so the speeds act. **Seen before the predictions were
+  written:** Bear, tolerant F1 at lead 1/2/3, handed the observed
+  area: even rim ring 0.869/0.846/0.831, `rim2` 0.851/0.830/0.818,
+  `rim_speed_half` 0.868/0.819/0.807, `rim_speed`
+  0.828/0.757/0.751; on yesterday's growth: 0.823/0.787/0.756,
+  0.805/0.770/0.746, 0.826/0.765/0.739, 0.791/0.698/0.671. No other
+  fire was seen. *Gate, per shape and lead:* tolerant F1 on
+  yesterday's growth more than 0.05 above the even rim ring on at
+  least three of the five pre-fire fires and more than 0.05 below it
+  on none. *Prediction, written before the run (and after Bear):*
+  (1) No shape passes the gate at any lead.
+  (2) `rim_speed` is below the even rim ring at lead 1 on at least
+  four of six fires, on both areas: the part of the rim that ran
+  furthest yesterday does not run furthest today.
+  (3) `rim_speed_half` is within 0.02 of the even rim ring at lead 1
+  on at least four fires and below it at lead 3 on at least four.
+  (4) `rim2` is within 0.03 of the even rim ring on at least five
+  fires at every lead, and more than 0.02 above it on at most one.
+  *Stop rule:* none. *What each outcome means:* if (2) holds, how far
+  a part of the rim ran yesterday is not what tells its run today, and
+  the 0.13-0.33 still missing is not persistence of speed; the next
+  look is at what separates the cells that burned from those that did
+  not at the same distance from the rim (terrain, fuel, wind, and the
+  rim's own geometry), fitted across fires. If a speed shape passes,
+  it replaces the even rim ring and the same idea goes into the
+  model's re-lighting. If `rim2` gains on a fire, that fire's flanks
+  pause for a day and come back.
+
 - v3.0 (2026-11-18, before the E63 run): Round 9 starts. Its subject
   is the forecast itself, one to three observations ahead, and the
   first entry on the board is a forecaster with no model in it (ticket

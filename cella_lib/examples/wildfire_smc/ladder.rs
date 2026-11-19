@@ -609,6 +609,69 @@ pub(crate) fn grow_from_rim(
     front.taken
 }
 
+/// As [`grow_from_rim`], each rim cell spreading at its own rate: fire that
+/// started from rim cell `i` moves at `speed[i]` all the way, so a cell
+/// burns from whichever rim cell reaches it first. Rim cells with a speed
+/// of zero or less do not spread.
+pub(crate) fn grow_from_rim_speeds(
+    mask: &[bool],
+    rim: &[bool],
+    speed: &[f64],
+    target: usize,
+    t: &Terrain,
+) -> Vec<bool> {
+    let mut count = mask.iter().filter(|&&b| b).count();
+    let mut out = mask.to_vec();
+    if target <= count {
+        return out;
+    }
+    let mut best = vec![f64::INFINITY; mask.len()];
+    // The speed of the rim cell each cell's fire came from.
+    let mut carried = vec![0.0f64; mask.len()];
+    let mut done = vec![false; mask.len()];
+    let mut heap: BinaryHeap<Reverse<(u64, usize)>> = BinaryHeap::new();
+    for i in (0..mask.len()).filter(|&i| rim[i] && mask[i] && speed[i] > 0.0) {
+        best[i] = 0.0;
+        carried[i] = speed[i];
+        heap.push(Reverse((0.0f64.to_bits(), i)));
+    }
+    while let Some(Reverse((bits, i))) = heap.pop() {
+        if done[i] {
+            continue;
+        }
+        done[i] = true;
+        if !mask[i] {
+            out[i] = true;
+            count += 1;
+            if count == target {
+                return out;
+            }
+        }
+        let cost = f64::from_bits(bits);
+        let (x, y) = ((i % t.w) as i32, (i / t.w) as i32);
+        for &(dx, dy, len) in &STEPS {
+            let (nx, ny) = (x + dx, y + dy);
+            if nx < 0 || ny < 0 || nx as usize >= t.w || ny as usize >= t.h {
+                continue;
+            }
+            let ni = ny as usize * t.w + nx as usize;
+            if mask[ni] || done[ni] || !t.passable[ni] {
+                continue;
+            }
+            let next = cost + len / carried[i];
+            if next < best[ni] {
+                best[ni] = next;
+                carried[ni] = carried[i];
+                heap.push(Reverse((next.to_bits(), ni)));
+            }
+        }
+    }
+    // The rim is walled in: the rest from the whole edge, evenly.
+    let mut front = Front::new(&out);
+    front.advance_by(target, t, |_, _, _, _| 1.0);
+    front.taken
+}
+
 /// The cells of `now` that are not in `before`; if there are none (no
 /// growth), `fallback` (the last cells that did grow).
 pub(crate) fn newly_burned(now: &[bool], before: &[bool], fallback: &[bool]) -> Vec<bool> {
@@ -1537,5 +1600,27 @@ mod tests {
         // The two burned cells, then the nearest unburned: 4 and 7 (one
         // away), then 3 (two away; 3 before 8 on cell index).
         assert_eq!(m, (0..11).map(|x| (3..=7).contains(&x)).collect::<Vec<_>>());
+    }
+
+    /// A band with both edges alight, the right one three times as fast:
+    /// of eight new columns, six go right and two left.
+    #[test]
+    fn each_rim_cell_spreads_at_its_own_speed() {
+        let (w, h) = (40, 9);
+        let t = flat_terrain(w, h);
+        let band = |a: usize, b: usize| -> Vec<bool> { (0..w * h).map(|i| (a..b).contains(&(i % w))).collect() };
+        let base = band(15, 25);
+        let rim: Vec<bool> = (0..w * h).map(|i| i % w == 15 || i % w == 24).collect();
+        let speed: Vec<f64> = (0..w * h).map(|i| if i % w == 24 { 3.0 } else { 1.0 }).collect();
+        assert_eq!(grow_from_rim_speeds(&base, &rim, &speed, 18 * h, &t), band(13, 31));
+        // A rim cell with no speed does not spread: everything goes right.
+        let still: Vec<f64> = (0..w * h).map(|i| if i % w == 24 { 3.0 } else { 0.0 }).collect();
+        assert_eq!(grow_from_rim_speeds(&base, &rim, &still, 18 * h, &t), band(15, 33));
+        // Equal speeds are the plain rim ring.
+        let even = vec![2.0; w * h];
+        assert_eq!(
+            grow_from_rim_speeds(&base, &rim, &even, 18 * h, &t),
+            grow_from_rim(&base, &rim, 18 * h, &t, &|_, _, _, _| 1.0)
+        );
     }
 }

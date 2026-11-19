@@ -30,9 +30,12 @@
 //! observed area they are given an area forecast from the fire's own recent
 //! growth ([`AreaSource`]).
 
+use rayon::prelude::*;
 use serde::Serialize;
 
-use crate::ladder::{CALM, RUNGS, Terrain, area_matched, grow, grow_from_rim, newly_burned, recent_rim};
+use crate::ladder::{
+    CALM, RUNGS, Terrain, area_matched, grow, grow_from_rim, grow_from_rim_speeds, newly_burned, recent_rim,
+};
 use crate::nulls::chamfer_from;
 use crate::{Truth, mask_at};
 
@@ -330,15 +333,53 @@ pub(crate) fn forecast_growth(history: &[(f64, u64)], hours: f64, windows: usize
 /// calibration fires' area series alone (TEST_PLAN, E63).
 pub(crate) const DEFAULT_AREA_DAMPING: f64 = 0.85;
 
-/// The ring forecasters of [`run_forecast_rings`]: the area source's name,
-/// then the names of the plain ring and the rim ring given that area. The
-/// observed-area pair keeps the names it has in [`ARMS`].
-pub(crate) const RING_ARMS: [(&str, &str, &str); 4] = [
-    ("observed", "ring", "rim"),
-    ("yesterday", "ring_yesterday", "rim_yesterday"),
-    ("mean2", "ring_mean2", "rim_mean2"),
-    ("damped", "ring_damped", "rim_damped"),
+/// The shape a no-model forecaster grows (validation E63, E64).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Shape {
+    /// The whole edge, evenly.
+    Ring,
+    /// The live rim only, evenly.
+    Rim,
+    /// As `Rim`, the live rim being the edge that burned in the last two
+    /// windows, not one.
+    Rim2,
+    /// The live rim, each cell at its own speed: how far it ran in the
+    /// window before the forecast (its distance from the fire as it stood
+    /// before that window), to this power. `0` would be `Rim`.
+    Speed(f64),
+}
+
+/// The forecasters of [`run_forecast_rings`]: name, shape, and which area
+/// (an index into its `sources`: observed, yesterday, mean2, damped). The
+/// rings on the observed area keep the names they have in [`ARMS`].
+pub(crate) const RING_ARMS: [(&str, Shape, usize); 14] = [
+    ("ring", Shape::Ring, 0),
+    ("rim", Shape::Rim, 0),
+    ("ring_yesterday", Shape::Ring, 1),
+    ("rim_yesterday", Shape::Rim, 1),
+    ("ring_mean2", Shape::Ring, 2),
+    ("rim_mean2", Shape::Rim, 2),
+    ("ring_damped", Shape::Ring, 3),
+    ("rim_damped", Shape::Rim, 3),
+    ("rim2", Shape::Rim2, 0),
+    ("rim2_yesterday", Shape::Rim2, 1),
+    ("rim_speed_half", Shape::Speed(0.5), 0),
+    ("rim_speed_half_yesterday", Shape::Speed(0.5), 1),
+    ("rim_speed", Shape::Speed(1.0), 0),
+    ("rim_speed_yesterday", Shape::Speed(1.0), 1),
 ];
+
+/// How far each cell of `base` is, in cells, from the fire as it stood
+/// before `recent` burned: for a cell on the live rim, how far the fire ran
+/// to reach it in the window before. `1.0` everywhere when `recent` is the
+/// whole of `base` (the ignition), so every rim cell runs alike.
+pub(crate) fn rim_advance(base: &[bool], recent: &[bool], t: &Terrain) -> Vec<f64> {
+    let before: Vec<bool> = base.iter().zip(recent).map(|(&b, &r)| b && !r).collect();
+    if !before.iter().any(|&b| b) {
+        return vec![1.0; base.len()];
+    }
+    chamfer_from(&before, t.w, t.h).iter().map(|&d| f64::from(d) / 3.0).collect()
+}
 
 /// The `forecast_rings` block of a `nulls` report.
 #[derive(Serialize)]
@@ -353,10 +394,10 @@ pub(crate) struct RingForecasts {
 /// (validation E63). A forecast is issued at every observation but the
 /// last, from the observed perimeter, and scored at each of the next
 /// `max_lead` observations, exactly as `assim` mode scores the ensemble
-/// under `SMC_LEAD`. Each ring is grown to the area of every source in
-/// [`RING_ARMS`]: the observed area (the ceiling E61 printed), yesterday's
-/// growth rate carried forward, the mean rate of the last two windows, and
-/// yesterday's rate damped by `damping` a day. A forecast issued at the
+/// under `SMC_LEAD`. The forecasters are [`RING_ARMS`]: a [`Shape`] grown to
+/// one of four areas: the observed area (the ceiling E61 printed),
+/// yesterday's growth rate carried forward, the mean rate of the last two
+/// windows, and yesterday's rate damped by `damping` a day. A forecast issued at the
 /// ignition has no rate to carry and forecasts no growth. `persistence` is
 /// the issuing perimeter unchanged.
 pub(crate) fn run_forecast_rings(
@@ -372,7 +413,7 @@ pub(crate) fn run_forecast_rings(
         AreaSource::Rate { windows: 2, damping: 1.0 },
         AreaSource::Rate { windows: 1, damping },
     ];
-    let mut arms: Vec<&'static str> = RING_ARMS.iter().flat_map(|&(_, ring, rim)| [ring, rim]).collect();
+    let mut arms: Vec<&'static str> = RING_ARMS.iter().map(|&(name, _, _)| name).collect();
     arms.push("persistence");
     let mut tracker = LeadTracker::new(&arms, max_lead, tol_m, cell_m);
     let tol_cells = tracker.tol_cells;
@@ -385,22 +426,44 @@ pub(crate) fn run_forecast_rings(
             recent = newly_burned(&masks[k], &masks[k - 1], &recent);
         }
         let issue = Issue::new(times[k], &masks[k], &recent, t);
+        // The edge that burned in the last two windows (one, at the first
+        // observed perimeter; the whole edge at the ignition).
+        let live2 = if k >= 2 {
+            recent_rim(&masks[k], &newly_burned(&masks[k], &masks[k - 2], &recent), t)
+        } else {
+            issue.live.clone()
+        };
+        let advance = rim_advance(&masks[k], &recent, t);
         for lead in 1..=max_lead.min(masks.len() - 1 - k) {
             let (hours, obs) = (times[k + lead], &masks[k + lead]);
-            let mut push = |arm: &str, mask: &[bool]| {
-                tracker.push(arm, score(&issue, lead, hours, obs, mask, (t.w, t.h), tol_cells));
-            };
-            for (source, &(_, ring, rim)) in sources.iter().zip(&RING_ARMS) {
-                let target = match *source {
-                    AreaSource::Observed => history[k + lead].1,
-                    AreaSource::Rate { windows, damping } => {
-                        history[k].1 + forecast_growth(&history[..=k], hours, windows, damping).unwrap_or(0)
-                    }
-                } as usize;
-                push(ring, &issue.ring(target, t));
-                push(rim, &issue.rim_ring(target, t));
+            let targets = sources.map(|source| match source {
+                AreaSource::Observed => history[k + lead].1 as usize,
+                AreaSource::Rate { windows, damping } => {
+                    (history[k].1 + forecast_growth(&history[..=k], hours, windows, damping).unwrap_or(0)) as usize
+                }
+            });
+            // The forecasters are independent: grown and scored side by side
+            // (as many at once as `RAYON_NUM_THREADS` allows), pushed in order.
+            let windows: Vec<LeadWindow> = RING_ARMS
+                .par_iter()
+                .map(|&(_, shape, source)| {
+                    let target = targets[source];
+                    let mask = match shape {
+                        Shape::Ring => issue.ring(target, t),
+                        Shape::Rim => issue.rim_ring(target, t),
+                        Shape::Rim2 => grow_from_rim(&issue.base, &live2, target, t, &|_, _, _, _| 1.0),
+                        Shape::Speed(power) => {
+                            let speed: Vec<f64> = advance.iter().map(|&d| d.powf(power)).collect();
+                            grow_from_rim_speeds(&issue.base, &issue.live, &speed, target, t)
+                        }
+                    };
+                    score(&issue, lead, hours, obs, &mask, (t.w, t.h), tol_cells)
+                })
+                .collect();
+            for (&(arm, _, _), window) in RING_ARMS.iter().zip(windows) {
+                tracker.push(arm, window);
             }
-            push("persistence", &issue.base);
+            tracker.push("persistence", score(&issue, lead, hours, obs, &issue.base, (t.w, t.h), tol_cells));
         }
     }
     RingForecasts {
@@ -561,7 +624,7 @@ mod tests {
         let arm = |name: &str, lead: usize| {
             report.lead.arms.iter().find(|a| a.arm == name && a.lead == lead).unwrap_or_else(|| panic!("{name}@{lead}"))
         };
-        assert_eq!(report.lead.arms.len(), 9 * 2, "four sources by two rings, and persistence, by two leads");
+        assert_eq!(report.lead.arms.len(), (RING_ARMS.len() + 1) * 2, "every forecaster and persistence, by two leads");
         for name in ["ring", "rim"] {
             assert_eq!(arm(name, 1).windows.len(), 3);
             assert_eq!(arm(name, 2).windows.len(), 2);
@@ -575,8 +638,22 @@ mod tests {
             let w2 = &arm(name, 2).windows;
             assert_eq!((w2[1].fc_growth, w2[1].hit), (4 * H as u64, 4 * H as u64), "{name}: two days ahead");
         }
+        // A front that advances evenly: every shape handed the area is exact.
+        for &(name, _, source) in RING_ARMS.iter().filter(|a| a.2 == 0) {
+            assert_eq!((source, arm(name, 1).pooled_iou, arm(name, 2).pooled_iou), (0, Some(1.0), Some(1.0)), "{name}");
+        }
         // Damped by half: one column where two burned.
         assert_eq!(arm("rim_damped", 1).windows[1].fc_growth, H as u64);
         assert_eq!(arm("persistence", 1).windows[1].fc_growth, 0);
+    }
+
+    /// How far the rim ran: columns 14..20 burned last, so the rim (column
+    /// 19) is six cells from the fire as it stood before.
+    #[test]
+    fn the_rims_advance_is_its_distance_from_the_perimeter_before() {
+        let t = flat_terrain(W, H);
+        let advance = rim_advance(&front(20), &band(14, 20), &t);
+        assert!((0..H).all(|y| advance[y * W + 19] == 6.0 && advance[y * W + 14] == 1.0));
+        assert!(rim_advance(&front(20), &front(20), &t).iter().all(|&d| d == 1.0), "the ignition: all alike");
     }
 }
