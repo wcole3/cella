@@ -21,15 +21,25 @@
       "at": "2026-11-19T03:15:43.524Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T03:15:48.033Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T03:15:43.524Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T03:15:48.033Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -58,6 +68,6 @@
   ],
   "title": "E64: how far each part of the rim runs (per-cell speed from yesterday, two-day rim)",
   "type": "Spike",
-  "updatedAt": "2026-11-19T03:15:43.524Z",
+  "updatedAt": "2026-11-19T03:15:48.033Z",
   "verifyCriteria": "- Three shapes built with unit tests; E63 forecasters unchanged window for window.\n- Pre-registered, six fires, leads 1-3, tolerant F1 and strict IoU against the even rim ring, published block.\n- Write-up 68-e64 with predictions scored and the follow-up it points to."
 }
