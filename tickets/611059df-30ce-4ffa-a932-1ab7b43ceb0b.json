@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T06:39:10.643Z",
+      "sha": "43bceb4"
+    }
+  ],
   "createdAt": "2026-11-17T15:54:53.733Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -21,6 +26,11 @@
       "at": "2026-11-19T05:56:33.214Z",
       "author": "agent",
       "text": "Status -> Working: Round 9 (E71): six fires are exhausted for features; building ~100 western-US fires from the FEDS archive (12-hourly perimeters, real pass times) for out-of-sample tests."
+    },
+    {
+      "at": "2026-11-19T06:39:10.643Z",
+      "author": "agent",
+      "text": "Built: 100 sampled + 6 campaign FEDS fires, 125 m arrival-step rasters with real pass times (validation/data/feds_fires, fetch_feds_fires.py). Masks only; no fuel/terrain/weather yet. E72 (rings out of sample) pre-registered v3.9 and running."
     }
   ],
   "resolvedAt": null,
@@ -72,6 +82,6 @@
   ],
   "title": "Scenario set of 50-100 western-US fires for out-of-sample tests",
   "type": "Feature",
-  "updatedAt": "2026-11-19T05:56:33.214Z",
+  "updatedAt": "2026-11-19T06:39:10.643Z",
   "verifyCriteria": "- Selection rule, random seed and calibration/holdout split recorded in TEST_PLAN before any scored run.\n- At least 50 scenarios pass the day-0 alignment check and carry full provenance.\n- Circle, Ellipse and ring-distance nulls plus the E33 configuration (one seed scan grade) reported as distributions over the set.\n- Pipeline documented so a new fire can be added from a name, dates and bounding box."
 }
