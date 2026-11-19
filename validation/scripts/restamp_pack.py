@@ -27,7 +27,9 @@ and `data/scenario_variants/*/` that is still format 2:
                        clamped at 0 as before ("burned at or before t0"). What `SMC_TRUTH_LAG_H=34` did.
   station_hourly.json  `t0_utc` added, every row's hours 34 less. No knob ever did this: the station rows of
                        every report before E77 were read 34 h early. Run `wind_station.py` afterwards to fill the
-                       last 34 hours of each fire from the cached station files.
+                       last 34 hours of each fire from the cached station files (it re-makes the log on the new
+                       t0; up to six rows at either end then differ from the moved ones, because the fetcher
+                       cuts the readings at t0 and at the last mask before it bins and fills gaps).
 
 `config.json` and `layers.json` hold no times and are not touched (the starting wind in `config.json` is
 replaced by the schedule before the first step).
@@ -261,12 +263,14 @@ def verify() -> bool:
             sn = json.loads((d / "station_hourly.json").read_text())
             so = json.loads((o / "station_hourly.json").read_text())
             check(sn.get("t0_utc") == new["t0_utc"], f"{rel}: station t0")
+            # After `wind_station.py` has re-made the log on the new clock, the rows at either end differ: the
+            # fetcher cuts the station's readings at t0 and at the last mask before it bins and fills gaps.
             at = {r["hours"] + SHIFT_H: r for r in sn["rows"]}
             same = [r for r in so["rows"] if r["hours"] in at]
-            check(len(same) >= len(so["rows"]) - SHIFT_H
-                  and all({k: v for k, v in r.items() if k != "hours"}
-                          == {k: v for k, v in at[r["hours"]].items() if k != "hours"} for r in same),
-                  f"{rel}: station rows the same readings at the same real times")
+            differ = sum({k: v for k, v in r.items() if k != "hours"}
+                         != {k: v for k, v in at[r["hours"]].items() if k != "hours"} for r in same)
+            check(len(same) >= len(so["rows"]) - SHIFT_H and differ <= 8,
+                  f"{rel}: station rows the same readings at the same real times ({differ} of {len(same)} differ)")
     print(f"{len(dirs)} directories checked against {OLD.relative_to(VAL)}: {'all the same pack, moved' if ok else 'DIFFERENCES'}")
 
     print("\nAgainst FEDS, as E67 counted it: the detections that push the FEDS perimeter out, in cells our truth "
