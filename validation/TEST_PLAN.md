@@ -293,6 +293,52 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.18 (2026-11-19, before the E80 run): what the weather-aware fit
+  uses (ticket DS-043).
+
+  **E80 — which weather terms carry the gain, and how fresh must
+  they be?** *Question:* the day's weather improves "does the fire
+  grow tomorrow" by 8 % of the Brier score on unseen fires (E73), the
+  same kind of small on every kind of day and fire (E78, E79). E73
+  gave the fit the weather of the day being forecast, which a real
+  forecaster does not have. Is the gain in the day's own weather, or
+  in what is already known the evening before? *Design:* E73's fit
+  (boosted trees, defaults, seed 0; the fire's history always in),
+  fitted on the fires of 2016-2019 and scored on the 1,279 days of
+  the 44 fires of 2020-2021, with ten sets of weather terms: none;
+  all fourteen (seven levels, seven day-to-day changes) for the day
+  itself; levels only; changes only; the slow terms only (ERC,
+  100-hour fuel moisture); the fast terms only (VPD, wind speed,
+  minimum humidity, maximum temperature, rain); the slow terms'
+  levels only; and all fourteen from one, two and three days
+  earlier. Score: Brier score and AUC; each fit's share of the full
+  weather fit's Brier gain over the history-only fit, 5-95 % from
+  2,000 resamples of fires. Runner `exp_r9_e80.py`. *Checked by
+  running before this was written (rule 8):* `--check` builds the
+  rows and stops: 1,865 training and 1,279 test days, the same rows
+  as E73 for every fire. No fit was made. *Gate:* the weather of the
+  day before keeps at least 60 % of the full gain, and its own gain
+  over the history-only fit is above zero (5 % end of the interval).
+  *Prediction, written before the run:*
+  (1) The gate passes: weather persists from one day to the next, so
+  most of what the fit uses is known the evening before.
+  (2) Levels alone keep at least 80 % of the gain; changes alone at
+  most 40 %.
+  (3) The fast terms alone beat the slow terms alone (lower Brier
+  score in at least 70 % of resamples): the day matters more than the
+  season.
+  (4) Three-day-old weather keeps at least 30 % of the gain, and the
+  share falls with age.
+  (5) The slow terms' levels alone (two numbers) keep under 30 %.
+  *Stop rule:* none. *What each outcome means:* if the gate passes,
+  the weather's gain needs no weather forecast, and every
+  "perfect weather forecast" result in this round (E73, E74, E75's
+  weather split) is close to what a forecaster could really have. If
+  it fails, those results are upper bounds, and the gain depends on a
+  forecast of tomorrow's weather whose own error we have not
+  measured. If the slow terms carry the gain (prediction 3 failing),
+  it is a fire-season signal and holds for days.
+
 - v3.17 (2026-11-19, before the E79 run): a forecaster that picks
   its fit by the fire's record so far (ticket DS-042).
 
