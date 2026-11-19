@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T14:17:47.178Z",
+      "sha": "50c3f72"
+    }
+  ],
   "createdAt": "2026-11-19T14:14:39.295Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -14,22 +19,56 @@
     }
   ],
   "number": 43,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-19T14:17:47.269Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
       "at": "2026-11-19T14:14:39.295Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T14:17:47.088Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T14:17:47.178Z",
+      "author": "agent",
+      "text": "E80 run (TEST_PLAN v3.18): gate fails. One-day-old weather keeps -8% of the gain (Brier 0.1507 vs history 0.1498); 3-day-old worse than none. Fast terms alone 0.1329 beat all fourteen 0.1374; slow terms add nothing. Perfect-forecast results (E73-E75) are upper bounds. Write-up 83-e80. Follow-up DS-044."
+    },
+    {
+      "at": "2026-11-19T14:17:47.223Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T14:17:47.269Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-19T14:14:39.295Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T14:17:47.088Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-11-19T14:17:47.223Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -38,26 +77,26 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwnmt60vkhtrsx",
       "text": "Pre-register; runner",
-      "updatedAt": "2026-11-19T14:14:39.295Z"
+      "updatedAt": "2026-11-19T14:17:47.178Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnmt60vtyh19f",
       "text": "Run",
-      "updatedAt": "2026-11-19T14:14:39.295Z"
+      "updatedAt": "2026-11-19T14:17:47.178Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnmt60vrirxwr",
       "text": "Write-up",
-      "updatedAt": "2026-11-19T14:14:39.295Z"
+      "updatedAt": "2026-11-19T14:17:47.178Z"
     }
   ],
   "title": "E80: what is the weather-aware fit using - the day or the season? (levels vs changes, slow vs fast terms)",
   "type": "Spike",
-  "updatedAt": "2026-11-19T14:14:39.295Z",
+  "updatedAt": "2026-11-19T14:17:47.269Z",
   "verifyCriteria": "- Pre-registered; fits on 2016-2019, test 2020-2021, bootstrap over fires.\n- Table of AUC/Brier per feature set and per weather lag.\n- Write-up with predictions scored and published-results block."
 }
