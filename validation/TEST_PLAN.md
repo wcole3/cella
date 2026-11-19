@@ -303,6 +303,56 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.24 (2026-11-19, before the E86 run): a forecaster learned from
+  the fires themselves, perimeters only (ticket DS-018).
+
+  **E86 — do all the perimeter facts together, in a learner that can
+  combine them, beat the table?** *Question:* three facts added to
+  the distance table one at a time gained under 0.003 each (E75's
+  weather split, E84, E85), and E85 put 0.72 of the error down to
+  direction. Before anything from outside the perimeters is brought
+  in: is the table's limit the perimeters, or the table? *Design:*
+  one row per sampled cell outside the perimeter at a night pass,
+  target "burned by the next night pass". Twelve features, all from
+  the perimeters up to the forecast: distance from the edge that
+  moved and from the whole perimeter; yesterday's run of the nearest
+  stretch (E84); the share burned of a 1.1 km and a 4.1 km square
+  around the cell and the share of the smaller that is moving edge
+  (E85); the cosine between the direction to the cell and the fire's
+  heading (centre of the last day's growth against the centre of
+  what had burned before); growth in each of the last three days,
+  area, age. Boosted trees (HistGradientBoosting, defaults, seed 0)
+  fitted on the 56 FEDS fires of 2016-2019, scored on the 44 of
+  2020-2021, one day ahead, against E83's table on the same cells.
+  Cells are sampled (up to 150 per 125 m distance bin per fire-day
+  to 10 km, weighted by what they stand for). Three ablations: only
+  what the table knows; all but the heading; geometry without growth
+  history. Runner `exp_r9_e86.py`. *Checked by running before this
+  was written (rule 8):* `--check` builds the samples and stops:
+  22.1 million training cells standing for 47.2 million on 2,033
+  fire-days; 15.2 million test cells for 36.5 million on 1,411
+  fire-days. No fit was made and no score seen. *Gate:* the trees
+  with every feature have skill above the reference table's on at
+  least 60 % of the test fires, with a median gain of at least 0.01
+  (the gate of E84 and E85). *Prediction, written before the run:*
+  (1) The gate fails on the size of the gain: above the reference on
+  at least 60 % of fires, by a median under 0.01.
+  (2) Trees given only what the table knows are within 0.005 of it
+  (median): the table loses nothing by being a table.
+  (3) The heading is worth under 0.003 (median, all features against
+  all but the heading).
+  (4) Without the growth history the trees are more than 0.01 below
+  the full set: how the fire has been growing matters more than any
+  geometry.
+  (5) The sampling is sound: the table's skill on the sampled cells
+  is within 0.01 of its exact skill (E83) on every fire.
+  *Stop rule:* none. *What each outcome means:* a pass says the
+  perimeters hold more about place than a table can use, and the
+  learned forecaster becomes the reference row. A fail closes the
+  perimeters as a source: the same learner then gets fuel, barriers
+  and terrain for the hundred fires (being fetched), and whatever it
+  gains there is the ground's.
+
 - v3.23 (2026-11-19, before the E85 run): a cell's surroundings in
   the probability table (ticket DS-018).
 
