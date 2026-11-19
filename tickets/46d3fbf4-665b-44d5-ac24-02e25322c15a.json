@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T20:08:07.534Z",
+      "sha": "25356ec"
+    }
+  ],
   "createdAt": "2026-11-19T15:34:42.392Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -14,7 +19,11 @@
     }
   ],
   "number": 46,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-19T20:08:07.604Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -31,10 +40,25 @@
       "at": "2026-11-19T18:56:49.355Z",
       "author": "agent",
       "text": "E90 scan pre-registered (v3.28) and running: beta 3/30, sigma 0.5, immigrants 0.5, p0 prior floor 0.02 on 47 training FEDS fires, judged on raw-map Brier skill. PROPOSAL TO OPERATOR (library): a growth-aware member weight needs Ensemble::assimilate to accept caller scores while keeping its state-correction bookkeeping (assimilate_scores skips it). ~10 lines in cella_lib/src/explore/ensemble.rs; not made."
+    },
+    {
+      "at": "2026-11-19T20:08:07.534Z",
+      "author": "agent",
+      "text": "E90 done (v3.28). Scan: prior floor 0.02 lifts median raw skill -0.21 -> +0.02 on 47 training fires; beta3/sigma0.5/imm0.5 worse. Confirmed on 44 test fires, 5 seeds: -0.283 -> +0.023, 44/44 better; mask growth ratio 1.19 -> 0.54, tolerant F1 0.443 -> 0.413. Member count and state-rebuild mode not scanned. Write-up 94-e90. Follow-up DS-048; library hook proposal stands."
+    },
+    {
+      "at": "2026-11-19T20:08:07.572Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T20:08:07.604Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-19T15:34:42.392Z",
@@ -45,6 +69,11 @@
       "at": "2026-11-19T18:56:49.308Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-19T20:08:07.572Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -53,26 +82,26 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwnpo4481hj8je",
       "text": "Pre-register scan; runner",
-      "updatedAt": "2026-11-19T15:34:42.392Z"
+      "updatedAt": "2026-11-19T20:08:07.534Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnpo448m4xasg",
       "text": "Scan; promote; five-seed run",
-      "updatedAt": "2026-11-19T15:34:42.392Z"
+      "updatedAt": "2026-11-19T20:08:07.534Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnpo4485qieqc",
       "text": "Write-up",
-      "updatedAt": "2026-11-19T15:34:42.392Z"
+      "updatedAt": "2026-11-19T20:08:07.534Z"
     }
   ],
   "title": "The model over-confidence at its source: sweep the filter (beta, immigrants, members, state rebuild) scored on Brier skill",
   "type": "Spike",
-  "updatedAt": "2026-11-19T18:56:49.355Z",
+  "updatedAt": "2026-11-19T20:08:07.604Z",
   "verifyCriteria": "- Pre-registered; six fires, five seeds for any promoted setting (three for the scan).\n- Raw Brier skill, reliability, and the existing mask scores per setting.\n- Write-up with predictions scored and published-results block."
 }
