@@ -20,6 +20,10 @@
     {
       "at": "2026-11-19T14:35:42.318Z",
       "sha": "d0e902c"
+    },
+    {
+      "at": "2026-11-19T14:39:18.785Z",
+      "sha": "c24ecf0"
     }
   ],
   "createdAt": "2026-11-17T15:54:53.733Z",
@@ -67,6 +71,11 @@
       "at": "2026-11-19T14:35:42.318Z",
       "author": "agent",
       "text": "E84 (TEST_PLAN v3.22): negative. Table with four classes of yesterday's run per edge stretch: ahead of grew-yesterday split on 24/44 fires, median gain +0.0025 (gate 60%, 0.01). Within fire-day far side burns more on 45% of days; OR 1.5-1.7 by cells on both samples. Write-up 85-e84."
+    },
+    {
+      "at": "2026-11-19T14:39:18.785Z",
+      "author": "agent",
+      "text": "E85 (TEST_PLAN v3.23): negative. Surround class adds +0.0005 (26/44), rim-near +0.0026 (36/44); gate 0.01. Ceiling (both samples): table 0.14; + true daily amount 0.20; + true depth 0.28; remaining 0.72 = direction. Write-up 86-e85. Next: fuel/terrain for the 100 fires (this ticket's remaining fetch)."
     }
   ],
   "resolvedAt": null,
@@ -118,6 +127,6 @@
   ],
   "title": "Scenario set of 50-100 western-US fires for out-of-sample tests",
   "type": "Feature",
-  "updatedAt": "2026-11-19T14:35:42.318Z",
+  "updatedAt": "2026-11-19T14:39:18.785Z",
   "verifyCriteria": "- Selection rule, random seed and calibration/holdout split recorded in TEST_PLAN before any scored run.\n- At least 50 scenarios pass the day-0 alignment check and carry full provenance.\n- Circle, Ellipse and ring-distance nulls plus the E33 configuration (one seed scan grade) reported as distributions over the set.\n- Pipeline documented so a new fire can be added from a name, dates and bounding box."
 }
