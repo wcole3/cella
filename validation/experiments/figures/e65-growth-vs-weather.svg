@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" role="img" aria-labelledby="e65-title e65-desc">
+<title id="e65-title">Change in growth against change in the wind x VPD index, six fires</title>
+<desc id="e65-desc">Six scatter panels, one per fire. Each dot is a pair of consecutive observation windows: across, the log ratio of the wind times vapour pressure deficit index; up, the log ratio of the fire's growth. No panel shows growth rising with the index.</desc>
+<defs><style>@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap');</style></defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<text x="32" y="28" fill="#2d3142" font-size="13" font-family="'Geist', sans-serif" font-weight="600" text-anchor="start" >Change in growth against change in the wind x VPD index</text>
+<text x="32" y="44" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="start" >one dot per pair of consecutive windows; both axes are natural logs of a ratio (0.69 = doubled); rho = rank correlation</text>
+<rect x="56" y="64" width="190" height="130" fill="none" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<line x1="56" y1="129.0" x2="246" y2="129.0" stroke="#4f5d75" stroke-width="0.6"/>
+<line x1="151.0" y1="64" x2="151.0" y2="194" stroke="#4f5d75" stroke-width="0.6"/>
+<text x="56" y="58" fill="#2d3142" font-size="9.5" font-family="'Geist', sans-serif" font-weight="600" text-anchor="start" >Bear</text>
+<text x="246" y="58" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >rho +0.02, 21 pairs</text>
+<text x="52" y="67.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+3</text>
+<text x="52" y="132.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >0</text>
+<text x="52" y="197.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >-3</text>
+<text x="56" y="205" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="start" >-1.5</text>
+<text x="151.0" y="205" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="middle" >0</text>
+<text x="246" y="205" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+1.5</text>
+<circle cx="154.9" cy="125.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="146.1" cy="122.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="143.5" cy="135.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="160.7" cy="109.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="119.6" cy="130.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="154.2" cy="138.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="140.4" cy="133.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="175.1" cy="128.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="158.9" cy="134.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="158.2" cy="148.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="120.7" cy="130.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="157.4" cy="104.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="176.6" cy="141.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="143.2" cy="191.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="154.7" cy="126.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="168.1" cy="130.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="161.5" cy="150.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="131.0" cy="124.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="152.4" cy="135.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="172.6" cy="130.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="134.1" cy="149.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<rect x="282" y="64" width="190" height="130" fill="none" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<line x1="282" y1="129.0" x2="472" y2="129.0" stroke="#4f5d75" stroke-width="0.6"/>
+<line x1="377.0" y1="64" x2="377.0" y2="194" stroke="#4f5d75" stroke-width="0.6"/>
+<text x="282" y="58" fill="#2d3142" font-size="9.5" font-family="'Geist', sans-serif" font-weight="600" text-anchor="start" >Brattain</text>
+<text x="472" y="58" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >rho -0.02, 20 pairs</text>
+<text x="278" y="67.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+3</text>
+<text x="278" y="132.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >0</text>
+<text x="278" y="197.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >-3</text>
+<text x="282" y="205" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="start" >-1.5</text>
+<text x="377.0" y="205" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="middle" >0</text>
+<text x="472" y="205" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+1.5</text>
+<circle cx="368.2" cy="127.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="350.8" cy="121.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="374.3" cy="120.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="353.3" cy="117.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="392.3" cy="132.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="399.7" cy="139.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="400.4" cy="140.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="350.2" cy="130.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="377.9" cy="158.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="383.7" cy="109.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="350.2" cy="194.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="339.6" cy="139.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="363.3" cy="127.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="440.1" cy="136.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="370.7" cy="147.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="402.6" cy="119.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="357.1" cy="127.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="363.3" cy="162.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="359.1" cy="101.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="369.3" cy="136.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<rect x="508" y="64" width="190" height="130" fill="none" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<line x1="508" y1="129.0" x2="698" y2="129.0" stroke="#4f5d75" stroke-width="0.6"/>
+<line x1="603.0" y1="64" x2="603.0" y2="194" stroke="#4f5d75" stroke-width="0.6"/>
+<text x="508" y="58" fill="#2d3142" font-size="9.5" font-family="'Geist', sans-serif" font-weight="600" text-anchor="start" >Buck</text>
+<text x="698" y="58" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >rho -0.10, 28 pairs</text>
+<text x="504" y="67.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+3</text>
+<text x="504" y="132.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >0</text>
+<text x="504" y="197.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >-3</text>
+<text x="508" y="205" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="start" >-1.5</text>
+<text x="603.0" y="205" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="middle" >0</text>
+<text x="698" y="205" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+1.5</text>
+<circle cx="621.4" cy="135.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="584.0" cy="140.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="593.4" cy="123.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="609.6" cy="155.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="584.7" cy="130.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="597.6" cy="157.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="540.9" cy="92.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="675.5" cy="119.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="631.6" cy="138.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="597.8" cy="120.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="630.4" cy="156.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="572.1" cy="139.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="592.8" cy="140.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="611.4" cy="118.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="603.9" cy="157.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="582.1" cy="113.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="633.3" cy="131.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="567.2" cy="124.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="598.7" cy="116.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="639.0" cy="133.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="616.0" cy="105.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="616.6" cy="94.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="603.5" cy="167.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="570.3" cy="131.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="574.1" cy="137.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="619.9" cy="120.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="614.0" cy="124.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="642.0" cy="194.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<rect x="56" y="250" width="190" height="130" fill="none" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<line x1="56" y1="315.0" x2="246" y2="315.0" stroke="#4f5d75" stroke-width="0.6"/>
+<line x1="151.0" y1="250" x2="151.0" y2="380" stroke="#4f5d75" stroke-width="0.6"/>
+<text x="56" y="244" fill="#2d3142" font-size="9.5" font-family="'Geist', sans-serif" font-weight="600" text-anchor="start" >Chimney (not pre-fire)</text>
+<text x="246" y="244" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >rho +0.12, 14 pairs</text>
+<text x="52" y="253.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+3</text>
+<text x="52" y="318.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >0</text>
+<text x="52" y="383.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >-3</text>
+<text x="56" y="391" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="start" >-1.5</text>
+<text x="151.0" y="391" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="middle" >0</text>
+<text x="246" y="391" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+1.5</text>
+<circle cx="148.4" cy="324.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="148.0" cy="335.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="157.7" cy="299.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="154.1" cy="324.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="148.6" cy="307.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="135.3" cy="286.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="160.6" cy="321.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="141.1" cy="308.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="148.2" cy="348.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="157.8" cy="317.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="148.2" cy="313.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="133.3" cy="349.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="139.6" cy="315.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="163.8" cy="308.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<rect x="282" y="250" width="190" height="130" fill="none" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<line x1="282" y1="315.0" x2="472" y2="315.0" stroke="#4f5d75" stroke-width="0.6"/>
+<line x1="377.0" y1="250" x2="377.0" y2="380" stroke="#4f5d75" stroke-width="0.6"/>
+<text x="282" y="244" fill="#2d3142" font-size="9.5" font-family="'Geist', sans-serif" font-weight="600" text-anchor="start" >Ferguson*</text>
+<text x="472" y="244" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >rho -0.47, 28 pairs</text>
+<text x="278" y="253.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+3</text>
+<text x="278" y="318.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >0</text>
+<text x="278" y="383.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >-3</text>
+<text x="282" y="391" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="start" >-1.5</text>
+<text x="377.0" y="391" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="middle" >0</text>
+<text x="472" y="391" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+1.5</text>
+<circle cx="374.3" cy="308.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="386.8" cy="329.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="407.2" cy="322.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="367.2" cy="314.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="371.4" cy="318.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="380.0" cy="303.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="343.5" cy="326.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="362.4" cy="306.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="420.3" cy="329.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="356.4" cy="293.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="404.2" cy="325.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="388.5" cy="325.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="365.4" cy="303.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="375.4" cy="319.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="376.5" cy="317.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="374.4" cy="314.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="366.9" cy="298.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="377.4" cy="318.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="386.2" cy="315.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="377.6" cy="312.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="384.1" cy="330.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="373.2" cy="341.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="369.7" cy="348.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="362.6" cy="315.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="378.6" cy="336.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="396.0" cy="327.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="367.3" cy="319.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="385.5" cy="367.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<rect x="508" y="250" width="190" height="130" fill="none" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<line x1="508" y1="315.0" x2="698" y2="315.0" stroke="#4f5d75" stroke-width="0.6"/>
+<line x1="603.0" y1="250" x2="603.0" y2="380" stroke="#4f5d75" stroke-width="0.6"/>
+<text x="508" y="244" fill="#2d3142" font-size="9.5" font-family="'Geist', sans-serif" font-weight="600" text-anchor="start" >Pier*</text>
+<text x="698" y="244" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >rho -0.14, 29 pairs</text>
+<text x="504" y="253.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+3</text>
+<text x="504" y="318.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >0</text>
+<text x="504" y="383.0" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >-3</text>
+<text x="508" y="391" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="start" >-1.5</text>
+<text x="603.0" y="391" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="middle" >0</text>
+<text x="698" y="391" fill="#4f5d75" font-size="7.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="end" >+1.5</text>
+<circle cx="572.9" cy="315.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="611.9" cy="298.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="598.9" cy="326.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="617.8" cy="326.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="579.8" cy="318.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="611.2" cy="315.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="562.8" cy="316.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="612.5" cy="324.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="597.5" cy="316.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="603.8" cy="322.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="575.0" cy="317.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="635.6" cy="308.5" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="617.0" cy="318.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="579.8" cy="341.1" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="578.7" cy="294.3" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="604.3" cy="306.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="608.6" cy="293.4" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="617.5" cy="348.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="611.6" cy="350.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="602.2" cy="321.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="580.7" cy="316.8" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="600.6" cy="329.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="617.6" cy="351.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="610.0" cy="282.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="615.3" cy="343.7" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="611.5" cy="312.9" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="608.6" cy="315.0" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="596.0" cy="343.2" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<circle cx="579.9" cy="343.6" r="3" fill="#eb6c36" stroke="#f5f5f5" stroke-width="1"/>
+<text x="377.0" y="416" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="middle" >change in the index: ln(later window / earlier window)</text>
+<text x="14" y="222.0" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="400" text-anchor="middle" transform="rotate(-90 14 222.0)">change in growth</text>
+</svg>

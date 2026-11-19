@@ -114,6 +114,44 @@ def table(fire):
     return np.array(out, float)
 
 
+def levels(fire):
+    """Post hoc (added after the run): per window, the growth rate and the weather *levels*."""
+    truth = json.loads((c.scenario_root(r9.VARIANT) / fire / "truth.json").read_text())
+    arrival = np.array(truth["arrival_hours"])
+    at, wx = window_weather(fire)
+    area = [int(((arrival >= 0) & (arrival <= h)).sum()) for h in at]
+    rate = np.array([(area[k] - area[k - 1]) / (at[k] - at[k - 1]) for k in range(1, len(at))])
+    return rate, {f: np.array([w[f] for w in wx]) for f in FEATURES}
+
+
+def post_hoc():
+    out = {}
+    for fire in c.FIRES:
+        rate, wx = levels(fire)
+        t = table(fire)
+        grew = rate > 0
+        block = {"windows": int(len(rate)), "lag1_autocorrelation_of_change": float(spearmanr(t[1:, 1], t[:-1, 1])[0]),
+                 "lag1_rank_corr_of_growth": float(spearmanr(rate[1:], rate[:-1])[0]), "level": {}, "share_top20": {}}
+        for f in FEATURES:
+            block["level"][f] = float(spearmanr(wx[f][grew], rate[grew])[0])
+            # Share of the fire's growth on the fifth of its windows with the highest value of the index
+            # (lowest, for humidity and fuel moisture).
+            sign = -1.0 if f in ("rh", "fm1", "fm100") else 1.0
+            top = np.argsort(-sign * wx[f])[:max(1, round(0.2 * len(rate)))]
+            w = np.array(truth_hours(fire))
+            block["share_top20"][f] = float((rate[top] * w[top]).sum() / (rate * w).sum())
+        w = np.array(truth_hours(fire))
+        best = np.argsort(-rate * w)[:max(1, round(0.2 * len(rate)))]
+        block["share_top20"]["the fifth of windows that grew most"] = float((rate[best] * w[best]).sum() / (rate * w).sum())
+        out[fire] = block
+    return out
+
+
+def truth_hours(fire):
+    at = json.loads((c.scenario_root(r9.VARIANT) / fire / "truth.json").read_text())["observed_at"]
+    return [at[k] - at[k - 1] for k in range(1, len(at))]
+
+
 def fit_ols(x, y):
     a = np.column_stack([np.ones(len(x)), x])
     coef, *_ = np.linalg.lstsq(a, y, rcond=None)
@@ -200,6 +238,31 @@ def tables_out(res):
               f"| {-gain:+.1%} | {'yes' if ok else 'no'} |")
 
 
+def post_hoc_tables(ph):
+    print("\nAdded after the run. Within each fire: rank correlation of a window's growth rate with the weather "
+          "*level* in that window (windows that grew)\n")
+    print("| Predictor | " + " | ".join(r9.name(f) for f in c.FIRES) + " |")
+    print("|---|" + "---|" * len(c.FIRES))
+    for f in FEATURES:
+        print(f"| {f} | " + " | ".join(f"{ph[fire]['level'][f]:+.2f}" for fire in c.FIRES) + " |")
+    print("\nAdded after the run. Share of each fire's growth that fell in the fifth of its windows with the highest "
+          "value of each index (lowest, for humidity and the fuel moistures); 0.20 is what an index that knows "
+          "nothing gets\n")
+    keys = [*FEATURES, "the fifth of windows that grew most"]
+    print("| Index | " + " | ".join(r9.name(f) for f in c.FIRES) + " |")
+    print("|---|" + "---|" * len(c.FIRES))
+    for k in keys:
+        print(f"| {k} | " + " | ".join(f"{ph[fire]['share_top20'][k]:.2f}" for fire in c.FIRES) + " |")
+    print("\nAdded after the run. How growth follows itself: rank correlation of a window's growth with the "
+          "window before, and of one change in growth with the change before it\n")
+    print("| Fire | Windows | Growth against the window before | Change against the change before |")
+    print("|---|---|---|---|")
+    for fire in c.FIRES:
+        b = ph[fire]
+        print(f"| {r9.name(fire)} | {b['windows']} | {b['lag1_rank_corr_of_growth']:+.2f} "
+              f"| {b['lag1_autocorrelation_of_change']:+.2f} |")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--features", metavar="FIRE", help="print one fire's window weather and stop")
@@ -210,4 +273,8 @@ if __name__ == "__main__":
         for k, r in enumerate(rows, 1):
             print(f"{at[k]:6.0f} | " + " | ".join(f"{r[f]:.2f}" for f in FEATURES))
     else:
-        tables_out(run())
+        res = run()
+        res["post_hoc"] = post_hoc()
+        (c.EXP / OUT).write_text(json.dumps(res, indent=1))
+        tables_out(res)
+        post_hoc_tables(res["post_hoc"])
