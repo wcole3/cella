@@ -23,11 +23,7 @@
     }
   ],
   "number": 33,
-  "pendingClose": {
-    "at": "2026-11-19T05:52:05.628Z",
-    "by": "agent",
-    "target": "Closed"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -54,10 +50,15 @@
       "at": "2026-11-19T05:52:05.628Z",
       "author": "agent",
       "text": "Close requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-19T12:54:09.918Z",
+      "author": "user",
+      "text": "Close request approved"
     }
   ],
   "resolvedAt": null,
-  "status": "Verification",
+  "status": "Closed",
   "statusHistory": [
     {
       "at": "2026-11-18T14:45:27.683Z",
@@ -73,6 +74,11 @@
       "at": "2026-11-19T05:52:05.587Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-19T12:54:09.918Z",
+      "by": "user",
+      "status": "Closed"
     }
   ],
   "tags": [
@@ -102,6 +108,6 @@
   ],
   "title": "Rebuilt model over-burns after a clean restart: find the cause, learn against a growth score",
   "type": "Spike",
-  "updatedAt": "2026-11-19T05:52:05.628Z",
+  "updatedAt": "2026-11-19T12:54:09.918Z",
   "verifyCriteria": "- A diagnosis from existing reports: which of the suspects moves with the over-burn, per fire.\n- If a fix is tried: pre-registered, six fires, five seeds, leads 1-3, growth ratio and tolerant F1 beside the nulls, published-results block.\n- Negative result kept if it fails."
 }
