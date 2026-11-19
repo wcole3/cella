@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T14:14:49.559Z",
+      "sha": "b06a1fb"
+    }
+  ],
   "createdAt": "2026-11-19T14:10:10.649Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -14,7 +19,11 @@
     }
   ],
   "number": 42,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-19T14:14:49.641Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -26,10 +35,25 @@
       "at": "2026-11-19T14:14:43.638Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T14:14:49.559Z",
+      "author": "agent",
+      "text": "E79 run (TEST_PLAN v3.17): negative. Follow-the-leader Brier 0.1442, between history 0.1498 and weather 0.1374; worse than always-weather by 0.0068 (CI excludes 0). Which fit is ahead does not persist within a fire (11/23). Corrects E78: -0.68 was shared-noise inflated; -0.38 split-half. Write-up 82-e79. Follow-up DS-043."
+    },
+    {
+      "at": "2026-11-19T14:14:49.605Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T14:14:49.641Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-19T14:10:10.649Z",
@@ -40,6 +64,11 @@
       "at": "2026-11-19T14:14:43.638Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-19T14:14:49.605Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -48,26 +77,26 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwnmneqh14o9lw",
       "text": "Pre-register; runner",
-      "updatedAt": "2026-11-19T14:10:10.649Z"
+      "updatedAt": "2026-11-19T14:14:49.559Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnmneqhowcy9x",
       "text": "Run; E75 per-fire comparison",
-      "updatedAt": "2026-11-19T14:10:10.649Z"
+      "updatedAt": "2026-11-19T14:14:49.559Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnmneqhibjbsx",
       "text": "Write-up",
-      "updatedAt": "2026-11-19T14:10:10.649Z"
+      "updatedAt": "2026-11-19T14:14:49.559Z"
     }
   ],
   "title": "E79: use weather only when a fire has stopped following its own record (running-error switch), 44 unseen fires",
   "type": "Spike",
-  "updatedAt": "2026-11-19T14:14:43.638Z",
+  "updatedAt": "2026-11-19T14:14:49.641Z",
   "verifyCriteria": "- Pre-registered; cut fixed on 2016-2019 fires only.\n- Brier and AUC of switch vs both fits, bootstrap over fires; campaign six reported.\n- E75 per-fire skill difference vs history-only AUC.\n- Write-up with predictions scored and published-results block."
 }

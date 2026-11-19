@@ -50,6 +50,11 @@
       "at": "2026-11-19T14:10:36.233Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-19T14:14:49.688Z",
+      "author": "agent",
+      "text": "Correction (E79, commit b06a1fb): the fire-by-fire finding (-0.68) shared noise between its two sides; split-half it is -0.38 on 23 fires and does not persist within a fire. E78 write-up carries a correction note. Day-level result stands."
     }
   ],
   "resolvedAt": null,
@@ -91,6 +96,6 @@
   ],
   "title": "Where does the weather signal live? E73 weather gain by fire, against how well history alone does",
   "type": "Spike",
-  "updatedAt": "2026-11-19T14:10:36.233Z",
+  "updatedAt": "2026-11-19T14:14:49.688Z",
   "verifyCriteria": "- Pre-registered prediction of the sign of the relation.\n- Per-fire table and rank correlation of gain with history-only AUC, size, days; bootstrap interval.\n- Write-up; what it means for weather-gated forecasters on large fires."
 }
