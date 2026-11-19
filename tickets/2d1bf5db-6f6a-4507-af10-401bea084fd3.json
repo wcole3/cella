@@ -23,7 +23,12 @@
     }
   ],
   "number": 11,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-19T03:58:14.944Z",
+    "by": "agent",
+    "note": "Done with three differences from the criteria: the file is feds.json (not truth_feds.json); scenario.json is gitignored so Bear identity and provenance are in validation/README.md and FORMATS.md; and the day-0 alignment check FAILS on every fire by design of the finding: labels are ~34 h early (E67). Active fire line as a forecast input is follow-up work (E70).",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -40,10 +45,20 @@
       "at": "2026-11-19T03:57:37.351Z",
       "author": "agent",
       "text": "FEDS on all six grids (feds.json, fetch_feds.py). Finding: truth day labels ~34 h early (Buck 44). Bear = North Complex, truth freezes 2 Sep while fire grows. E67 write-up 70-e67. Active fire line not yet used as input."
+    },
+    {
+      "at": "2026-11-19T03:58:14.894Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T03:58:14.944Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval): Done with three differences from the criteria: the file is feds.json (not truth_feds.json); scenario.json is gitignored so Bear identity and provenance are in validation/README.md and FORMATS.md; and the day-0 alignment check FAILS on every fire by design of the finding: labels are ~34 h early (E67). Active fire line as a forecast input is follow-up work (E70)."
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.400Z",
@@ -54,6 +69,11 @@
       "at": "2026-11-19T03:21:38.443Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-19T03:58:14.894Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -91,6 +111,6 @@
   ],
   "title": "FEDS 12-hourly perimeters and active fire line as truth and assimilation input",
   "type": "Feature",
-  "updatedAt": "2026-11-19T03:57:37.351Z",
+  "updatedAt": "2026-11-19T03:58:14.944Z",
   "verifyCriteria": "- `truth_feds.json` (12-hourly arrival) and an active-fire-line layer per step for all six fires, or a written note naming any fire FEDS does not contain.\n- Comparison table: existing daily truth vs FEDS (IoU, area ratio, timing shift) per fire.\n- Bear 2020 identity and the existing truth's sensor provenance stated in scenario.json and validation/README.md.\n- FORMATS.md updated; day-0 alignment check passes on every fire."
 }
