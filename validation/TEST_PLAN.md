@@ -303,6 +303,46 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.28 (2026-11-19, before the E90 scan): the model's
+  over-confidence, with the knobs it has (ticket DS-046).
+
+  **E90 — can the filter's existing settings make the model's map
+  less wrong?** *Question:* as issued, the model's probability map
+  is below "the fire does nothing" on 37 of 44 unseen fires (E88):
+  too much growth, held too surely. Every sweep of the filter so far
+  was judged on IoU, which barely sees over-burn. *Design:* a scan
+  on the 47 pre-fire FEDS fires of 2017-2019 (`feds125_t12`), seed
+  0, default forecast mode named, one setting changed at a time:
+  `SMC_BETA` 3 and 30 (default 10); `SMC_SIGMA` 0.5 (0.2);
+  `SMC_IMMIGRANTS` 0.5 (0.2); the prior on `p0` reaching down to
+  0.02 (0.08). 235 runs; the default arm is E88's seed 0. Score per
+  fire: Brier skill of the raw map over "no growth" at one
+  observation ahead, and expected growth over observed. *Promotion,
+  fixed here:* the arm with the highest median skill on the 47
+  fires, if at least 0.05 above the default's median; it then runs
+  on all 96 scenarios with seeds 0-4 and is compared with E88 on the
+  44 fires of 2020-2021. Runner `exp_r9_e90.py`. *Checked before
+  this was written (rule 8):* the dry run lists 235 jobs; each knob
+  is one the binary documents and earlier rounds have run; nothing
+  was run for this. Known from E88: the default's median raw skill
+  on the test fires is −0.283. Known from reading the code today:
+  the filter weights members by overlap with the *whole* burned map,
+  and a weight on the day's growth cannot be given from the example
+  without the library's state-correction bookkeeping being skipped;
+  that change is proposed to the operator and is not in this scan.
+  *Prediction, written before the scan:*
+  (1) No arm brings the median raw skill above zero.
+  (2) The lower prior floor is the best arm: it is the only one that
+  lets a slow fire be slow.
+  (3) `SMC_BETA` and `SMC_SIGMA` each move the median by less than
+  0.05.
+  (4) Nothing is promoted, or only the prior floor is.
+  *Stop rule:* none. *What each outcome means:* a promoted arm that
+  holds on the test fires is a free improvement and becomes a named
+  forecast mode. If nothing moves, the over-confidence is in what
+  the filter is told to reward, and the case for a growth-aware
+  weight (a library hook) is made.
+
 - v3.27 (2026-11-19, before the E89 run): distance through burnable
   ground (ticket DS-045).
 
