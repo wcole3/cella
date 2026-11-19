@@ -21,15 +21,25 @@
       "at": "2026-11-19T13:26:40.194Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T14:51:07.896Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T13:26:40.194Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T14:51:07.896Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -58,6 +68,6 @@
   ],
   "title": "Station wind was read 34 h early (E41-E76): re-run the station-wind rows on the re-stamped pack",
   "type": "Bug",
-  "updatedAt": "2026-11-19T13:26:40.194Z",
+  "updatedAt": "2026-11-19T14:51:07.896Z",
   "verifyCriteria": "- Pre-registered; six fires; five seeds for the model runs.\n- Old vs re-stamped station rows side by side; published-results block; write-up with predictions scored.\n- Earlier write-ups that quote a station-wind number get a note."
 }
