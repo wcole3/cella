@@ -337,6 +337,38 @@ hull with a 187.5 m buffer, so unburned islands count as burned and the
 active line lies on that hull, not on `truth.json`'s edge. `--compare`
 prints the comparison with `truth.json` that E67 reports.
 
+## `data/feds_fires/` (the out-of-sample fire set)
+
+About a hundred large western-US fires from the same FEDS archive,
+written by `scripts/fetch_feds_fires.py` (ticket DS-018) for forecasters
+that need only burned masks. Not committed. No fuel, terrain or weather:
+one file per fire, on a 125 m grid in the archive's own equal-area
+projection (EPSG:9311), row 0 north.
+
+- `index.json`: the selection rule (2016-2021, lon -125..-102, lat 31..49,
+  final area 50-3,000 km2, at least 12 half-day steps and 8 with new
+  detections; 100 drawn from the 346 that qualify, stratified by year,
+  seed 0), one row for every qualifying fire (`key`, `fire_id`, `year`,
+  `final_km2`, `sampled`, `campaign_fire`, `file`, `anomalies`, ...), and
+  the caveats found while building it.
+- `<year>_<fireID>.npz`: `arrival_step` (int16, height x width: the first
+  12-hourly step whose perimeter holds the cell centre, -1 if never);
+  `step_hours` (real UTC hours since `t0_utc`, 00:00 UTC of the first
+  step's date), `step_nominal` (true where a step had no detection and
+  its time is the fire's usual offset), `step_label`, `step_ampm`,
+  `step_area_km2`, `step_newpixels`; the new fire pixels (`pix_step`,
+  `pix_cell`, `pix_frp`, `pix_hours`); the active fire line
+  (`fireline_step`, `fireline_cell`); and the grid (`upper_left`,
+  `cell_m`, `crs`, `shape`).
+
+The six campaign fires are in the set too, flagged `campaign_fire` and
+outside the hundred. Things that bear on a forecasting test, from
+`report.md` beside the data: perimeters are 1 km alpha hulls; a pass
+with no detection repeats the perimeter, so a fire grows on about half
+its steps and the next clear pass shows several half-days at once; three
+fires in four absorbed another FEDS object, carried as separate polygons
+from the start; every record ends with 7-9 unchanged half-days.
+
 ## `external_benchmarks.json`
 
 `validation/external_benchmarks.json` (committed) is the registry of
