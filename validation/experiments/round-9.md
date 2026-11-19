@@ -220,6 +220,17 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     than FEDS's smoothed perimeters can show. As issued, its map
     loses to the table on every fire.
 
+26. **At one day, the truth cannot tell our forecasters apart**
+    ([two records](92-two-truths.md)). The six fires have two
+    satellite records. One's day of growth, scored as a forecast of
+    the other's, gets tolerant F1 0.65 to 0.75 and a Brier skill
+    around zero. The model and the rim ring score 0.63 to 0.78; the
+    lookup table beats the other record on Brier. So one-day mask
+    scores on these fires are saturated, gaps of 0.03 between
+    forecasters are inside the truth's noise, and part of the "0.72
+    that is direction" is the records' own uncertainty about which
+    day a cell burned. Over three days they agree at 0.77 to 0.88.
+
 ## Predictions that failed
 
 - E88 (5): the model's addition would be no larger at three
@@ -299,15 +310,14 @@ same rows is in scope (TEST_PLAN rule 9).
    E84, E85). What is untested on the hundred fires is the ground
    ahead: fuel, slope and barriers for the set (DS-018's remaining
    fetch), then wind direction against the edge's facing.
-1a. **Is direction knowable at this grain?** (E88, question 1.) Six
-   additions to the table on a hundred fires, none over +0.004. The
-   information is either in something untried (hourly wind at the
-   fire, the fire's state inside the day) or FEDS's smoothed
-   perimeters at 125 m and a day do not hold it: measure how much
-   "direction" a blunter truth still has, and compare FEDS with the
-   pack's masks on the five shared fires (DS-047). And the model's
-   over-confidence at its source, now testable on 44 unseen fires in
-   under an hour (DS-046).
+1a. **A score with headroom** (two records, question 1). One-day
+   mask scores on the six fires are at the truth's noise level.
+   Growth over two or three days, or a score that forgives a day,
+   has room. Re-score E76 and E88 on window growth and against
+   FEDS; check the hundred-fire record against itself half a day
+   apart (DS-047). Changing the plan's metrics is the operator's
+   call. And the model's over-confidence at its source, now testable
+   on 44 unseen fires in under an hour (DS-046).
 1b. **Why the hundred score lower than the six.** Not the detection
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same

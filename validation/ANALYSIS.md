@@ -1197,6 +1197,23 @@ a fire runs tomorrow is still not captured by anything we have tried.
 It may be that the satellite outlines we score against, smoothed over
 about a kilometre, cannot show it. That is the next thing to measure.
 
+**Two maps of the same fire.** We measured it. The six original fires
+have been mapped twice from the same satellite, by two different
+methods. We took one map's "what burned today" and scored it as if it
+were a forecast of the other's. It does about as well as our
+forecasters do, and on the stricter score it does worse than the
+lookup table. In other words, a second honest observation of the real
+fire is no closer to our truth than our forecasts already are. The
+two maps mostly disagree about *which day* a spot burned; over three
+days they agree far better. Two consequences. First, much of the
+round's fine comparison between forecasters one day ahead, the
+model's included, was inside what the truth can resolve. Second, part
+of the "which side will run" problem is not ignorance about fire but
+uncertainty in the record of it. The fix is to score over a longer
+window, or to forgive a day the way we already forgive a few hundred
+metres. That changes the test plan's yardsticks and needs the
+operator's say.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
