@@ -176,7 +176,7 @@ def pack_issues(fire):
                 continue
             y = ((arrival >= 0) & (arrival <= obs[k + lead]))[out].astype(float)
             row = {"lead": lead, "issued_hours": obs[k], "hours": obs[k + lead], "burned": float(y.sum()),
-                   "cells": int(out.sum())}
+                   "cells": int(out.sum()), "split": split}
             for name, which in (("table", 0), ("table_split", split)):
                 p = prob[lead][which][b]
                 row[name] = float(((p - y) ** 2).sum())
@@ -204,6 +204,41 @@ def a_windows(rep, arm):
 
 def skill(sse, burned):
     return 1 - sum(sse) / sum(burned) if sum(burned) else None
+
+
+def scaled(p, n, total):
+    """`p` per distance row scaled by one factor so that sum(n * p) = total, capped at 1 (bisection)."""
+    if total <= 0 or (n * p).sum() <= 0:
+        return np.zeros_like(p)
+    lo, hi = 0.0, 1e6
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if (n * np.minimum(mid * p, 1.0)).sum() < total:
+            lo = mid
+        else:
+            hi = mid
+    return np.minimum(hi * p, 1.0)
+
+
+def ceilings(rows, prob_windows, lead):
+    """Not pre-registered (added after E85): what forecasts that do not know which side burns would score on
+    this fire, from the binary's counts by distance from the live rim. The hundred-fire table read at those
+    distances; the same scaled, forecast by forecast, to the cells that really burned; and each forecast's true
+    share burned at every distance."""
+    tab = np.array(json.loads(TABLES.read_text())["prob"][str(lead)])
+    sse = np.zeros(3)
+    burned = 0.0
+    for r in rows:
+        if r["lead"] != lead:
+            continue
+        p = prob_windows[(r["issued_hours"], r["hours"])]
+        n = np.array(p["hist_cells"], float).sum(1)
+        t = np.array(p["hist_burned"], float).sum(1)
+        err = lambda q: (t * (1 - q) ** 2 + (n - t) * q ** 2).sum()  # noqa: E731
+        ref = tab[r["split"]]
+        sse += [err(ref), err(scaled(ref, n, t.sum())), err(np.where(n > 0, t / np.maximum(n, 1), 0.0))]
+        burned += t.sum()
+    return dict(zip(("ceiling_table", "ceiling_amount", "ceiling_depth"), (1 - sse / burned).tolist()))
 
 
 def hist_sse(cells, burned, p):
@@ -265,6 +300,7 @@ def summarise():
                 out[arm] = statistics.mean(
                     skill([m[arm][k]["fc_growth"] + m[arm][k]["obs_growth"] - 2 * m[arm][k]["hit"] for k in keys],
                           burned) for _, m in per_seed)
+            out.update(ceilings(rows, per_seed[0][0], lead))
             res[fire][str(lead)] = out
             hist.setdefault(fire, {})[lead] = [
                 (sum(np.array(p[k]["hist_cells"], float) for k in keys),
@@ -325,6 +361,16 @@ def tables(res):
           "(both counted on the other five fires) on at least three of the five pre-fire fires and more than that "
           "below on none\n")
     gate(res, "five_both", "five_distance")
+    print("\nNot pre-registered (added after E85): what a forecast that does not know which side burns would "
+          "score, from the binary's counts by distance from the live rim. Beside it the model's map\n")
+    print("| Fire | Lead | The model's map | Hundred-fire table at the binary's distances | + each forecast's true "
+          "amount | + its true depth |")
+    print("|---|---|---|---|---|---|")
+    for f in c.FIRES:
+        for lead in r9.LEADS:
+            v = res[f][str(lead)]
+            print(f"| {r9.name(f)} | {lead} | {v['model']:+.3f} | {v['ceiling_table']:+.3f} | {v['ceiling_amount']:+.3f} "
+                  f"| {v['ceiling_depth']:+.3f} |")
     print("\nThe model's map against what happened, one observation ahead, all six fires and seeds: of the cells "
           "outside the issuing perimeter given each probability, the share that burned\n")
     cells = sum(np.array(res[f]["1"]["reliability"][0]) for f in c.FIRES)
