@@ -1097,6 +1097,19 @@ nothing from weather, so it could not tell a right day from a wrong
 one. The evidence for the 34 hours is still the comparison with the
 satellite record. It is strong, and it is one kind of evidence.
 
+**Which fires the weather helps.** That last failure had a reason
+worth knowing (E78). We had guessed that weather matters on the days
+when a fire's recent behaviour leaves tomorrow open. It does not work
+that way. Weather matters on particular *fires*: the ones that start
+and stop without following their own record. On the third of fires
+whose past predicts them worst, adding the day's weather improves the
+forecast on nine of ten. On the third whose past predicts them best,
+it adds nothing and slightly spoils the odds. The six fires this
+project started with are mostly of the second kind: they ran for a
+while and then stopped. That is why weather has looked nearly
+useless on them all along, and it is a warning about drawing general
+conclusions from six fires somebody else picked.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

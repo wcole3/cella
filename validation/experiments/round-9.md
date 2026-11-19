@@ -36,6 +36,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E74](78-e74-gated-ring.md) | Does a ring that grows only when the weather fit expects growth beat doing nothing? | none (37 test fires) | no (2 of 37); nor does a ring handed the true growth (17 of 37): at one day a forecast beats persistence on the whole mask only if about half its new cells are right, and a ring places 39 % |
 | [E75](79-e75-probability-rings.md) | Scored as a probability per cell, does a ring-shaped forecast beat doing nothing? | none (37 test fires) | **yes**: a learned table of burn share by distance from the edge that moved has Brier skill above zero on 31 of 37 fires (median +0.12); the gate passes; as a 0/1 map the same ring loses on all 37 |
 | [E77](80-e77-restamp.md) | Does the pack on its real clock agree better with everything else, and does moving the files change any number? | 12 `nulls` + 7 model (against stored reports) | **re-stamped**: every time 34 h later, the shift knobs gone; stored reports reproduced digit for digit; against FEDS the detection gap is −0.5 to +1.1 h (was +33.5 to +35.1); a second, independent test (the hundred-fire weather fit on the pack) had no power and said nothing |
+| [E78](81-e78-weather-where.md) | Does weather help only on the days a fire's history leaves open? | none (44 test fires, 1,279 days) | no: its gain is the same on days history calls confidently (+0.015 Brier on "sure grow", +0.015 on open, +0.008 on "sure quiet"); it sits in the *fires* whose history is a poor guide (+0.07 AUC in the worst third, 0.00 in the best; rank correlation −0.68) |
 
 ## What we know now
 
@@ -135,9 +136,21 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     these six fires even on FEDS's own clock, so it could not confirm
     the move; the daily weather's signs do (seven of seven at the
     re-stamped day, four at the old).
+18. **Weather is a second opinion for fires that do not repeat
+    themselves** (E78). Its gain in "does the fire grow tomorrow" is
+    not on the days history leaves open; it is on the fires where
+    history ranks the days badly: +0.07 AUC on the worst third of
+    fires, nothing on the best third. The campaign's six are mostly
+    fires that ran and stopped, which is why weather looked so small
+    on them (E65, E67) and why E77's second test had nothing to work
+    with.
 
 ## Predictions that failed
 
+- E78 (1, 2, 3, 5): weather would be a tie-breaker for the days a
+  fire's history leaves open. Open days carry 38 % of its gain, not
+  80 %; the gain on "sure grow" days is as large; on the campaign's
+  six it is negative.
 - E77 (1, 2, 4): a weather fit learned on a hundred correctly-clocked
   fires would pick out the right day on the pack. It is worse than
   the history-only fit at every pairing (−0.03 to −0.05 AUC); the
@@ -200,10 +213,13 @@ same rows is in scope (TEST_PLAN rule 9).
    were learned on the wrong day
    ([audit](70a-clock-audit-rounds-1-8.md)). E68 says the largest
    group of them (wind does not place fire) survives the fix.
-3a. **Where the weather signal lives** (E77, question 1): it adds
-   +0.030 to the yes/no ranking on unseen FEDS fires and +0.012 on
-   the campaign's six. By fire, against how well history alone does
-   (DS-041).
+3a. **Use weather when the fire stops following its own record**
+   (E78, question 1). The sort that explains the weather's gain
+   (fires by history-only AUC) is known only afterwards; the history
+   fit's running error on the fire so far is known in time. A switch
+   on it should beat both fits (DS-042). What makes a fire's history
+   a poor guide is open: not size, not length; fuel and terrain for
+   the hundred fires would say (DS-018).
 4. **The amount.** Weather tracks it once the clock is right (E67) and
    is too weak on six fires to beat "the same as yesterday". A larger
    fire set (DS-018) is what it needs.
