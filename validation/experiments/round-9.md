@@ -45,6 +45,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E85](86-e85-table-surround.md) | Does the table do better if it knows how surrounded a cell is? | none (44 test fires); a ceiling on both sets | no: +0.0005 (26 of 44); moving edge nearby +0.0026 (36 of 44). Ceiling: with each day's true amount the table would reach +0.20, with the true depth too +0.28; the other 0.72 is which side burns |
 | [E86](87-e86-learned-perimeter.md) | Do all the perimeter facts together, in a learner, beat the table? | none (44 test fires, 15 million sampled cells) | no: boosted trees on all twelve are worse than the table (18 of 44, median −0.013); geometry alone +0.006; whole-fire features and the heading do the damage |
 | [E87](89-e87-ground.md) | Does the ground ahead say which side burns? | none (44 test fires, 15 million sampled cells) | no, not as facts about a cell: fuel, barriers and terrain make the learner worse (10 of 44, median −0.017) |
+| [E89](90-e89-through-fuel.md) | Does a distance that goes round what cannot burn beat a straight line? | none (44 test fires) | in direction (32 of 44), not in size (+0.0009; gate 0.01) |
 
 ## What we know now
 
