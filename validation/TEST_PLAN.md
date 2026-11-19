@@ -290,8 +290,22 @@ in `validation/results/analysis/`.
    the default; it does not have to be built on top of it, and a method
    that shares none of its machinery (a different model family, a
    statistical forecaster, a reference simulator) is in scope.
+10. A finding that was not the registered gate is checked on a second
+   sample before it is written up as a finding (added v3.19). The
+   second sample is whatever does not share noise with the first: the
+   training fires forecast out of fold, a fire's odd days against its
+   even days, the other half of the fires. A relation between a score
+   and a difference that contains the same score is never read off
+   one sample. E78's fire-by-fire correlation (−0.68; −0.38 once the
+   two sides stopped sharing days) and E80's "yesterday's weather
+   keeps none of the gain" (half, on the training fires) were each
+   written up and corrected the same day.
 
 ## 9. Plan changelog
+
+- v3.19 (2026-11-19, after E78-E80): process rule 10 added (a second
+  sample before an unregistered finding is written up). No metric,
+  baseline or gate changes.
 
 - v3.18 (2026-11-19, before the E80 run): what the weather-aware fit
   uses (ticket DS-043).
