@@ -12,6 +12,10 @@
     {
       "at": "2026-11-19T07:06:11.112Z",
       "sha": "4e8525f"
+    },
+    {
+      "at": "2026-11-19T14:31:55.762Z",
+      "sha": "7e15da3"
     }
   ],
   "createdAt": "2026-11-17T15:54:53.733Z",
@@ -49,6 +53,11 @@
       "at": "2026-11-19T07:06:11.112Z",
       "author": "agent",
       "text": "E75 (79-e75): probability table by distance from the moving edge beats no-growth on Brier on 31/37 test fires, median skill +0.12; gate passes. First out-of-sample win over persistence. Next: model probability map vs this table on the six fires."
+    },
+    {
+      "at": "2026-11-19T14:31:55.762Z",
+      "author": "agent",
+      "text": "E83 (TEST_PLAN v3.21): distance table at 2 and 3 days out of sample: Brier skill > 0 on 44/44 test fires at both leads, medians +0.152/+0.151 (1 day +0.138). Gate passes. Write-up 84-e83-table-leads.md."
     }
   ],
   "resolvedAt": null,
@@ -100,6 +109,6 @@
   ],
   "title": "Scenario set of 50-100 western-US fires for out-of-sample tests",
   "type": "Feature",
-  "updatedAt": "2026-11-19T07:06:11.112Z",
+  "updatedAt": "2026-11-19T14:31:55.762Z",
   "verifyCriteria": "- Selection rule, random seed and calibration/holdout split recorded in TEST_PLAN before any scored run.\n- At least 50 scenarios pass the day-0 alignment check and carry full provenance.\n- Circle, Ellipse and ring-distance nulls plus the E33 configuration (one seed scan grade) reported as distributions over the set.\n- Pipeline documented so a new fire can be added from a name, dates and bounding box."
 }
