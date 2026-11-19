@@ -1,0 +1,80 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-19T15:34:42.342Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E76: on the six campaign fires a table reading distance x the model probability beats distance alone on every fire, lead and seed (+0.008..+0.068 Brier skill at one day; within a forecast at fixed distance the model higher-rated cells burn ~1.5x as often). E87: on the hundred FEDS fires, per-cell ground facts make a learner worse. The two are on different fires.\n\nBuild wildfire_smc scenarios for the 91 pre-fire FEDS fires (2017-2021) from data/feds_fires (perimeters, real clock), ground/ (LANDFIRE 2016 fuel groups, unburnable, elevation) and gridMET wind; run the default forecast mode; score distance x model-probability tables fire-held-out against the E83 table. No-model halves on the same fires: distance through burnable ground only; a learner held to monotone use of unburnable.\n\nNo cella library change expected (example + validation scripts); compute is the cost (91 fires x seeds).",
+  "guid": "a51930f3-492f-452d-9e9a-8209f1184b00",
+  "id": "DS-045",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "a7b32780-29ca-4b2e-ad05-35d647c9f45e"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "611059df-30ce-4ffa-a932-1ab7b43ceb0b"
+    }
+  ],
+  "number": 45,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-19T15:34:42.342Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T15:34:42.342Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "model",
+    "next"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwnpo42vamcfo0",
+      "text": "FEDS-fire scenario converter (grid, fuels, wind, truth); check on a campaign fire",
+      "updatedAt": "2026-11-19T15:34:42.343Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnpo42vm22q4g",
+      "text": "Pilot: 5 fires, timing and sanity",
+      "updatedAt": "2026-11-19T15:34:42.343Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnpo42v3q2p52",
+      "text": "Pre-register; full run",
+      "updatedAt": "2026-11-19T15:34:42.343Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnpo42vhpsfgl",
+      "text": "Geodesic-distance table; monotone-ground learner",
+      "updatedAt": "2026-11-19T15:34:42.343Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnpo42vl9s5xd",
+      "text": "Write-up",
+      "updatedAt": "2026-11-19T15:34:42.343Z"
+    }
+  ],
+  "title": "Run the model on the pre-fire FEDS fires: scenarios from the fetched ground layers; its map read by a table, beside a through-burnable-ground distance",
+  "type": "Feature",
+  "updatedAt": "2026-11-19T15:34:42.343Z",
+  "verifyCriteria": "- Converter for FEDS fires to scenario format 3, with provenance and a check against one campaign fire built both ways.\n- Pre-registered; held-out-by-fire tables; Brier skill vs E83 table at one to three days.\n- Geodesic-distance table and monotone-ground learner on the same fires.\n- Write-up with predictions scored and published-results block."
+}

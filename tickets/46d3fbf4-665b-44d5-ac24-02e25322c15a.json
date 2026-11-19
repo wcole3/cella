@@ -1,0 +1,63 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-19T15:34:42.392Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E76: cells the ensemble gives 90-100% burn 44% of the time; the map expects 1.1-4.2x the observed growth; raw Brier skill vs no-growth is -1.5..+0.1 at one day while a recalibrated reading is +0.2. Every sweep so far targeted IoU. The lead.probability block now scores each run as a probability.\n\nSweep SMC_BETA, SMC_IMMIGRANTS, member count and the state-correction mode on the six fires, scored on raw Brier skill and on the reliability table; keep the tolerant-F1 and cumulative-IoU rows beside.",
+  "guid": "46d3fbf4-665b-44d5-ac24-02e25322c15a",
+  "id": "DS-046",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "a7b32780-29ca-4b2e-ad05-35d647c9f45e"
+    }
+  ],
+  "number": 46,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-19T15:34:42.392Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T15:34:42.392Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "model"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwnpo4481hj8je",
+      "text": "Pre-register scan; runner",
+      "updatedAt": "2026-11-19T15:34:42.392Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnpo448m4xasg",
+      "text": "Scan; promote; five-seed run",
+      "updatedAt": "2026-11-19T15:34:42.392Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnpo4485qieqc",
+      "text": "Write-up",
+      "updatedAt": "2026-11-19T15:34:42.392Z"
+    }
+  ],
+  "title": "The model over-confidence at its source: sweep the filter (beta, immigrants, members, state rebuild) scored on Brier skill",
+  "type": "Spike",
+  "updatedAt": "2026-11-19T15:34:42.392Z",
+  "verifyCriteria": "- Pre-registered; six fires, five seeds for any promoted setting (three for the scan).\n- Raw Brier skill, reliability, and the existing mask scores per setting.\n- Write-up with predictions scored and published-results block."
+}
