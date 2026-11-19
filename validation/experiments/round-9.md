@@ -136,9 +136,10 @@ same rows is in scope (TEST_PLAN rule 9).
    days a fire grows at all, and by how much, fitted on 2016–2019 and
    tested on 2020–2021. Any forecaster on this set must first beat
    "no growth" on the whole-mask score (E72).
-1b. **Why the hundred score lower than the six** (E72, question 1):
-   the same results restricted to days with detections at every step
-   and to single-polygon fires.
+1b. **Why the hundred score lower than the six.** Not the detection
+   gaps or the merged objects (E72, checked after the run). The hull
+   smoothing or the fires themselves; a second truth for the same
+   fires (agency infrared perimeters for 2020) would say.
 2. **The model's own wind on the right day** (E69, running).
 3. **The time base** (DS-036, operator decision): re-stamp the truth
    or keep the shift knobs; and the 40 earlier conclusions about wind

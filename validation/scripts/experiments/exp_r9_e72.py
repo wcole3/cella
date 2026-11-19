@@ -94,9 +94,12 @@ def pool(rows):
             "windows": len(rows)}
 
 
-def run_fire(path):
+def run_fire(path, clean=False):
+    """`clean` (added after the run, E72's question 1): only forecasts whose last day and whole target period had
+    new detections at every step, issued when the fire is one polygon."""
     z = np.load(path, allow_pickle=False)
     arrival, hours = z["arrival_step"], z["step_hours"].astype(float)
+    seen, parts = z["step_newpixels"] > 0, z["step_nparts"]
     n = len(hours)
     area = np.array([(arrival >= 0) & (arrival <= s) for s in range(n)]).reshape(n, -1).sum(1)
     eight = np.ones((3, 3), bool)
@@ -105,6 +108,8 @@ def run_fire(path):
     for s in range(2, n - min(LEADS)):
         base = (arrival >= 0) & (arrival <= s)
         if not base.any():
+            continue
+        if clean and not (seen[s] and seen[s - 1] and parts[s] <= 1):
             continue
         edge = base & ndimage.binary_dilation(~base, eight)
         # The edge that moved: counted back from the last step the fire grew at (this one, unless the
@@ -120,6 +125,8 @@ def run_fire(path):
             obs = (arrival >= 0) & (arrival <= s + lead)
             if (obs & ~base).sum() < MIN_TARGET:
                 continue
+            if clean and not seen[s + 1:s + lead + 1].all():
+                continue
             targets = {"observed": int(area[s + lead] - area[s]),
                        "yesterday": int(round(rate * (hours[s + lead] - hours[s])))}
             rows[("none", "", lead)].append(counts(base, obs, base))
@@ -133,19 +140,19 @@ def run_fire(path):
     return out
 
 
-def run(limit):
+def run(limit, clean=False):
     index = json.loads((DATA / "index.json").read_text())
     fires = [f for f in index["fires"] if f.get("sampled") or f.get("campaign_fire")]
     res = {}
     for f in fires[:limit] if limit else fires:
         key = f["key"]
-        scores = run_fire(DATA / f["file"])
+        scores = run_fire(DATA / f["file"], clean)
         res[key] = {"campaign_fire": bool(f.get("campaign_fire")), "campaign_name": f.get("campaign_name"),
                     "year": f["year"], "area_km2": f["final_km2"], "scores": scores}
         one = scores.get("rim_yesterday@2")
         print(f"{key:14s} {f['final_km2']:8.0f} km2  forecasts scored at one day: {one['windows'] if one else 0}",
               flush=True)
-    (c.EXP / OUT).write_text(json.dumps(res, indent=1))
+    (c.EXP / (OUT.replace(".json", "_clean.json") if clean else OUT)).write_text(json.dumps(res, indent=1))
     return res
 
 
@@ -154,8 +161,10 @@ def quartiles(vals):
 
 
 def tables(res):
-    new = {k: v for k, v in res.items() if not v["campaign_fire"]}
-    old = {k: v for k, v in res.items() if v["campaign_fire"]}
+    # A fire needs at least five forecasts at one day to be counted (all have in the full run).
+    enough = lambda v: v["scores"].get("rim_yesterday@2", {}).get("windows", 0) >= 5  # noqa: E731
+    new = {k: v for k, v in res.items() if not v["campaign_fire"] and enough(v)}
+    old = {k: v for k, v in res.items() if v["campaign_fire"] and enough(v)}
     names = [("none", "No growth")] + [(f"{s}_{a}", f"{t}, {u}") for a, u in (("yesterday", "on yesterday's growth"),
                                                                              ("observed", "handed the observed area"))
                                       for s, t in (("ring", "Plain ring"), ("rim", "Rim ring, one-day edge"),
@@ -220,5 +229,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--limit", type=int, default=0, help="only the first N fires (a check, not a result)")
     p.add_argument("--table", action="store_true", help="rebuild the tables from the results on disk")
+    p.add_argument("--clean", action="store_true",
+                   help="post hoc: only forecasts with detections at every step of the last day and the target "
+                        "period, issued from a single polygon")
     args = p.parse_args()
-    tables(json.loads((c.EXP / OUT).read_text()) if args.table else run(args.limit))
+    name = OUT.replace(".json", "_clean.json") if args.clean else OUT
+    tables(json.loads((c.EXP / name).read_text()) if args.table else run(args.limit, args.clean))

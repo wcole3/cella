@@ -16,7 +16,7 @@ sample. The scores are much lower (the rim ring on yesterday's growth
 has a median of 0.50, against 0.63 to 0.82 on the six). Not knowing
 the area costs more (a median of 0.08, rising to 0.12 at three days).
 And on the overlap of everything burned, "no growth" beats the rim
-ring on 81 fires of 100, which on the six it did on none: seen every
+ring on 81 fires of 100, which on the six it did on one (Buck): seen every
 twelve hours through cloud and smoke, a fire stands still on half
 its steps, and a forecaster that always adds yesterday's growth pays
 for it.
@@ -134,6 +134,29 @@ of them, and 0.33 on "Bear", which here is the whole North Complex.
 The same fires are harder on this truth; the hundred are not unusual
 fires.
 
+**Added after the run: is it the gaps?** Question 1 below asks
+whether the lower scores come from passes with no detection and from
+fires that are several polygons. The same forecasts, kept only when
+the last day and every step of the target period had new detections
+and the fire was one polygon at issue (`--clean`; 80 fires have at
+least five such forecasts):
+
+| Forecaster | One day ahead | Two days | Three days |
+|---|---|---|---|
+| Plain ring, on yesterday's growth | 0.429 (0.367–0.496; 80 fires) | 0.446 (0.364–0.522; 80 fires) | 0.439 (0.369–0.528; 80 fires) |
+| Rim ring, one-day edge, on yesterday's growth | 0.537 (0.479–0.595; 80 fires) | 0.527 (0.457–0.600; 80 fires) | 0.509 (0.449–0.587; 80 fires) |
+| Rim ring, 12-hour edge, on yesterday's growth | 0.528 (0.446–0.590; 80 fires) | 0.511 (0.433–0.578; 80 fires) | 0.496 (0.431–0.568; 80 fires) |
+| Plain ring, handed the observed area | 0.472 (0.420–0.540; 80 fires) | 0.506 (0.441–0.571; 80 fires) | 0.512 (0.435–0.587; 80 fires) |
+| Rim ring, one-day edge, handed the observed area | 0.619 (0.547–0.660; 80 fires) | 0.608 (0.550–0.682; 80 fires) | 0.607 (0.554–0.682; 80 fires) |
+| Rim ring, 12-hour edge, handed the observed area | 0.597 (0.541–0.643; 80 fires) | 0.603 (0.537–0.657; 80 fires) | 0.600 (0.532–0.656; 80 fires) |
+
+Slightly higher (the rim ring on yesterday's growth 0.54 against
+0.50 at one day, 0.51 against 0.44 at three), the margin over the
+plain ring the same (+0.078; above by more than 0.05 on 57 of 80
+fires), still far from the six fires' 0.63–0.82. Gaps and merged
+objects are a small part of it. What is left is the truth itself
+(1 km hulls on a 125 m grid) or the fires.
+
 **Predictions, scored.**
 
 | # | Prediction | Outcome |
@@ -162,11 +185,9 @@ six. I report both and change no rule after the fact.
    (b) Perimeters are 1 km hulls: growth under about a kilometre is
    partly the hull re-fitting. (c) Three fires in four are several
    FEDS objects under one id, growing as separate polygons.
-   *Follow-up (cheap, on the same results):* score only forecasts
-   whose issuing day and target day both had detections at every
-   step, and only single-polygon fires. If the rim ring's margin and
-   level rise toward the six-fire numbers, the gap is the truth's
-   sampling.
+   *Done, above:* (a) and (c) explain little. (b) remains, and
+   cannot be separated from "these fires are harder" without a second
+   truth for the same fires.
 2. *Does "no growth" winning on cumulative IoU say the rings are
    bad forecasts?* It says half of all steps add nothing and a
    forecaster should know which. That is the amount problem again,
