@@ -105,6 +105,9 @@ struct Report {
     /// because the default changed, so a report must say which mode it ran.
     state_correction: String,
     seed_rim: String,
+    /// E67 (`SMC_WIND_SHIFT_DAYS`): the scenario's daily wind was read this
+    /// many days later than its hours say. Zero unless set.
+    wind_shift_days: usize,
     /// E61 (`SMC_LEAD` above 1 only): every forecast scored at each of the
     /// next observations, beside the lagged nulls. See `crate::lead`.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -222,6 +225,7 @@ pub(crate) fn run(
     fit: Option<FitReport>,
     dir: &Path,
     terrain: Option<&Terrain>,
+    wind_shift_days: usize,
 ) {
     let assim = mode == "assim";
     // What a resampled member's grid is rebuilt from, and which part of the
@@ -675,6 +679,7 @@ pub(crate) fn run(
         contain_growth_floor,
         state_correction: forecast_mode.state_correction_name().to_string(),
         seed_rim: forecast_mode.seed_rim_name().to_string(),
+        wind_shift_days,
         lead: lead_tracker.map(LeadTracker::finish),
         growth: growth.finish(),
     };

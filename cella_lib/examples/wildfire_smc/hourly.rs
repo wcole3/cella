@@ -124,6 +124,17 @@ impl Weather {
         Some(wx)
     }
 
+    /// The same weather read `shift_h` hours later: after this, the rows
+    /// for hours `[from, to)` are those recorded for `[from + shift_h, to +
+    /// shift_h)`. For a truth whose time labels run early (validation E67:
+    /// about 34 h on the six-fire pack).
+    pub(crate) fn read_later_by(mut self, shift_h: f64) -> Weather {
+        for h in &mut self.hours {
+            *h -= shift_h;
+        }
+        self
+    }
+
     /// The rows covering `[from, to)` hours since t0, one per hour.
     fn rows(&self, from: f64, to: f64) -> std::ops::Range<usize> {
         let first = (from - self.hours[0]).round();
@@ -692,5 +703,18 @@ mod tests {
             let want = f64::hypot(fx, fy) / crate::nulls::ellipse_step_cost(fx, fy, wind.toward_rad, wind.lb);
             assert!((e41.toward(dx, dy) - want).abs() < 1e-5 * want, "({dx}, {dy})");
         }
+    }
+
+    /// Read 34 h later, the window's wind is the one recorded 34 h on.
+    #[test]
+    fn weather_can_be_read_later() {
+        let mut wx = weather(72, 270.0, 3.0);
+        for k in 34..72 {
+            wx.mean.from_deg[k] = 180.0;
+        }
+        assert_eq!(wx.rows(0.0, 24.0), 0..24);
+        let later = wx.read_later_by(34.0);
+        assert_eq!(later.rows(0.0, 24.0), 34..58);
+        assert!(later.rows(0.0, 24.0).all(|row| later.mean.from_deg[row] == 180.0));
     }
 }

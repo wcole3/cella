@@ -84,6 +84,10 @@ FIELDS = {("UGRD", "10 m above ground"): "u", ("VGRD", "10 m above ground"): "v"
 GDAL_LEVEL = {"10 m above ground": "10-HTGL", "2 m above ground": "2-HTGL", "surface": "0-SFC"}
 COARSE_M = 3000.0
 SPINUP_H = 72
+# Hours kept after the last observation. The truth's time labels run about
+# 34 h early (E67, the FEDS audit), so the weather of the last windows lies
+# after the last label.
+TAIL_H = 48
 MAX_FCST = 6
 WORKERS = 6
 FIRES = ["Bear_2020", "Brattain_2020", "Buck_2017", "Chimney_2016", "Ferguson_2018", "Pier_2017"]
@@ -118,7 +122,7 @@ class Fire:
         scenario = json.loads((SCEN / name / "scenario.json").read_text())
         truth = json.loads((SCEN / name / "truth.json").read_text())
         self.t0 = dt.datetime.strptime(scenario["t0_utc"], "%Y-%m-%dT%H:%M:%SZ")
-        self.hours = list(range(-SPINUP_H, int(math.ceil(truth["observed_at"][-1])) + 1))
+        self.hours = list(range(-SPINUP_H, int(math.ceil(truth["observed_at"][-1])) + TAIL_H + 1))
         self.observed_at = truth["observed_at"]
         self.era5 = scenario["wind"]
         g = pack[name]
@@ -271,7 +275,7 @@ def gridmet(fire: Fire) -> dict:
     end = fire.valid(fire.hours[-1]).date()
     out = {}
     for name, var in GRIDMET_VARS.items():
-        path = CACHE / "gridmet" / f"{fire.name}_{name}.nc"
+        path = CACHE / "gridmet" / f"{fire.name}_{name}_tail{TAIL_H}.nc"
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             # Pad the box by a cell so a small fire still gets one.

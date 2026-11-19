@@ -517,6 +517,20 @@ pub(crate) fn apply_steps_scale(sc: &mut Scenario, scale: f64) {
     sc.steps_per_hour *= scale;
 }
 
+/// `SMC_WIND_SHIFT_DAYS`: give each of the scenario's wind entries the
+/// speed and direction of the entry `days` later (the last ones keep the
+/// final entry's). The entries' own hours do not move. For a truth whose
+/// day labels run early (validation E67): the wind paired with a window is
+/// then the wind of `days` days on. `0` changes nothing.
+pub(crate) fn apply_wind_shift_days(sc: &mut Scenario, days: usize) {
+    let later = sc.wind.clone();
+    for (i, entry) in sc.wind.iter_mut().enumerate() {
+        let from = later[(i + days).min(later.len() - 1)];
+        entry.speed_ms = from.speed_ms;
+        entry.from_deg = from.from_deg;
+    }
+}
+
 /// Steps per simulated day from the scenario's (possibly scaled)
 /// `steps_per_hour`, rounded to the nearest whole step and floored at 1 so
 /// a driver never gets a zero-length period.
@@ -553,6 +567,26 @@ mod e30b_steps_scale_tests {
 
     /// E30's own clock: 50 ticks/day, i.e. steps_per_hour = 50 / 24.
     const E30_STEPS_PER_HOUR: f64 = 50.0 / 24.0;
+
+    /// One day's shift: every entry takes the next one's wind and keeps
+    /// its own hour; the last has nothing later and keeps its own.
+    #[test]
+    fn a_wind_shift_reads_the_entries_of_later_days() {
+        let mut sc = tiny_scenario(1.0);
+        sc.wind = (0..4)
+            .map(|d| crate::WindEntry {
+                hours: 24.0 * f64::from(d),
+                speed_ms: f64::from(d) + 1.0,
+                from_deg: 90.0 * f64::from(d),
+            })
+            .collect();
+        apply_wind_shift_days(&mut sc, 0);
+        assert_eq!(sc.wind.iter().map(|w| w.speed_ms).collect::<Vec<_>>(), [1.0, 2.0, 3.0, 4.0]);
+        apply_wind_shift_days(&mut sc, 1);
+        assert_eq!(sc.wind.iter().map(|w| w.speed_ms).collect::<Vec<_>>(), [2.0, 3.0, 4.0, 4.0]);
+        assert_eq!(sc.wind.iter().map(|w| w.from_deg).collect::<Vec<_>>(), [90.0, 180.0, 270.0, 270.0]);
+        assert_eq!(sc.wind.iter().map(|w| w.hours).collect::<Vec<_>>(), [0.0, 24.0, 48.0, 72.0]);
+    }
 
     #[test]
     fn steps_scale_of_one_is_a_no_op() {

@@ -284,6 +284,60 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.5 (2026-11-18, before the E68 run): wind, asked again on the
+  right day.
+
+  **E68 — does wind place fire, read on the right day?** *Question:*
+  E54, E56 and E60 found no wind or weather-driven rate that places
+  new fire better than a rate-free ring, and all three read the
+  weather a day and a half early (E67). Read on the right day, does
+  it? *Design:* E60's ladder again, deterministic, `nulls` mode, six
+  fires, `prefire_lf2016`, lagged form (each ring grown from
+  yesterday's observed perimeter to today's observed area, scored on
+  new fire), with two new knobs: `SMC_WEATHER_SHIFT_H=34` (the rows
+  of `weather.json` for a window are those 34 h later) and
+  `SMC_WIND_SHIFT_DAYS=1` (each daily wind entry of the scenario
+  takes the next day's speed and direction; one day is the nearest
+  whole day to 34 h, and puts the afternoon of the burning day in
+  the entry). `weather.json` was fetched again with 48 h more at the
+  end so the last windows have weather. Rungs of interest, from the
+  rim that moved: `rim_wind` (daily wind), `rim_hwind` (hourly 3 km
+  wind), `rim_ros` (Rothermel, daily wind), `rim_ros_hm` (Rothermel,
+  hourly wind and moisture); and from the whole perimeter `wind` and
+  `hwind`. Each against the rate-free `rim`, and against its own
+  value on the old clock (E60). Runner `exp_r9_e68.py`. *Checked by
+  running before this was written (rule 8), Bear, on a separate
+  build:* with no shift the whole ladder and growth block equal
+  E60's report exactly on the lengthened `weather.json`; with the
+  shifts, 33 of 61 rung forms change and they are exactly the ones
+  that read wind or moisture; `barrier`, `active`, `rim`, the slope
+  and fuel rungs do not move; the report records both shifts. **No
+  shifted score was looked at.** Seen: all of E60 (on the old clock
+  the four rim rungs are within -0.05 to +0.06 of `rim`). *Gate, per
+  rung (E60's):* pooled tolerant F1 on new fire more than 0.05 above
+  `rim` on at least three of the five pre-fire fires and more than
+  0.05 below on none. *Prediction, written before the run:*
+  (1) `rim_hwind` scores higher than on the old clock on at least
+  four of six fires.
+  (2) `rim_wind` likewise, on at least four of six.
+  (3) No rung passes the gate: the right day's wind helps, but less
+  than 0.05 on most fires against a 375 m tolerance.
+  (4) `rim_hwind` is at or above `rim` on at least four of six fires
+  (old clock: three).
+  (5) From the whole perimeter, `hwind` stays below `rim` on all
+  six: which edge is lit matters more than the wind.
+  *Stop rule:* none. *What each outcome means:* if a wind rung
+  passes, it becomes the shape of the no-model forecaster (on
+  yesterday's growth, leads 1-3, with the weather a real forecaster
+  would have being the next question), and the model is run with
+  its wind moved a day (30 runs). If (1) and (2) hold and the gate
+  fails, the wind's direction is real and small at one day; the
+  model run with the wind moved a day is still done, once, because
+  the model's response to wind is not the ladder's. If the shift
+  makes no difference or hurts, wind does not place these fires at
+  30 m and a day, on either clock, and E54-E60's verdicts stand for
+  a second reason.
+
 - v3.4 (2026-11-18, before the E67 run): the truth's day labels run
   early; the weather question asked again with the two lined up.
 

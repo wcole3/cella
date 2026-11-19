@@ -423,6 +423,11 @@ fn main() {
 
     let mut sc: Scenario = load(&dir.join("scenario.json"));
     knobs::apply_steps_scale(&mut sc, knobs.steps_scale);
+    // E67: the truth's day labels run early, so the weather that belongs
+    // to a window is later than its hours say. Both default to no shift.
+    let wind_shift_days = knobs::env_usize("SMC_WIND_SHIFT_DAYS", 0);
+    let weather_shift_h = knobs::env_f64("SMC_WEATHER_SHIFT_H", 0.0);
+    knobs::apply_wind_shift_days(&mut sc, wind_shift_days);
     let truth: Truth = load(&dir.join("truth.json"));
     let mut cfg: CellaConfig = load(&dir.join("config.json"));
     priors::configure_spread(
@@ -462,7 +467,7 @@ fn main() {
     if mode == "nulls" {
         let mut terrain = ladder::Terrain::from_config(&mut cfg);
         terrain.layers = ladder::Layers::load(&dir, terrain.w, terrain.h);
-        terrain.weather = hourly::Weather::load(&dir);
+        terrain.weather = hourly::Weather::load(&dir).map(|wx| wx.read_later_by(weather_shift_h));
         // E63: the rings on a forecast area, when asked for more than one
         // observation ahead (as `assim` mode's `SMC_LEAD`).
         let forecast_rings = (knobs.lead > 1).then(|| {
@@ -470,7 +475,12 @@ fn main() {
             let tol = (growth_tolerance_m(&truth), sc.grid.cell_size_m);
             lead::run_forecast_rings(&truth, &terrain, knobs.lead, tol, damping)
         });
-        nulls::run_nulls(&sc, &truth, &dir, knobs.wind_rot_deg, &terrain, forecast_rings, &out);
+        let extras = nulls::NullsExtras {
+            forecast_rings,
+            wind_shift_days,
+            weather_shift_h,
+        };
+        nulls::run_nulls(&sc, &truth, &dir, knobs.wind_rot_deg, &terrain, extras, &out);
         return;
     }
 
@@ -515,6 +525,7 @@ fn main() {
         fit,
         &dir,
         lead_terrain.as_ref(),
+        wind_shift_days,
     );
 }
 

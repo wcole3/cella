@@ -154,6 +154,19 @@ sometime in (48, 72]). Metrics that care (arrival-time error) must treat
 this quantization as part of `spatial`/temporal accuracy — the harness's
 arrival metric reports it alongside.
 
+**The six-fire pack's times are about 34 hours early** (found 2026-11-18,
+experiment E67). The pack gives one mask per date and the converter put
+it at 00:00 UTC of that date. Checked against FEDS (`feds.json` below),
+each mask is the fire as the satellite saw it at about 10:00 UTC on the
+*next* day: the night pass that ends the local day. The files have not
+been re-stamped, because every report so far is keyed to these hours.
+Anything that pairs a mask with weather must read the weather later:
+`SMC_WEATHER_SHIFT_H=34` for `weather.json` and `SMC_WIND_SHIFT_DAYS=1`
+for the scenario's daily wind (`wildfire_smc`), or the `shift_h` argument
+of the E65/E67 scripts. A converter for any new truth source must state
+what real time each observation is, and check it against an independent
+record (TEST_PLAN rule 6).
+
 ## What converters must and must not do
 
 - MUST populate every field above; no optional provenance.
@@ -241,7 +254,9 @@ Hourly weather for one fire, written beside every scenario and scenario
 variant by `scripts/fetch_weather.py`: 3 km HRRR analyses and gridMET's
 daily 100-hour fuel moisture. Not committed (it is under `data/`), and
 not read by the fire model. Rows start 72 hours before `t0` (the
-fuel-moisture spin-up) and run to the last observation.
+fuel-moisture spin-up) and run to 48 hours after the last observation
+(the truth's times run early, see `truth.json` above; before 2026-11-18
+the rows stopped at the last observation).
 
 ```jsonc
 {
@@ -285,6 +300,41 @@ on the fuel; they are a first input, not a fuel-moisture model.
 `wildfire_smc ... nulls` reads the file when it is present together
 with `layers.json` and adds the hourly weather rungs to the physics
 ladder (E56; `hourly.rs`).
+
+## `feds.json` (optional)
+
+A second, independent record of each fire, written beside every scenario
+and scenario variant by `scripts/fetch_feds.py` (ticket DS-011): the FEDS
+fire-tracking product (Chen et al. 2022; S-NPP VIIRS 375 m; Zenodo record
+22921773, v1.4.1) on the scenario's own grid. Not committed, not read by
+`wildfire_smc`. Unlike `truth.json` its times are the real UTC of the
+satellite passes.
+
+```jsonc
+{
+  "format_version": 1,
+  "fire": "Ferguson_2018", "t0_utc": "2018-07-13T00:00:00Z",
+  "time_unit": "hours_since_t0",       // real UTC, not the pack's date labels
+  "grid": { "width": 1155, "height": 1316, "cell_size_m": 30.0, "crs": "EPSG:3310", "upper_left": [ ... ] },
+  "feds_fire_ids": [ 58351 ],          // the FEDS objects matched to this fire
+  "steps": [                           // one per 12-hourly FEDS step, from 60 h before t0 to 60 h after the last observation
+    { "index": 0, "label": "2018-07-14T00:00:00", "ampm": "AM",   // FEDS's own local-solar half-day label
+      "utc": "2018-07-14T10:02:00Z", "hours": 34.0,               // median real time of the step's detections
+      "utc_source": "pixels",          // or "nominal": no detection in the grid, the fire's usual offset used
+      "area_km2_in_grid": 0.6, "fireline_cells": 41, "newpix_in_grid": 7, ... }
+  ],
+  "arrival_step": [ ... ],             // per cell, row-major: first step whose perimeter holds the cell centre, -1 if none
+  "arrival_hours": [ ... ],            // that step's hours; steps before t0 clamped to 0.0; same mask rule as truth.json
+  "fireline_steps": [ { "step": 3, "cells": [ ... ] } ],          // cells the active fire line passes through, per step
+  "newfirepix": [ { "step": 3, "cells": [ ... ], "frp_mw": [ ... ], "hours": [ ... ] } ],   // new detections, per step
+  "provenance": { /* source, version, retrieved, method, known error, the datum shift used and its measured error */ }
+}
+```
+
+Known error, from the product's own paper: perimeters are a 1 km alpha
+hull with a 187.5 m buffer, so unburned islands count as burned and the
+active line lies on that hull, not on `truth.json`'s edge. `--compare`
+prints the comparison with `truth.json` that E67 reports.
 
 ## `external_benchmarks.json`
 

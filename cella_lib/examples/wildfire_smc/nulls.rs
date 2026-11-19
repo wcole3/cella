@@ -579,6 +579,20 @@ struct NullsReport {
     /// observations ahead. Only under `SMC_LEAD` above 1. See `crate::lead`.
     #[serde(skip_serializing_if = "Option::is_none")]
     forecast_rings: Option<RingForecasts>,
+    /// E67: how much later than its hours say the weather was read:
+    /// whole days for the scenario's daily wind (`SMC_WIND_SHIFT_DAYS`),
+    /// hours for `weather.json` (`SMC_WEATHER_SHIFT_H`). Zero unless set.
+    wind_shift_days: usize,
+    weather_shift_h: f64,
+}
+
+/// What `main` hands [`run_nulls`] beyond the scenario: the ring forecasts
+/// (E63, already run) and the two weather time shifts in force (E67), which
+/// are recorded in the report.
+pub(crate) struct NullsExtras {
+    pub(crate) forecast_rings: Option<RingForecasts>,
+    pub(crate) wind_shift_days: usize,
+    pub(crate) weather_shift_h: f64,
 }
 
 /// `nulls` mode (validation E41): no ensemble, just the deterministic
@@ -607,9 +621,14 @@ pub(crate) fn run_nulls(
     dir: &Path,
     rot: f64,
     terrain: &Terrain,
-    forecast_rings: Option<RingForecasts>,
+    extras: NullsExtras,
     out: &Path,
 ) {
+    let NullsExtras {
+        forecast_rings,
+        wind_shift_days,
+        weather_shift_h,
+    } = extras;
     let passable = &terrain.passable;
     let start = std::time::Instant::now();
     let (w, h) = (sc.grid.width, sc.grid.height);
@@ -798,6 +817,8 @@ pub(crate) fn run_nulls(
         growth: growth.finish(),
         ladder: run_ladder(sc, truth, terrain, rot),
         forecast_rings,
+        wind_shift_days,
+        weather_shift_h,
     };
     write_json(out, &report);
     eprintln!(
