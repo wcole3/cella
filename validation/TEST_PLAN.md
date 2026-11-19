@@ -264,9 +264,13 @@ in `validation/results/analysis/`.
    names the wind convention, units, height, and averaging on both sides.
    *Added v3.4:* the time base of the truth is checked against an
    independent source before any weather is paired with it. The
-   six-fire pack's masks are 34 hours later than their stamps (E67);
-   a runner that uses weather names its shift (`SMC_WEATHER_SHIFT_H`,
-   `SMC_WIND_SHIFT_DAYS`).
+   six-fire pack's masks are 34 hours later than the stamps its first
+   conversion gave them (E67). *Amended v3.14:* since E77 the pack's
+   files carry the real times (scenario format 3) and no runner names
+   a shift; the binary refuses one on a re-stamped scenario. A number
+   from before E77 is re-made from the kept copy
+   (`CELLA_PACK_CLOCK=v2`). The check itself stays for every new
+   truth source.
 7. No input may post-date the event it is used to predict (added v2.1).
    A fuel, vegetation or canopy layer mapped after a fire carries that
    fire's scar. Every static layer's version and mapping year go in
@@ -288,6 +292,148 @@ in `validation/results/analysis/`.
    statistical forecaster, a reference simulator) is in scope.
 
 ## 9. Plan changelog
+
+- v3.16 (2026-11-19, before the E78 run): where the weather signal
+  lives (ticket DS-041).
+
+  **E78 — does weather help only on the days a fire's history leaves
+  open?** *Question:* the day's weather adds +0.030 to the AUC of
+  "does the fire grow tomorrow" on 44 unseen FEDS fires (E73) and
+  +0.012 on the campaign's six, on FEDS's own clock (E77). Why the
+  difference? *Design:* E73's two fits, unchanged (boosted trees on
+  history; on history + weather; fitted on the fires of 2016-2019).
+  Every day of the 44 test fires is sorted by what the history-only
+  fit says: sure quiet (growth under 20 %), open (20 to 80 %), sure
+  grow (over 80 %). In each group, the Brier score of the
+  history-only fit minus the weather-aware fit's, with a 5-95 %
+  interval from 2,000 resamples of fires. Then the share of open
+  days on the test fires and on FEDS's record of the campaign's six,
+  and, fire by fire, the weather's AUC gain against the history-only
+  AUC. Runner `exp_r9_e78.py`. *Checked by running before this was
+  written (rule 8):* `--check` sorts the days and stops: 1,279 test
+  days fall 424 / 414 / 441 (sure quiet / open / sure grow); the six
+  campaign fires' 217 days fall 74 / 54 / 89, so 25 % of their days
+  are open against 32 % of the test fires'. Those counts were seen;
+  no score was. *Gate:* the gain on open days is above zero (its
+  interval excludes zero) and the gain in each sure group is not (its
+  interval includes zero). *Prediction, written before the run:*
+  (1) The gate passes.
+  (2) At least 80 % of the total gain (gain times days) comes from
+  the open days.
+  (3) The open days' gain is above both sure groups' in at least 90 %
+  of resamples.
+  (4) Fire by fire, the weather's AUC gain falls as the history-only
+  AUC rises (rank correlation under -0.2) and rises with the fire's
+  share of open days (over +0.2).
+  (5) On the campaign's six the gain on open days is above zero and
+  below the test fires' (54 days: a sign, not a measurement).
+  *Stop rule:* none. *What each outcome means:* if the gate passes,
+  weather is a tie-breaker: it is worth reading on the third of days
+  when the fire's own record does not settle the matter, and nowhere
+  else. Then a weather-aware forecaster should be scored on those
+  days, E75's weather split should be a three-way split (sure quiet,
+  sure grow, and the weather's call in between), and E77's part A
+  failed because five days in six on those fires had nothing for the
+  weather to decide. If the gain is spread evenly or sits in the sure
+  groups, weather is correcting the history fit's confidence, not
+  deciding open days, and the six fires' small gain needs another
+  explanation.
+
+- v3.15 (2026-11-19, before the E76 run): the model's probability
+  map against a distance table (ticket DS-039).
+
+  **E76 — does the model's burn-probability map beat a table of
+  distances, and does it know anything about place that distance
+  does not?** *Question:* E75's table (share burned by distance from
+  the edge that moved, counted on other fires) is the first forecast
+  here to beat "no growth" out of sample, and it has no model in it.
+  The model writes a probability map too. On the same footing, which
+  is better, and does the model's map carry information the distance
+  does not? *Design:* six fires, `prefire_lf2016` on the re-stamped
+  pack, default forecast mode named (`fresh`, `recent`), 32 members,
+  seeds 0-4, `SMC_LEAD=3`: 30 runs. Every forecast (issued at an
+  observation, read one, two and three observations on) is scored
+  over the cells outside the issuing perimeter by the sum of
+  (probability - outcome) squared; skill is one minus that sum over
+  "no growth"'s, pooled over a fire's forecasts at a lead; for the
+  model, the mean over seeds. Forecasts: the model's map; a table by
+  distance and lead counted on all hundred FEDS fires (125 m steps to
+  10 km), pooled and split by whether the fire grew the day before
+  (the split is primary); and, as 0/1 maps, the model's consensus and
+  the rim ring on yesterday's growth. Second part: the binary counts,
+  per forecast, the cells outside the perimeter by distance from the
+  live rim and by the model's probability (zero, then tenths), and
+  how many burned. From those counts four tables are made for each
+  fire from the other five and scored on it: by distance; by the
+  model's probability bin (the model recalibrated); by distance and
+  whether the model gives the cell any probability at all; by
+  distance and the model's probability bin. Runner `exp_r9_e76.py`;
+  the binary's new block is `lead.probability`.
+  *Checked by running before this was written (rule 8):* `--tables`
+  counted the hundred-fire tables (3,444 fire-days at each lead;
+  0.38 to 0.63 million cells in each of the first six distance bins;
+  118 million cells after a day with growth, 70 million after a day
+  without); `--check` printed those counts and no probability. One
+  model run on Bear with 8 members, from a build outside `target/`:
+  63 forecasts, the same 63 the runner makes from the truth, with the
+  same count of cells and of burned cells in every one, and the
+  histograms summing to both. The run's usual console line was seen
+  (whole-grid means of an 8-member run: consensus IoU 0.877, Brier
+  0.0051 against the Circle's 0.0547). No sum of squared errors, no
+  skill and no histogram cell was read.
+  *Gate 1, at each lead:* the model's skill is more than 0.02 above
+  the primary table's on at least three of the five pre-fire fires
+  and more than 0.02 below it on none. *Gate 2, at each lead:*
+  distance x the model's probability is more than 0.02 above distance
+  alone (both counted on the other five fires) on at least three of
+  the five pre-fire fires and more than 0.02 below on none. Chimney
+  is reported and not counted.
+  *Prediction, written before the run:*
+  (1) Gate 1 fails at every lead.
+  (2) The primary table has skill above zero on at least four of the
+  six fires at one observation ahead (it did on 32 of 37 unseen fires
+  in E75; here it is read at 30 m on larger fires).
+  (3) The model's map has skill below zero on at least four of six at
+  one ahead, and expects more than 1.5 times the observed growth on
+  at least four (E63: it burns 1.1 to 3.9 times the real growth).
+  (4) The model's map beats its own consensus as a 0/1 map on all six
+  fires at every lead.
+  (5) The table's lead over the model is wider at three observations
+  ahead than at one (median over fires).
+  (6) Recalibrated on the other five fires, the model's probability
+  has skill above zero on at least five of six at one ahead:
+  over-confidence is its first fault and a table removes it.
+  (7) Gate 2 passes at one ahead: the model knows what cannot burn
+  (water, rock, and the ground behind them); a straight-line distance
+  does not.
+  (8) Nearly all of that is "reached at all": distance x probability
+  is within 0.02 of distance x reached on at least four of six at one
+  ahead (E66: the model's shape adds nothing to a ring's).
+  *Stop rule:* none. *What each outcome means:* gate 1 passing is the
+  first result in this campaign that favours the model on a proper
+  score against the best forecast with no model in it. Gate 1 failing
+  and gate 2 passing with the graded probability adding something
+  (prediction 8 failing) says the model holds information about place
+  and wastes it by over-confidence: the work is calibration, and the
+  model becomes a column of the table. Gate 2 passing only through
+  "reached at all" says the model is an expensive map of barriers,
+  and a distance measured through burnable ground should do as well
+  for nothing. Gate 2 failing says the model's map knows nothing
+  about where fire goes beyond how far it is. *Known weaknesses,
+  accepted:* the hundred-fire table is counted at 125 m and read at
+  30 m; the two halves measure distance differently (straight-line to
+  the edge that moved in the runner; chamfer distance to the edge
+  that moved and touches burnable ground in the binary); the
+  five-fire tables for the pre-fire fires include Chimney, whose fuel
+  layer is post-fire; five fires is a small set to count a
+  two-way table on, hence the 200-cell floor.
+
+- v3.14 (2026-11-19, after E77): the re-stamp is adopted by the rule
+  fixed in v3.13 (part B passed on every check; part A neither passed
+  nor contradicted). Rule 6 amended: the pack's files are on the real
+  clock and runners name no shift. Scenario and truth format 3
+  ([FORMATS.md](FORMATS.md)). No metric, baseline or gate changes.
+  The Bear tail stays undecided (DS-036).
 
 - v3.13 (2026-11-19, before the E77 run): re-stamping the six-fire
   pack (ticket DS-036; operator: "if restamping makes results more

@@ -1078,6 +1078,25 @@ beat doing nothing out of sample, and it is a lookup table. From here
 on, a model's probability map has to beat that table to count as
 knowing where fire goes.
 
+**Fixing the clock in the files.** Since the clock error was found,
+every run had to remember to read the weather 34 hours late, through
+three separate switches. That is how mistakes come back, so the files
+themselves were moved (E77): every time in the six fires' data is now
+the real time the satellite saw the fire, and the program refuses the
+old switches on the new files. No burned cell was touched; only the
+labels saying *when*. To make sure the move changed nothing it should
+not, the new files were run against results already on disk, and
+they match to the last digit. The old files are kept, so any older
+number can be re-made. One thing turned up on the way: the airport
+weather-station record had never been shifted by any switch, so every
+station-wind result so far used readings from a day and a half too
+early. We also tried to confirm the 34 hours a second, independent
+way, with a growth forecaster trained on the hundred fires, and
+learned only that on these six fires that forecaster gets almost
+nothing from weather, so it could not tell a right day from a wrong
+one. The evidence for the 34 hours is still the comparison with the
+satellite record. It is strong, and it is one kind of evidence.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

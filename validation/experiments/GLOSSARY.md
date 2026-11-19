@@ -151,11 +151,22 @@ read [../ANALYSIS.md](../ANALYSIS.md) first.
   of the model on four pre-fire fires. Other area sources tried: the
   mean of two windows (worse) and a damped rate (level).
 - **The truth's lag (`SMC_TRUTH_LAG_H`, `SMC_WEATHER_SHIFT_H`,
-  `SMC_WIND_SHIFT_DAYS`).** The six-fire pack's masks are stamped
+  `SMC_WIND_SHIFT_DAYS`).** The six-fire pack's masks were stamped
   00:00 UTC of their date and are really the fire at about 10:00 UTC
-  the next day: 34 h later (E67, checked per cell against FEDS). The
-  files keep their stamps; weather is paired with them by reading it
-  34 h later (hourly) or one day later (the scenario's daily wind).
+  the next day: 34 h later (E67, checked per cell against FEDS). From
+  E67 to E76 the files kept their stamps and weather was paired with
+  them by reading it 34 h later (hourly) or one day later (the
+  scenario's daily wind). See "Re-stamp" for what replaced the knobs.
+- **Re-stamp, format 3, the old clock (`data/clock_v2`,
+  `CELLA_PACK_CLOCK=v2`).** Since E77 the pack's files carry real
+  times: `t0` is 34 h later than before, each window has the daily
+  wind of the day that covers it, and the weather, station and FEDS
+  files beside a scenario count from the same `t0`
+  (`scripts/restamp_pack.py`; `scenario.json` says `format_version`
+  3 and has a `clock` block). The three shift knobs are refused on
+  such a scenario. *The old clock* is the pack as every report up to
+  E76 read it, kept read-only under `data/clock_v2`;
+  `CELLA_PACK_CLOCK=v2` makes the runners read it.
 - **FEDS, hot rim.** FEDS is an independent fire-tracking product from
   the same satellite, with a perimeter, an active fire line and the
   new fire pixels every 12 hours, each with its real time (`feds.json`,

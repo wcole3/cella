@@ -35,6 +35,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E73](77-e73-amount-hundred-fires.md) | With 3,144 fire-days, does weather say whether and how much a fire grows? | none (100 fires, areas + gridMET) | whether: yes, a little (AUC 0.894 against 0.864; gate passes by a hair); how much: no (5.5 % against a gate of 10 %); all signs as expected |
 | [E74](78-e74-gated-ring.md) | Does a ring that grows only when the weather fit expects growth beat doing nothing? | none (37 test fires) | no (2 of 37); nor does a ring handed the true growth (17 of 37): at one day a forecast beats persistence on the whole mask only if about half its new cells are right, and a ring places 39 % |
 | [E75](79-e75-probability-rings.md) | Scored as a probability per cell, does a ring-shaped forecast beat doing nothing? | none (37 test fires) | **yes**: a learned table of burn share by distance from the edge that moved has Brier skill above zero on 31 of 37 fires (median +0.12); the gate passes; as a 0/1 map the same ring loses on all 37 |
+| [E77](80-e77-restamp.md) | Does the pack on its real clock agree better with everything else, and does moving the files change any number? | 12 `nulls` + 7 model (against stored reports) | **re-stamped**: every time 34 h later, the shift knobs gone; stored reports reproduced digit for digit; against FEDS the detection gap is −0.5 to +1.1 h (was +33.5 to +35.1); a second, independent test (the hundred-fire weather fit on the pack) had no power and said nothing |
 
 ## What we know now
 
@@ -125,9 +126,22 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     31 of 37 unseen fires. The form of the forecast was the obstacle
     in E72 and E74, not the information. This table is the row any
     model's probability map now has to beat.
+17. **The pack is on the real clock** (E77). Every time in the six
+    fires' files is 34 hours later; the knobs that carried the
+    correction since E67 are gone and the binary refuses them. Nothing
+    the knobs covered moved by a digit. One thing they never covered
+    did: the station log, read 34 hours early from E41 to E76. The
+    hundred-fire weather fit adds +0.012 to the yes/no ranking on
+    these six fires even on FEDS's own clock, so it could not confirm
+    the move; the daily weather's signs do (seven of seven at the
+    re-stamped day, four at the old).
 
 ## Predictions that failed
 
+- E77 (1, 2, 4): a weather fit learned on a hundred correctly-clocked
+  fires would pick out the right day on the pack. It is worse than
+  the history-only fit at every pairing (−0.03 to −0.05 AUC); the
+  signal it would have used is +0.012 on these six fires.
 - E63 (3): the ring would pass its gate at three days. One fire above
   the model, not three. Tolerant F1 forgives the model's over-burn.
 - E63 (6): not knowing the area would cost at most 0.10. Buck: 0.116.
@@ -179,11 +193,17 @@ same rows is in scope (TEST_PLAN rule 9).
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same
    fires (agency infrared perimeters for 2020) would say.
-3. **The time base** (DS-036, operator decision): re-stamp the truth
-   or keep the shift knobs; and the 40 earlier conclusions about wind
-   that were learned on the wrong day
+3. **The time base** (DS-036): re-stamped in E77. Left: Bear's last
+   nine days, where the truth stops and the fire did not (operator
+   decision); the station-wind results, read 34 hours early until E77
+   (re-run, DS-040); and the 40 earlier conclusions about wind that
+   were learned on the wrong day
    ([audit](70a-clock-audit-rounds-1-8.md)). E68 says the largest
    group of them (wind does not place fire) survives the fix.
+3a. **Where the weather signal lives** (E77, question 1): it adds
+   +0.030 to the yes/no ranking on unseen FEDS fires and +0.012 on
+   the campaign's six. By fire, against how well history alone does
+   (DS-041).
 4. **The amount.** Weather tracks it once the clock is right (E67) and
    is too weak on six fires to beat "the same as yesterday". A larger
    fire set (DS-018) is what it needs.

@@ -75,11 +75,15 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   and ahead on Bear, one to three days out, and ahead on cumulative IoU
   on four of six. Finer use of the fire's own history (each part of the
   edge at yesterday's speed, a two-day edge) makes it worse (E64).
-- **The truth's day labels run about 34 hours early** (E67). Checked
-  against the FEDS fire-tracking product, a mask stamped 00:00 UTC on
-  date D is the fire at about 10:00 UTC on D+1. Every weather input so
-  far, the daily wind of every model run included, was read a day and a
-  half before the fire it was paired with. Read 34 h later, fire weather
+- **The truth's day labels ran about 34 hours early** (E67), and the
+  files have been moved onto the real clock (E77). Checked against the
+  FEDS fire-tracking product, a mask the first conversion stamped
+  00:00 UTC on date D is the fire at about 10:00 UTC on D+1. Every
+  weather input up to E66, the daily wind of every model run included,
+  was read a day and a half before the fire it was paired with. Since
+  E77 every time in the pack is 34 hours later, the stored reports are
+  reproduced digit for digit, and the pack as it was is kept under
+  `data/clock_v2/` ([FORMATS.md](FORMATS.md)). Read 34 h later, fire weather
   does track growth (all eight terms with the expected sign, two of
   eight before). Results that compare masks with masks stand. The
   verdicts on wind and *place* (E54, E56, E60) were re-run on the right
@@ -93,8 +97,8 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   tested so far predicts it ([round-9.md](experiments/round-9.md)).
 - "Bear 2020" is the first three weeks of the North Complex. Its truth
   stops growing on 2 September; the real fire did not (E67).
-- Known limits: the daily ERA5 wind input is weak and was read a day
-  and a half early (above); "sometimes points the wrong way" was judged
+- Known limits: the daily ERA5 wind input is weak and, before E77, was
+  read a day and a half early (above); "sometimes points the wrong way" was judged
   on that wrong day, and on the right day growth still does not follow
   it on three fires (E68); the model cannot draw the long, thin shapes of Brattain,
   Ferguson and Pier at their size (spotting lifts this for Ferguson, and
@@ -204,13 +208,17 @@ and gets its answers written into `scenario.json` under
 quoting another fire model's score: name the wind convention, units,
 height, and averaging on both sides, or the comparison is not one.
 
-**And check the clock.** The six-fire pack gives one mask per date. The
-converter stamps it 00:00 UTC of that date; it is really the fire as
-the satellite saw it at about 10:00 UTC the next day (E67, found by
-comparing with FEDS: `validation/scripts/fetch_feds.py --compare`).
-The files are not re-stamped. Pair them with weather through
-`SMC_WEATHER_SHIFT_H=34` and `SMC_WIND_SHIFT_DAYS=1`
-([FORMATS.md](FORMATS.md), `truth.json`). The pack's sensor is given as
+**And check the clock.** The six-fire pack gives one mask per date. It
+is the fire as the satellite saw it at about 10:00 UTC the next day
+(E67, found by comparing with FEDS:
+`validation/scripts/fetch_feds.py --compare`).
+The first conversion stamped it 00:00 UTC of its date, 34 hours
+early. `scripts/restamp_pack.py` moved every file onto the real clock
+(E77; scenario format 3), and `convert_pytorchfire.py` now writes
+them that way, so a mask is paired with weather as the files stand:
+no shift. `CELLA_PACK_CLOCK=v2` reads the pack as it was, for
+re-making a number from before E77
+([FORMATS.md](FORMATS.md), "The six-fire pack's clock"). The pack's sensor is given as
 VIIRS 375 m by the converter; FEDS, which is S-NPP VIIRS, agrees with
 the masks to within one such pixel once the times are lined up, which
 is consistent with that and does not prove it.

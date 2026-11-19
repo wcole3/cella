@@ -61,7 +61,9 @@ is not ready to be scored against anything.
 
 **Time is hours since `t0`, as f64.** Daily sources use multiples of 24;
 sub-daily sources need no schema change. `t0` is an ISO-8601 UTC timestamp in
-`scenario.json`.
+`scenario.json`, and it is a real time: what the first observation shows
+is the fire at `t0`, to within what the source can resolve (format 3; see
+"The six-fire pack's clock" below).
 
 **Everything is flat row-major arrays in JSON.** Matches cella's own config
 format, needs no geospatial libraries to read, diffs cleanly, and the files
@@ -72,12 +74,23 @@ schema change.
 
 ```jsonc
 {
-  "format_version": 2,
+  "format_version": 3,
   "id": "Bear_2020",
   "grid": { "width": 748, "height": 619, "cell_size_m": 30.0,
             "crs": "EPSG:3310",          // projected coordinate system of the source
             "origin": [-99441.97, 196407.05] },  // x, y of the source's bounding-box corner in that CRS
-  "t0_utc": "2020-08-19T00:00:00Z",
+  "t0_utc": "2020-08-20T10:00:00Z",       // real UTC of the first observation (format 3)
+  // Format 3 only, and required there: how the times were put on the real clock.
+  "clock": {
+    "shift_h": 34.0,                       // hours t0 stands after the source's own stamp
+    "pack_t0_utc": "2020-08-19T00:00:00Z", // the source's stamp for the first observation
+    "what": "...",                         // what an observation's time means, in words
+    "wind_day_shift": 1,                   // wind entry k carries the source's daily value for day k + this
+    "wind": "...",
+    "pack_wind": [ { "hours": 0.0, "speed_ms": 0.967, "from_deg": 197.63 }, ... ],  // the daily wind as format 2 had it
+    "evidence": "...",                     // the experiment write-ups the shift rests on
+    "restamped_by": "validation/scripts/restamp_pack.py"   // or "stamped_by": the converter
+  },
   "provenance": {
     "source": "PyTorchFire six-fire pack (dataset.hdf5)",
     "source_url": "https://github.com/mzhen77/neural-ca-wildfire",
@@ -135,7 +148,8 @@ every field.
 
 ```jsonc
 {
-  "format_version": 2,
+  "format_version": 3,
+  "t0_utc": "2020-08-20T10:00:00Z",      // the scenario's t0 (format 3)
   "time_unit": "hours_since_t0",
   // One observation per time the source actually observed (not interpolated):
   "observed_at": [0.0, 24.0, 48.0, ...],
@@ -154,18 +168,42 @@ sometime in (48, 72]). Metrics that care (arrival-time error) must treat
 this quantization as part of `spatial`/temporal accuracy — the harness's
 arrival metric reports it alongside.
 
-**The six-fire pack's times are about 34 hours early** (found 2026-11-18,
-experiment E67). The pack gives one mask per date and the converter put
-it at 00:00 UTC of that date. Checked against FEDS (`feds.json` below),
-each mask is the fire as the satellite saw it at about 10:00 UTC on the
-*next* day: the night pass that ends the local day. The files have not
-been re-stamped, because every report so far is keyed to these hours.
-Anything that pairs a mask with weather must read the weather later:
-`SMC_WEATHER_SHIFT_H=34` for `weather.json` and `SMC_WIND_SHIFT_DAYS=1`
-for the scenario's daily wind (`wildfire_smc`), or the `shift_h` argument
-of the E65/E67 scripts. A converter for any new truth source must state
-what real time each observation is, and check it against an independent
-record (TEST_PLAN rule 6).
+**The six-fire pack's clock (format 3, 2026-11-19).** The pack gives one
+mask per date. Format 2 put each at 00:00 UTC of its date. Checked
+against FEDS (`feds.json` below), the mask for date D is the fire as the
+satellite saw it at about 10:00 UTC on D+1, the night pass that closes
+local day D (experiment E67: over the detections that move the FEDS
+edge, the median is 33.5 to 35.1 hours after the old stamp on all six
+fires). So every format 2 time was 34 hours early, and three knobs
+carried the correction for a while (`SMC_WEATHER_SHIFT_H=34`,
+`SMC_WIND_SHIFT_DAYS=1`, `SMC_TRUTH_LAG_H=34`).
+
+Since E77 the files themselves are right. `scripts/restamp_pack.py`
+moved `t0` 34 hours on in every scenario and variant, gave each window
+the daily wind of the pack day that covers it (the next one), and
+re-keyed `weather.json`, `feds.json` and `station_hourly.json` to the
+new `t0`; `convert_pytorchfire.py` now writes the same thing from the
+pack. A format 3 `scenario.json` says so in its `clock` block. On a
+format 3 scenario `wildfire_smc` refuses the three knobs, and refuses a
+`weather.json`, `feds.json` or `station_hourly.json` that states a
+different `t0`.
+
+What did not change: the masks, the hours between them, and which
+observation is hour 0. What changed in any number: nothing that the
+knobs already covered (E77 checks this against the stored reports, digit
+for digit). The station log is the exception: no knob ever moved it, so
+station-wind rows in reports before E77 paired each window with the
+station's readings of a day and a half earlier.
+
+The pack as it was is kept, read-only, under `data/clock_v2/`
+(`scenarios/` and `scenario_variants/`), and `CELLA_PACK_CLOCK=v2` in
+the environment points the experiment runners there. That is how a
+number from before E77 is re-made. Round 9's own scripts that apply the
+34 hours themselves stop on the re-stamped pack and say so.
+
+A converter for any new truth source must state what real time each
+observation is, and check it against an independent record (TEST_PLAN
+rule 6).
 
 ## What converters must and must not do
 
@@ -200,6 +238,7 @@ observed weather from the nearest NOAA ISD station.
 {
   "format_version": 1,
   "fire": "Bear_2020",
+  "t0_utc": "2020-08-20T10:00:00Z",      // the scenario's t0 when the log was written; checked by wildfire_smc
   "station": { "isd_id": "...", "name": "...", "lat": 39.494, "lon": -121.622,
                "elev_m": "...", "distance_km": 57.9, "raw_wind_coverage": 0.76 },
   "provenance": { /* same shape as scenario.json, with a weather block that
@@ -254,16 +293,17 @@ Hourly weather for one fire, written beside every scenario and scenario
 variant by `scripts/fetch_weather.py`: 3 km HRRR analyses and gridMET's
 daily 100-hour fuel moisture. Not committed (it is under `data/`), and
 not read by the fire model. Rows start 72 hours before `t0` (the
-fuel-moisture spin-up) and run to 48 hours after the last observation
-(the truth's times run early, see `truth.json` above; before 2026-11-18
-the rows stopped at the last observation).
+fuel-moisture spin-up) and run past the last observation: 48 hours past
+it as fetched on the old clock, which is 14 hours past it on the
+re-stamped files (their hours are 34 less; see "The six-fire pack's
+clock" above). `t0_utc` must be the scenario's.
 
 ```jsonc
 {
   "format_version": 1,
   "fire": "Bear_2020",
-  "t0_utc": "2020-08-19T00:00:00Z",
-  "hours": [ -72, -71, ... ],          // hours since t0, consecutive; every array below has one entry per hour
+  "t0_utc": "2020-08-20T10:00:00Z",
+  "hours": [ -106, -105, ... ],          // hours since t0, consecutive; every array below has one entry per hour
   "mean": {                            // over the scenario grid
     "from_deg": [ ... ],               // direction of the vector-mean 10 m wind, compass bearing it blows FROM
     "speed_ms": [ ... ],               // mean of the cell speeds (scalar mean), 10 m, m/s
@@ -308,19 +348,20 @@ and scenario variant by `scripts/fetch_feds.py` (ticket DS-011): the FEDS
 fire-tracking product (Chen et al. 2022; S-NPP VIIRS 375 m; Zenodo record
 22921773, v1.4.1) on the scenario's own grid. Not committed. Read only by
 `wildfire_smc ... nulls` with `SMC_LEAD` set, for the hot-rim forecasters
-(E70). Unlike `truth.json` its times are the real UTC of the satellite
-passes.
+(E70). Its times are the real UTC of the satellite passes, which since
+the re-stamp is the scenario's own clock too; `t0_utc` must be the
+scenario's.
 
 ```jsonc
 {
   "format_version": 1,
-  "fire": "Ferguson_2018", "t0_utc": "2018-07-13T00:00:00Z",
-  "time_unit": "hours_since_t0",       // real UTC, not the pack's date labels
+  "fire": "Ferguson_2018", "t0_utc": "2018-07-14T10:00:00Z",
+  "time_unit": "hours_since_t0",       // real UTC
   "grid": { "width": 1155, "height": 1316, "cell_size_m": 30.0, "crs": "EPSG:3310", "upper_left": [ ... ] },
   "feds_fire_ids": [ 58351 ],          // the FEDS objects matched to this fire
   "steps": [                           // one per 12-hourly FEDS step, from 60 h before t0 to 60 h after the last observation
     { "index": 0, "label": "2018-07-14T00:00:00", "ampm": "AM",   // FEDS's own local-solar half-day label
-      "utc": "2018-07-14T10:02:00Z", "hours": 34.0,               // median real time of the step's detections
+      "utc": "2018-07-14T10:02:00Z", "hours": 0.03,               // median real time of the step's detections
       "utc_source": "pixels",          // or "nominal": no detection in the grid, the fire's usual offset used
       "area_km2_in_grid": 0.6, "fireline_cells": 41, "newpix_in_grid": 7, ... }
   ],
