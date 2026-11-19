@@ -50,6 +50,11 @@
       "at": "2026-11-19T14:17:47.269Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-19T14:20:56.736Z",
+      "author": "agent",
+      "text": "Correction same day: out-of-fold on the 56 training fires, one-day-old weather keeps 50% of the gain (test fires: -8%), slow terms alone 93% (test: 61%). Both samples agree: gain gone at 3 days, fast-only >= all fourteen, changes > levels. Write-up amended; gate still fails on both."
     }
   ],
   "resolvedAt": null,
@@ -97,6 +102,6 @@
   ],
   "title": "E80: what is the weather-aware fit using - the day or the season? (levels vs changes, slow vs fast terms)",
   "type": "Spike",
-  "updatedAt": "2026-11-19T14:17:47.269Z",
+  "updatedAt": "2026-11-19T14:20:56.736Z",
   "verifyCriteria": "- Pre-registered; fits on 2016-2019, test 2020-2021, bootstrap over fires.\n- Table of AUC/Brier per feature set and per weather lag.\n- Write-up with predictions scored and published-results block."
 }
