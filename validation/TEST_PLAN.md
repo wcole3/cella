@@ -293,6 +293,63 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.17 (2026-11-19, before the E79 run): a forecaster that picks
+  its fit by the fire's record so far (ticket DS-042).
+
+  **E79 — can a forecaster tell, while the fire burns, whether to
+  listen to the weather?** *Question:* E78 found the weather's gain
+  in "does the fire grow tomorrow" sits in fires whose history is a
+  poor guide, and that on fires whose history is a good guide the
+  weather-aware fit is the worse of the two. That sort used each
+  fire's whole record. Does the record so far do the job? *Design:*
+  two forecasters that choose each day between E73's history-only
+  fit and its weather-aware fit. *Follow the leader* (primary):
+  whichever has the lower Brier score on this fire's days so far; for
+  a fire's first five days, the fit that is better over the training
+  fires. *Switch on history:* the weather-aware fit once the
+  history-only fit's Brier score on the fire so far is above a cut,
+  the history-only fit until then and in the first five days.
+  Everything chosen is chosen on the fires of 2016-2019, each
+  training fire's days forecast by fits that did not see it (five
+  folds by fire). Test: the 44 fires of 2020-2021, 1,279 days; Brier
+  score and AUC; differences with a 5-95 % interval from 2,000
+  resamples of fires. Beside them FEDS's record of the campaign's
+  six. Second part, from results on disk: for each of E75's test
+  fires, the skill of the table split by the weather fit's call minus
+  the table split by "grew yesterday", against the fire's
+  history-only AUC. Runner `exp_r9_e79.py`. *Checked by running
+  before this was written (rule 8):* `--check` makes the training
+  choices and stops. On the training fires, out of fold: history-only
+  Brier 0.1670, weather-aware 0.1503, follow the leader 0.1547, the
+  switch at its best cut (0.04, the second lowest tried) 0.1529; the
+  warm-up default is the weather-aware fit. So on the training fires
+  neither chooser beats always using the weather. On the test fires
+  follow the leader uses the weather-aware fit on 931 of 1,279 days
+  and the switch on 928. No test score was seen. *Gate:* follow the
+  leader's Brier score is below the history-only fit's with the
+  interval excluding zero, and not above the weather-aware fit's.
+  *Prediction, written before the run and after the check:*
+  (1) The gate fails on its second half: follow the leader lands
+  between the two fits, 0.000 to 0.008 above the weather-aware fit
+  (it was 0.0044 above on the training fires). A fire's first weeks
+  are too few days to tell which fit is ahead.
+  (2) Its first half holds: follow the leader beats the history-only
+  fit, interval excluding zero.
+  (3) Follow the leader is more than 0.005 worse than the
+  history-only fit on fewer fires than the weather-aware fit is: it
+  buys protection on fires like Brattain, at a price.
+  (4) On the campaign's six, pooled, follow the leader is at or below
+  the weather-aware fit's Brier score (0.091 in E78).
+  (5) E75 by fire: the weather split's lead over the yesterday split
+  falls as the history-only AUC rises (rank correlation under -0.2).
+  *Stop rule:* none. *What each outcome means:* if the gate passes,
+  "weather when the fire stops following its own record" is a usable
+  rule and goes into the tables. If follow the leader lands between
+  the fits, the sort that explains the weather's gain is real and not
+  knowable in time from the fire's own errors; then what marks an
+  unpredictable fire has to come from something known at the start
+  (fuel, terrain, season), which is the remaining fetch of DS-018.
+
 - v3.16 (2026-11-19, before the E78 run): where the weather signal
   lives (ticket DS-041).
 
