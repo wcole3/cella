@@ -284,6 +284,67 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.4 (2026-11-18, before the E67 run): the truth's day labels run
+  early; the weather question asked again with the two lined up.
+
+  **An audit first (not an experiment; no prediction).** The FEDS
+  fire-tracking product was put on our grids (ticket DS-011,
+  `scripts/fetch_feds.py`; S-NPP VIIRS, the real UTC time of every
+  satellite pass). Per cell burned in both, FEDS first sees it a
+  median 33.5-34.8 h after the time our truth gives it on five fires
+  and 44.4 h on Buck; 81-100 % of cells are seen later by FEDS, not
+  earlier. Our truth has 13-29 km2 burned on Brattain, Chimney and
+  Ferguson before FEDS's first detection of those fires, and Ferguson
+  burned in it a day before the fire's recorded ignition. So a mask
+  our converter labels "00:00 UTC of date D" is the fire as the
+  satellite saw it about 10:00 UTC on D+1: the night pass that ends
+  local day D. Every weather input used so far (the pack's daily
+  ERA5 wind in every model run since Round 1, the hourly HRRR of E56
+  and E60, the windows of E65) was read about a day and a half before
+  the growth it was paired with. Process rule 6 ("weather inputs are
+  inspected before they are compared") covered direction, height and
+  averaging and not the clock. Added to it now: **the time base of
+  the truth is checked against an independent source before any
+  weather is paired with it.**
+
+  **E67 — does fire weather predict growth once the clocks agree?**
+  *Question:* E65 found no relation and five wrong signs of eight.
+  Was that the fires or the clock? *Design:* E65 exactly (same
+  target, predictors, forecasters, fit, gate; runner `exp_r9_e67.py`
+  calls E65's code) with one change: the weather of window (obs k-1,
+  obs k] is read from (obs k-1 + 34 h, obs k + 34 h]. 34 h is the
+  audit's per-cell median on five fires, fixed here before any
+  weather is read at it; Buck is given the same 34 h. Shifts of 0,
+  12, 24 and 48 h are printed beside it and are not the gate. Rows:
+  the pairs of windows that have weather at every shift (the weather
+  record ends at the last observation, so the last two windows of
+  each fire drop out: 130 rows against E65's 140). *Checked by
+  running before this was written (rule 8):* at a 24 h shift window
+  k's weather equals unshifted window k+1's exactly (Bear); E65's
+  log is reproduced to the byte at shift 0 through the changed code;
+  row counts at +34 h: 20, 18, 26, 12, 26, 28. No relation between
+  shifted weather and growth was looked at. *Gate:* E65's, at +34 h:
+  fitted on the four calibration fires, the ridge's error on
+  Ferguson and on Pier at least 10 % below "same as yesterday" and
+  below "drift". *Prediction, written before the run:*
+  (1) At +34 h at least six of the eight pooled rank correlations
+  have the expected sign (E65: three).
+  (2) The pooled correlation of the wind x VPD change with the
+  growth change is positive at +34 h and at least 0.15 above its
+  value at 0 h on the same rows.
+  (3) The gate still fails: aligned weather helps, but not by 10 %
+  on both holdout fires with 84 training rows.
+  (4) Among the five shifts, the largest pooled correlation of the
+  wind x VPD change is at +24 h or +34 h.
+  *Stop rule:* none. *What each outcome means:* if (1) and (2) hold,
+  the clock was the reason E65, and very likely E54's wind rung,
+  E56 and E60, found nothing in the weather; those are run again on
+  a scenario variant with the weather moved 34 h (the next
+  experiment), and the model's own wind after that. If the signs
+  stay a coin toss at every shift, the weather finding of E65
+  stands, with the clock ruled out as its cause. If the gate passes,
+  the fitted change also goes in as an area source for the rings.
+
 - v3.3 (2026-11-18, before the E66 run): the model's shape on the
   ring's amount (ticket DS-033).
 

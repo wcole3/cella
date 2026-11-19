@@ -68,8 +68,12 @@ def vpd_kpa(temp_c, rh_pct):
     return es * (1.0 - rh_pct / 100.0)
 
 
-def window_weather(fire):
-    """Per observation window (obs k-1, obs k], k = 1..n-1: the weather terms."""
+def window_weather(fire, shift_h=0.0):
+    """Per observation window (obs k-1, obs k], k = 1..n-1: the weather terms.
+
+    `shift_h` (E67) reads the weather of (obs k-1 + shift, obs k + shift]: the
+    truth's time labels run early. A window whose shifted hours run past the
+    end of the weather record gets `None`."""
     root = c.scenario_root(r9.VARIANT) / fire
     truth = json.loads((root / "truth.json").read_text())
     w = json.loads((root / "weather.json").read_text())
@@ -85,7 +89,10 @@ def window_weather(fire):
     at = truth["observed_at"]
     rows = []
     for k in range(1, len(at)):
-        sel = (hours > at[k - 1]) & (hours <= at[k])
+        sel = (hours > at[k - 1] + shift_h) & (hours <= at[k] + shift_h)
+        if shift_h and sel.sum() != round(at[k] - at[k - 1]):
+            rows.append(None)
+            continue
         assert sel.sum() == round(at[k] - at[k - 1]), f"{fire}: window {k} is missing weather hours"
         days = idx[sel]
         assert (days >= 0).all(), f"{fire}: window {k} has hours outside the daily record"
@@ -99,16 +106,16 @@ def window_weather(fire):
     return at, rows
 
 
-def table(fire):
+def table(fire, shift_h=0.0):
     """Rows of (issue index k, y, previous change, weather differences) for one fire."""
     truth = json.loads((c.scenario_root(r9.VARIANT) / fire / "truth.json").read_text())
     arrival = np.array(truth["arrival_hours"])
-    at, wx = window_weather(fire)
+    at, wx = window_weather(fire, shift_h)
     area = [int(((arrival >= 0) & (arrival <= h)).sum()) for h in at]
     rate = [(area[k] - area[k - 1]) / (at[k] - at[k - 1]) for k in range(1, len(at))]   # rate[j] is window j+1
     out = []
     for j in range(1, len(rate)):
-        if rate[j] > 0 and rate[j - 1] > 0:
+        if rate[j] > 0 and rate[j - 1] > 0 and wx[j] is not None and wx[j - 1] is not None:
             prev = math.log(rate[j - 1] / rate[j - 2]) if j >= 2 and rate[j - 2] > 0 else 0.0
             out.append((j, math.log(rate[j] / rate[j - 1]), prev, *[wx[j][f] - wx[j - 1][f] for f in FEATURES]))
     return np.array(out, float)
