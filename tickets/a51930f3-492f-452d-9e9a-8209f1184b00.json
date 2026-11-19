@@ -25,15 +25,30 @@
       "at": "2026-11-19T15:34:42.342Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T15:48:14.249Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T15:48:14.295Z",
+      "author": "agent",
+      "text": "Converter done: 96 scenarios (91 pre-fire FEDS + 5 campaign) at 125 m, LANDFIRE 2016 fuel groups, gridMET wind, 12 ticks/day. Pilot on 5 campaign fires: gain of distance x model-prob over distance +0.002 (t12) / +0.004 (t50), far below E76 at 30 m. E88 pre-registered (TEST_PLAN v3.26); runs after E82 station arm."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T15:34:42.342Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T15:48:14.249Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -75,6 +90,6 @@
   ],
   "title": "Run the model on the pre-fire FEDS fires: scenarios from the fetched ground layers; its map read by a table, beside a through-burnable-ground distance",
   "type": "Feature",
-  "updatedAt": "2026-11-19T15:34:42.343Z",
+  "updatedAt": "2026-11-19T15:48:14.295Z",
   "verifyCriteria": "- Converter for FEDS fires to scenario format 3, with provenance and a check against one campaign fire built both ways.\n- Pre-registered; held-out-by-fire tables; Brier skill vs E83 table at one to three days.\n- Geodesic-distance table and monotone-ground learner on the same fires.\n- Write-up with predictions scored and published-results block."
 }
