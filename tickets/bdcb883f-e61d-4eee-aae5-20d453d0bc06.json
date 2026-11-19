@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T05:52:05.716Z",
+      "sha": "1b5d587"
+    }
+  ],
   "createdAt": "2026-11-19T03:57:37.416Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -26,6 +31,11 @@
       "at": "2026-11-19T03:57:48.862Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T05:52:05.716Z",
+      "author": "agent",
+      "text": "E68 (72-e68): wind rungs on the right day move +0.003 mean; only Brattain gains (+0.04); no rung passes. Growth does not point down box-mean wind on Bear, Buck, Chimney at any lag. E69 running."
     }
   ],
   "resolvedAt": null,
@@ -48,16 +58,16 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwn0rnrcfp5y1x",
       "text": "Shift knobs + extended weather fetch",
-      "updatedAt": "2026-11-19T03:57:37.416Z"
+      "updatedAt": "2026-11-19T05:52:05.716Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwn0rnrc9n57c3",
       "text": "E68: ladder wind rungs on the right day",
-      "updatedAt": "2026-11-19T03:57:37.416Z"
+      "updatedAt": "2026-11-19T05:52:05.716Z"
     },
     {
       "done": false,
@@ -74,6 +84,6 @@
   ],
   "title": "E68/E69: wind on the right day (weather read 34 h later): ladder rungs, then the model",
   "type": "Spike",
-  "updatedAt": "2026-11-19T03:57:48.862Z",
+  "updatedAt": "2026-11-19T05:52:05.716Z",
   "verifyCriteria": "- Shift knobs unit-tested; unshifted ladder equals E60 exactly.\n- E68 pre-registered, six fires, each wind rung against rim and against its old-clock value.\n- E69 pre-registered, six fires, five seeds, same scores as E61/E63.\n- Write-ups with predictions scored; round-9 status table of clock-dependent results updated."
 }

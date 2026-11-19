@@ -4,6 +4,10 @@
     {
       "at": "2026-11-19T03:57:37.351Z",
       "sha": "99dc932"
+    },
+    {
+      "at": "2026-11-19T05:52:05.762Z",
+      "sha": "1b5d587"
     }
   ],
   "createdAt": "2026-11-17T15:54:53.400Z",
@@ -55,6 +59,11 @@
       "at": "2026-11-19T03:58:14.944Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval): Done with three differences from the criteria: the file is feds.json (not truth_feds.json); scenario.json is gitignored so Bear identity and provenance are in validation/README.md and FORMATS.md; and the day-0 alignment check FAILS on every fire by design of the finding: labels are ~34 h early (E67). Active fire line as a forecast input is follow-up work (E70)."
+    },
+    {
+      "at": "2026-11-19T05:52:05.762Z",
+      "author": "agent",
+      "text": "E70 (73-e70): hot-rim shapes from FEDS new fire pixels / fire line are 0.05-0.21 worse than the moving rim; pruned moving rim 0.04-0.13 worse. Detections mostly on old ground. Clock of 34 h confirmed by detection count."
     }
   ],
   "resolvedAt": null,
@@ -111,6 +120,6 @@
   ],
   "title": "FEDS 12-hourly perimeters and active fire line as truth and assimilation input",
   "type": "Feature",
-  "updatedAt": "2026-11-19T03:58:14.944Z",
+  "updatedAt": "2026-11-19T05:52:05.762Z",
   "verifyCriteria": "- `truth_feds.json` (12-hourly arrival) and an active-fire-line layer per step for all six fires, or a written note naming any fire FEDS does not contain.\n- Comparison table: existing daily truth vs FEDS (IoU, area ratio, timing shift) per fire.\n- Bear 2020 identity and the existing truth's sensor provenance stated in scenario.json and validation/README.md.\n- FORMATS.md updated; day-0 alignment check passes on every fire."
 }
