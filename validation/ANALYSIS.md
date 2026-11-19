@@ -1180,6 +1180,23 @@ the difference is that it burns its way toward a spot through
 everything in between. Whether that explanation holds needs the model
 run on the hundred fires, which is now possible and is next.
 
+**The model on fires it had never seen.** That run was made the same
+day (E88): ninety-one fires, built from the satellite record, maps of
+vegetation from before each fire, and daily wind. On the 44 held back
+for testing, the table that also reads the model's number beat the
+plain distance table on 35. So what we saw on six fires was real. It
+was also small: about three percent better at one day, five percent
+at two and three. A simpler stand-in for "what lies between", the
+length of the shortest path that avoids ground that cannot burn,
+gained even less (E89). And taken at its word, the model's own
+forecast was worse than the lookup table on every single fire. Where
+that leaves us: the simple table is the best forecast we have on
+fires at large; the model knows a little that the table does not and
+wastes it by being over-sure; and most of what decides which side of
+a fire runs tomorrow is still not captured by anything we have tried.
+It may be that the satellite outlines we score against, smoothed over
+about a kilometre, cannot show it. That is the next thing to measure.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

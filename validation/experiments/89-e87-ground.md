@@ -51,6 +51,21 @@ heading in: +0.006 on 26). That is the most any no-model forecaster
 has gained on the table, and it is at the size of the gate, on one
 set of fires.
 
+**The ground used in the simplest way only (after the run, not
+pre-registered; `diag_r9_e87_monotone.py`).** The three barrier
+features alone, with the learner allowed only to *lower* a cell's
+odds as more of the ground cannot burn:
+
+| Trees | Median skill | Above the geometry-only trees on | Median gain (quartiles) |
+|---|---|---|---|
+| Geometry only | +0.143 | | |
+| + barriers, any use | +0.139 | 12 of 44 | −0.0032 (−0.0063 to +0.0020) |
+| + barriers, may only lower the odds | +0.138 | 22 of 44 | −0.0001 (−0.0028 to +0.0103) |
+
+Held to the one use that makes physical sense, the barriers stop
+hurting and still do not help: 22 fires each way. The harm in the
+free fit was the learner; the absence of gain is the ground.
+
 **Predictions, scored.**
 
 | # | Prediction | Outcome |

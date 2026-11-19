@@ -45,6 +45,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E85](86-e85-table-surround.md) | Does the table do better if it knows how surrounded a cell is? | none (44 test fires); a ceiling on both sets | no: +0.0005 (26 of 44); moving edge nearby +0.0026 (36 of 44). Ceiling: with each day's true amount the table would reach +0.20, with the true depth too +0.28; the other 0.72 is which side burns |
 | [E86](87-e86-learned-perimeter.md) | Do all the perimeter facts together, in a learner, beat the table? | none (44 test fires, 15 million sampled cells) | no: boosted trees on all twelve are worse than the table (18 of 44, median −0.013); geometry alone +0.006; whole-fire features and the heading do the damage |
 | [E87](89-e87-ground.md) | Does the ground ahead say which side burns? | none (44 test fires, 15 million sampled cells) | no, not as facts about a cell: fuel, barriers and terrain make the learner worse (10 of 44, median −0.017) |
+| [E88](91-e88-model-hundred.md) | Does the model's probability add to distance on fires it was never tuned on? | 480 (96 scenarios × 5 seeds) | in sign, yes (35 of 44 unseen fires); in size, no: +0.004 at one day, +0.008 at two and three (gate +0.01). As issued the model's map is below the table on all 44 |
 | [E89](90-e89-through-fuel.md) | Does a distance that goes round what cannot burn beat a straight line? | none (44 test fires) | in direction (32 of 44), not in size (+0.0009; gate 0.01) |
 
 ## What we know now
@@ -207,8 +208,22 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     contrast is across different fires and is the next thing to test
     properly.
 
+25. **The model's signal is general and small** (E88, E89). Run for
+    the first time on fires it was never tuned on (91 pre-fire FEDS
+    fires at 125 m), the model's probability adds to the distance
+    table on 35 of 44 unseen fires, by +0.004 of skill at one day and
+    +0.008 at two and three. That is the largest of six additions
+    tried on the hundred fires and under the +0.01 asked of all of
+    them. A path length through burnable ground adds +0.001. On the
+    pack's own 30 m masks the model's addition is several times
+    larger (E76; +0.012 at 120 m), so some of what it knows is finer
+    than FEDS's smoothed perimeters can show. As issued, its map
+    loses to the table on every fire.
+
 ## Predictions that failed
 
+- E88 (5): the model's addition would be no larger at three
+  observations ahead than at one. It doubles (+0.004 to +0.008).
 - E87 (1, 2, 4): the ground would help a little, mostly through what
   cannot burn. It hurts: ahead on 10 of 44 fires, median −0.017.
 - E76 (7, 8): the model would add to distance by 0.02 at one day, and
@@ -284,14 +299,15 @@ same rows is in scope (TEST_PLAN rule 9).
    E84, E85). What is untested on the hundred fires is the ground
    ahead: fuel, slope and barriers for the set (DS-018's remaining
    fetch), then wind direction against the edge's facing.
-1a. **The model on the hundred fires** (E76, E87). Its map adds to
-   distance on six fires; per-cell ground facts add nothing on a
-   hundred. The fair test puts both on the same fires: scenarios for
-   the pre-fire FEDS fires from the layers fetched for E87, the
-   model's map read by a table there, beside a distance measured
-   through burnable ground (DS-045). And the over-confidence at its
-   source: a sweep of the filter scored on Brier skill, which has
-   never been the target (DS-046).
+1a. **Is direction knowable at this grain?** (E88, question 1.) Six
+   additions to the table on a hundred fires, none over +0.004. The
+   information is either in something untried (hourly wind at the
+   fire, the fire's state inside the day) or FEDS's smoothed
+   perimeters at 125 m and a day do not hold it: measure how much
+   "direction" a blunter truth still has, and compare FEDS with the
+   pack's masks on the five shared fires (DS-047). And the model's
+   over-confidence at its source, now testable on 44 unseen fires in
+   under an hour (DS-046).
 1b. **Why the hundred score lower than the six.** Not the detection
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same

@@ -113,11 +113,15 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   100 % burn 44 % of the time) and scores below the table on every
   pre-fire fire. Read by a table that learns what its probabilities
   mean, it improves on distance alone on all six fires at every lead
-  and seed (+0.01 to +0.07 of Brier skill at one day). On a hundred
-  fires nothing else has: not facts from the perimeters (E84 to E86)
-  and not fuel, barriers or terrain as facts about a cell (E87). On
-  the Brier scale about 0.7 of the error is which side of the fire
-  runs (E85).
+  and seed (+0.01 to +0.07 of Brier skill at one day). Run for the
+  first time on fires it was never tuned on (91 pre-fire FEDS fires
+  at 125 m; E88), the same holds in sign on 35 of 44 unseen fires and
+  is small: +0.004 at one day, +0.008 at two and three. Nothing else
+  tried on the hundred fires adds more: not facts from the perimeters
+  (E84 to E86), not fuel, barriers or terrain (E87), not a path
+  through burnable ground (E89). On the Brier scale about 0.7 of the
+  error is which side of the fire runs (E85), and it is still
+  unexplained.
 - The day's weather improves "does the fire grow tomorrow" a little
   (8 % of the Brier score on unseen fires; E73) and not "by how much".
   The gain is about the same on every kind of day and fire (E78,
