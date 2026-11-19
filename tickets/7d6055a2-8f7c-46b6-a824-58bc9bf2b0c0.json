@@ -19,12 +19,7 @@
     }
   ],
   "number": 38,
-  "pendingClose": {
-    "at": "2026-11-19T07:02:13.153Z",
-    "by": "agent",
-    "note": "Run, scored, written up.",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -51,10 +46,15 @@
       "at": "2026-11-19T07:02:13.153Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval): Run, scored, written up."
+    },
+    {
+      "at": "2026-11-19T12:54:01.000Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-19T12:54:01.000Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-19T07:02:12.940Z",
@@ -70,6 +70,11 @@
       "at": "2026-11-19T07:02:13.098Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-19T12:54:01.000Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -104,6 +109,6 @@
   ],
   "title": "E72-E74: no-model forecasters, growth amount and a weather-gated ring on 100 unseen FEDS fires",
   "type": "Spike",
-  "updatedAt": "2026-11-19T07:02:13.153Z",
+  "updatedAt": "2026-11-19T12:54:01.001Z",
   "verifyCriteria": "- Three pre-registered experiments with write-ups 75-e72, 77-e73, 78-e74, predictions scored.\n- Fire set and weather reproducible from fetch_feds_fires.py and fetch_feds_fires_weather.py.\n- Round-9 report and ANALYSIS 5h updated."
 }

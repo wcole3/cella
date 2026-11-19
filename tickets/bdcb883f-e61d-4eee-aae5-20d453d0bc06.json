@@ -23,12 +23,7 @@
     }
   ],
   "number": 35,
-  "pendingClose": {
-    "at": "2026-11-19T06:59:06.897Z",
-    "by": "agent",
-    "note": "E68 and E69 run, scored and written up (both negative); shift knobs unit-tested; clock-dependent results table updated in round-9.md and the audit file.",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -60,10 +55,15 @@
       "at": "2026-11-19T06:59:06.897Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval): E68 and E69 run, scored and written up (both negative); shift knobs unit-tested; clock-dependent results table updated in round-9.md and the audit file."
+    },
+    {
+      "at": "2026-11-19T12:54:02.661Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-19T12:54:02.661Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-19T03:57:37.416Z",
@@ -79,6 +79,11 @@
       "at": "2026-11-19T06:59:06.845Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-19T12:54:02.661Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -113,6 +118,6 @@
   ],
   "title": "E68/E69: wind on the right day (weather read 34 h later): ladder rungs, then the model",
   "type": "Spike",
-  "updatedAt": "2026-11-19T06:59:06.897Z",
+  "updatedAt": "2026-11-19T12:54:02.661Z",
   "verifyCriteria": "- Shift knobs unit-tested; unshifted ladder equals E60 exactly.\n- E68 pre-registered, six fires, each wind rung against rim and against its old-clock value.\n- E69 pre-registered, six fires, five seeds, same scores as E61/E63.\n- Write-ups with predictions scored; round-9 status table of clock-dependent results updated."
 }

@@ -19,12 +19,7 @@
     }
   ],
   "number": 34,
-  "pendingClose": {
-    "at": "2026-11-19T03:34:47.975Z",
-    "by": "agent",
-    "note": "All tasks done; negative result written up in 68-e64-rim-shapes.md.",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -51,10 +46,15 @@
       "at": "2026-11-19T03:34:47.975Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval): All tasks done; negative result written up in 68-e64-rim-shapes.md."
+    },
+    {
+      "at": "2026-11-19T12:54:07.886Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-19T12:54:07.886Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-19T03:15:43.524Z",
@@ -70,6 +70,11 @@
       "at": "2026-11-19T03:34:47.932Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-19T12:54:07.886Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -98,6 +103,6 @@
   ],
   "title": "E64: how far each part of the rim runs (per-cell speed from yesterday, two-day rim)",
   "type": "Spike",
-  "updatedAt": "2026-11-19T03:34:47.975Z",
+  "updatedAt": "2026-11-19T12:54:07.887Z",
   "verifyCriteria": "- Three shapes built with unit tests; E63 forecasters unchanged window for window.\n- Pre-registered, six fires, leads 1-3, tolerant F1 and strict IoU against the even rim ring, published block.\n- Write-up 68-e64 with predictions scored and the follow-up it points to."
 }

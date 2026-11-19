@@ -14,12 +14,7 @@
   "id": "DS-037",
   "links": [],
   "number": 37,
-  "pendingClose": {
-    "at": "2026-11-19T05:56:33.185Z",
-    "by": "agent",
-    "note": "Run, scored and written up; negative result.",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -46,10 +41,15 @@
       "at": "2026-11-19T05:56:33.185Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval): Run, scored and written up; negative result."
+    },
+    {
+      "at": "2026-11-19T12:54:06.318Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-19T12:54:06.318Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-19T05:56:33.024Z",
@@ -65,6 +65,11 @@
       "at": "2026-11-19T05:56:33.149Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-19T12:54:06.318Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -87,6 +92,6 @@
   ],
   "title": "E71: what predicts how deep each stretch of the lit rim runs (per-stretch feature count, learned ranker gate)",
   "type": "Spike",
-  "updatedAt": "2026-11-19T05:56:33.185Z",
+  "updatedAt": "2026-11-19T12:54:06.319Z",
   "verifyCriteria": "- Pre-registered; six fires; holdout gate and leave-one-fire-out table.\n- Write-up with predictions scored and what follows."
 }
