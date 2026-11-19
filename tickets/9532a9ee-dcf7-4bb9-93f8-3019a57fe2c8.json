@@ -4,6 +4,10 @@
     {
       "at": "2026-11-19T05:52:05.807Z",
       "sha": "1b5d587"
+    },
+    {
+      "at": "2026-11-19T14:10:42.887Z",
+      "sha": "cac2b1f"
     }
   ],
   "createdAt": "2026-11-19T03:57:37.475Z",
@@ -41,6 +45,11 @@
       "at": "2026-11-19T13:35:15.830Z",
       "author": "agent",
       "text": "Operator 2026-11-19: re-stamp if it makes results more consistent. E77 pre-registered (TEST_PLAN v3.13). Part A (hundred-fire weather fit on pack) had no power: neither supports nor contradicts. Pack re-stamped (+34 h, format 3), old pack kept in data/clock_v2; FEDS detection gap now -0.5..+1.1 h. Binary acceptance vs stored reports running."
+    },
+    {
+      "at": "2026-11-19T14:10:42.887Z",
+      "author": "agent",
+      "text": "E77 done: re-stamp adopted (TEST_PLAN v3.14). Part B all equal: 18 nulls + 7 model comparisons vs stored E63/E66/E68/E69/E70 reports, 4 guards. Old pack: data/clock_v2 (CELLA_PACK_CLOCK=v2). Found: station log was never shifted (DS-040). Write-up 80-e77-restamp.md. Open: Bear tail (operator)."
     }
   ],
   "resolvedAt": null,
@@ -63,22 +72,22 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwn0rnszimzf9q",
       "text": "Operator decision: re-stamp vs default shift",
-      "updatedAt": "2026-11-19T03:57:37.475Z"
+      "updatedAt": "2026-11-19T14:10:42.887Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwn0rnszv61l58",
       "text": "Apply; reproduce an old run exactly with the old setting",
-      "updatedAt": "2026-11-19T03:57:37.475Z"
+      "updatedAt": "2026-11-19T14:10:42.887Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwn0rnszqx0sam",
       "text": "Audit list of wind-dependent conclusions, Rounds 1-7",
-      "updatedAt": "2026-11-19T03:57:37.475Z"
+      "updatedAt": "2026-11-19T14:10:42.887Z"
     },
     {
       "done": false,
@@ -89,6 +98,6 @@
   ],
   "title": "Truth time base: six-fire pack labels are ~34 h early; decide re-stamp vs shift knobs; audit Rounds 1-7 wind results",
   "type": "Bug",
-  "updatedAt": "2026-11-19T13:35:15.830Z",
+  "updatedAt": "2026-11-19T14:10:42.887Z",
   "verifyCriteria": "- Written decision: re-stamp or default shift.\n- If default shift: runners name it explicitly (rule 9 style), old numbers reproducible with shift 0.\n- List of Round 1-7 conclusions that depended on wind timing, each marked stands / re-run / dropped.\n- Bear tail decision recorded."
 }
