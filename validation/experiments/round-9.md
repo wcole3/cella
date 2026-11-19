@@ -40,6 +40,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E79](82-e79-follow-the-leader.md) | Can a forecaster tell, while the fire burns, whether to listen to the weather? | none (44 test fires) | no: following whichever fit is ahead on the fire so far scores between the two (0.1442; history 0.1498, weather 0.1374) and is worse than always using the weather; which fit is ahead does not last within a fire (11 of 23) |
 | [E80](83-e80-weather-terms.md) | Which weather terms carry the gain, and how fresh must they be? | none (44 test fires, ten fits; 56 training fires out of fold as a second sample) | the day's own weather, mostly: a day old it keeps between none and half of the gain (−8 % and 50 % on the two samples), three days old none; VPD, wind, humidity, temperature and rain alone do at least as well as all fourteen terms; changes carry more than levels |
 | [E83](84-e83-table-leads.md) | Does the distance table beat doing nothing two and three days out, and by more? | none (44 test fires, 1,411 forecasts per lead) | **yes**, on all 44 fires at both leads; median Brier skill +0.138 / +0.152 / +0.151 at one / two / three days: a little more than at one day, then flat |
+| [E84](85-e84-table-run.md) | Does the table do better if it knows how far each stretch of the edge ran yesterday? | none (44 test fires) | no: ahead of the "grew yesterday" split on 24 of 44, median gain +0.0025; the pattern is real by cell count (odds ratio 1.5–1.7 within a fire-day, both samples) and a coin toss by day |
 
 ## What we know now
 
@@ -166,9 +167,18 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     as one; "the fire paused yesterday" cuts the odds near the edge to
     a quarter and is still felt at three days. These are the
     reference rows for a model's probability map.
+21. **Where a fire ran yesterday is weak evidence of where it runs
+    today, in every form tried** (E64, E71, E84). As a ring's speed
+    it made the ring worse; as a ranking of stretches it reached
+    0.13 to 0.24; as odds in the table, on a hundred fires, it is
+    worth nothing over "grew yesterday". From the perimeters alone,
+    the moving edge is the only thing found that places fire.
 
 ## Predictions that failed
 
+- E84 (1, 5): yesterday's run, as four classes in the table, would
+  beat the "grew yesterday" split on 60 % of fires by 0.01. 24 of 44,
+  +0.0025.
 - E83 (2), narrowly: the table's skill would keep rising with the
   lead. +0.138, +0.152, +0.151: flat from two days to three.
 - E80 (1, 2, 4): yesterday's weather would carry most of the gain,
