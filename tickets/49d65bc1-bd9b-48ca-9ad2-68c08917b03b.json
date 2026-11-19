@@ -1,0 +1,63 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-19T14:10:10.649Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E78: the weather gain in \"does the fire grow tomorrow\" sits in fires whose history is a poor guide (+0.07 AUC in the worst third by history-only AUC, 0.00 in the best third, where it worsens Brier). That sort is only known afterwards.\n\nTest the usable version: take the weather-aware fit when the history-only fit running Brier on this fire so far is above a cut fixed on the training fires, else the history-only fit. Should beat both fits on the 44 test fires. Also: E75 weather-split vs yesterday-split table skill per fire against history-only AUC.",
+  "guid": "49d65bc1-bd9b-48ca-9ad2-68c08917b03b",
+  "id": "DS-042",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "76bda683-3d92-4706-a59d-2e109133879c"
+    }
+  ],
+  "number": 42,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-19T14:10:10.649Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T14:10:10.649Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "weather"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwnmneqh14o9lw",
+      "text": "Pre-register; runner",
+      "updatedAt": "2026-11-19T14:10:10.649Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnmneqhowcy9x",
+      "text": "Run; E75 per-fire comparison",
+      "updatedAt": "2026-11-19T14:10:10.649Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnmneqhibjbsx",
+      "text": "Write-up",
+      "updatedAt": "2026-11-19T14:10:10.649Z"
+    }
+  ],
+  "title": "E79: use weather only when a fire has stopped following its own record (running-error switch), 44 unseen fires",
+  "type": "Spike",
+  "updatedAt": "2026-11-19T14:10:10.649Z",
+  "verifyCriteria": "- Pre-registered; cut fixed on 2016-2019 fires only.\n- Brier and AUC of switch vs both fits, bootstrap over fires; campaign six reported.\n- E75 per-fire skill difference vs history-only AUC.\n- Write-up with predictions scored and published-results block."
+}
