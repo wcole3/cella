@@ -40,6 +40,11 @@
       "at": "2026-11-19T17:51:50.647Z",
       "author": "agent",
       "text": "Audit done (92-two-truths.md): FEDS daily growth scored against pack growth: Brier skill -0.63..+0.04, tolerant F1 0.65-0.75 (5 fires; Bear excluded, FEDS = North Complex). Model/rim ring 0.63-0.78. 3-day windows: F1 0.77-0.88. One-day mask scores saturated. Open: re-score E76/E88 on window growth; FEDS self-check; operator decision on a longer-window metric."
+    },
+    {
+      "at": "2026-11-19T18:56:49.401Z",
+      "author": "agent",
+      "text": "Note: the lead-2 and lead-3 scores already are window-growth scores (growth since issue). Hundred-fire table skill is flat with lead (0.138/0.152/0.151) while the two records agree far better at 3 days, so the headroom is at leads 2-3. Still open: FEDS self-check half a day apart; second truth source; operator decision on making lead 3 primary."
     }
   ],
   "resolvedAt": null,
@@ -89,6 +94,6 @@
   ],
   "title": "Is direction knowable at this grain? How much of it FEDS smoothed perimeters hold; FEDS vs the pack masks on the shared fires",
   "type": "Spike",
-  "updatedAt": "2026-11-19T17:51:50.647Z",
+  "updatedAt": "2026-11-19T18:56:49.401Z",
   "verifyCriteria": "- Pre-registered where a gate applies; (a) and (b) need no new data.\n- Table: share of day-to-day growth on which FEDS and the pack agree, five fires; ceiling vs smoothing scale.\n- Write-up with what it implies for scoring on FEDS; published-results block."
 }

@@ -21,15 +21,30 @@
       "at": "2026-11-19T15:34:42.392Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T18:56:49.308Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T18:56:49.355Z",
+      "author": "agent",
+      "text": "E90 scan pre-registered (v3.28) and running: beta 3/30, sigma 0.5, immigrants 0.5, p0 prior floor 0.02 on 47 training FEDS fires, judged on raw-map Brier skill. PROPOSAL TO OPERATOR (library): a growth-aware member weight needs Ensemble::assimilate to accept caller scores while keeping its state-correction bookkeeping (assimilate_scores skips it). ~10 lines in cella_lib/src/explore/ensemble.rs; not made."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T15:34:42.392Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T18:56:49.308Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -58,6 +73,6 @@
   ],
   "title": "The model over-confidence at its source: sweep the filter (beta, immigrants, members, state rebuild) scored on Brier skill",
   "type": "Spike",
-  "updatedAt": "2026-11-19T15:34:42.392Z",
+  "updatedAt": "2026-11-19T18:56:49.355Z",
   "verifyCriteria": "- Pre-registered; six fires, five seeds for any promoted setting (three for the scan).\n- Raw Brier skill, reliability, and the existing mask scores per setting.\n- Write-up with predictions scored and published-results block."
 }
