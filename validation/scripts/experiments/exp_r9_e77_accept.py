@@ -21,7 +21,7 @@ change no number. Checked here against reports written before it existed.
 All on `prefire_lf2016`, six fires (B3b: one). "Equal" is equal as parsed JSON, every number to its last digit.
 Fields that say which binary, which knobs or how long are left out and listed.
 
-Usage: python exp_r9_e77_accept.py [--no-model]
+Usage: python exp_r9_e77_accept.py [--no-model] [--nulls-from-disk]
 Writes: results/experiments/exp77_restamp_accept/ and exp77_restamp_accept.json
 """
 import argparse
@@ -44,8 +44,8 @@ OUT = c.EXP / "exp77_restamp_accept"
 NEW = c.VAL / "data" / "scenario_variants" / r9.VARIANT
 OLD = c.VAL / "data" / "clock_v2" / "scenario_variants" / r9.VARIANT
 # Not results: which binary, which knobs were in force, how long it took.
-META = {"binary_git", "binary_built_utc", "wall_seconds", "elapsed_s", "scenario_format", "wind_shift_days",
-        "weather_shift_h", "truth_lag_h", "scenario_dir", "out", "threads"}
+META = {"binary_git", "binary_built_utc", "wall_time_secs", "scenario_format", "wind_shift_days", "weather_shift_h",
+        "truth_lag_h"}
 NULLS_ENV = {"SMC_LEAD": "3", "SMC_AREA_DAMPING": "0.85", "RAYON_NUM_THREADS": "2", "SMC_HOT_REACH_M": "750",
              "SMC_LADDER_MOISTURE": "d2l2"}
 MODEL_ENV = {**r5.REBUILT_ENV, "SMC_LEAD": "3", "SMC_SEED": "0", "RAYON_NUM_THREADS": "2"}
@@ -100,12 +100,16 @@ def verdict(what, differing, only_new=(), only_old=()):
     return ok
 
 
-def nulls_checks():
+def nulls_checks(from_disk=False):
     res = {}
     for fire in c.FIRES:
-        new = r6.run_nulls(OUT / "v3", fire, env=NULLS_ENV, argv_prefix=c.NICE_PREFIX, scenario_root=NEW)
-        old = r6.run_nulls(OUT / "v2", fire, env={k: v for k, v in NULLS_ENV.items() if k != "SMC_LADDER_MOISTURE"},
-                           argv_prefix=c.NICE_PREFIX, scenario_root=OLD)
+        if from_disk:
+            new, old = (json.loads((OUT / tag / f"{fire}_nulls.json").read_text()) for tag in ("v3", "v2"))
+        else:
+            new = r6.run_nulls(OUT / "v3", fire, env=NULLS_ENV, argv_prefix=c.NICE_PREFIX, scenario_root=NEW)
+            old = r6.run_nulls(OUT / "v2", fire,
+                               env={k: v for k, v in NULLS_ENV.items() if k != "SMC_LADDER_MOISTURE"},
+                               argv_prefix=c.NICE_PREFIX, scenario_root=OLD)
         assert new["scenario_format"] == 3 and old["scenario_format"] == 2, fire
         # B2a: everything but the ring block, against E68.
         e68 = stored("exp68_wind_realigned", fire)
@@ -177,10 +181,12 @@ def guard_checks():
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--no-model", action="store_true", help="skip the seven model runs (B2c, B3b)")
+    p.add_argument("--nulls-from-disk", action="store_true",
+                   help="compare the `nulls` reports an earlier run of this script left, instead of re-making them")
     args = p.parse_args()
     stamp, _ = r7.check_binary_git()
     print(f"binary {stamp}; re-stamped pack {NEW}; old pack {OLD}")
-    res = {"binary_git": stamp, "guards": guard_checks(), "fires": nulls_checks()}
+    res = {"binary_git": stamp, "guards": guard_checks(), "fires": nulls_checks(args.nulls_from_disk)}
     if not args.no_model:
         for fire, v in model_checks().items():
             res["fires"][fire].update(v)

@@ -1,13 +1,26 @@
 #!/usr/bin/env python3
-"""Convert the PyTorchFire six-fire HDF5 pack into canonical v1 scenarios.
+"""Convert the PyTorchFire six-fire HDF5 pack into canonical scenarios.
 
 See validation/FORMATS.md for the layout this emits. For each fire in
 `validation/data/dataset.hdf5` this writes
 `validation/data/scenarios/<fire>/{scenario,config,truth}.json`.
 
+Times (format 3, E77). The pack gives one mask per date. Checked against
+FEDS, the mask for date D is the fire at about 10:00 UTC on D+1: all the
+night satellite pass that closes local day D had seen (E67). So `t0` is
+the first date plus `CLOCK_SHIFT_H`, and the window that opens at mask k
+gets the pack's daily wind for pack day k+1, the UTC day that holds most
+of it. Format 2 put `t0` at 00:00 UTC of the first date and gave window k
+pack day k's wind; `restamp_pack.py` moved the files already on disk and
+writes the same scenario and truth this does.
+
+A scenario directory that already has a `scenario.json` is not written
+over without `--force`: the weather, station and FEDS files beside it are
+keyed to its `t0`, and its variants are built from it.
+
 Run with the venv python:
 
-    validation/.venv/bin/python validation/scripts/convert_pytorchfire.py
+    validation/.venv/bin/python validation/scripts/convert_pytorchfire.py [--out DIR] [--force]
 """
 
 import datetime as dt
@@ -25,7 +38,10 @@ DATA = ROOT / "data"
 OUT = DATA / "scenarios"
 
 STEPS_PER_DAY = 50  # follows the papers published on this dataset
-FORMAT_VERSION = 2  # v2: wind "from_deg" (meteorological) replaced v1 "dir_deg"
+FORMAT_VERSION = 3  # v3: times on the satellite's clock (v2: wind "from_deg" replaced v1 "dir_deg")
+CLOCK_SHIFT_H = 34  # the pack's mask for date D is the fire at about 10:00 UTC on D+1 (E67)
+WIND_DAY_SHIFT = 1  # so window k, opening 10:00 UTC on pack day k+1, takes that day's wind
+ISO = "%Y-%m-%dT%H:%M:%SZ"
 
 # FBFM40 fuel model code -> (cella fuel class name, veg_factor).
 # Grouped by the standard Scott & Burgan families; factors are a first-guess
@@ -65,7 +81,7 @@ def wind_to_speed_from(u: float, v: float) -> tuple[float, float]:
     return speed, from_deg
 
 
-def convert_fire(f: h5py.File, name: str) -> None:
+def convert_fire(f: h5py.File, name: str, out_root: Path) -> None:
     g = f[name]
     h, w = int(g.attrs["height"]), int(g.attrs["width"])
     fuel_codes = g["230FBFM40"][()]
@@ -88,12 +104,18 @@ def convert_fire(f: h5py.File, name: str) -> None:
     day0 = g["fire"][dates[0]][()] > 0
     names[day0] = "Burning"
 
-    wind = []
+    # The pack's daily wind, one entry per date, as format 2 wrote it.
+    pack_wind = []
     for d, hrs in zip(dates, hours):
         u = float(np.nanmean(g["u_component_of_wind_10m"][d][()]))
         v = float(np.nanmean(g["v_component_of_wind_10m"][d][()]))
         speed, from_deg = wind_to_speed_from(u, v)
-        wind.append({"hours": hrs, "speed_ms": round(speed, 3), "from_deg": round(from_deg, 2)})
+        pack_wind.append({"hours": hrs, "speed_ms": round(speed, 3), "from_deg": round(from_deg, 2)})
+    # The schedule: window k has the wind of pack day k+1 (the last keeps the last day's).
+    last = len(pack_wind) - 1
+    wind = [{**w, "speed_ms": pack_wind[min(i + WIND_DAY_SHIFT, last)]["speed_ms"],
+             "from_deg": pack_wind[min(i + WIND_DAY_SHIFT, last)]["from_deg"]} for i, w in enumerate(pack_wind)]
+    t0_real = (t0 + dt.timedelta(hours=CLOCK_SHIFT_H)).strftime(ISO)
 
     scenario = {
         "format_version": FORMAT_VERSION,
@@ -104,7 +126,21 @@ def convert_fire(f: h5py.File, name: str) -> None:
             "crs": str(g.attrs["crs"]),
             "origin": [float(x) for x in g.attrs["bounds_in_3310"][:2]],
         },
-        "t0_utc": t0.strftime("%Y-%m-%dT00:00:00Z"),
+        "t0_utc": t0_real,
+        "clock": {
+            "shift_h": float(CLOCK_SHIFT_H),
+            "pack_t0_utc": t0.strftime(ISO),
+            "what": "the pack's mask for date D is the fire at about 10:00 UTC on D+1 (the night satellite pass "
+                    "that closes local day D); every time in this scenario is real UTC to within the 12 h "
+                    "between passes",
+            "wind_day_shift": WIND_DAY_SHIFT,
+            "wind": "entry k carries the pack's daily value for pack day k+1 (00-24 UTC of the date of the mask "
+                    "that closes window k); the last entry keeps the last pack day's",
+            "pack_wind": pack_wind,
+            "evidence": "validation/experiments/70-e67-clock-and-weather.md (FEDS audit: detections a median "
+                        "33.5-35.1 h after the pack's stamps on all six fires) and 80-e77-restamp.md",
+            "stamped_by": "validation/scripts/convert_pytorchfire.py",
+        },
         "provenance": {
             "source": "PyTorchFire six-fire pack (dataset.hdf5)",
             "source_url": "https://github.com/mzhen77/neural-ca-wildfire",
@@ -149,8 +185,10 @@ def convert_fire(f: h5py.File, name: str) -> None:
                 "seed": 0,  # harness overrides per ensemble member
                 "p0": 0.58,
                 "fuels": [{"name": cls, "veg_factor": vf} for _, cls, vf in FBFM40_GROUPS],
-                "wind_speed": wind[0]["speed_ms"],
-                "wind_from_deg": wind[0]["from_deg"],
+                # The pack's first day, as format 2 had it. The harness replaces it with the schedule's
+                # first entry before the first step, so it is never read; kept so config.json did not change.
+                "wind_speed": pack_wind[0]["speed_ms"],
+                "wind_from_deg": pack_wind[0]["from_deg"],
                 "c1": 0.045,
                 "c2": 0.131,
                 "slope_a": 0.078,
@@ -164,6 +202,7 @@ def convert_fire(f: h5py.File, name: str) -> None:
 
     truth = {
         "format_version": FORMAT_VERSION,
+        "t0_utc": t0_real,
         "time_unit": "hours_since_t0",
         "observed_at": hours,
         "arrival_hours": arrival.ravel().tolist(),
@@ -171,7 +210,7 @@ def convert_fire(f: h5py.File, name: str) -> None:
         "accuracy_note": "VIIRS-derived daily cumulative masks; arrival quantized to observation days",
     }
 
-    out = OUT / name
+    out = out_root / name
     out.mkdir(parents=True, exist_ok=True)
     (out / "scenario.json").write_text(json.dumps(scenario, indent=1))
     (out / "config.json").write_text(json.dumps(config))
@@ -182,9 +221,14 @@ def convert_fire(f: h5py.File, name: str) -> None:
 
 
 def main() -> None:
+    out_root = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else OUT
     with h5py.File(DATA / "dataset.hdf5", "r") as f:
+        there = [name for name in f.keys() if (out_root / name / "scenario.json").exists()]
+        if there and "--force" not in sys.argv:
+            sys.exit(f"{out_root} already holds {', '.join(there)}: the weather, station and FEDS files beside "
+                     "a scenario are keyed to its t0. Give --out DIR for a fresh copy, or --force to write over.")
         for name in f.keys():
-            convert_fire(f, name)
+            convert_fire(f, name, out_root)
 
 
 if __name__ == "__main__":

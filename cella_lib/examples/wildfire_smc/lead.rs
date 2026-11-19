@@ -51,6 +51,9 @@ pub(crate) struct Issue {
     pub(crate) live: Vec<bool>,
     /// Per cell: the live rim is at least as near as the rest of the edge.
     near_live: Vec<bool>,
+    /// Per cell: chamfer distance to the live rim, in thirds of a cell
+    /// (`chamfer_from`'s 3-4 mask).
+    live_dist: Vec<u32>,
     /// Observation time (hours) and burned cells of every observation up
     /// to and including this one, oldest first: what an area forecast made
     /// when the forecast is issued may use.
@@ -72,6 +75,7 @@ impl Issue {
             base: base.to_vec(),
             live,
             near_live,
+            live_dist: d_live,
             history: vec![(hours, count(base.iter().copied()))],
         }
     }
@@ -177,6 +181,79 @@ pub(crate) fn score(
     }
 }
 
+/// The ensemble's burn probability at one lead, scored as a probability
+/// (validation E76) over the cells outside the issuing perimeter. "No
+/// growth" gives every such cell zero, so its sum of squared errors is
+/// `burned`, and a forecast's Brier skill against it is `1 - sse / burned`
+/// (pooled over windows: one minus the ratio of the sums).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub(crate) struct ProbWindow {
+    pub(crate) lead: usize,
+    pub(crate) issued_hours: f64,
+    pub(crate) hours: f64,
+    /// Cells outside the issuing perimeter, burnable or not.
+    pub(crate) cells: u64,
+    /// Of those, observed burned by `hours`.
+    pub(crate) burned: u64,
+    /// Sum over those cells of (probability - outcome) squared.
+    pub(crate) sse: f64,
+    /// Sum over those cells of the probability: the growth the forecast
+    /// expects, in cells.
+    pub(crate) expected: f64,
+    /// The same cells counted by distance from the live rim (rows:
+    /// [`DIST_BIN_M`]-metre steps, the distance divided by it and rounded,
+    /// at least 1, so row 0 is empty; the last row is everything farther)
+    /// and by forecast probability (columns: exactly zero, then tenths,
+    /// column k holding probabilities above (k-1)/10 up to k/10).
+    pub(crate) hist_cells: Vec<Vec<u32>>,
+    /// Of the cells in each bin, those observed burned.
+    pub(crate) hist_burned: Vec<Vec<u32>>,
+}
+
+/// Width of a distance row of [`ProbWindow`]'s histograms, metres: the
+/// cell of the hundred-fire set the distance tables are counted on (E75).
+pub(crate) const DIST_BIN_M: f64 = 125.0;
+/// Distance rows: 0 (unused), 1..=80 (to 10 km), 81 (farther).
+pub(crate) const DIST_ROWS: usize = 82;
+/// Probability columns: zero, then ten tenths.
+pub(crate) const PROB_COLS: usize = 11;
+
+/// Score a burn-probability map at one lead. See [`ProbWindow`].
+pub(crate) fn score_probability(
+    issue: &Issue,
+    lead: usize,
+    hours: f64,
+    obs: &[bool],
+    prob: &[f32],
+    cell_m: f64,
+) -> ProbWindow {
+    let mut out = ProbWindow {
+        lead,
+        issued_hours: issue.hours,
+        hours,
+        cells: 0,
+        burned: 0,
+        sse: 0.0,
+        expected: 0.0,
+        hist_cells: vec![vec![0; PROB_COLS]; DIST_ROWS],
+        hist_burned: vec![vec![0; PROB_COLS]; DIST_ROWS],
+    };
+    let outside = prob.iter().zip(obs).zip(&issue.live_dist).zip(&issue.base).filter(|&(_, &b)| !b);
+    for (((&p, &o), &d), _) in outside {
+        let (p, y) = (f64::from(p), f64::from(u8::from(o)));
+        out.cells += 1;
+        out.burned += u64::from(o);
+        out.sse += (p - y) * (p - y);
+        out.expected += p;
+        let metres = f64::from(d) / 3.0 * cell_m;
+        let row = ((metres / DIST_BIN_M).round() as usize).clamp(1, DIST_ROWS - 1);
+        let col = if p <= 0.0 { 0 } else { ((p * 10.0).ceil() as usize).clamp(1, PROB_COLS - 1) };
+        out.hist_cells[row][col] += 1;
+        out.hist_burned[row][col] += u32::from(o);
+    }
+    out
+}
+
 /// One forecaster at one lead, pooled over its windows.
 #[derive(Serialize)]
 pub(crate) struct LeadArm {
@@ -207,6 +284,11 @@ pub(crate) struct LeadReport {
     pub(crate) max_lead: usize,
     pub(crate) tolerance_m: f64,
     pub(crate) arms: Vec<LeadArm>,
+    /// E76: the ensemble's burn probability scored as a probability, one
+    /// entry per forecast and lead. Empty (and left out) where there is
+    /// no ensemble, as in `nulls` mode.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) probability: Vec<ProbWindow>,
 }
 
 fn ratio(num: u64, den: u64) -> Option<f64> {
@@ -264,9 +346,11 @@ pub(crate) struct LeadTracker {
     max_lead: usize,
     tol_m: f64,
     tol_cells: f64,
+    cell_m: f64,
     arms: Vec<&'static str>,
     /// `[arm][lead - 1]`.
     windows: Vec<Vec<Vec<LeadWindow>>>,
+    probability: Vec<ProbWindow>,
 }
 
 impl LeadTracker {
@@ -275,8 +359,10 @@ impl LeadTracker {
             max_lead,
             tol_m,
             tol_cells: tol_m / cell_m,
+            cell_m,
             arms: arms.to_vec(),
             windows: vec![vec![Vec::new(); max_lead]; arms.len()],
+            probability: Vec::new(),
         }
     }
 
@@ -314,6 +400,7 @@ impl LeadTracker {
             let window = score(issue, lead, hours, obs, mask, (t.w, t.h), self.tol_cells);
             self.push(arm, window);
         }
+        self.probability.push(score_probability(issue, lead, hours, obs, prob, self.cell_m));
     }
 
     pub(crate) fn finish(self) -> LeadReport {
@@ -332,6 +419,7 @@ impl LeadTracker {
             max_lead: self.max_lead,
             tolerance_m: self.tol_m,
             arms,
+            probability: self.probability,
         }
     }
 }
@@ -621,6 +709,47 @@ mod tests {
         assert_eq!(s.hit, 4 * H as u64);
         assert_eq!((s.lead, s.issued_hours, s.hours), (3, 24.0, 96.0));
         assert_eq!(s.cumulative_iou, 14.0 / 16.0);
+    }
+
+    /// A probability map is scored on the cells outside the issuing
+    /// perimeter only. Saying zero everywhere ("no growth") costs one per
+    /// cell that burned; saying a half everywhere costs a quarter per
+    /// cell; the truth costs nothing.
+    #[test]
+    fn a_probability_map_is_scored_against_no_growth() {
+        let base = front(10);
+        let obs = front(16);
+        let is = issue(&base, &base);
+        let outside = ((W - 10) * H) as u64;
+        let burned = (6 * H) as u64;
+        let total = |h: &[Vec<u32>]| h.iter().flatten().map(|&n| u64::from(n)).sum::<u64>();
+        let column = |h: &[Vec<u32>], k: usize| h.iter().map(|row| u64::from(row[k])).sum::<u64>();
+        let nothing = score_probability(&is, 2, 72.0, &obs, &vec![0.0; W * H], 125.0);
+        assert_eq!((nothing.cells, nothing.burned), (outside, burned));
+        assert_eq!((nothing.sse, nothing.expected), (burned as f64, 0.0));
+        assert_eq!((nothing.lead, nothing.issued_hours, nothing.hours), (2, 24.0, 72.0));
+        // Every outside cell is counted once, in the zero column; the six
+        // columns that burned are the six nearest rows (one cell a row
+        // at 125 m a cell, the rim being column 9).
+        assert_eq!((total(&nothing.hist_cells), column(&nothing.hist_cells, 0)), (outside, outside));
+        assert_eq!(total(&nothing.hist_burned), burned);
+        assert_eq!(nothing.hist_cells[0].iter().sum::<u32>(), 0);
+        for row in 1..=7 {
+            assert_eq!(nothing.hist_cells[row][0], H as u32);
+            assert_eq!(nothing.hist_burned[row][0], if row <= 6 { H as u32 } else { 0 });
+        }
+        let half = score_probability(&is, 2, 72.0, &obs, &vec![0.5; W * H], 125.0);
+        assert_eq!((half.sse, half.expected), (outside as f64 / 4.0, outside as f64 / 2.0));
+        assert_eq!(column(&half.hist_cells, 5), outside);
+        let truth: Vec<f32> = obs.iter().map(|&o| f32::from(u8::from(o))).collect();
+        let exact = score_probability(&is, 2, 72.0, &obs, &truth, 125.0);
+        assert_eq!((exact.sse, exact.expected), (0.0, burned as f64));
+        assert_eq!((column(&exact.hist_cells, 10), column(&exact.hist_burned, 10)), (burned, burned));
+        // At 30 m a cell, the nearest rows hold several columns each and
+        // none falls in row 0.
+        let fine = score_probability(&is, 2, 72.0, &obs, &vec![0.0; W * H], 30.0);
+        assert_eq!(fine.hist_cells[0].iter().sum::<u32>(), 0);
+        assert_eq!(fine.hist_cells[1][0], 6 * H as u32, "30 to 180 m: six columns round to 125 m");
     }
 
     /// The tolerance forgives a miss of its own size and no more: forecast

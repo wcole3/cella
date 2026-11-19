@@ -41,6 +41,7 @@ ERA5_DAYS = (0, 1, 2)
 
 def winds(fire):
     """Per window start hour: the candidate wind directions (unit vectors blown toward)."""
+    r9.old_clock_only()
     root = c.scenario_root(r9.VARIANT) / fire
     wx = json.loads((root / "weather.json").read_text())
     scenario = json.loads((root / "scenario.json").read_text())

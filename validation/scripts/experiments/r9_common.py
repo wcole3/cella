@@ -27,6 +27,18 @@ GATE = 0.05
 E61_DIR = c.EXP / "exp61_lead_time"
 
 
+def old_clock_only():
+    """For the Round 9 scripts written before E77 that move the weather or the FEDS times themselves (E67's 34 h,
+    as an argument or a constant). The pack is on the satellite's clock now (`scripts/restamp_pack.py`), where
+    that would move them twice, so such a script stops unless it is reading the pack as it was
+    (`CELLA_PACK_CLOCK=v2`, the copy under `data/clock_v2`). The scripts that hand the shift to the binary as a
+    knob need no call: the binary refuses the knob on a re-stamped scenario."""
+    sc = json.loads((c.scenario_root(VARIANT) / c.FIRES[0] / "scenario.json").read_text())
+    if sc["format_version"] != 2:
+        raise SystemExit("this script applies E67's time shift itself, and the pack is now on the real clock "
+                         "(format 3, E77). Run it with CELLA_PACK_CLOCK=v2 to read the pack as it was.")
+
+
 def name(fire):
     return fire.split("_")[0] + ("*" if fire in c.HOLDOUT else "") + (" (not pre-fire)" if fire in NOT_PREFIRE else "")
 

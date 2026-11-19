@@ -94,6 +94,7 @@ def load(fire):
 
 def wind_toward(d, t0, t1):
     """Unit vector the right day's mean wind blows toward (+x east, +y south), and its mean speed."""
+    r9.old_clock_only()
     idx = [d["wx_row"][x] for x in range(int(t0) + LAG_H, int(t1) + LAG_H) if x in d["wx_row"]]
     if not idx:
         return None, 0.0

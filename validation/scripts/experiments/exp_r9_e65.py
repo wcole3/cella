@@ -74,6 +74,7 @@ def window_weather(fire, shift_h=0.0):
     `shift_h` (E67) reads the weather of (obs k-1 + shift, obs k + shift]: the
     truth's time labels run early. A window whose shifted hours run past the
     end of the weather record gets `None`."""
+    r9.old_clock_only()
     root = c.scenario_root(r9.VARIANT) / fire
     truth = json.loads((root / "truth.json").read_text())
     w = json.loads((root / "weather.json").read_text())

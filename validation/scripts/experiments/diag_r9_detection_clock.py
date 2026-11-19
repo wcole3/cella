@@ -35,6 +35,7 @@ LAGS = (10, 22, 34, 46, 58)
 
 
 def shares(fire):
+    r9.old_clock_only()
     root = c.scenario_root(r9.VARIANT) / fire
     truth = json.loads((root / "truth.json").read_text())
     feds = json.loads((root / "feds.json").read_text())
