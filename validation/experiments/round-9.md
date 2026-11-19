@@ -48,6 +48,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E87](89-e87-ground.md) | Does the ground ahead say which side burns? | none (44 test fires, 15 million sampled cells) | no, not as facts about a cell: fuel, barriers and terrain make the learner worse (10 of 44, median −0.017) |
 | [E88](91-e88-model-hundred.md) | Does the model's probability add to distance on fires it was never tuned on? | 480 (96 scenarios × 5 seeds) | in sign, yes (35 of 44 unseen fires); in size, no: +0.004 at one day, +0.008 at two and three (gate +0.01). As issued the model's map is below the table on all 44 |
 | [E89](90-e89-through-fuel.md) | Does a distance that goes round what cannot burn beat a straight line? | none (44 test fires) | in direction (32 of 44), not in size (+0.0009; gate 0.01) |
+| [E90](94-e90-overconfidence.md) | Can the filter's existing settings make the model's map less wrong? | 235 (scan) + 480 (confirmation) | one can: a prior floor of 0.02 on the spread probability takes the raw map's median skill from −0.28 to +0.02 on 44 unseen fires (better on all 44); widening the ensemble makes it worse; as a mask the model then under-burns |
 
 ## What we know now
 
@@ -240,8 +241,22 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     inflating its growth. What its map adds to distance is the same
     under every wind.
 
+28. **The model's over-burn was mostly a prior that could not go
+    slow** (E90). Judged on the Brier skill of its raw map for the
+    first time, one setting matters: with the prior on the spread
+    probability allowed down to 0.02 (from 0.08) the map goes from
+    worse than "no growth" on 37 of 44 unseen fires to better than it
+    on 28, and improves on all 44. Widening the ensemble (flatter
+    weights, larger mutations, more immigrants) makes it worse. The
+    map is still 0.11 below the lookup table, what it adds to
+    distance is unchanged, and its mask now forecasts half the growth
+    that happens: tuned on probability and tuned on overlap pull
+    opposite ways.
+
 ## Predictions that failed
 
+- E90 (1): no existing setting would bring the raw map above "no
+  growth". A lower prior floor does.
 - E82 (3, 4, 5, 6): a stronger wind would be turned down by the
   filter and what was left would show as more over-burn. The filter
   turns it up slightly, the model burns *less*, and its probability

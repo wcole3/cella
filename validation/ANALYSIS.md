@@ -1214,6 +1214,21 @@ window, or to forgive a day the way we already forgive a few hundred
 metres. That changes the test plan's yardsticks and needs the
 operator's say.
 
+**Why the model was so over-sure, and a cheap partial cure.** The
+last experiment of the day went back to the model's worst habit:
+forecasting far more fire than happens (E90). We tried the dials the
+model already has, judging them for the first time by how honest its
+odds are instead of by how well its map overlaps the truth. Making
+its ensemble more varied, the textbook cure for over-confidence, made
+things worse. One dial mattered: how slowly the model is *allowed* to
+let fire spread. It had a floor, set long ago, and the floor was too
+high: the slowest fire it could imagine was still too fast. Lower the
+floor and its odds go from clearly worse than "nothing will happen"
+to about level with it, on every one of 44 fires it had never seen.
+That is still well short of the lookup table. And it exposes a choice
+we have been making without noticing: a model tuned to overlap the
+truth and a model tuned to give honest odds want different settings.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
