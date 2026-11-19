@@ -1,4 +1,19 @@
-# E78 — where the weather signal lives · NEGATIVE for the idea tested, with a finding — weather does not help mainly on the days a fire's history leaves open (its gain is the same on days history calls confidently); it helps on the *fires* whose history says little, and adds nothing on fires whose history already ranks the days
+# E78 — where the weather signal lives · NEGATIVE — weather does not help mainly on the days a fire's history leaves open (its gain is the same on days history calls confidently); the fire-by-fire finding first reported here was overstated (see the correction)
+
+> **Correction, same day (E79).** This write-up concluded that the
+> weather helps on the *fires* whose history is a poor guide, from a
+> fire-by-fire rank correlation of −0.68 between the history-only AUC
+> and the weather's AUC gain. The gain is the weather-aware AUC minus
+> the history-only AUC, so the two share their noise and are pushed
+> apart by the arithmetic. Measured with one side from a fire's odd
+> days and the other from its even days it is −0.38 on 23 fires, and
+> which fit is ahead does not carry from a fire's first half to its
+> second (11 fires of 23). The table of thirds below has the same
+> flaw. Read the "fires, not days" conclusion as a weak tendency, not
+> a finding; a forecaster built on it fails
+> ([E79](82-e79-follow-the-leader.md)). The day-level result (the
+> gate, predictions 1 to 3 and 5) stands. The text below is as first
+> written.
 
 _Round 9 (2026-11-19) · no model: E73's two fits (boosted trees on a fire's recent growth; the same plus the day's gridMET weather; fitted on 56 FEDS fires of 2016–2019), 1,279 days of the 44 fires of 2020–2021 sorted by what the history-only fit says · runner `exp_r9_e78.py`, after-the-run table `diag_r9_e78_by_fire.py` · results `exp78_weather_where.json` · pre-registered TEST_PLAN v3.16 · ticket DS-041 · terms: [GLOSSARY.md](GLOSSARY.md)_
 

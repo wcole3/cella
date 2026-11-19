@@ -1097,18 +1097,22 @@ nothing from weather, so it could not tell a right day from a wrong
 one. The evidence for the 34 hours is still the comparison with the
 satellite record. It is strong, and it is one kind of evidence.
 
-**Which fires the weather helps.** That last failure had a reason
-worth knowing (E78). We had guessed that weather matters on the days
-when a fire's recent behaviour leaves tomorrow open. It does not work
-that way. Weather matters on particular *fires*: the ones that start
-and stop without following their own record. On the third of fires
-whose past predicts them worst, adding the day's weather improves the
-forecast on nine of ten. On the third whose past predicts them best,
-it adds nothing and slightly spoils the odds. The six fires this
-project started with are mostly of the second kind: they ran for a
-while and then stopped. That is why weather has looked nearly
-useless on them all along, and it is a warning about drawing general
-conclusions from six fires somebody else picked.
+**Does the weather help some days, or some fires? Neither.** That
+last failure made us ask where the weather's small help comes from.
+First guess (E78): it helps on the days when a fire's recent behaviour
+leaves tomorrow open. It does not; the help is the same on days that
+looked settled. Second guess, which we wrote down too early: it helps
+particular fires, the ones that do not follow their own record. A
+forecaster built on that idea, one that listens to the weather only
+when the weather-aware forecast has been doing better on this fire so
+far, did worse than simply always listening (E79). Looking again, the
+"particular fires" pattern was partly an accident of how we measured
+it: we had compared a score with a difference that contained the same
+score, which manufactures a pattern out of noise. Measured properly it
+is weak, and which forecast is ahead on a fire in its first half tells
+you nothing about its second half. So the plain reading is the right
+one: the day's weather improves a will-it-grow forecast by a small
+amount, about the same everywhere, and there is no clever switch.
 
 ## 6. Reading any future results table: a checklist
 
