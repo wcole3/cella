@@ -42,6 +42,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E83](84-e83-table-leads.md) | Does the distance table beat doing nothing two and three days out, and by more? | none (44 test fires, 1,411 forecasts per lead) | **yes**, on all 44 fires at both leads; median Brier skill +0.138 / +0.152 / +0.151 at one / two / three days: a little more than at one day, then flat |
 | [E84](85-e84-table-run.md) | Does the table do better if it knows how far each stretch of the edge ran yesterday? | none (44 test fires) | no: ahead of the "grew yesterday" split on 24 of 44, median gain +0.0025; the pattern is real by cell count (odds ratio 1.5–1.7 within a fire-day, both samples) and a coin toss by day |
 | [E85](86-e85-table-surround.md) | Does the table do better if it knows how surrounded a cell is? | none (44 test fires); a ceiling on both sets | no: +0.0005 (26 of 44); moving edge nearby +0.0026 (36 of 44). Ceiling: with each day's true amount the table would reach +0.20, with the true depth too +0.28; the other 0.72 is which side burns |
+| [E86](87-e86-learned-perimeter.md) | Do all the perimeter facts together, in a learner, beat the table? | none (44 test fires, 15 million sampled cells) | no: boosted trees on all twelve are worse than the table (18 of 44, median −0.013); geometry alone +0.006; whole-fire features and the heading do the damage |
 
 ## What we know now
 
@@ -185,6 +186,8 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 
 ## Predictions that failed
 
+- E86 (4): the fire's growth history would be worth more to a learner
+  than any geometry. The trees are 0.019 better without it.
 - E85 (1): fire fills the bays in its own perimeter, so a table that
   knows how surrounded a cell is would gain 0.01. +0.0005.
 - E84 (1, 5): yesterday's run, as four classes in the table, would
