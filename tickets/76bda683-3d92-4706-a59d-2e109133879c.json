@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T14:10:36.148Z",
+      "sha": "11c6412"
+    }
+  ],
   "createdAt": "2026-11-19T13:26:40.244Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -14,7 +19,11 @@
     }
   ],
   "number": 41,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-19T14:10:36.233Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -26,10 +35,25 @@
       "at": "2026-11-19T14:10:29.700Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T14:10:36.148Z",
+      "author": "agent",
+      "text": "E78 run (TEST_PLAN v3.16). Gate fails: weather gain not confined to open days (38% of gain; sure-grow days gain as much). Held: per-fire gain falls with history-only AUC (rho -0.68): +0.07 AUC worst third, 0.00 best third. Write-up 81-e78-weather-where.md. Follow-up DS-042."
+    },
+    {
+      "at": "2026-11-19T14:10:36.193Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T14:10:36.233Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-19T13:26:40.244Z",
@@ -40,6 +64,11 @@
       "at": "2026-11-19T14:10:29.700Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-19T14:10:36.193Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -48,20 +77,20 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwnl3gj8frokjv",
       "text": "Pre-register; per-fire gains on the 44 test fires",
-      "updatedAt": "2026-11-19T13:26:40.244Z"
+      "updatedAt": "2026-11-19T14:10:36.148Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnl3gj8rw2e18",
       "text": "Write-up",
-      "updatedAt": "2026-11-19T13:26:40.244Z"
+      "updatedAt": "2026-11-19T14:10:36.148Z"
     }
   ],
   "title": "Where does the weather signal live? E73 weather gain by fire, against how well history alone does",
   "type": "Spike",
-  "updatedAt": "2026-11-19T14:10:29.700Z",
+  "updatedAt": "2026-11-19T14:10:36.233Z",
   "verifyCriteria": "- Pre-registered prediction of the sign of the relation.\n- Per-fire table and rank correlation of gain with history-only AUC, size, days; bootstrap interval.\n- Write-up; what it means for weather-gated forecasters on large fires."
 }
