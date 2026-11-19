@@ -24,11 +24,17 @@
 //!
 //! Scores are **pooled over windows** per lead (sum the counts, then
 //! divide), as in `growth.rs`.
+//!
+//! [`run_forecast_rings`] (validation E63, ticket DS-032) scores the two
+//! rings as forecasters in their own right, with no model: instead of the
+//! observed area they are given an area forecast from the fire's own recent
+//! growth ([`AreaSource`]).
 
 use serde::Serialize;
 
-use crate::ladder::{CALM, RUNGS, Terrain, area_matched, grow, grow_from_rim, recent_rim};
+use crate::ladder::{CALM, RUNGS, Terrain, area_matched, grow, grow_from_rim, newly_burned, recent_rim};
 use crate::nulls::chamfer_from;
+use crate::{Truth, mask_at};
 
 /// What a forecast is issued from: the observed perimeter, and which part
 /// of its edge is live.
@@ -290,6 +296,119 @@ impl LeadTracker {
     }
 }
 
+/// Where a ring gets the area it grows to (ticket DS-032).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum AreaSource {
+    /// The observed area at the scored time. A ceiling, not a forecast.
+    Observed,
+    /// The fire's own growth before the forecast was issued, carried
+    /// forward: its mean daily growth over the last `windows` observation
+    /// windows, each day ahead growing `damping` times as much as the day
+    /// before it (`1.0`: the same every day).
+    Rate { windows: usize, damping: f64 },
+}
+
+/// Cells a forecaster expects the fire to add between the last entry of
+/// `history` (observation time in hours, burned cells; oldest first) and
+/// `hours`, from the mean growth rate of the last `windows` windows. Day
+/// `d` ahead (from 1) grows `damping^d` times that rate's daily growth; a
+/// part day counts in proportion. `None` with no earlier observation to
+/// take a rate from (a forecast issued at the ignition).
+pub(crate) fn forecast_growth(history: &[(f64, u64)], hours: f64, windows: usize, damping: f64) -> Option<u64> {
+    let k = history.len().checked_sub(1).filter(|&k| k > 0 && windows > 0)?;
+    let ((t0, a0), (t1, a1)) = (history[k - windows.min(k)], history[k]);
+    let per_day = a1.saturating_sub(a0) as f64 / (t1 - t0) * 24.0;
+    let days = ((hours - t1) / 24.0).max(0.0);
+    let whole = days.floor();
+    let full_days: f64 = (1..=whole as i32).map(|d| damping.powi(d)).sum();
+    let part_day = (days - whole) * damping.powi(whole as i32 + 1);
+    Some((per_day * (full_days + part_day)).round() as u64)
+}
+
+/// The `damped` area source's damping when `SMC_AREA_DAMPING` is not set:
+/// each day ahead grows this many times the day before. Fitted on the four
+/// calibration fires' area series alone (TEST_PLAN, E63).
+pub(crate) const DEFAULT_AREA_DAMPING: f64 = 0.85;
+
+/// The ring forecasters of [`run_forecast_rings`]: the area source's name,
+/// then the names of the plain ring and the rim ring given that area. The
+/// observed-area pair keeps the names it has in [`ARMS`].
+pub(crate) const RING_ARMS: [(&str, &str, &str); 4] = [
+    ("observed", "ring", "rim"),
+    ("yesterday", "ring_yesterday", "rim_yesterday"),
+    ("mean2", "ring_mean2", "rim_mean2"),
+    ("damped", "ring_damped", "rim_damped"),
+];
+
+/// The `forecast_rings` block of a `nulls` report.
+#[derive(Serialize)]
+pub(crate) struct RingForecasts {
+    /// The `damping` of the `damped` area source (`SMC_AREA_DAMPING`).
+    pub(crate) area_damping: f64,
+    #[serde(flatten)]
+    pub(crate) lead: LeadReport,
+}
+
+/// Score the plain ring and the rim ring as forecasters, with no model
+/// (validation E63). A forecast is issued at every observation but the
+/// last, from the observed perimeter, and scored at each of the next
+/// `max_lead` observations, exactly as `assim` mode scores the ensemble
+/// under `SMC_LEAD`. Each ring is grown to the area of every source in
+/// [`RING_ARMS`]: the observed area (the ceiling E61 printed), yesterday's
+/// growth rate carried forward, the mean rate of the last two windows, and
+/// yesterday's rate damped by `damping` a day. A forecast issued at the
+/// ignition has no rate to carry and forecasts no growth. `persistence` is
+/// the issuing perimeter unchanged.
+pub(crate) fn run_forecast_rings(
+    truth: &Truth,
+    t: &Terrain,
+    max_lead: usize,
+    (tol_m, cell_m): (f64, f64),
+    damping: f64,
+) -> RingForecasts {
+    let sources = [
+        AreaSource::Observed,
+        AreaSource::Rate { windows: 1, damping: 1.0 },
+        AreaSource::Rate { windows: 2, damping: 1.0 },
+        AreaSource::Rate { windows: 1, damping },
+    ];
+    let mut arms: Vec<&'static str> = RING_ARMS.iter().flat_map(|&(_, ring, rim)| [ring, rim]).collect();
+    arms.push("persistence");
+    let mut tracker = LeadTracker::new(&arms, max_lead, tol_m, cell_m);
+    let tol_cells = tracker.tol_cells;
+    let times = &truth.observed_at;
+    let masks: Vec<Vec<bool>> = times.iter().map(|&h| mask_at(&truth.arrival_hours, h)).collect();
+    let history: Vec<(f64, u64)> = times.iter().zip(&masks).map(|(&h, m)| (h, count(m.iter().copied()))).collect();
+    let mut recent = masks.first().cloned().unwrap_or_default();
+    for k in 0..masks.len().saturating_sub(1) {
+        if k > 0 {
+            recent = newly_burned(&masks[k], &masks[k - 1], &recent);
+        }
+        let issue = Issue::new(times[k], &masks[k], &recent, t);
+        for lead in 1..=max_lead.min(masks.len() - 1 - k) {
+            let (hours, obs) = (times[k + lead], &masks[k + lead]);
+            let mut push = |arm: &str, mask: &[bool]| {
+                tracker.push(arm, score(&issue, lead, hours, obs, mask, (t.w, t.h), tol_cells));
+            };
+            for (source, &(_, ring, rim)) in sources.iter().zip(&RING_ARMS) {
+                let target = match *source {
+                    AreaSource::Observed => history[k + lead].1,
+                    AreaSource::Rate { windows, damping } => {
+                        history[k].1 + forecast_growth(&history[..=k], hours, windows, damping).unwrap_or(0)
+                    }
+                } as usize;
+                push(ring, &issue.ring(target, t));
+                push(rim, &issue.rim_ring(target, t));
+            }
+            push("persistence", &issue.base);
+        }
+    }
+    RingForecasts {
+        area_damping: damping,
+        lead: tracker.finish(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -397,5 +516,67 @@ mod tests {
         assert_eq!(report.arms[1].pooled_iou, Some(1.0));
         assert_eq!(report.arms[1].pooled_f1_tol, Some(1.0));
         assert!(report.arms[2].windows.is_empty() && report.arms[2].pooled_iou.is_none());
+    }
+
+    #[test]
+    fn the_area_forecast_carries_the_recent_growth_rate_forward() {
+        // Observed at 0, 24 and 72 h: 100 cells in the first day, 400 in the next two.
+        let history = [(0.0, 1000), (24.0, 1100), (72.0, 1500)];
+        assert_eq!(forecast_growth(&history[..1], 24.0, 1, 1.0), None, "no rate at the ignition");
+        assert_eq!(forecast_growth(&history[..2], 48.0, 1, 1.0), Some(100));
+        assert_eq!(forecast_growth(&history[..2], 48.0, 2, 1.0), Some(100), "only one window to average");
+        // The last window ran two days at 200 cells a day.
+        assert_eq!(forecast_growth(&history, 96.0, 1, 1.0), Some(200));
+        assert_eq!(forecast_growth(&history, 144.0, 1, 1.0), Some(600));
+        assert_eq!(forecast_growth(&history, 84.0, 1, 1.0), Some(100), "half a day");
+        // Two windows: 500 cells in three days.
+        assert_eq!(forecast_growth(&history, 144.0, 2, 1.0), Some(500));
+        // Damped by half a day: 100 + 50 + 25.
+        assert_eq!(forecast_growth(&history, 144.0, 1, 0.5), Some(175));
+        assert_eq!(forecast_growth(&history, 84.0, 1, 0.5), Some(50), "half of a day damped once");
+    }
+
+    /// A front advancing two columns a day over open ground, observed four
+    /// times. Handed the observed area both rings are perfect; with
+    /// yesterday's growth they are perfect from the second forecast on and
+    /// forecast nothing at the ignition.
+    #[test]
+    fn a_steady_front_is_forecast_exactly_from_its_own_growth() {
+        let t = flat_terrain(W, H);
+        let arrival: Vec<f64> = (0..W * H)
+            .map(|i| match i % W {
+                x if x < 10 => 0.0,
+                x if x < 16 => (((x - 10) / 2 + 1) * 24) as f64,
+                _ => -1.0,
+            })
+            .collect();
+        let truth = Truth {
+            format_version: 2,
+            observed_at: vec![0.0, 24.0, 48.0, 72.0],
+            arrival_hours: arrival,
+            spatial_accuracy_m: 0.0,
+        };
+        let report = run_forecast_rings(&truth, &t, 2, (0.0, 30.0), 0.5);
+        assert_eq!(report.area_damping, 0.5);
+        let arm = |name: &str, lead: usize| {
+            report.lead.arms.iter().find(|a| a.arm == name && a.lead == lead).unwrap_or_else(|| panic!("{name}@{lead}"))
+        };
+        assert_eq!(report.lead.arms.len(), 9 * 2, "four sources by two rings, and persistence, by two leads");
+        for name in ["ring", "rim"] {
+            assert_eq!(arm(name, 1).windows.len(), 3);
+            assert_eq!(arm(name, 2).windows.len(), 2);
+            assert_eq!(arm(name, 1).pooled_iou, Some(1.0), "{name}");
+            assert_eq!(arm(name, 2).pooled_iou, Some(1.0), "{name}");
+        }
+        for name in ["ring_yesterday", "rim_yesterday", "ring_mean2", "rim_mean2"] {
+            let w = &arm(name, 1).windows;
+            assert_eq!((w[0].fc_growth, w[0].obs_growth), (0, 2 * H as u64), "{name}: nothing at the ignition");
+            assert!(w[1..].iter().all(|s| s.fc_growth == 2 * H as u64 && s.hit == 2 * H as u64), "{name}");
+            let w2 = &arm(name, 2).windows;
+            assert_eq!((w2[1].fc_growth, w2[1].hit), (4 * H as u64, 4 * H as u64), "{name}: two days ahead");
+        }
+        // Damped by half: one column where two burned.
+        assert_eq!(arm("rim_damped", 1).windows[1].fc_growth, H as u64);
+        assert_eq!(arm("persistence", 1).windows[1].fc_growth, 0);
     }
 }

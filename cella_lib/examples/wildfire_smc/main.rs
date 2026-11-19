@@ -463,7 +463,14 @@ fn main() {
         let mut terrain = ladder::Terrain::from_config(&mut cfg);
         terrain.layers = ladder::Layers::load(&dir, terrain.w, terrain.h);
         terrain.weather = hourly::Weather::load(&dir);
-        nulls::run_nulls(&sc, &truth, &dir, knobs.wind_rot_deg, &terrain, &out);
+        // E63: the rings on a forecast area, when asked for more than one
+        // observation ahead (as `assim` mode's `SMC_LEAD`).
+        let forecast_rings = (knobs.lead > 1).then(|| {
+            let damping = knobs::env_f64("SMC_AREA_DAMPING", lead::DEFAULT_AREA_DAMPING);
+            let tol = (growth_tolerance_m(&truth), sc.grid.cell_size_m);
+            lead::run_forecast_rings(&truth, &terrain, knobs.lead, tol, damping)
+        });
+        nulls::run_nulls(&sc, &truth, &dir, knobs.wind_rot_deg, &terrain, forecast_rings, &out);
         return;
     }
 

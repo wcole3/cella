@@ -284,6 +284,85 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.0 (2026-11-18, before the E63 run): Round 9 starts. Its subject
+  is the forecast itself, one to three observations ahead, and the
+  first entry on the board is a forecaster with no model in it (ticket
+  DS-032). Round 8 ended with the model under a ring it was only ever
+  compared with after that ring had been handed the right area.
+
+  **E63 — the rings as forecasters.** *Question:* E61's rings beat the
+  model at every fire and lead, but they were handed the observed
+  area and the model was not. Given an area forecast made from the
+  fire's own growth, is a ring a better forecaster than the model?
+  *Design:* deterministic, `nulls` mode with `SMC_LEAD=3` on the six
+  fires of `prefire_lf2016`. A forecast is issued at every observation
+  from the observed perimeter and scored at each of the next three
+  observations, on everything that burned since it was issued, exactly
+  as E61 scored the model (`lead.rs`; same windows, same tolerant F1 at
+  375 m). Two shapes, the plain ring and the rim ring (grown from the
+  part of the rim that moved in the window before the forecast), each
+  on four areas: `observed` (the area at the scored time; E61's
+  ceiling), `yesterday` (the growth rate of the last window, in cells
+  an hour, times the hours ahead), `mean2` (the mean rate of the last
+  two windows) and `damped` (yesterday's rate, each day ahead 0.85
+  times the day before). The 0.85 was fitted on the four calibration
+  fires' area series alone, on mean |ln(forecast growth / observed
+  growth)| pooled over leads 1-3, before any ring was grown; no mask
+  is involved in it. A forecast issued at the ignition has no rate to
+  carry and forecasts no growth. The model beside them is E61's 30
+  runs, read from disk, not re-run. The **primary** forecaster, named
+  now, is the rim ring on `yesterday`: the simplest of the six.
+  Runner `exp_r9_e63.py`, which checks that the observed-area rings
+  and "no growth" equal E61's window for window. *Checked by running
+  before this was written (rule 8), Bear:* the observed-area rings and
+  "no growth" equal E61's windows exactly at all three leads; the
+  forecast at the ignition adds no cells; unit tests cover the area
+  forecast with uneven windows. **Seen before the predictions were
+  written:** all of E61; Bear's tolerant F1 at lead 1/2/3 for the rim
+  ring on `yesterday` 0.823/0.787/0.756, on `mean2` 0.812/0.782/0.754,
+  on `damped` 0.817/0.773/0.739, the plain ring on `yesterday`
+  0.760/0.732/0.710 (model, E61: 0.741/0.648/0.617; rim ring on the
+  observed area 0.869/0.846/0.831); and, from the area series alone
+  (no masks), the mean |ln| growth error of each area source on all
+  six fires, the holdout included: `yesterday` 0.52-0.77 at lead 1,
+  `mean2` and a three-window mean worse on every fire, `damped`
+  better by 0.00-0.04. *Gate, per lead, on every forecast (the one
+  issued at the ignition included, where the ring forecasts nothing):*
+  the primary forecaster passes when its tolerant F1 is more than
+  0.05 above the model's five-seed mean on at least three of the five
+  pre-fire fires and more than 0.05 below it on none (Chimney
+  reported, not counted). The same table restricted to forecasts
+  issued after the first observed perimeter is printed beside it and
+  is not the gate. *Prediction, written before the run:*
+  (1) Bear and Buck, the two fires the model over-burns by 2.5 times
+  or more: the primary forecaster is more than 0.05 above the model
+  at every lead.
+  (2) Lead 1 does not pass the gate: on Brattain, Ferguson and Pier
+  the two are within 0.05 of each other.
+  (3) Lead 3 passes the gate.
+  (4) How much: on forecasts issued after the first perimeter, the
+  mean |ln(forecast growth / observed growth)| of `yesterday` is
+  smaller than the model's on all six fires at lead 1 and on at least
+  five at lead 3.
+  (5) The area source matters little: `mean2` and `damped` are within
+  0.02 tolerant F1 of `yesterday` (rim ring) on at least five of six
+  fires at every lead.
+  (6) Not knowing the area costs the rim ring between 0.02 and 0.10
+  tolerant F1 at lead 1 on all six fires (observed minus `yesterday`).
+  (7) Shape matters more than amount: at lead 1 the rim ring on
+  `yesterday` is more than 0.05 above the plain ring on `yesterday`
+  on at least five of six fires.
+  *Stop rule:* none. *What each outcome means:* if the gate passes at
+  any lead, the rim ring on yesterday's growth replaces the plain ring
+  as the forecaster every model run is judged against from here on,
+  at that lead, and the model's spread rule has to earn its keep on
+  top of it. If it fails everywhere, knowing the area was the whole
+  of the rings' lead in E61 and the model's own amount is not its
+  main fault. If (6) fails high (more than 0.10), the growth forecast
+  is the lever (DS-014: fire weather; a fit across fires). If (7)
+  fails, the rim is worth less once the area is wrong, and the two
+  errors are not separable the way E54 assumed.
+
 - v2.14 (2026-11-18, before the E61 and E62 runs): lead time for the
   rebuilt forecast (ticket DS-031) and one like-for-like comparison
   with published models (ticket DS-021).

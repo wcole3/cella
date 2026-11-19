@@ -18,6 +18,7 @@ use serde::Deserialize;
 use crate::growth::{Arm, GrowthReport, GrowthTracker};
 use crate::knobs::WindSource;
 use crate::ladder::{LadderReport, Terrain, run_ladder};
+use crate::lead::RingForecasts;
 use crate::report::{provenance, write_json};
 use crate::score::NullObsScore;
 use crate::{Scenario, Truth, WindEntry, growth_tolerance_m, load, mask_at};
@@ -574,6 +575,10 @@ struct NullsReport {
     growth: GrowthReport,
     /// E54: the area-matched physics ladder. See `crate::ladder`.
     ladder: LadderReport,
+    /// E63: the rings as forecasters on an area forecast, scored several
+    /// observations ahead. Only under `SMC_LEAD` above 1. See `crate::lead`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    forecast_rings: Option<RingForecasts>,
 }
 
 /// `nulls` mode (validation E41): no ensemble, just the deterministic
@@ -602,6 +607,7 @@ pub(crate) fn run_nulls(
     dir: &Path,
     rot: f64,
     terrain: &Terrain,
+    forecast_rings: Option<RingForecasts>,
     out: &Path,
 ) {
     let passable = &terrain.passable;
@@ -791,6 +797,7 @@ pub(crate) fn run_nulls(
         scores,
         growth: growth.finish(),
         ladder: run_ladder(sc, truth, terrain, rot),
+        forecast_rings,
     };
     write_json(out, &report);
     eprintln!(
