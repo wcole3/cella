@@ -69,8 +69,25 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   and level with or above PyTorchFire. "The last perimeter seen", with
   no model, beats every one of those numbers, the published ones
   included.
-- Known limits: the daily ERA5 wind input is weak and sometimes points
-  the wrong way; the model cannot draw the long, thin shapes of Brattain,
+- A forecaster with no model in it matches the model (E63, Round 9):
+  a ring grown from the edge that moved, to "the same growth as
+  yesterday". It is within 0.03 tolerant F1 of the model on four fires
+  and ahead on Bear, one to three days out, and ahead on cumulative IoU
+  on four of six. Finer use of the fire's own history (each part of the
+  edge at yesterday's speed, a two-day edge) makes it worse (E64).
+- **The truth's day labels run about 34 hours early** (E67). Checked
+  against the FEDS fire-tracking product, a mask stamped 00:00 UTC on
+  date D is the fire at about 10:00 UTC on D+1. Every weather input so
+  far, the daily wind of every model run included, was read a day and a
+  half before the fire it was paired with. Read 34 h later, fire weather
+  does track growth (all eight terms with the expected sign, two of
+  eight before). Results that compare masks with masks stand; the
+  verdicts on wind (E54, E56, E60) are being re-run
+  ([round-9.md](experiments/round-9.md)).
+- "Bear 2020" is the first three weeks of the North Complex. Its truth
+  stops growing on 2 September; the real fire did not (E67).
+- Known limits: the daily ERA5 wind input is weak, was read a day early
+  (above), and sometimes points the wrong way; the model cannot draw the long, thin shapes of Brattain,
   Ferguson and Pier at their size (spotting lifts this for Ferguson, and
   maybe Pier, not Brattain).
 
@@ -177,6 +194,17 @@ and gets its answers written into `scenario.json` under
 `provenance.weather` ([FORMATS.md](FORMATS.md)). The same applies when
 quoting another fire model's score: name the wind convention, units,
 height, and averaging on both sides, or the comparison is not one.
+
+**And check the clock.** The six-fire pack gives one mask per date. The
+converter stamps it 00:00 UTC of that date; it is really the fire as
+the satellite saw it at about 10:00 UTC the next day (E67, found by
+comparing with FEDS: `validation/scripts/fetch_feds.py --compare`).
+The files are not re-stamped. Pair them with weather through
+`SMC_WEATHER_SHIFT_H=34` and `SMC_WIND_SHIFT_DAYS=1`
+([FORMATS.md](FORMATS.md), `truth.json`). The pack's sensor is given as
+VIIRS 375 m by the converter; FEDS, which is S-NPP VIIRS, agrees with
+the masks to within one such pixel once the times are lined up, which
+is consistent with that and does not prove it.
 
 ### 2b. (Optional) Pull real hourly station weather
 
