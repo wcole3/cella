@@ -921,7 +921,7 @@ and published results from other models beside ours.
 
 ## 5h. November 18-19: a forecaster with no model in it, and a clock that was wrong
 
-Details in [experiments/](experiments/README.md) E63 to E70 and
+Details in [experiments/](experiments/README.md) E63 to E74 and
 [round-9.md](experiments/round-9.md), and every term in
 [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
 
@@ -1022,6 +1022,49 @@ every fire with a clean fuel map. What that rule misses is the depth
 of the day's run, and nothing we have tested predicts it: not the
 fire's past, not the wind, not the satellite's heat. That is the
 open problem, stated more narrowly than at any point before.
+
+**The model's wrong wind was no handicap.** We reran the model with
+each day's wind moved to the day it belongs to (E69). Its scores
+changed by less than one hundredth. The model barely responds to this
+wind at all, so its earlier comparisons with the rings stand.
+
+**Nothing we hold says how deep each stretch of edge will run.** We
+cut the lit edge into 300-metre stretches and asked what ranks them by
+how far they run the next day: the slope ahead, the wind against the
+stretch's facing, the fuel and tree cover ahead, how far that stretch
+ran yesterday, where it sits on the fire (E71). The best single clue
+is yesterday's own run, and it is weak. Slope ahead is at zero or the
+wrong way round. A learned model on all eleven clues ranks the
+stretches of a fire it has not seen barely better than chance.
+
+**A hundred fires nobody had looked at.** Six fires are few, and every
+choice above was made looking at them. The same satellite product
+covers every large fire in the western US, so we drew a hundred by a
+fixed rule and reran the no-model forecasters on them (E72). The main
+finding holds in direction and shrinks: starting from the edge that
+moved beats starting from the whole perimeter on 96 fires of 100 and
+is never clearly worse, but the gain is about half what the six
+showed, and it missed the two-thirds bar we had set by one fire. The
+scores themselves are much lower than on the six. The six-fire numbers
+are not what a ring forecaster achieves in general.
+
+**With enough fires the weather signal is visible, and small.** Three
+thousand fire-days instead of 140 (E73): every weather measure has the
+sign physics says, on fires the fit never saw. It helps a little with
+*whether* a fire grows tomorrow and not enough with *how much*.
+
+**And the bar for a forecast turns out to be a number.** On those
+hundred fires "the fire does nothing tomorrow" beats every ring on the
+overlap of everything burned. We tried letting the weather fit switch
+the ring's growth off on days the fire should stand still (E74). It
+still lost, and so did a ring told the exact true growth. The reason
+is arithmetic. When yesterday's map already overlaps tomorrow's by
+95 %, adding new cells only raises the overlap if about half of them
+are right. An even ring gets about four in ten right. So one day
+ahead, no forecast of the amount can make a ring beat doing nothing;
+only better placement can. That is the plainest statement yet of what
+the model, or anything else, has to do: put more than half of its new
+fire on ground that actually burns.
 
 ## 6. Reading any future results table: a checklist
 

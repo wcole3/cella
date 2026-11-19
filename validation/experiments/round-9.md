@@ -33,6 +33,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E72](75-e72-hundred-fires.md) | Do the rings hold on a hundred fires they have never seen? | none (100 FEDS fires, masks only) | in direction yes, at half the size: rim ring ahead of the plain ring on 96 fires, by more than 0.05 on 66 (gate 67); median tolerant F1 0.50 against 0.63–0.82 on the six; "no growth" wins cumulative IoU on 81 fires |
 | [E69](76-e69-model-wind-right-day.md) | How much was the wrong day's wind costing the model? | 30 | nothing: at most 0.009 on any fire at any lead; the model barely answers to this wind on either clock |
 | [E73](77-e73-amount-hundred-fires.md) | With 3,144 fire-days, does weather say whether and how much a fire grows? | none (100 fires, areas + gridMET) | whether: yes, a little (AUC 0.894 against 0.864; gate passes by a hair); how much: no (5.5 % against a gate of 10 %); all signs as expected |
+| [E74](78-e74-gated-ring.md) | Does a ring that grows only when the weather fit expects growth beat doing nothing? | none (37 test fires) | no (2 of 37); nor does a ring handed the true growth (17 of 37): at one day a forecast beats persistence on the whole mask only if about half its new cells are right, and a ring places 39 % |
 
 ## What we know now
 
@@ -108,12 +109,22 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     fires, out of sample, every weather term has the expected sign.
     It adds about 0.02–0.03 of AUC to "does the fire grow tomorrow"
     and 3.6 % to "by how much", beyond the fire's own recent growth.
+15. **The bar for beating persistence is a number** (E74). If the last
+    map overlaps tomorrow's truth at IoU *J*, adding cells helps only
+    when more than *J / (1 + J)* of them are right: about 49 % at one
+    day, 44 % at three. The rim ring handed the true amount places
+    39 % on the hundred fires and 45–51 % on the six. So at one day
+    no amount forecast can lift a ring over "no growth" on the whole
+    mask, and a better fit of the amount (E73) orders the forecasters
+    correctly without changing that.
 
 ## Predictions that failed
 
 - E63 (3): the ring would pass its gate at three days. One fire above
   the model, not three. Tolerant F1 forgives the model's over-burn.
 - E63 (6): not knowing the area would cost at most 0.10. Buck: 0.116.
+- E74 (3): a ring handed the true growth would beat "no growth" on
+  70 % of fires. 17 of 37.
 - E73 (1, 3): I expected the amount to be learnable from history
   (10 % better) and the yes/no not to be helped by weather. History
   gives 2 % on the amount; weather passes the yes/no gate.
@@ -143,9 +154,15 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 Proposals, each with the question it answers. Anything that beats the
 same rows is in scope (TEST_PLAN rule 9).
 
-1. **A ring that knows when not to grow** (E74, next). E73's yes/no
-   fit as a gate on the rim ring's growth, on the 44 test fires,
-   against "no growth" on the whole-mask score.
+1. **Place half the new cells right.** That is the bar at one day
+   (E74), and depth along the rim is what a ring lacks (E71). The E71
+   count on the hundred fires, starting with what needs no new data
+   (the fire's geometry, 12-hourly history, gridMET wind direction
+   against the rim's facing), then terrain and fuel for the set.
+1a. **Rings as probability maps.** A forecaster unsure of place
+   should say so: distance-decay rings scored by Brier beside
+   persistence, and the model's own probability map on the same
+   score.
 1b. **Why the hundred score lower than the six.** Not the detection
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same
