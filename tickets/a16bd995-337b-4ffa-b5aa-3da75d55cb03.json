@@ -1,0 +1,74 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-19T17:43:54.110Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E85: 0.72 of Brier error is which side of the fire runs. Six additions to the distance table on the hundred fires (perimeter facts, ground, path through fuel, weather, the model) each add <= +0.004 (E75, E84-E89). On the pack 30 m masks the model adds more (E76 +0.029 mean; +0.012 at 120 m) than on FEDS perimeters (+0.002 pilot).\n\nMeasure whether the truth can show direction: (a) on the five shared fires, FEDS daily growth vs the pack daily growth cell for cell (how much of one is in the other, by distance and side); (b) the direction-blind ceiling (E85) recomputed against truths smoothed at 250 m - 2 km; (c) if agency infrared perimeters for 2020-2021 fires can be had, the same forecasts scored on them.",
+  "guid": "a16bd995-337b-4ffa-b5aa-3da75d55cb03",
+  "id": "DS-047",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "a51930f3-492f-452d-9e9a-8209f1184b00"
+    },
+    {
+      "kind": "relates-to",
+      "targetGuid": "611059df-30ce-4ffa-a932-1ab7b43ceb0b"
+    }
+  ],
+  "number": 47,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-19T17:43:54.110Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T17:43:54.110Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "truth",
+    "next"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwnua9dqwmgxqi",
+      "text": "FEDS vs pack daily growth on the five shared fires",
+      "updatedAt": "2026-11-19T17:43:54.110Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnua9dqe4ry7k",
+      "text": "Ceiling vs smoothing scale",
+      "updatedAt": "2026-11-19T17:43:54.110Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnua9dqdau2l3",
+      "text": "Second truth source feasibility (agency IR)",
+      "updatedAt": "2026-11-19T17:43:54.110Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnua9dq5mqcdb",
+      "text": "Write-up",
+      "updatedAt": "2026-11-19T17:43:54.110Z"
+    }
+  ],
+  "title": "Is direction knowable at this grain? How much of it FEDS smoothed perimeters hold; FEDS vs the pack masks on the shared fires",
+  "type": "Spike",
+  "updatedAt": "2026-11-19T17:43:54.110Z",
+  "verifyCriteria": "- Pre-registered where a gate applies; (a) and (b) need no new data.\n- Table: share of day-to-day growth on which FEDS and the pack agree, five fires; ceiling vs smoothing scale.\n- Write-up with what it implies for scoring on FEDS; published-results block."
+}
