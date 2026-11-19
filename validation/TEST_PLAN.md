@@ -303,6 +303,75 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.20 (2026-11-19, before the E82 runs): a measured wind on the
+  right clock as the model's driver (ticket DS-040).
+
+  **E82 — does the model do better with a wind worth the name?**
+  *Question:* the pack's daily wind is one vector per day, a mean
+  over a 31 km box and 24 hours: 0.4 to 1.8 m/s on these fires,
+  close to calm. E68 and E69 moved it to the right day and nothing
+  changed. E46 (Round 7) found the airport's wind mattered on
+  Ferguson, in the old forecast mode, on post-fire fuels, with the
+  station log read 34 hours early. With the clock fixed, does a
+  different wind help? *Design:* the default forecast mode, named,
+  `prefire_lf2016` on the re-stamped pack, 32 members, seeds 0-4,
+  `SMC_LEAD=3`. Three winds for the driver, one vector per window as
+  before: the pack's daily wind (E76's 30 runs, not re-run); the
+  nearest airport's hourly wind, vector mean over the window; and
+  HRRR's hourly wind over the fire's own box, vector mean over the
+  window's burning hours only (19:00 to 03:00 UTC). The last two go
+  in through `SMC_WIND_SOURCE=station` and a file per fire
+  (`SMC_STATION_WIND`); no change to the binary. Two batches of 30.
+  Scores at one to three observations ahead against the daily-wind
+  arm: tolerant F1 (375 m), strict and cumulative IoU, the Brier
+  skill of the probability map over "no growth", forecast growth
+  over observed, and the wind-strength gene the filter learns.
+  Beside it, with no model: the Ellipse on airport wind and on the
+  pack's wind, on the pack as it was and re-stamped (12 `nulls`
+  runs). Runner `exp_r9_e82.py`. *Checked by running before this was
+  written (rule 8):* `--check` prints the wind each arm hands the
+  driver, by the binary's own arithmetic: mean speed over a fire's
+  windows 0.42 to 1.82 m/s for the pack's wind, 1.04 to 4.28 for the
+  airport (4.28 on Ferguson, ten times the pack's), 3.12 to 4.35 for
+  HRRR's burning hours. One 8-member run on Bear from a build outside
+  `target/` with the burning-hours file: the report says
+  `wind_source: station`, no window fell back to the pack's wind, and
+  the per-observation scores differ from the same run on the pack's
+  wind in 20 of 22 rows (compared for equality only; no score was
+  read). Seen earlier, in the runners' binary-check line: the Ellipse
+  on airport wind on Bear, 0.496 on the old clock and 0.479
+  re-stamped. *Gate, per arm and lead:* tolerant F1 more than 0.05
+  above the daily-wind arm on at least three of the five pre-fire
+  fires and more than 0.05 below on none. *Prediction, written
+  before the runs:*
+  (1) The gate fails for both arms at every lead.
+  (2) Tolerant F1 moves by 0.03 or less on at least four of six fires
+  at one ahead, in both arms.
+  (3) The filter turns the stronger wind down: under the
+  burning-hours wind the wind-strength gene is below its daily-wind
+  value on at least five of six fires.
+  (4) What is left over shows as over-burn: under the burning-hours
+  wind the forecast growth over observed rises, and the cumulative
+  IoU falls, on at least four of six at one ahead.
+  (5) The Brier skill of the probability map moves by less than 0.05
+  on at least four of six at one ahead, in both arms.
+  (6) The largest change in tolerant F1 in the airport arm at one
+  ahead is on Ferguson, where the airport's wind is ten times the
+  pack's.
+  (7) With no model, the Ellipse on airport wind moves by less than
+  0.02 between the two clocks on at least four of six fires.
+  *Stop rule:* if the airport arm changes tolerant F1 by 0.01 or less
+  on every fire at every lead, the burning-hours arm still runs: it
+  is the stronger and nearer wind. *What each outcome means:* a pass
+  for the burning-hours wind says the model's weak input was the wind
+  all along, and that wind becomes the default input for a re-test
+  against the table (E76). A fail with nothing moving, a third time
+  after E68 and E69, says this model does not use wind to place fire
+  at these scales whatever wind it is given, and wind sources stop
+  being tested. A fail with the model worse says its response to a
+  real wind is miscalibrated, which the calm daily wind had been
+  hiding.
+
 - v3.19 (2026-11-19, after E78-E80): process rule 10 added (a second
   sample before an unregistered finding is written up). No metric,
   baseline or gate changes.
