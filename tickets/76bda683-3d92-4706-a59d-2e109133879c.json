@@ -21,15 +21,25 @@
       "at": "2026-11-19T13:26:40.244Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T14:10:29.700Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T13:26:40.244Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T14:10:29.700Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -52,6 +62,6 @@
   ],
   "title": "Where does the weather signal live? E73 weather gain by fire, against how well history alone does",
   "type": "Spike",
-  "updatedAt": "2026-11-19T13:26:40.244Z",
+  "updatedAt": "2026-11-19T14:10:29.700Z",
   "verifyCriteria": "- Pre-registered prediction of the sign of the relation.\n- Per-fire table and rank correlation of gain with history-only AUC, size, days; bootstrap interval.\n- Write-up; what it means for weather-gated forecasters on large fires."
 }
