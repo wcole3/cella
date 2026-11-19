@@ -95,6 +95,25 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   satellite's active-fire detections do not pick the edge that runs
   (E70). What a ring misses is the depth of the day's run; nothing
   tested so far predicts it ([round-9.md](experiments/round-9.md)).
+- On a hundred fires none of this was fitted to (the FEDS record,
+  2016–2021), the ring from the moving edge still beats the plain ring
+  on 96, at about half the margin (E72). But one day ahead "the fire
+  does nothing" beats every ring on the overlap of everything burned,
+  even a ring told the true growth: adding cells only helps if about
+  half of them are right, and an even ring gets four in ten (E74).
+- **A forecast that gives odds instead of a map beats doing nothing**
+  (E75, E83). A table of how often cells at each distance from a
+  moving edge burned on earlier fires, read as a probability and
+  scored by Brier, beats "no growth" on 42 of 44 unseen fires at one
+  day and on all 44 at two and three (median skill +0.14 to +0.15).
+  It has no model in it. It is the row a model's probability map now
+  has to beat.
+- The day's weather improves "does the fire grow tomorrow" a little
+  (8 % of the Brier score on unseen fires; E73) and not "by how much".
+  The gain is about the same on every kind of day and fire (E78,
+  E79); it comes from the day's own fast weather, and fades to between
+  none and half with weather one day old (E80), so it is an upper
+  bound until a real forecast is tried.
 - "Bear 2020" is the first three weeks of the North Complex. Its truth
   stops growing on 2 September; the real fire did not (E67).
 - Known limits: the daily ERA5 wind input is weak and, before E77, was
