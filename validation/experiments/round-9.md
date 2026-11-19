@@ -31,6 +31,8 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E70](73-e70-hot-rim.md) | Does the satellite's active fire say which edge runs? | 6 (no ensemble) | no: 0.05–0.21 worse from the edge near detections, 0.04–0.13 worse from the moving edge pruned to what is still hot; the detections mostly mark old fire burning out |
 | [E71](74-e71-rim-depth.md) | Does anything we hold say how deep each stretch of the lit rim runs? | none (a count per stretch) | no: a learned model on eleven features reaches 0.21 and 0.10 on the holdout against a gate of 0.30; yesterday's run is the best clue (0.13–0.24); slope and wind are at zero or below |
 | [E72](75-e72-hundred-fires.md) | Do the rings hold on a hundred fires they have never seen? | none (100 FEDS fires, masks only) | in direction yes, at half the size: rim ring ahead of the plain ring on 96 fires, by more than 0.05 on 66 (gate 67); median tolerant F1 0.50 against 0.63–0.82 on the six; "no growth" wins cumulative IoU on 81 fires |
+| [E69](76-e69-model-wind-right-day.md) | How much was the wrong day's wind costing the model? | 30 | nothing: at most 0.009 on any fire at any lead; the model barely answers to this wind on either clock |
+| [E73](77-e73-amount-hundred-fires.md) | With 3,144 fire-days, does weather say whether and how much a fire grows? | none (100 fires, areas + gridMET) | whether: yes, a little (AUC 0.894 against 0.864; gate passes by a hair); how much: no (5.5 % against a gate of 10 %); all signs as expected |
 
 ## What we know now
 
@@ -99,12 +101,22 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     fires: those are not general numbers. And on that 12-hourly truth
     a fire stands still on half its steps, so "no growth" wins the
     whole-mask score on four fires in five.
+13. **The model's wrong-day wind was no handicap** (E69). Moved to the
+    right day, its wind changes the score by at most 0.009. The
+    model-against-ring results stand as they were.
+14. **The weather signal is real and small** (E73). On a hundred
+    fires, out of sample, every weather term has the expected sign.
+    It adds about 0.02–0.03 of AUC to "does the fire grow tomorrow"
+    and 3.6 % to "by how much", beyond the fire's own recent growth.
 
 ## Predictions that failed
 
 - E63 (3): the ring would pass its gate at three days. One fire above
   the model, not three. Tolerant F1 forgives the model's over-burn.
 - E63 (6): not knowing the area would cost at most 0.10. Buck: 0.116.
+- E73 (1, 3): I expected the amount to be learnable from history
+  (10 % better) and the yes/no not to be helped by weather. History
+  gives 2 % on the amount; weather passes the yes/no gate.
 - E72 (1): the rim ring would pass its gate out of sample (more than
   0.05 above the plain ring on two thirds of fires). 66 of 100.
 - E72 (6): "no growth" would beat the rim ring on cumulative IoU on
@@ -131,16 +143,13 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 Proposals, each with the question it answers. Anything that beats the
 same rows is in scope (TEST_PLAN rule 9).
 
-1. **The amount, on a hundred fires** (DS-018, weather being
-   fetched). 3,535 fire-days instead of 140: does weather say which
-   days a fire grows at all, and by how much, fitted on 2016–2019 and
-   tested on 2020–2021. Any forecaster on this set must first beat
-   "no growth" on the whole-mask score (E72).
+1. **A ring that knows when not to grow** (E74, next). E73's yes/no
+   fit as a gate on the rim ring's growth, on the 44 test fires,
+   against "no growth" on the whole-mask score.
 1b. **Why the hundred score lower than the six.** Not the detection
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same
    fires (agency infrared perimeters for 2020) would say.
-2. **The model's own wind on the right day** (E69, running).
 3. **The time base** (DS-036, operator decision): re-stamp the truth
    or keep the shift knobs; and the 40 earlier conclusions about wind
    that were learned on the wrong day
