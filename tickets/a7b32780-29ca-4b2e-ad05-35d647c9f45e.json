@@ -21,15 +21,30 @@
       "at": "2026-11-19T07:06:11.186Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T13:35:15.874Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T13:35:15.917Z",
+      "author": "agent",
+      "text": "Design widened: binary reports per-forecast SSE of the model map plus a distance x probability histogram, so one 30-run batch also tests whether the map knows more than distance (five-fire tables). Pre-registered TEST_PLAN v3.15; runs after E77 acceptance."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T07:06:11.186Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T13:35:15.874Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -58,6 +73,6 @@
   ],
   "title": "E76: the model probability map against the learned distance table (Brier skill over no growth), six fires",
   "type": "Spike",
-  "updatedAt": "2026-11-19T07:06:11.186Z",
+  "updatedAt": "2026-11-19T13:35:15.917Z",
   "verifyCriteria": "- Pre-registered; six fires, five seeds; Brier skill of model map, table, and no growth at leads 1-3.\n- Published-results block; write-up with predictions scored."
 }
