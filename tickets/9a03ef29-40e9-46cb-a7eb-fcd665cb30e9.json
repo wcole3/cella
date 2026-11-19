@@ -35,10 +35,20 @@
       "at": "2026-11-19T14:40:39.612Z",
       "author": "agent",
       "text": "Fetch delegated to a background agent (source to be confirmed by it: GFS/HRRR forecast archives, <=8 GB, pilot first). Out-of-fold check of the ten E80 fits done (diag_r9_e80_out_of_fold.py): fast-only >= all fourteen on both samples; one-day-old weather keeps 50% on training fires vs -8% on test."
+    },
+    {
+      "at": "2026-11-19T15:46:39.318Z",
+      "author": "agent",
+      "text": "Fetch stopped at pilot (3 fires): only login-free source covering 2016-2021 is GFS 0.25 via NCAR GDEX THREDDS; full set projects 14-28 h and the server stalled 3x. Pilot: day-ahead vs short-lead GFS r 0.96-0.99 (tmmx, vpd), 0.80-1.00 (wind). Script + report in data/feds_fires/forecast/. Parked: E85 puts all amount knowledge at <=0.06 Brier skill. Operator: run slow fetch, 6-hourly variant, or drop."
+    },
+    {
+      "at": "2026-11-19T15:46:39.349Z",
+      "author": "agent",
+      "text": "Status -> Thinking"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Thinking",
   "statusHistory": [
     {
       "at": "2026-11-19T14:17:40.457Z",
@@ -49,6 +59,11 @@
       "at": "2026-11-19T14:40:39.563Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-19T15:46:39.349Z",
+      "by": "agent",
+      "status": "Thinking"
     }
   ],
   "tags": [
@@ -84,6 +99,6 @@
   ],
   "title": "E81: how much of the weather gain survives a real day-ahead forecast? (HRRR forecast hours, hundred fires)",
   "type": "Spike",
-  "updatedAt": "2026-11-19T14:40:39.612Z",
+  "updatedAt": "2026-11-19T15:46:39.349Z",
   "verifyCriteria": "- Fetch script with provenance (source, run time, forecast hour, variables, box averaging), cached, re-runnable offline.\n- Pre-registered; share of the perfect-forecast gain kept, bootstrap over fires.\n- Out-of-fold check of the ten E80 fits.\n- Write-up with predictions scored and published-results block."
 }
