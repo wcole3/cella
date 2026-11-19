@@ -306,9 +306,10 @@ ladder (E56; `hourly.rs`).
 A second, independent record of each fire, written beside every scenario
 and scenario variant by `scripts/fetch_feds.py` (ticket DS-011): the FEDS
 fire-tracking product (Chen et al. 2022; S-NPP VIIRS 375 m; Zenodo record
-22921773, v1.4.1) on the scenario's own grid. Not committed, not read by
-`wildfire_smc`. Unlike `truth.json` its times are the real UTC of the
-satellite passes.
+22921773, v1.4.1) on the scenario's own grid. Not committed. Read only by
+`wildfire_smc ... nulls` with `SMC_LEAD` set, for the hot-rim forecasters
+(E70). Unlike `truth.json` its times are the real UTC of the satellite
+passes.
 
 ```jsonc
 {

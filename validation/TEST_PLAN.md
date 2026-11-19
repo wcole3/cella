@@ -289,6 +289,66 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.8 (2026-11-19, before the E71 run): depth along the lit rim.
+
+  **E71 — what says how deep each stretch of the lit rim runs?**
+  *Question:* what a ring from the edge that moved still misses is
+  depth: 26-67 % of a day's new fire lies more than 375 m past any
+  edge (E68). Yesterday's speed (E64), the box-mean wind (E68) and
+  the satellite's hot pixels (E70) do not say where the deep runs
+  go. Does anything we hold when a forecast is issued? *Design:* no
+  model, no ring: a count per **stretch**, the lit rim inside one
+  300 m block with at least five rim cells, in every window with at
+  least 200 new cells and eight stretches. Target: the stretch's
+  depth, the 90th percentile of the distance from the lit rim of the
+  next window's new cells nearest to it (0 if none), as a rank within
+  its window, so the question is where along the rim and not how
+  much. Features, each a rank within the window, each known at issue
+  time, "ahead" meaning 450 m along the outward normal: slope ahead;
+  the right day's HRRR wind (+34 h) along the outward normal times ln
+  (1 + speed); how far the fire ran to reach the stretch (E64's
+  speed); canopy cover ahead; share of unburnable, grass, shrub and
+  timber fuel ahead (LANDFIRE 2016); share already burned ahead;
+  distance from the ignition's centroid over the fire's equivalent
+  radius; lit rim cells in the stretch. Forecasters, fitted on
+  training fires only: each feature alone with its sign fitted, and
+  boosted trees (scikit-learn `HistGradientBoostingRegressor`,
+  defaults, seed 0) on all of them and on all but yesterday's speed.
+  Score: rank correlation of forecast with depth within each window,
+  pooled over a fire's windows weighted by stretches; and the share
+  of each window's deepest quarter of stretches in the forecast's top
+  quarter. Runner `exp_r9_e71.py`. *Checked by running before this
+  was written (rule 8):* `--features Bear_2020` prints the features
+  per window with no depth computed (34-92 stretches a window; slope
+  ahead between -80 and +65 m per 100 m; canopy 21-75 %; timber the
+  dominant fuel). No relation between a feature and depth was looked
+  at, on any fire. *Gate, on the holdout:* fitted on Bear, Brattain,
+  Buck and Chimney, the boosted trees on all features reach a pooled
+  within-window rank correlation of at least 0.30 on Ferguson and on
+  Pier. Leave-one-fire-out is printed beside it and is not the gate.
+  *Prediction, written before the run:*
+  (1) The gate fails on at least one holdout fire.
+  (2) Yesterday's speed alone is below 0.15 on at least four of six
+  fires, leave-one-out (E64 seen from the stretches).
+  (3) Slope ahead alone is positive (uphill runs deeper) on at least
+  four of six fires.
+  (4) Distance from the ignition is positive on at least four of six
+  (the far side of a fire is its head).
+  (5) The wind term alone is below 0.15 on at least four of six
+  (E68 seen from the stretches).
+  *Stop rule:* none. *What each outcome means:* if the gate passes,
+  the fitted depth becomes a per-stretch speed for the ring
+  (`grow_from_rim_speeds` already takes one) and is scored as a
+  forecaster against the even rim ring on yesterday's growth; that
+  is the first learned forecaster of the campaign (rule 9). If it
+  fails with one or two features carrying most of what there is
+  (slope, head), those go on the ladder alone with a strength
+  learned per fire. If nothing reaches 0.15, depth along the rim is
+  not predictable from static layers, box weather and the fire's own
+  shape at this scale, and the remaining candidates are data we do
+  not hold (wind at the fire, suppression lines, fuel moisture on
+  the ground).
+
 - v3.7 (2026-11-18, before the E69 run and before E68's results):
   the model's own wind on the right day (ticket DS-035).
 
