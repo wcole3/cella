@@ -162,6 +162,10 @@ struct StationRow {
 /// well as [`run_nulls`] below, via [`load_station`].
 #[derive(Deserialize)]
 pub(crate) struct StationLog {
+    /// The t0 its hours count from, if the file states it (re-stamped
+    /// files do; validation E77).
+    #[serde(default)]
+    pub(crate) t0_utc: Option<String>,
     rows: Vec<StationRow>,
 }
 
@@ -584,6 +588,9 @@ struct NullsReport {
     /// hours for `weather.json` (`SMC_WEATHER_SHIFT_H`). Zero unless set.
     wind_shift_days: usize,
     weather_shift_h: f64,
+    /// E77: the scenario's format. 3 = its times are on the satellite's
+    /// clock; 2 = the pack's date stamps, about 34 hours early.
+    scenario_format: u32,
 }
 
 /// What `main` hands [`run_nulls`] beyond the scenario: the ring forecasts
@@ -645,6 +652,7 @@ pub(crate) fn run_nulls(
     let unreachable_burnable_cells = total - unburnable_cells + blocked_ignition - barrier_order.len();
 
     let station: Option<StationLog> = load_station(dir);
+    crate::knobs::same_t0(sc, "station_hourly.json", station.as_ref().and_then(|s| s.t0_utc.as_deref()));
     let station_available = station.is_some();
 
     let mut ellipse_era5 = ignition.clone();
@@ -819,6 +827,7 @@ pub(crate) fn run_nulls(
         forecast_rings,
         wind_shift_days,
         weather_shift_h,
+        scenario_format: sc.format_version,
     };
     write_json(out, &report);
     eprintln!(
@@ -1112,6 +1121,8 @@ mod e46_station_wind_source_tests {
             },
             wind,
             steps_per_hour: 1.0,
+            t0_utc: None,
+            clock: None,
         }
     }
 
@@ -1136,7 +1147,7 @@ mod e46_station_wind_source_tests {
     #[test]
     fn synthetic_log_with_a_known_vector_mean_reproduces_it() {
         let rows: Vec<StationRow> = (0..48).map(|h| row(h as f64, 270.0, 5.0)).collect();
-        let log = StationLog { rows };
+        let log = StationLog { t0_utc: None, rows };
         let sc = scenario_with_wind(vec![
             WindEntry {
                 hours: 0.0,
@@ -1202,6 +1213,7 @@ mod e46_station_wind_source_tests {
             },
         ]);
         let log = StationLog {
+            t0_utc: None,
             rows: vec![row(0.0, 270.0, 9.0)],
         };
         let (schedule, fallbacks) = wind_schedule_for(&sc, WindSource::Era5, Some(&log));
@@ -1239,6 +1251,7 @@ mod e46_station_wind_source_tests {
         // Station rows only cover the first window (0-24h); the second
         // (24-48h) is a gap.
         let log = StationLog {
+            t0_utc: None,
             rows: (0..24).map(|h| row(h as f64, 270.0, 6.0)).collect(),
         };
         let (schedule, fallbacks) = station_wind_schedule(&sc, Some(&log));

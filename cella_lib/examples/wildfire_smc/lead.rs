@@ -406,9 +406,10 @@ pub(crate) const RING_ARMS: [(&str, Shape, usize); 14] = [
     ("rim_speed_yesterday", Shape::Speed(1.0), 1),
 ];
 
-/// The truth's time labels run this many hours behind the real time of the
-/// satellite pass they hold (validation E67), when `SMC_TRUTH_LAG_H` is not
-/// set.
+/// A format 2 scenario's time labels run this many hours behind the real
+/// time of the satellite pass they hold (validation E67), when
+/// `SMC_TRUTH_LAG_H` is not set. A format 3 scenario's run none behind
+/// (`knobs::truth_lag_h`).
 pub(crate) const DEFAULT_TRUTH_LAG_H: f64 = 34.0;
 
 /// An edge cell counts as hot within this distance of active fire, metres,

@@ -122,7 +122,7 @@ def command_for(out_dir, fire, label, env, members, mode):
     this function, but the two are the same prefix so a dry run's output
     is never a lie about what the real run would do."""
     rep = out_dir / f"{fire}_{label}.json"
-    return [*NICE_PREFIX, str(BIN), str(VAL / "data" / "scenarios" / fire), str(members), mode, str(rep)]
+    return [*NICE_PREFIX, str(BIN), str(_r5.pack_data() / "scenarios" / fire), str(members), mode, str(rep)]
 
 
 def dry_run(jobs, out_json):
@@ -233,7 +233,7 @@ def _run_map(out_dir, fire, label, env, members=32):
     out_dir.mkdir(parents=True, exist_ok=True)
     rep = out_dir / f"{fire}_{label}.json"
     full_env = {**os.environ, **_r5.BASE_ENV, **env}
-    argv = [*NICE_PREFIX, str(BIN), str(VAL / "data" / "scenarios" / fire), str(members), "map", str(rep)]
+    argv = [*NICE_PREFIX, str(BIN), str(_r5.pack_data() / "scenarios" / fire), str(members), "map", str(rep)]
     subprocess.run(argv, check=True, capture_output=True, env=full_env)
     r = json.loads(rep.read_text())
     a = r["archive"]

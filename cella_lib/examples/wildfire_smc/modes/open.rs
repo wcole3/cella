@@ -108,6 +108,9 @@ struct Report {
     /// E67 (`SMC_WIND_SHIFT_DAYS`): the scenario's daily wind was read this
     /// many days later than its hours say. Zero unless set.
     wind_shift_days: usize,
+    /// E77: the scenario's format. 3 = its times are on the satellite's
+    /// clock; 2 = the pack's date stamps, about 34 hours early.
+    scenario_format: u32,
     /// E61 (`SMC_LEAD` above 1 only): every forecast scored at each of the
     /// next observations, beside the lagged nulls. See `crate::lead`.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -296,6 +299,7 @@ pub(crate) fn run(
     // needs them.
     let need_station = knobs.diag || knobs.wind_source == WindSource::Station;
     let station = if need_station { load_station(dir) } else { None };
+    crate::knobs::same_t0(sc, "station_hourly.json", station.as_ref().and_then(|s| s.t0_utc.as_deref()));
     let ignition_centroid = diag::centroid(&ignition, sc.grid.width);
 
     // E46: the wind schedule the loop below actually forces the driver
@@ -680,6 +684,7 @@ pub(crate) fn run(
         state_correction: forecast_mode.state_correction_name().to_string(),
         seed_rim: forecast_mode.seed_rim_name().to_string(),
         wind_shift_days,
+        scenario_format: sc.format_version,
         lead: lead_tracker.map(LeadTracker::finish),
         growth: growth.finish(),
     };

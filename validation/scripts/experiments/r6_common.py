@@ -10,7 +10,7 @@ import json
 import os
 import subprocess
 
-from r5_common import BIN, EXP, FIRES, HOLDOUT, VAL
+from r5_common import BIN, EXP, FIRES, HOLDOUT, VAL, pack_data
 
 __all__ = ["BIN", "EXP", "FIRES", "HOLDOUT", "VAL", "run_nulls"]
 
@@ -31,7 +31,7 @@ def run_nulls(out_dir, fire, env=None, argv_prefix=(), scenario_root=None):
     full_env = {**os.environ, **(env or {})}
     # scenario_root: Round 8's scenario-variant directory (r8_common); None =
     # the committed scenarios, which is what every earlier caller gets.
-    root = scenario_root if scenario_root is not None else VAL / "data" / "scenarios"
+    root = scenario_root if scenario_root is not None else pack_data() / "scenarios"
     argv = [*argv_prefix, str(BIN), str(root / fire), "0", "nulls", str(rep)]
     subprocess.run(
         argv,

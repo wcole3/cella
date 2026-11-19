@@ -133,6 +133,7 @@ def convert(fire: str, hist: pd.DataFrame, h5: h5py.File) -> None:
     out = {
         "format_version": 1,
         "fire": fire,
+        "t0_utc": sc["t0_utc"],
         "station": {"isd_id": sid, "name": str(r["STATION NAME"]), "lat": float(r.LAT),
                     "lon": float(r.LON), "elev_m": str(r["ELEV(M)"]), "distance_km": round(float(r.dist), 1),
                     "raw_wind_coverage": round(coverage, 2)},

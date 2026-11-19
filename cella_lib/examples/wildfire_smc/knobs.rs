@@ -5,6 +5,7 @@
 //! doc comment in `main.rs` for what every knob does.
 
 use crate::Scenario;
+use serde::Deserialize;
 use cella_lib::{GeneSpec, ParamValue, StateCorrection};
 
 /// Parse an env var as `f64`, or `default` if it is unset or unparsable.
@@ -531,6 +532,60 @@ pub(crate) fn apply_wind_shift_days(sc: &mut Scenario, days: usize) {
     }
 }
 
+/// `scenario.json`'s `clock` block, format 3 only: the scenario's times
+/// have been moved from the pack's date stamps onto the satellite's clock
+/// (`validation/scripts/restamp_pack.py`, validation E77), and its daily
+/// wind already belongs to its windows.
+#[derive(Deserialize)]
+pub(crate) struct Clock {
+    /// Hours `t0` was moved on from the pack's stamp.
+    pub(crate) shift_h: f64,
+}
+
+/// How many hours the truth's labels run behind the satellite's passes:
+/// `SMC_TRUTH_LAG_H` if set (`lag_env`), else 34 for a format 2 scenario
+/// (E67) and 0 for a format 3 one, whose times are already real.
+///
+/// An error, not a number, when the pieces disagree: an unknown format; a
+/// `clock` block on format 2 or none on format 3; or any shift (`shifts` =
+/// `SMC_WIND_SHIFT_DAYS`, `SMC_WEATHER_SHIFT_H`; or a non-zero lag) asked
+/// of a format 3 scenario, which would move its weather a second time.
+pub(crate) fn truth_lag_h(
+    format_version: u32,
+    clock: Option<&Clock>,
+    shifts: (usize, f64),
+    lag_env: Option<f64>,
+) -> Result<f64, String> {
+    match (format_version, clock) {
+        (2, None) => Ok(lag_env.unwrap_or(crate::lead::DEFAULT_TRUTH_LAG_H)),
+        (3, Some(clock)) => {
+            let lag = lag_env.unwrap_or(0.0);
+            if shifts.0 != 0 || shifts.1 != 0.0 || lag != 0.0 {
+                return Err(format!(
+                    "the scenario is on the real clock (format 3, t0 moved {} h on), so SMC_WIND_SHIFT_DAYS, \
+                     SMC_WEATHER_SHIFT_H and SMC_TRUTH_LAG_H must be unset or zero; to re-run an experiment on the \
+                     pack's old stamps use the files kept under validation/data/clock_v2 (CELLA_PACK_CLOCK=v2)",
+                    clock.shift_h
+                ));
+            }
+            Ok(lag)
+        }
+        (2, Some(_)) => Err("scenario.json is format 2 and has a clock block".into()),
+        (3, None) => Err("scenario.json is format 3 and has no clock block".into()),
+        (other, _) => Err(format!("unknown scenario format {other}")),
+    }
+}
+
+/// Panic if `file`, which lies beside the scenario and counts its hours
+/// from a `t0` of its own, states a different one (`theirs`). A file that
+/// states none is taken on trust, as before E77. This is what catches a
+/// re-stamped scenario left beside weather that was not re-stamped.
+pub(crate) fn same_t0(sc: &Scenario, file: &str, theirs: Option<&str>) {
+    if let (Some(ours), Some(theirs)) = (sc.t0_utc.as_deref(), theirs) {
+        assert_eq!(ours, theirs, "{file} counts its hours from a different t0 than scenario.json ({})", sc.id);
+    }
+}
+
 /// Steps per simulated day from the scenario's (possibly scaled)
 /// `steps_per_hour`, rounded to the nearest whole step and floored at 1 so
 /// a driver never gets a zero-length period.
@@ -562,7 +617,43 @@ mod e30b_steps_scale_tests {
             },
             wind: vec![],
             steps_per_hour,
+            t0_utc: None,
+            clock: None,
         }
+    }
+
+    /// E77: format 2 keeps E67's 34 h unless told otherwise; format 3 is
+    /// on the real clock, so its lag is zero and any shift is refused.
+    #[test]
+    fn a_restamped_scenario_takes_no_shift() {
+        let clock = Clock { shift_h: 34.0 };
+        assert_eq!(truth_lag_h(2, None, (0, 0.0), None), Ok(34.0));
+        assert_eq!(truth_lag_h(2, None, (1, 34.0), Some(10.0)), Ok(10.0));
+        assert_eq!(truth_lag_h(3, Some(&clock), (0, 0.0), None), Ok(0.0));
+        assert_eq!(truth_lag_h(3, Some(&clock), (0, 0.0), Some(0.0)), Ok(0.0));
+        assert!(truth_lag_h(3, Some(&clock), (1, 0.0), None).is_err());
+        assert!(truth_lag_h(3, Some(&clock), (0, 34.0), None).is_err());
+        assert!(truth_lag_h(3, Some(&clock), (0, 0.0), Some(34.0)).is_err());
+        assert!(truth_lag_h(3, None, (0, 0.0), None).is_err());
+        assert!(truth_lag_h(2, Some(&clock), (0, 0.0), None).is_err());
+        assert!(truth_lag_h(1, None, (0, 0.0), None).is_err());
+    }
+
+    /// E77: a file beside the scenario that states another t0 is refused;
+    /// one that states none, or a scenario that states none, passes.
+    #[test]
+    fn a_file_on_another_clock_is_refused() {
+        let mut sc = tiny_scenario(1.0);
+        same_t0(&sc, "weather.json", Some("2018-07-13T00:00:00Z"));
+        sc.t0_utc = Some("2018-07-14T10:00:00Z".into());
+        same_t0(&sc, "weather.json", None);
+        same_t0(&sc, "weather.json", Some("2018-07-14T10:00:00Z"));
+        let stale = std::panic::catch_unwind(|| {
+            let mut sc = tiny_scenario(1.0);
+            sc.t0_utc = Some("2018-07-14T10:00:00Z".into());
+            same_t0(&sc, "weather.json", Some("2018-07-13T00:00:00Z"));
+        });
+        assert!(stale.is_err());
     }
 
     /// E30's own clock: 50 ticks/day, i.e. steps_per_hour = 50 / 24.

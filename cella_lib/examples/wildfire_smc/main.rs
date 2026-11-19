@@ -308,6 +308,14 @@ struct Scenario {
     grid: GridMeta,
     wind: Vec<WindEntry>,
     steps_per_hour: f64,
+    /// When hour 0 is, ISO-8601 UTC. Read only to check that the files
+    /// beside the scenario count from the same hour (`knobs::same_t0`).
+    #[serde(default)]
+    t0_utc: Option<String>,
+    /// Format 3 only: the scenario's times are on the satellite's clock
+    /// (validation E77). See [`knobs::Clock`].
+    #[serde(default)]
+    clock: Option<knobs::Clock>,
 }
 
 #[derive(Deserialize)]
@@ -424,10 +432,18 @@ fn main() {
 
     let mut sc: Scenario = load(&dir.join("scenario.json"));
     knobs::apply_steps_scale(&mut sc, knobs.steps_scale);
-    // E67: the truth's day labels run early, so the weather that belongs
-    // to a window is later than its hours say. Both default to no shift.
+    // E67: a format 2 scenario's day labels run early, so the weather that
+    // belongs to a window is later than its hours say. Both default to no
+    // shift. E77: a format 3 scenario is on the real clock and takes none.
     let wind_shift_days = knobs::env_usize("SMC_WIND_SHIFT_DAYS", 0);
     let weather_shift_h = knobs::env_f64("SMC_WEATHER_SHIFT_H", 0.0);
+    let truth_lag_h = knobs::truth_lag_h(
+        sc.format_version,
+        sc.clock.as_ref(),
+        (wind_shift_days, weather_shift_h),
+        knobs::env_f64_opt("SMC_TRUTH_LAG_H"),
+    )
+    .unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
     knobs::apply_wind_shift_days(&mut sc, wind_shift_days);
     let truth: Truth = load(&dir.join("truth.json"));
     let mut cfg: CellaConfig = load(&dir.join("config.json"));
@@ -441,8 +457,7 @@ fn main() {
     if knobs.spot {
         priors::enable_spotting(&mut cfg);
     }
-    assert_eq!(sc.format_version, 2, "unknown scenario format");
-    assert_eq!(truth.format_version, 2, "unknown truth format");
+    assert_eq!(truth.format_version, sc.format_version, "truth.json and scenario.json are different formats");
     let burnt = [CellType::new("Burning"), CellType::new("BurnedOut")];
     let steps_per_day = knobs::steps_per_day_from(&sc);
 
@@ -468,7 +483,9 @@ fn main() {
     if mode == "nulls" {
         let mut terrain = ladder::Terrain::from_config(&mut cfg);
         terrain.layers = ladder::Layers::load(&dir, terrain.w, terrain.h);
-        terrain.weather = hourly::Weather::load(&dir).map(|wx| wx.read_later_by(weather_shift_h));
+        let weather = hourly::Weather::load(&dir);
+        knobs::same_t0(&sc, "weather.json", weather.as_ref().and_then(|wx| wx.t0_utc()));
+        terrain.weather = weather.map(|wx| wx.read_later_by(weather_shift_h));
         // E63: the rings on a forecast area, when asked for more than one
         // observation ahead (as `assim` mode's `SMC_LEAD`).
         let forecast_rings = (knobs.lead > 1).then(|| {
@@ -476,9 +493,10 @@ fn main() {
             let tol = (growth_tolerance_m(&truth), sc.grid.cell_size_m);
             // E70: where the satellite saw active fire, if `feds.json` is there.
             let feds = feds::Feds::load(&dir);
+            knobs::same_t0(&sc, "feds.json", feds.as_ref().and_then(|f| f.t0_utc()));
             let hot = feds.as_ref().map(|feds| lead::Hot {
                 feds,
-                lag_h: knobs::env_f64("SMC_TRUTH_LAG_H", lead::DEFAULT_TRUTH_LAG_H),
+                lag_h: truth_lag_h,
                 reach_m: knobs::env_f64("SMC_HOT_REACH_M", lead::DEFAULT_HOT_REACH_M),
             });
             lead::run_forecast_rings(&truth, &terrain, knobs.lead, tol, damping, hot)

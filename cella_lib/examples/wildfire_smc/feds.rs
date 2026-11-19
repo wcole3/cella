@@ -39,6 +39,9 @@ pub(crate) enum Layer {
 
 #[derive(Deserialize)]
 pub(crate) struct Feds {
+    /// The t0 its hours count from, as the file states it.
+    #[serde(default)]
+    t0_utc: Option<String>,
     steps: Vec<Step>,
     fireline_steps: Vec<CellsAt>,
     newfirepix: Vec<CellsAt>,
@@ -49,6 +52,11 @@ impl Feds {
     pub(crate) fn load(dir: &Path) -> Option<Feds> {
         let path = dir.join("feds.json");
         path.exists().then(|| load(&path))
+    }
+
+    /// The t0 the file says its hours count from, if it says.
+    pub(crate) fn t0_utc(&self) -> Option<&str> {
+        self.t0_utc.as_deref()
     }
 
     /// The cells of an `n`-cell grid where `layer` has something at a pass
@@ -82,6 +90,7 @@ pub(crate) fn test_feds(steps: &[(usize, f64)], pixels: &[(usize, &[usize])], li
             .collect()
     };
     Feds {
+        t0_utc: None,
         steps: steps.iter().map(|&(index, hours)| Step { index, hours }).collect(),
         fireline_steps: rows(line),
         newfirepix: rows(pixels),

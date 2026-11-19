@@ -28,8 +28,8 @@ __all__ = [
     "scenario_root", "dry_run", "run_all", "published_block",
 ]
 
-SCENARIOS = VAL / "data" / "scenarios"
-VARIANTS = VAL / "data" / "scenario_variants"
+SCENARIOS = _r5.pack_data() / "scenarios"
+VARIANTS = _r5.pack_data() / "scenario_variants"
 
 
 def scenario_root(variant):

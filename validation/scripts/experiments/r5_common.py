@@ -21,6 +21,13 @@ BASE_ENV = {"SMC_BETA": "10", "SMC_SIGMA": "0.2", "SMC_IMMIGRANTS": "0.2", "SMC_
 # default for an `assim` run is the rebuilt mode; before it, it was no state
 # correction at all. A runner names the mode it means instead of leaning on
 # the binary's default, so a later change of default cannot move its numbers.
+def pack_data():
+    """Where the six-fire pack is read from. `validation/data`, whose scenarios have been on the satellite's clock
+    since E77 (`scripts/restamp_pack.py`); with `CELLA_PACK_CLOCK=v2` in the environment, the copy kept under
+    `validation/data/clock_v2`: the pack on its old date stamps, as every report up to E76 read it."""
+    return VAL / "data" / "clock_v2" if os.environ.get("CELLA_PACK_CLOCK") == "v2" else VAL / "data"
+
+
 REBUILT_ENV = {"SMC_STATE_CORRECTION": "fresh", "SMC_SEED_RIM": "recent"}
 LEGACY_ENV = {"SMC_STATE_CORRECTION": "none"}
 
@@ -56,7 +63,7 @@ def run(out_dir, fire, label, env, members=32, mode="assim", argv_prefix=(), sce
     out_dir.mkdir(parents=True, exist_ok=True)
     rep = out_dir / f"{fire}_{label}.json"
     full_env = {**os.environ, **BASE_ENV, **forecast_env(env), **env}
-    root = Path(scenario_root) if scenario_root is not None else VAL / "data" / "scenarios"
+    root = Path(scenario_root) if scenario_root is not None else pack_data() / "scenarios"
     argv = [*argv_prefix, str(BIN), str(root / fire), str(members), mode, str(rep)]
     subprocess.run(argv, check=True, capture_output=True, env=full_env)
     r = json.loads(rep.read_text())

@@ -54,6 +54,9 @@ use crate::load;
 /// `weather.json`: hourly weather for one fire. Only what the rungs read.
 #[derive(Deserialize)]
 pub(crate) struct Weather {
+    /// The t0 its hours count from, as the file states it.
+    #[serde(default)]
+    t0_utc: Option<String>,
     /// Hours since the scenario's t0, consecutive, one row each.
     hours: Vec<f64>,
     mean: Mean,
@@ -122,6 +125,11 @@ impl Weather {
             path.display()
         );
         Some(wx)
+    }
+
+    /// The t0 the file says its hours count from, if it says.
+    pub(crate) fn t0_utc(&self) -> Option<&str> {
+        self.t0_utc.as_deref()
     }
 
     /// The same weather read `shift_h` hours later: after this, the rows
@@ -620,6 +628,7 @@ mod tests {
 
     fn weather(hours: usize, from_deg: f64, speed: f64) -> Weather {
         Weather {
+            t0_utc: None,
             hours: (0..hours).map(|k| k as f64).collect(),
             mean: Mean {
                 from_deg: vec![from_deg; hours],
