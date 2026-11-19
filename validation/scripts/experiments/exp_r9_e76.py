@@ -89,38 +89,42 @@ def bins(dist_m, outside):
     return np.clip(np.rint(dist_m[outside] / BIN_M).astype(int), 1, DMAX + 1)   # DMAX + 1: beyond reach
 
 
-def build_tables():
-    """Counts on the hundred fires: for each lead (days), cells and burned cells per distance bin from the edge
-    that moved, pooled and split by whether the fire grew the day before."""
-    index = json.loads((e72.DATA / "index.json").read_text())
-    fires = [f for f in index["fires"] if f.get("sampled")]
+def fire_days(f):
+    """One hundred-fire raster's forecasts: for each night pass up to the last detection, the distance bin of
+    every cell outside the perimeter, whether the fire grew the day before (None on the first day), and, per
+    lead, which of those cells had burned by the night pass that many days on."""
+    z = np.load(e72.DATA / f["file"], allow_pickle=False)
+    arrival = z["arrival_step"]
+    n = len(z["step_hours"])
+    am = [s for s in range(n) if str(z["step_ampm"][s]) == "AM"]
+    last_seen = max(s for s in range(n) if z["step_newpixels"][s] > 0)
+    area = np.array([((arrival >= 0) & (arrival <= s)).sum() for s in am])
+    for i, a in enumerate(am):
+        if a > last_seen:
+            break
+        base = (arrival >= 0) & (arrival <= a)
+        if not base.any():
+            continue
+        edge, last = rim_of(base, arrival)
+        day = base & (arrival >= last - 1)                 # two 12 h steps: one day of burning
+        rim = edge & day if (edge & day).any() else edge
+        out = ~base
+        b = bins(ndimage.distance_transform_edt(~rim) * BIN_M, out)
+        grew = None if i == 0 else int(area[i] - area[i - 1] >= e73.GROWS)
+        burned = {lead: ((arrival >= 0) & (arrival <= am[i + lead]))[out] for lead in r9.LEADS if i + lead < len(am)}
+        yield b, grew, burned
+
+
+def count_tables(fires):
+    """Counts on `fires`: for each lead (days), cells and burned cells per distance bin from the edge that moved,
+    pooled and split by whether the fire grew the day before. Returns (probabilities, counts, fire-days)."""
     acc = {lead: np.zeros((3, 2, DMAX + 2)) for lead in r9.LEADS}      # [pooled, no growth before, growth before]
     days = {lead: 0 for lead in r9.LEADS}
     for f in fires:
-        z = np.load(e72.DATA / f["file"], allow_pickle=False)
-        arrival = z["arrival_step"]
-        n = len(z["step_hours"])
-        am = [s for s in range(n) if str(z["step_ampm"][s]) == "AM"]
-        last_seen = max(s for s in range(n) if z["step_newpixels"][s] > 0)
-        area = np.array([((arrival >= 0) & (arrival <= s)).sum() for s in am])
-        for i, a in enumerate(am):
-            if a > last_seen:
-                break
-            base = (arrival >= 0) & (arrival <= a)
-            if not base.any():
-                continue
-            edge, last = rim_of(base, arrival)
-            day = base & (arrival >= last - 1)                 # two 12 h steps: one day of burning
-            rim = edge & day if (edge & day).any() else edge
-            out = ~base
-            b = bins(ndimage.distance_transform_edt(~rim) * BIN_M, out)
-            grew = None if i == 0 else int(area[i] - area[i - 1] >= e73.GROWS)
-            for lead in r9.LEADS:
-                if i + lead >= len(am):
-                    continue
-                burned = ((arrival >= 0) & (arrival <= am[i + lead]))[out]
+        for b, grew, burned in fire_days(f):
+            for lead, y in burned.items():
                 h = np.array([np.bincount(b, minlength=DMAX + 2),
-                              np.bincount(b, weights=burned, minlength=DMAX + 2)], float)
+                              np.bincount(b, weights=y, minlength=DMAX + 2)], float)
                 acc[lead][0] += h
                 if grew is not None:
                     acc[lead][1 + grew] += h
@@ -130,11 +134,19 @@ def build_tables():
     for lead, v in acc.items():
         p = np.where(v[:, 0] > 0, v[:, 1] / np.maximum(v[:, 0], 1), 0.0)
         p[:, DMAX + 1] = 0.0
-        prob[str(lead)] = p.tolist()
+        prob[lead] = p
+    return prob, acc, days
+
+
+def build_tables():
+    """The tables E76 reads: counted on all hundred fires."""
+    index = json.loads((e72.DATA / "index.json").read_text())
+    fires = [f for f in index["fires"] if f.get("sampled")]
+    prob, acc, days = count_tables(fires)
     TABLES.write_text(json.dumps({"bin_m": BIN_M, "dmax": DMAX, "grows_cells": e73.GROWS, "fires": len(fires),
                                   "days": days, "cells": {str(k): v[:, 0].tolist() for k, v in acc.items()},
                                   "rows": ["pooled", "no growth the day before", "growth the day before"],
-                                  "prob": prob}, indent=1))
+                                  "prob": {str(k): v.tolist() for k, v in prob.items()}}, indent=1))
     print(f"{len(fires)} fires; fire-days per lead: {days}")
 
 

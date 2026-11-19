@@ -303,6 +303,46 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.21 (2026-11-19, before the E83 run): the probability table two
+  and three days ahead (ticket DS-018).
+
+  **E83 — does the distance table beat doing nothing two and three
+  days out, and by more?** *Question:* E75's table beat "no growth"
+  on the Brier score one day ahead on most unseen fires. One day is
+  where persistence is strongest (E72, E74). What does the same table
+  do at two and three days? *Design:* E75's split: tables counted on
+  the 56 FEDS fires of 2016-2019, scored on the fires of 2020-2021.
+  A forecast at every night pass of a fire up to its last detection,
+  read one, two and three night passes on. Tables by distance from
+  the edge that moved (125 m steps to 10 km): pooled, and split by
+  whether the fire grew the day before (primary). Skill per fire and
+  lead against "no growth", fires with at least five forecasts at
+  the lead. Runner `exp_r9_e83.py`, on the table code of E76
+  (`exp_r9_e76.count_tables`, refactored for this and checked to
+  give the E76 tables already on disk, value for value). *Checked by
+  running before this was written (rule 8):* `--check` counts the
+  training tables and stops: 2,033 fire-days at each lead; 0.20 to
+  0.34 million cells in each of the first six bins. No probability
+  and no score was looked at. *Gate, at two and at three days:*
+  E75's: skill above zero on at least 80 % of the scored fires and a
+  median of at least 0.05, for the split table. *Prediction, written
+  before the run:*
+  (1) The gate passes at both leads.
+  (2) The median skill rises with the lead: three days above two
+  above one.
+  (3) Fire by fire, skill at three days is above skill at one on at
+  least 60 % of fires.
+  (4) The split by yesterday beats the pooled table on more than half
+  the fires at every lead, by a smaller median margin at three days
+  than at one.
+  (5) The median skill at three days is under 0.25.
+  *Stop rule:* none. *What each outcome means:* if the gate passes
+  and skill rises with the lead, the table is the reference row at
+  every lead a model is scored at, and the model has most to prove
+  where the table is strongest. If skill does not rise, a table that
+  knows only distance loses what it knows as fast as persistence
+  does, and longer leads are no easier than one day.
+
 - v3.20 (2026-11-19, before the E82 runs): a measured wind on the
   right clock as the model's driver (ticket DS-040).
 
