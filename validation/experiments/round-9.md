@@ -29,6 +29,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E66](71-e66-model-on-ring-area.md) | With its amount taken from the ring, is the model's shape worth anything? | 30 | no: its probability map cut at yesterday's growth is level with the rim ring on four pre-fire fires and 0.08–0.10 behind on Bear; it repairs the over-burn on cumulative IoU only |
 | [E68](72-e68-wind-right-day.md) | Does wind place fire, read on the right day? | 6 (no ensemble) | no: the wind rungs move by +0.003 on average; only Brattain gains; no rung passes; growth does not point down the wind on Bear, Buck or Chimney on any clock |
 | [E70](73-e70-hot-rim.md) | Does the satellite's active fire say which edge runs? | 6 (no ensemble) | no: 0.05–0.21 worse from the edge near detections, 0.04–0.13 worse from the moving edge pruned to what is still hot; the detections mostly mark old fire burning out |
+| [E71](74-e71-rim-depth.md) | Does anything we hold say how deep each stretch of the lit rim runs? | none (a count per stretch) | no: a learned model on eleven features reaches 0.21 and 0.10 on the holdout against a gate of 0.30; yesterday's run is the best clue (0.13–0.24); slope and wind are at zero or below |
 
 ## What we know now
 
@@ -85,12 +86,21 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     the pass that belongs to a mask, 36–77 % of new fire pixels are on
     ground burned a day or more earlier. The same count confirms the
     34 h clock a second way.
+11. **Depth along the rim is barely predictable from what we hold**
+    (E71). Ranking 300 m stretches of lit rim by how deep they run:
+    yesterday's own run reaches 0.13–0.24, slope ahead −0.21 to +0.09,
+    the right day's wind −0.12 to +0.05, and boosted trees on all
+    eleven features 0.07–0.23 on a fire they were not fitted to.
 
 ## Predictions that failed
 
 - E63 (3): the ring would pass its gate at three days. One fire above
   the model, not three. Tolerant F1 forgives the model's over-burn.
 - E63 (6): not knowing the area would cost at most 0.10. Buck: 0.116.
+- E71 (3): slope ahead would rank the deep runs (uphill deeper) on
+  four fires. Three, weakly; negative on Bear and Chimney.
+- E71 (2): yesterday's speed would be below 0.15 on four fires. It is
+  0.17–0.24 on four: weak, and still the best clue there is.
 - E70 (3): pruning the moving edge to the part still hot would be
   harmless. It is 0.07–0.13 worse on all six fires.
 - E68 (4): the hourly-wind ring would be at or above the even ring on
@@ -109,11 +119,11 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 Proposals, each with the question it answers. Anything that beats the
 same rows is in scope (TEST_PLAN rule 9).
 
-1. **Where the deep runs go.** The one loss left in "where". Untried
-   and not dependent on the clock: slope with its strength learned per
-   fire (helped Brattain and Chimney, hurt Bear at a fixed strength,
-   E60); the product's 12-hourly perimeters as a finer "edge that
-   moved" (E70, question 3); crown fire on the ladder (DS-013).
+1. **More fires, on a correct clock** (DS-018). E71 closed the list
+   of features to try on six fires. The FEDS archive holds every
+   large fire in the western US with 12-hourly perimeters and real
+   pass times: the same forecasters and counts on a hundred fires,
+   out of sample, and day against night.
 2. **The model's own wind on the right day** (E69, running).
 3. **The time base** (DS-036, operator decision): re-stamp the truth
    or keep the shift knobs; and the 40 earlier conclusions about wind
@@ -123,8 +133,7 @@ same rows is in scope (TEST_PLAN rule 9).
 4. **The amount.** Weather tracks it once the clock is right (E67) and
    is too weak on six fires to beat "the same as yesterday". A larger
    fire set (DS-018) is what it needs.
-5. **A forecaster learned from the fires themselves** (rule 9): rank
-   the cells outside the perimeter by features (distance to the rim
-   that moved, slope, fuel, the right day's wind), fitted on the other
-   fires. The candidate for "depth" if item 1 fails.
+5. **A forecaster learned from the fires themselves** (rule 9). E71
+   was its gate on six fires and failed; it comes back with the larger
+   set, where there is enough to learn from.
 6. Carried: the neural CA's code under our nulls (DS-019).
