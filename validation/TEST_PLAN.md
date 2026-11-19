@@ -289,6 +289,81 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.9 (2026-11-19, before the E72 run): the no-model forecasters on
+  fires no experiment has touched (ticket DS-018).
+
+  **E72 — do the rings hold on a hundred fires they have never
+  seen?** *Question:* everything Round 9 says about forecasters with
+  no model in them rests on six fires, and every choice in them (the
+  edge that moved, one day of it and not two, "the same growth as
+  yesterday") was made looking at those six. Do they hold out of
+  sample? *Design:* about a hundred large western-US fires from the
+  FEDS archive, 2016-2021, final area 50-3,000 km2, at least six
+  days long, drawn by a fixed rule and a seeded sample
+  (`scripts/fetch_feds_fires.py`, `index.json`); the six campaign
+  fires are kept aside and reported separately. Perimeters every 12
+  hours on a 125 m grid, on the real clock of the satellite passes.
+  No fuel map, so no barriers: rings grow by straight-line distance.
+  A forecast is issued at every step that has two earlier steps and
+  scored 2, 4 and 6 steps later (one, two, three days) on everything
+  that burned since, with the scores of `lead.rs`: tolerant F1 at
+  375 m and strict IoU on new fire, pooled over a fire's forecasts,
+  and cumulative IoU. Targets with fewer than 50 new cells (0.8 km2)
+  are skipped. Forecasters: no growth; the plain ring (even, from the
+  whole perimeter); the rim ring (even, from the edge that burned in
+  the last two steps, one day); the same from the last step only (12
+  hours); each on the observed area (a ceiling) and on "yesterday"
+  (the issuing area plus the last day's growth rate times the hours
+  ahead). Runner `exp_r9_e72.py`. Differences from the six-fire runs,
+  all forced by the data: FEDS perimeters are 1 km alpha hulls with a
+  buffer, smoother than the pack's masks; no unburnable cells; 125 m
+  cells, not 30 m; the tolerance is the same 375 m. When the
+  satellite saw nothing new at the issuing step the edge that moved
+  is counted back from the last step the fire grew at. Known about
+  the set before the run, from building it (`report.md` beside the
+  data; none of it is a score): 352 fires qualify and 100 are
+  sampled, stratified by year, disjoint from the six; a typical fire
+  grows on 54 % of its steps, because a pass with no detection
+  repeats the perimeter and the next clear pass shows several
+  half-days at once (the largest single step is 30 % or more of the
+  final area in 22 fires); 75 fires absorbed at least one other FEDS
+  object and carry it as separate polygons from the start; every
+  record ends with 7-9 unchanged half-days, which the 50-cell rule
+  drops. The hull smoothing favours forecasters that grow evenly;
+  it favours the plain ring and the rim ring alike.
+  *Checked by running before this was written (rule 8):* the runner
+  on a synthetic fire advancing two columns a step (the rim ring
+  beats the plain ring, the area forecast is exact); and on the
+  first three fires of the index, looking only at how many forecasts
+  each yields, not at any score.
+  *Gate:* at one day, the rim ring on yesterday's growth is more
+  than 0.05 tolerant F1 above the plain ring on yesterday's growth
+  on at least two thirds of the new fires, and more than 0.05 below
+  it on fewer than one in ten.
+  *Prediction, written before the run:*
+  (1) The gate passes. On the six fires the margin was 0.06-0.22.
+  (2) The median margin at one day is at least 0.08.
+  (3) Not knowing the area costs the rim ring a median of 0.03-0.10
+  tolerant F1 at one day (six fires: 0.03-0.12).
+  (4) "The same growth as yesterday" over-forecasts in total: the
+  median of forecast growth over observed growth is between 1.0 and
+  1.3 at one day (six fires: 1.06-1.24).
+  (5) The 12-hour edge is within 0.03 of the one-day edge on the
+  median fire at one day: finer history did not help on six fires
+  (E64) and the afternoon pass sees little new fire (E70).
+  (6) Cumulative IoU: "no growth" is at or above the rim ring on
+  yesterday's growth on fewer than a third of fires at one day.
+  *Stop rule:* none. *What each outcome means:* if the gate passes,
+  the rim ring on yesterday's growth is the forecaster to beat for
+  any method, on any of these fires, and the hundred-fire set
+  becomes the campaign's test bed (weather and terrain for it are
+  the next data task). If it fails, "the edge that moved" was a
+  property of six fires or of the pack's masks, and the six-fire
+  conclusions of Rounds 8 and 9 about placement are local. If (5)
+  fails in favour of the 12-hour edge, sub-daily perimeters carry
+  information a daily truth cannot, and the six-fire work should
+  move onto FEDS's clock.
+
 - v3.8 (2026-11-19, before the E71 run): depth along the lit rim.
 
   **E71 — what says how deep each stretch of the lit rim runs?**
