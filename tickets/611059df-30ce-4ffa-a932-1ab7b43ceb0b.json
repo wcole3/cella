@@ -4,6 +4,10 @@
     {
       "at": "2026-11-19T06:39:10.643Z",
       "sha": "43bceb4"
+    },
+    {
+      "at": "2026-11-19T07:02:12.892Z",
+      "sha": "3fa40ca"
     }
   ],
   "createdAt": "2026-11-17T15:54:53.733Z",
@@ -31,6 +35,11 @@
       "at": "2026-11-19T06:39:10.643Z",
       "author": "agent",
       "text": "Built: 100 sampled + 6 campaign FEDS fires, 125 m arrival-step rasters with real pass times (validation/data/feds_fires, fetch_feds_fires.py). Masks only; no fuel/terrain/weather yet. E72 (rings out of sample) pre-registered v3.9 and running."
+    },
+    {
+      "at": "2026-11-19T07:02:12.892Z",
+      "author": "agent",
+      "text": "Masks + gridMET for 100 FEDS fires built; rule, seed, year split in TEST_PLAN v3.9-v3.11. E72-E74 run on it (rings, amount, gated ring). Not done: LANDFIRE/terrain per fire, HRRR, model (E33) scan across the set."
     }
   ],
   "resolvedAt": null,
@@ -56,10 +65,10 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwkvidgl6eg0wa",
       "text": "Selection rule + seed + split into TEST_PLAN",
-      "updatedAt": "2026-11-17T15:54:53.733Z"
+      "updatedAt": "2026-11-19T07:02:12.892Z"
     },
     {
       "done": false,
@@ -82,6 +91,6 @@
   ],
   "title": "Scenario set of 50-100 western-US fires for out-of-sample tests",
   "type": "Feature",
-  "updatedAt": "2026-11-19T06:39:10.643Z",
+  "updatedAt": "2026-11-19T07:02:12.892Z",
   "verifyCriteria": "- Selection rule, random seed and calibration/holdout split recorded in TEST_PLAN before any scored run.\n- At least 50 scenarios pass the day-0 alignment check and carry full provenance.\n- Circle, Ellipse and ring-distance nulls plus the E33 configuration (one seed scan grade) reported as distributions over the set.\n- Pipeline documented so a new fire can be added from a name, dates and bounding box."
 }

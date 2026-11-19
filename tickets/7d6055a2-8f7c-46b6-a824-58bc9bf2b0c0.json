@@ -1,0 +1,109 @@
+{
+  "attachments": [],
+  "commits": [
+    {
+      "at": "2026-11-19T07:02:13.055Z",
+      "sha": "3fa40ca"
+    }
+  ],
+  "createdAt": "2026-11-19T07:02:12.940Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Out-of-sample test of Round 9 conclusions on 100 western-US fires (FEDS, 2016-2021, 12-hourly, real clock). E72: rim ring vs plain ring; E73: does weather predict whether/how much a fire grows (3,144 fire-days, fit 2016-2019, test 2020-2021); E74: rim ring with fitted amount vs no growth on the whole mask. Pre-registered TEST_PLAN v3.9-v3.11.\n\nResults: rim ring ahead on 96/100, >0.05 on 66 (gate 67); weather helps whether (AUC 0.894 vs 0.864), not how much (5.5% vs 10%); no ring beats no-growth on cumulative IoU, even with true amount (17/37): needs ~49% of new cells right, ring places 39%.",
+  "guid": "7d6055a2-8f7c-46b6-a824-58bc9bf2b0c0",
+  "id": "DS-038",
+  "links": [
+    {
+      "kind": "child-of",
+      "targetGuid": "611059df-30ce-4ffa-a932-1ab7b43ceb0b"
+    }
+  ],
+  "number": 38,
+  "pendingClose": {
+    "at": "2026-11-19T07:02:13.153Z",
+    "by": "agent",
+    "note": "Run, scored, written up.",
+    "target": "Complete"
+  },
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-19T07:02:12.940Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T07:02:12.974Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T07:02:13.055Z",
+      "author": "agent",
+      "text": "All three run and written up. Next proposals in round-9.md: depth count on 100 fires; rings as probability maps (Brier); terrain/fuel for the set."
+    },
+    {
+      "at": "2026-11-19T07:02:13.098Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T07:02:13.153Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval): Run, scored, written up."
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Verification",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T07:02:12.940Z",
+      "by": "agent",
+      "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T07:02:12.974Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-11-19T07:02:13.098Z",
+      "by": "agent",
+      "status": "Verification"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "feds-100"
+  ],
+  "tasks": [
+    {
+      "done": true,
+      "id": "tmwn7d1os0le8sb",
+      "text": "E72 rings out of sample",
+      "updatedAt": "2026-11-19T07:02:13.055Z"
+    },
+    {
+      "done": true,
+      "id": "tmwn7d1os0hmb5n",
+      "text": "E73 amount from history and weather",
+      "updatedAt": "2026-11-19T07:02:13.055Z"
+    },
+    {
+      "done": true,
+      "id": "tmwn7d1osg4p05w",
+      "text": "E74 gated ring on the map",
+      "updatedAt": "2026-11-19T07:02:13.055Z"
+    },
+    {
+      "done": true,
+      "id": "tmwn7d1osfjwcjk",
+      "text": "Write-ups and round report",
+      "updatedAt": "2026-11-19T07:02:13.055Z"
+    }
+  ],
+  "title": "E72-E74: no-model forecasters, growth amount and a weather-gated ring on 100 unseen FEDS fires",
+  "type": "Spike",
+  "updatedAt": "2026-11-19T07:02:13.153Z",
+  "verifyCriteria": "- Three pre-registered experiments with write-ups 75-e72, 77-e73, 78-e74, predictions scored.\n- Fire set and weather reproducible from fetch_feds_fires.py and fetch_feds_fires_weather.py.\n- Round-9 report and ANALYSIS 5h updated."
+}
