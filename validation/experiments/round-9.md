@@ -25,6 +25,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E63](67-e63-ring-forecaster.md) | Given an area forecast from the fire's own growth, is a ring a better forecaster than the model? | 6 (no ensemble) | level: the rim ring on "the same growth as yesterday" is within 0.03 of the model on four pre-fire fires and 0.08–0.14 ahead on Bear; the gate (0.05 ahead on three) fails at every lead; on cumulative IoU the ring is ahead on four fires of six |
 | [E64](68-e64-rim-shapes.md) | Does what each part of the rim did yesterday say how far it runs next? | 6 (no ensemble) | no: each lit cell at yesterday's speed is 0.01–0.09 worse, its square root level, a two-day rim worse on every fire |
 | [E65](69-e65-growth-weather.md) | Does fire weather say which days grow more than yesterday? | none (area series + weather) | no: no weather change correlates with the change in growth above 0.17, five of eight signs are wrong, and the fitted model is 5–8 % better than "same as yesterday" against a gate of 10 % |
+| [E67](70-e67-clock-and-weather.md) | Is the truth on the clock we thought, and does weather track growth once it is? | none (FEDS audit; area series + weather) | **the day labels run 34 h early**; with the weather read 34 h later all eight terms have the expected sign (two of eight before) and wind × dryness goes from −0.11 to +0.25; the amount gate still fails |
 
 ## What we know now
 
@@ -46,12 +47,16 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
    knowing the area 0.03–0.12; starting from the whole edge instead of
    the rim that moved 0.06–0.22; and with both right, 0.13–0.33 is
    still missing: how far each part of the edge runs.
-5. **Box-mean fire weather does not say which days grow** (E65). Wind,
-   gust, vapour pressure deficit, humidity, fuel moisture and ERC, as
-   changes or as levels: nothing consistent across six fires. On Bear
-   and Ferguson the highest-ERC fifth of days carried 0–1 % of the
-   growth. The amount is predicted by the fire's own recent growth and
-   by nothing else we hold.
+5. **The truth's day labels run 34 hours early, and every weather
+   input was read a day and a half before its fire** (E67). A mask
+   stamped 00:00 UTC on date D is the fire at about 10:00 UTC on D+1
+   (checked per cell against FEDS: median 33.5–34.8 h on five fires,
+   44 on Buck; Ferguson's truth burns before the fire's ignition).
+   Mask-against-mask results stand. E65's "weather does not track
+   growth" does not: read 34 h later, all eight weather terms have the
+   expected sign and the relation peaks at +24 to +34 h. E54's, E56's
+   and E60's verdicts on wind are open again, and every model run so
+   far used the wrong day's wind.
 6. **Persistence is spent** (E64). Of the fire's own past, "which edge
    moved in the last window" and "how much it grew" carry the signal.
    How fast each part ran, and what moved the day before that, do not:
@@ -65,7 +70,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 - E64 (4), half: a two-day rim would be within 0.03 of the one-day rim
   on five fires. Four; it is 0.04–0.05 worse on Brattain and Chimney.
 - E65 (4): the weather terms would at least have the expected signs.
-  Three of eight.
+  Three of eight. E67 found why: the clock. With it corrected, eight.
 - E63 (1), half: Buck is ahead of the model only once the forecast
   issued at the ignition is set aside.
 
@@ -79,11 +84,9 @@ same rows is in scope (TEST_PLAN rule 9).
    by cause, and test whether slope, fuel, wind against the rim's
    facing or how long a stretch has been alight tell a stretch that
    keeps burning from one that stops.
-2. **Timestamps on the perimeters** (DS-011). E65 ruled out box-mean
-   weather for the amount. A daily perimeter mapped at an unknown hour
-   moves growth between days; the 12-hourly satellite perimeters carry
-   their own times. A larger fire set (DS-018) is the other way to
-   find a weather signal this small.
+2. **Wind, asked again on the right day** (E68, next). E60's wind
+   rungs from the rim that moved, with the hourly weather read 34 h
+   later and the daily wind one day later. Then the model's own wind.
 3. **The model's shape on the ring's amount.** Cut the model's
    probability map at yesterday's growth and compare with the rim ring
    on the same area. Says whether the spread rule places anything.
