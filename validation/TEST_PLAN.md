@@ -289,6 +289,57 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.12 (2026-11-19, before the E75 run): forecasts as probability
+  maps (ticket DS-018).
+
+  **E75 — does a forecast that admits it does not know where beat
+  doing nothing?** *Question:* a burned mask has to commit to cells,
+  and one day ahead a ring gets four in ten right where the overlap
+  score needs five (E74). Scored as a probability per cell, does a
+  ring-shaped forecast beat "no growth"? *Design:* the test fires
+  and days of E74 (37 fires of 2020-2021, night pass to night pass,
+  every day to the last detection). A forecast is a table learned
+  from the 56 fires of 2016-2019: the share of cells at each
+  distance (125 m steps to 5 km, nothing beyond) from a starting
+  line that burned by the next night pass. Four tables: distance
+  from the whole perimeter; from the edge that last moved; that one
+  split by whether the fire grew the day before; and split by the
+  call of E73's weather-aware classifier (the primary). Beside them
+  as 0/1 maps: "no growth", and the rim ring on yesterday's growth.
+  Score: the sum over cells outside the issuing perimeter of
+  (probability - outcome) squared, over a fire's days; skill is one
+  minus that sum over "no growth"'s. Runner `exp_r9_e75.py`.
+  *Checked by running before this was written (rule 8):* `--check`
+  builds the training counts and stops: 190-310 thousand cells in
+  each of the first distance bins; the classifier calls growth on
+  962 of 1,865 training days, "as yesterday" on 995. No probability
+  and no score was looked at. Known weakness, accepted: the
+  classifier's calls on the training days are in-sample, so the
+  weather-split tables are a little too sharp for the test days.
+  *Gate:* the weather-called rim table has skill above zero on at
+  least 80 % of the test fires and a median skill of at least 0.05.
+  *Prediction, written before the run:*
+  (1) The gate passes: a calibrated table cannot do much worse than
+  zero and near the rim the burn share is well above its own square.
+  (2) The rim table beats the whole-perimeter table on at least
+  70 % of fires (E72 in probability form).
+  (3) Splitting by the weather fit's call beats splitting by
+  "yesterday" on more than half the fires (E73 on the map).
+  (4) The rim ring on yesterday's growth as a 0/1 map has skill
+  below zero on at least 80 % of fires (E74 again).
+  (5) Median skill of the best table is under 0.15: knowing the
+  distance law is worth something, not much.
+  *Stop rule:* none. *What each outcome means:* if the gate passes,
+  the campaign has a forecast that beats persistence out of sample
+  on a proper score, with no model in it, and that table becomes
+  the row every model's probability map is set beside (the model
+  already writes one; Round 5 scored its Brier against the
+  Circle's). If it fails, even calibrated uncertainty about place
+  does not beat doing nothing at one day on this truth, and one day
+  is too short a lead to forecast on it; the work moves to two and
+  three days, where E72 says a ring handed the area clears the
+  overlap threshold.
+
 - v3.11 (2026-11-19, before the E74 run): the fitted amount, scored
   on the map (ticket DS-018).
 
