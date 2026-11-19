@@ -1129,6 +1129,16 @@ with "the day's weather" is the most a forecaster could get from a
 perfect weather forecast. How much survives a real one is the next
 thing to measure.
 
+**The lookup table, further out.** The table that beat "the fire does
+nothing" one day ahead was counted again for two and three days ahead
+(E83). On 44 fires it had never seen, it beats doing nothing on every
+one at both, by about the same modest margin as at one day. A cell a
+kilometre outside a moving edge burns by the next night one time in
+twelve, within two nights one time in six, within three one time in
+five. That is now the yardstick at all three leads: whatever a model
+says about where fire will be, it has to say it better than a table
+of distances.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

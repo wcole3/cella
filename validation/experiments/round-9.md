@@ -39,6 +39,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E78](81-e78-weather-where.md) | Does weather help only on the days a fire's history leaves open? | none (44 test fires, 1,279 days) | no: its gain is the same on days history calls confidently (+0.015 Brier on "sure grow", +0.015 on open, +0.008 on "sure quiet"); a fire-by-fire reading (it helps the fires whose history is a poor guide) was overstated and is corrected in E79 |
 | [E79](82-e79-follow-the-leader.md) | Can a forecaster tell, while the fire burns, whether to listen to the weather? | none (44 test fires) | no: following whichever fit is ahead on the fire so far scores between the two (0.1442; history 0.1498, weather 0.1374) and is worse than always using the weather; which fit is ahead does not last within a fire (11 of 23) |
 | [E80](83-e80-weather-terms.md) | Which weather terms carry the gain, and how fresh must they be? | none (44 test fires, ten fits; 56 training fires out of fold as a second sample) | the day's own weather, mostly: a day old it keeps between none and half of the gain (−8 % and 50 % on the two samples), three days old none; VPD, wind, humidity, temperature and rain alone do at least as well as all fourteen terms; changes carry more than levels |
+| [E83](84-e83-table-leads.md) | Does the distance table beat doing nothing two and three days out, and by more? | none (44 test fires, 1,411 forecasts per lead) | **yes**, on all 44 fires at both leads; median Brier skill +0.138 / +0.152 / +0.151 at one / two / three days: a little more than at one day, then flat |
 
 ## What we know now
 
@@ -158,9 +159,18 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     carries more than their level. So every result here that used the
     day's own weather is an upper bound, and what a real day-ahead
     forecast keeps is unmeasured.
+20. **The table holds at two and three days** (E83). On 44 unseen
+    fires its Brier skill over "no growth" is +0.138, +0.152 and
+    +0.151 at one, two and three days, above zero on 42, 44 and 44.
+    Distance alone knows where fire goes about as well three days out
+    as one; "the fire paused yesterday" cuts the odds near the edge to
+    a quarter and is still felt at three days. These are the
+    reference rows for a model's probability map.
 
 ## Predictions that failed
 
+- E83 (2), narrowly: the table's skill would keep rising with the
+  lead. +0.138, +0.152, +0.151: flat from two days to three.
 - E80 (1, 2, 4): yesterday's weather would carry most of the gain,
   and levels more than changes. Yesterday's carries half at most
   (−8 % on the test fires, 50 % on a second sample), three-day-old
