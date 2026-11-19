@@ -1114,6 +1114,20 @@ you nothing about its second half. So the plain reading is the right
 one: the day's weather improves a will-it-grow forecast by a small
 amount, about the same everywhere, and there is no clever switch.
 
+**Whose weather?** One more question settled what that small help is
+made of (E80). All along we had handed the forecaster the weather of
+the very day it was forecasting, which nobody has in advance. We
+assumed yesterday's weather would do nearly as well, since weather
+changes slowly. It does not do at all: with yesterday's weather the
+forecast is no better than with none, and with weather three days old
+it is worse. The help comes entirely from what is *new* about
+tomorrow: the wind getting up, the air drying out. The slow measures
+of how dry the season is add nothing, because a fire that has been
+burning for days has already shown, by how it grew, what the season
+is like. So everything we have reported with "the day's weather" is
+the most a forecaster could get from a perfect weather forecast. How
+much survives a real one is the next thing to measure.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
