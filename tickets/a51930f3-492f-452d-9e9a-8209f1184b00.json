@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T17:44:01.403Z",
+      "sha": "03fcb3a"
+    }
+  ],
   "createdAt": "2026-11-19T15:34:42.342Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -18,7 +23,11 @@
     }
   ],
   "number": 45,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-19T17:44:01.489Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -35,10 +44,25 @@
       "at": "2026-11-19T15:48:14.295Z",
       "author": "agent",
       "text": "Converter done: 96 scenarios (91 pre-fire FEDS + 5 campaign) at 125 m, LANDFIRE 2016 fuel groups, gridMET wind, 12 ticks/day. Pilot on 5 campaign fires: gain of distance x model-prob over distance +0.002 (t12) / +0.004 (t50), far below E76 at 30 m. E88 pre-registered (TEST_PLAN v3.26); runs after E82 station arm."
+    },
+    {
+      "at": "2026-11-19T17:44:01.403Z",
+      "author": "agent",
+      "text": "E88 (480 runs, v3.26): distance x model-prob beats distance on 35/44 unseen fires, median +0.0039 at 1 day (+0.008 at 2-3); gate 0.01 fails. Raw map below table on 44/44. E89 (v3.27): through-fuel path +0.0009 (32/44). Monotone barriers: neutral. Pack at 120 m keeps +0.012. Write-ups 90, 91. Follow-up DS-047."
+    },
+    {
+      "at": "2026-11-19T17:44:01.447Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T17:44:01.489Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-19T15:34:42.342Z",
@@ -49,6 +73,11 @@
       "at": "2026-11-19T15:48:14.249Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-19T17:44:01.447Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -58,38 +87,38 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwnpo42vamcfo0",
       "text": "FEDS-fire scenario converter (grid, fuels, wind, truth); check on a campaign fire",
-      "updatedAt": "2026-11-19T15:34:42.343Z"
+      "updatedAt": "2026-11-19T17:44:01.403Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnpo42vm22q4g",
       "text": "Pilot: 5 fires, timing and sanity",
-      "updatedAt": "2026-11-19T15:34:42.343Z"
+      "updatedAt": "2026-11-19T17:44:01.403Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnpo42v3q2p52",
       "text": "Pre-register; full run",
-      "updatedAt": "2026-11-19T15:34:42.343Z"
+      "updatedAt": "2026-11-19T17:44:01.403Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnpo42vhpsfgl",
       "text": "Geodesic-distance table; monotone-ground learner",
-      "updatedAt": "2026-11-19T15:34:42.343Z"
+      "updatedAt": "2026-11-19T17:44:01.403Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnpo42vl9s5xd",
       "text": "Write-up",
-      "updatedAt": "2026-11-19T15:34:42.343Z"
+      "updatedAt": "2026-11-19T17:44:01.403Z"
     }
   ],
   "title": "Run the model on the pre-fire FEDS fires: scenarios from the fetched ground layers; its map read by a table, beside a through-burnable-ground distance",
   "type": "Feature",
-  "updatedAt": "2026-11-19T15:48:14.295Z",
+  "updatedAt": "2026-11-19T17:44:01.489Z",
   "verifyCriteria": "- Converter for FEDS fires to scenario format 3, with provenance and a check against one campaign fire built both ways.\n- Pre-registered; held-out-by-fire tables; Brier skill vs E83 table at one to three days.\n- Geodesic-distance table and monotone-ground learner on the same fires.\n- Write-up with predictions scored and published-results block."
 }
