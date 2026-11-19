@@ -303,6 +303,50 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.23 (2026-11-19, before the E85 run): a cell's surroundings in
+  the probability table (ticket DS-018).
+
+  **E85 — does the table do better if it knows how surrounded a cell
+  is?** *Question:* facts about the nearest stretch of edge added
+  nothing to the table (E84). A cell in a bay of the perimeter has
+  fire on several sides; a cell off the nose of a front on one. The
+  one published model we hold that beats a distance rule
+  (FireGraphNet) reports that per-cell features gave it nothing and
+  cells informing their neighbours did. Is how surrounded a cell is,
+  read from the perimeter alone, worth having? *Design:* E83's
+  forecasts and split exactly. Two facts per cell outside the
+  perimeter, each in four classes with cuts fixed here: *surround*
+  (primary), the share of the 1.1 km square around the cell that has
+  already burned (under 10 %, to 25 %, to 50 %, over 50 %); and *rim
+  near*, the share of that square that is edge that moved in the
+  last day (none, under 3 %, to 8 %, over 8 %). Each gives a table
+  of burn share by distance, class, lead and whether the fire grew
+  the day before; a bin with under 200 training cells takes the
+  value without the class. Reference: E83's table (distance, split
+  by yesterday). Runner `exp_r9_e85.py`. *Checked by running before
+  this was written (rule 8):* `--check` counts the training cells
+  and stops: within 1 km of the moving edge the four surround
+  classes hold 1.33 / 0.41 / 0.48 / 0.03 million cells and no bin
+  within 5 km is under 200; the rim-near classes hold 1.07 / 0.26 /
+  0.35 / 0.57 million and 109 of 160 bins within 5 km fall back
+  (there is no moving edge near a far cell). No probability and no
+  score was looked at. *Gate, at one day, for surround:* skill above
+  the reference's on at least 60 % of fires, with a median gain of
+  at least 0.01. *Prediction, written before the run:*
+  (1) The gate passes: fire fills the bays in its own perimeter.
+  (2) In the one-day table after a day with growth, at 250 m and at
+  500 m the burn share rises across all four surround classes.
+  (3) Rim near also beats the reference on more than half the fires,
+  by a smaller median gain than surround.
+  (4) Both gains are smaller at three days than at one.
+  (5) Surround's median gain at one day is under 0.05.
+  *Stop rule:* none. *What each outcome means:* a pass is the first
+  gain in placement in this round that survives out of sample; the
+  class joins the reference table and E76's comparison is re-read
+  against it. A fail means the perimeter's shape adds nothing to
+  distance either, and everything a table can still gain is outside
+  the perimeters.
+
 - v3.22 (2026-11-19, before the E84 run): yesterday's run in the
   probability table (ticket DS-018).
 
