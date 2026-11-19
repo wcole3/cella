@@ -1,0 +1,69 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-19T03:57:37.416Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Re-test whether wind places fire now that the truth clock offset is known. E67 found the truth day labels run 34 h early, so E54/E56/E60 and every model run paired fire with weather from a day and a half before.\n\nE68: E60 ladder again with SMC_WEATHER_SHIFT_H=34 and SMC_WIND_SHIFT_DAYS=1 (pre-registered TEST_PLAN v3.5). E69: default forecast mode with the daily wind moved one day, five seeds, leads 1-3, against E61 and the rim ring on yesterday growth.",
+  "guid": "bdcb883f-e61d-4eee-aae5-20d453d0bc06",
+  "id": "DS-035",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "2d1bf5db-6f6a-4507-af10-401bea084fd3"
+    }
+  ],
+  "number": 35,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-19T03:57:37.416Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T03:57:37.416Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "clock"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwn0rnrcfp5y1x",
+      "text": "Shift knobs + extended weather fetch",
+      "updatedAt": "2026-11-19T03:57:37.416Z"
+    },
+    {
+      "done": false,
+      "id": "tmwn0rnrc9n57c3",
+      "text": "E68: ladder wind rungs on the right day",
+      "updatedAt": "2026-11-19T03:57:37.416Z"
+    },
+    {
+      "done": false,
+      "id": "tmwn0rnrcne3va4",
+      "text": "E69: model with wind moved one day",
+      "updatedAt": "2026-11-19T03:57:37.416Z"
+    },
+    {
+      "done": false,
+      "id": "tmwn0rnrcx2c336",
+      "text": "Write-ups; update which earlier verdicts stand",
+      "updatedAt": "2026-11-19T03:57:37.416Z"
+    }
+  ],
+  "title": "E68/E69: wind on the right day (weather read 34 h later): ladder rungs, then the model",
+  "type": "Spike",
+  "updatedAt": "2026-11-19T03:57:37.416Z",
+  "verifyCriteria": "- Shift knobs unit-tested; unshifted ladder equals E60 exactly.\n- E68 pre-registered, six fires, each wind rung against rim and against its old-clock value.\n- E69 pre-registered, six fires, five seeds, same scores as E61/E63.\n- Write-ups with predictions scored; round-9 status table of clock-dependent results updated."
+}

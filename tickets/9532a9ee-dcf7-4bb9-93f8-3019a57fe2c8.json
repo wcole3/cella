@@ -1,0 +1,69 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-19T03:57:37.475Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "The converter stamps each daily mask at 00:00 UTC of its date; against FEDS each mask is the fire at about 10:00 UTC the next day (E67: per-cell median 33.5-34.8 h on five fires, 44 h Buck). Every weather pairing so far was a day and a half early.\n\nNow handled by knobs (SMC_WEATHER_SHIFT_H, SMC_WIND_SHIFT_DAYS) and a note in FORMATS.md; files not re-stamped because all reports are keyed to current hours. Operator decision needed: re-stamp truth.json/scenario.json (format v3, every scenario rebuilt, old reports relabelled) or keep the knobs and make the shifted wind the default. Also: Bear 2020 truth stops growing 2 Sep while the fire (North Complex) kept growing; decide whether to truncate Bear at day 15.",
+  "guid": "9532a9ee-dcf7-4bb9-93f8-3019a57fe2c8",
+  "id": "DS-036",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "2d1bf5db-6f6a-4507-af10-401bea084fd3"
+    }
+  ],
+  "number": 36,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-19T03:57:37.475Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T03:57:37.475Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "clock",
+    "data"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwn0rnszimzf9q",
+      "text": "Operator decision: re-stamp vs default shift",
+      "updatedAt": "2026-11-19T03:57:37.475Z"
+    },
+    {
+      "done": false,
+      "id": "tmwn0rnszv61l58",
+      "text": "Apply; reproduce an old run exactly with the old setting",
+      "updatedAt": "2026-11-19T03:57:37.475Z"
+    },
+    {
+      "done": false,
+      "id": "tmwn0rnszqx0sam",
+      "text": "Audit list of wind-dependent conclusions, Rounds 1-7",
+      "updatedAt": "2026-11-19T03:57:37.475Z"
+    },
+    {
+      "done": false,
+      "id": "tmwn0rnsz9wm23v",
+      "text": "Bear 2020 tail: truncate or keep, documented",
+      "updatedAt": "2026-11-19T03:57:37.475Z"
+    }
+  ],
+  "title": "Truth time base: six-fire pack labels are ~34 h early; decide re-stamp vs shift knobs; audit Rounds 1-7 wind results",
+  "type": "Bug",
+  "updatedAt": "2026-11-19T03:57:37.475Z",
+  "verifyCriteria": "- Written decision: re-stamp or default shift.\n- If default shift: runners name it explicitly (rule 9 style), old numbers reproducible with shift 0.\n- List of Round 1-7 conclusions that depended on wind timing, each marked stands / re-run / dropped.\n- Bear tail decision recorded."
+}
