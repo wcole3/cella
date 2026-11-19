@@ -303,6 +303,70 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.26 (2026-11-19, before the E88 run): the model on the hundred
+  fires (ticket DS-045).
+
+  **E88 — does the model's probability add to distance on fires it
+  was never tuned on?** *Question:* on the campaign's six fires a
+  table that reads distance and the model's probability beat the
+  distance table on every fire, lead and seed (E76). On the hundred
+  FEDS fires nothing else has added to distance (E84 to E87). Six
+  fires chosen by someone else are a thin base, and the model had
+  never been run on any other. *Design:* scenarios for the 91
+  pre-fire FEDS fires of 2017-2021 and the five pre-fire campaign
+  fires under their FEDS keys (`scripts/convert_feds_fires.py`:
+  the fire's own 125 m grid; one observation per night pass; fuel
+  class from the most common LANDFIRE 2016 FBFM40 code per cell;
+  gridMET daily wind, turned to the grid's up; 12 ticks a day, one
+  cell per tick, the pack's 1.5 km a day ceiling). Default forecast
+  mode named, 32 members, `SMC_LEAD=3`, seeds 0-4: 480 runs. From
+  each run's `lead.probability` block, tables counted on the fires
+  of 2017-2019 (all seeds) and scored on the fires of 2020-2021,
+  each split by whether the fire grew the day before: distance (the
+  reference); distance x the model's probability (primary; under 200
+  training cells in a bin falls back to distance); the probability
+  alone; and the model's map as issued. Brier skill against "no
+  growth" per test fire with at least five forecasts, mean over
+  seeds. The campaign fires are in neither set and are reported
+  beside. Runner `exp_r9_e88.py`. *Checked by running before this
+  was written (rule 8), and seen:* the converter built 96 scenarios
+  (median 38 thousand cells, 35 observations; no day without wind;
+  mean wind 2.4 to 4.3 m/s on the campaign fires). A pilot on the
+  five campaign fires, two seeds, with a build outside `target/`, at
+  12 and at 50 ticks a day (the latter with the prior on `p0`
+  divided by four, `priors/feds125_t50.json`), tables counted
+  leave-one-fire-out among the five. The rule, written in the runner
+  before the pilot ran on anything but Bear: 12 ticks unless 50 is
+  ahead by more than 0.005 in the mean gain at one observation
+  ahead. Result: +0.0022 at 12 ticks (per fire −0.001, +0.010,
+  +0.002, −0.002, +0.003), +0.0043 at 50. The rule picks 12. So
+  before this run it is already known that on the campaign fires *at
+  125 m, on FEDS's record, with four fires to count on*, the model's
+  addition is a fifth to a tenth of what E76 measured at 30 m on the
+  pack's masks. One whole-grid console line from Bear was also seen
+  (consensus IoU 0.918, lagged persistence 0.932). *Gate, at one
+  observation ahead:* the gate of E84 to E87: distance x probability
+  above distance on at least 60 % of the test fires, with a median
+  gain of at least 0.01. *Prediction, written before the run and
+  after the pilot:*
+  (1) The gate fails on size: the median gain is under 0.01.
+  (2) The gain is above zero on more than half the test fires.
+  (3) The model's map as issued is below the distance table on at
+  least 80 % of test fires and below zero on more than half.
+  (4) Recalibrated, the model's probability alone is below the
+  distance table on more than half the fires.
+  (5) The gain is no larger at three observations ahead than at one
+  (median).
+  *Stop rule:* none. *What each outcome means:* a pass makes E76's
+  result general, and the model becomes a column of the reference
+  forecast on any fire. A fail on size with the gain mostly above
+  zero says the model's knowledge of place is real and too small at
+  this grain to matter, and the difference from E76 has three
+  candidate causes to separate next: the 125 m grid, FEDS's smoothed
+  perimeters against the pack's 30 m masks, and the wind. A gain at
+  zero says E76's result belonged to the six fires or to their
+  masks.
+
 - v3.25 (2026-11-19, before the E87 run): the ground ahead, on the
   hundred fires (ticket DS-018).
 
