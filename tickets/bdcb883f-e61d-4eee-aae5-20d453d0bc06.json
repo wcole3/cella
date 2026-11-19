@@ -4,6 +4,10 @@
     {
       "at": "2026-11-19T05:52:05.716Z",
       "sha": "1b5d587"
+    },
+    {
+      "at": "2026-11-19T06:59:06.801Z",
+      "sha": "5293f71"
     }
   ],
   "createdAt": "2026-11-19T03:57:37.416Z",
@@ -19,7 +23,12 @@
     }
   ],
   "number": 35,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-19T06:59:06.897Z",
+    "by": "agent",
+    "note": "E68 and E69 run, scored and written up (both negative); shift knobs unit-tested; clock-dependent results table updated in round-9.md and the audit file.",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -36,10 +45,25 @@
       "at": "2026-11-19T05:52:05.716Z",
       "author": "agent",
       "text": "E68 (72-e68): wind rungs on the right day move +0.003 mean; only Brattain gains (+0.04); no rung passes. Growth does not point down box-mean wind on Bear, Buck, Chimney at any lag. E69 running."
+    },
+    {
+      "at": "2026-11-19T06:59:06.801Z",
+      "author": "agent",
+      "text": "E69 (76-e69): model with wind one day later changes tolerant F1 by at most 0.009; no handicap. E68 + E69 both negative: wind does not place these fires on either clock. Round-9 status updated."
+    },
+    {
+      "at": "2026-11-19T06:59:06.845Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T06:59:06.897Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval): E68 and E69 run, scored and written up (both negative); shift knobs unit-tested; clock-dependent results table updated in round-9.md and the audit file."
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-19T03:57:37.416Z",
@@ -50,6 +74,11 @@
       "at": "2026-11-19T03:57:48.862Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-19T06:59:06.845Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -70,20 +99,20 @@
       "updatedAt": "2026-11-19T05:52:05.716Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwn0rnrcne3va4",
       "text": "E69: model with wind moved one day",
-      "updatedAt": "2026-11-19T03:57:37.416Z"
+      "updatedAt": "2026-11-19T06:59:06.801Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwn0rnrcx2c336",
       "text": "Write-ups; update which earlier verdicts stand",
-      "updatedAt": "2026-11-19T03:57:37.416Z"
+      "updatedAt": "2026-11-19T06:59:06.801Z"
     }
   ],
   "title": "E68/E69: wind on the right day (weather read 34 h later): ladder rungs, then the model",
   "type": "Spike",
-  "updatedAt": "2026-11-19T05:52:05.716Z",
+  "updatedAt": "2026-11-19T06:59:06.897Z",
   "verifyCriteria": "- Shift knobs unit-tested; unshifted ladder equals E60 exactly.\n- E68 pre-registered, six fires, each wind rung against rim and against its old-clock value.\n- E69 pre-registered, six fires, five seeds, same scores as E61/E63.\n- Write-ups with predictions scored; round-9 status table of clock-dependent results updated."
 }
