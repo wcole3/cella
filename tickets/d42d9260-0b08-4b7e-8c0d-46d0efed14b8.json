@@ -25,15 +25,25 @@
       "at": "2026-11-18T14:45:27.683Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T03:46:14.727Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-18T14:45:27.683Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T03:46:14.727Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -63,6 +73,6 @@
   ],
   "title": "Rebuilt model over-burns after a clean restart: find the cause, learn against a growth score",
   "type": "Spike",
-  "updatedAt": "2026-11-18T14:45:27.683Z",
+  "updatedAt": "2026-11-19T03:46:14.727Z",
   "verifyCriteria": "- A diagnosis from existing reports: which of the suspects moves with the over-burn, per fire.\n- If a fix is tried: pre-registered, six fires, five seeds, leads 1-3, growth ratio and tolerant F1 beside the nulls, published-results block.\n- Negative result kept if it fails."
 }
