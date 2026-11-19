@@ -30,6 +30,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E68](72-e68-wind-right-day.md) | Does wind place fire, read on the right day? | 6 (no ensemble) | no: the wind rungs move by +0.003 on average; only Brattain gains; no rung passes; growth does not point down the wind on Bear, Buck or Chimney on any clock |
 | [E70](73-e70-hot-rim.md) | Does the satellite's active fire say which edge runs? | 6 (no ensemble) | no: 0.05–0.21 worse from the edge near detections, 0.04–0.13 worse from the moving edge pruned to what is still hot; the detections mostly mark old fire burning out |
 | [E71](74-e71-rim-depth.md) | Does anything we hold say how deep each stretch of the lit rim runs? | none (a count per stretch) | no: a learned model on eleven features reaches 0.21 and 0.10 on the holdout against a gate of 0.30; yesterday's run is the best clue (0.13–0.24); slope and wind are at zero or below |
+| [E72](75-e72-hundred-fires.md) | Do the rings hold on a hundred fires they have never seen? | none (100 FEDS fires, masks only) | in direction yes, at half the size: rim ring ahead of the plain ring on 96 fires, by more than 0.05 on 66 (gate 67); median tolerant F1 0.50 against 0.63–0.82 on the six; "no growth" wins cumulative IoU on 81 fires |
 
 ## What we know now
 
@@ -91,12 +92,23 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     yesterday's own run reaches 0.13–0.24, slope ahead −0.21 to +0.09,
     the right day's wind −0.12 to +0.05, and boosted trees on all
     eleven features 0.07–0.23 on a fire they were not fitted to.
+12. **Out of sample the rim ring holds in direction, at half the
+    size** (E72). On 100 fires no experiment had touched it beats the
+    plain ring on 96 and is never clearly worse; the median gain is
+    0.075 at one day. Its level is 0.50, not the 0.63–0.82 of the six
+    fires: those are not general numbers. And on that 12-hourly truth
+    a fire stands still on half its steps, so "no growth" wins the
+    whole-mask score on four fires in five.
 
 ## Predictions that failed
 
 - E63 (3): the ring would pass its gate at three days. One fire above
   the model, not three. Tolerant F1 forgives the model's over-burn.
 - E63 (6): not knowing the area would cost at most 0.10. Buck: 0.116.
+- E72 (1): the rim ring would pass its gate out of sample (more than
+  0.05 above the plain ring on two thirds of fires). 66 of 100.
+- E72 (6): "no growth" would beat the rim ring on cumulative IoU on
+  fewer than a third of new fires. 81 of 100.
 - E71 (3): slope ahead would rank the deep runs (uphill deeper) on
   four fires. Three, weakly; negative on Bear and Chimney.
 - E71 (2): yesterday's speed would be below 0.15 on four fires. It is
@@ -119,11 +131,14 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 Proposals, each with the question it answers. Anything that beats the
 same rows is in scope (TEST_PLAN rule 9).
 
-1. **More fires, on a correct clock** (DS-018). E71 closed the list
-   of features to try on six fires. The FEDS archive holds every
-   large fire in the western US with 12-hourly perimeters and real
-   pass times: the same forecasters and counts on a hundred fires,
-   out of sample, and day against night.
+1. **The amount, on a hundred fires** (DS-018, weather being
+   fetched). 3,535 fire-days instead of 140: does weather say which
+   days a fire grows at all, and by how much, fitted on 2016–2019 and
+   tested on 2020–2021. Any forecaster on this set must first beat
+   "no growth" on the whole-mask score (E72).
+1b. **Why the hundred score lower than the six** (E72, question 1):
+   the same results restricted to days with detections at every step
+   and to single-polygon fires.
 2. **The model's own wind on the right day** (E69, running).
 3. **The time base** (DS-036, operator decision): re-stamp the truth
    or keep the shift knobs; and the 40 earlier conclusions about wind
