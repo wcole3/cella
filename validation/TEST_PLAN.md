@@ -289,6 +289,68 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.10 (2026-11-19, before the E73 run): the amount of growth, on
+  a hundred fires (ticket DS-018).
+
+  **E73 — does weather say whether and how much a fire grows, with
+  three thousand fire-days to learn from?** *Question:* on six fires
+  the weather tracked day-to-day growth once the clock was right and
+  was too weak to beat "the same as yesterday" by 10 % (E67, 130
+  pairs of days). On the hundred fires "no growth" beats every ring
+  on the whole-mask score because a fire adds nothing on half its
+  steps (E72). Is the amount learnable with twenty times the data?
+  *Design:* the 100 sampled fires of E72. Unit: a fire-day, from the
+  night pass that opens a local day to the night pass that closes it
+  (FEDS "AM" steps, about 10:00 UTC), so each holds one afternoon;
+  growth is the area added between the two passes; weather is
+  gridMET's day over the fire's box
+  (`scripts/fetch_feds_fires_weather.py`); days after the fire's
+  last detection are dropped; a day needs three earlier days. Two
+  targets for the day ahead. A: does the fire grow at all (at least
+  50 cells, 0.8 km2)? Area under the ROC curve. B: on days that grew
+  after a day that grew, ln(growth / yesterday's growth); mean
+  absolute error, as E65 and E67. Predictors: *history* (ln(1 +
+  growth) of each of the last three days, days since the first
+  detection, ln area) and *weather* (the day's ERC, VPD, wind speed,
+  minimum humidity, maximum temperature, 100-hour fuel moisture and
+  rain, and each one's change from the day before; the day's own
+  weather, a perfect forecast). Forecasters: "as yesterday"; boosted
+  trees (scikit-learn defaults, seed 0) on history, and on history
+  plus weather. Fitted on the fires of 2016-2019, tested on those of
+  2020-2021; no fire is on both sides. Runner `exp_r9_e73.py`.
+  *Checked by running before this was written (rule 8):* `--check`
+  builds the table and stops before any fit: 100 fires, 3,144
+  fire-days (1 to 109 a fire, median 27). The weather files were
+  checked by their builder against the six campaign fires' gridMET
+  (identical on three, within 2 ERC units on the others). No
+  relation between weather and growth on these fires was looked at.
+  *Gates:* A: the trees with weather have an AUC at least 0.03 above
+  the trees on history alone. B: the trees with weather have an
+  error at least 10 % below "same as yesterday" and below the trees
+  on history alone.
+  *Prediction, written before the run:*
+  (1) Gate B's first half holds: with this much data the trees are
+  at least 10 % below "same as yesterday" (a big day is followed by
+  a smaller one; E65 saw that as a 3-5 % drift on 84 rows).
+  (2) Most of that is history: the trees with weather are less than
+  3 % below the trees on history alone. Gate B passes only narrowly
+  if at all.
+  (3) Gate A fails: weather adds between 0.00 and 0.03 to the AUC.
+  History alone is above 0.80.
+  (4) The signs are E67's: among the weather changes, VPD and wind
+  speed go with more growth and minimum humidity with less (rank
+  correlation with target B, all fire-days).
+  *Stop rule:* none. *What each outcome means:* if either gate
+  passes, the fitted amount becomes an area source for the rim ring
+  on the hundred fires and is scored on the whole mask against "no
+  growth", which is the forecaster to beat there. If both fail with
+  history strong, the amount is a property of the fire's own recent
+  course and daily box weather adds little at any sample size we can
+  reach; the remaining lever is the detection gaps themselves
+  (whether a pass saw the fire at all), which is cloud and smoke,
+  not fire behaviour. If history is weak too, the 12-hourly product
+  is too noisy a truth for the amount.
+
 - v3.9 (2026-11-19, before the E72 run): the no-model forecasters on
   fires no experiment has touched (ticket DS-018).
 
