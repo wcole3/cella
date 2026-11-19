@@ -8,6 +8,10 @@
     {
       "at": "2026-11-19T07:02:12.892Z",
       "sha": "3fa40ca"
+    },
+    {
+      "at": "2026-11-19T07:06:11.112Z",
+      "sha": "4e8525f"
     }
   ],
   "createdAt": "2026-11-17T15:54:53.733Z",
@@ -40,6 +44,11 @@
       "at": "2026-11-19T07:02:12.892Z",
       "author": "agent",
       "text": "Masks + gridMET for 100 FEDS fires built; rule, seed, year split in TEST_PLAN v3.9-v3.11. E72-E74 run on it (rings, amount, gated ring). Not done: LANDFIRE/terrain per fire, HRRR, model (E33) scan across the set."
+    },
+    {
+      "at": "2026-11-19T07:06:11.112Z",
+      "author": "agent",
+      "text": "E75 (79-e75): probability table by distance from the moving edge beats no-growth on Brier on 31/37 test fires, median skill +0.12; gate passes. First out-of-sample win over persistence. Next: model probability map vs this table on the six fires."
     }
   ],
   "resolvedAt": null,
@@ -91,6 +100,6 @@
   ],
   "title": "Scenario set of 50-100 western-US fires for out-of-sample tests",
   "type": "Feature",
-  "updatedAt": "2026-11-19T07:02:12.892Z",
+  "updatedAt": "2026-11-19T07:06:11.112Z",
   "verifyCriteria": "- Selection rule, random seed and calibration/holdout split recorded in TEST_PLAN before any scored run.\n- At least 50 scenarios pass the day-0 alignment check and carry full provenance.\n- Circle, Ellipse and ring-distance nulls plus the E33 configuration (one seed scan grade) reported as distributions over the set.\n- Pipeline documented so a new fire can be added from a name, dates and bounding box."
 }

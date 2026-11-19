@@ -1,0 +1,63 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-19T07:06:11.186Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E75 found a per-cell burn-probability table (share burned by distance from the edge that moved, learned on 56 FEDS fires) beats no-growth on Brier out of sample. Put the model on the same footing: its ensemble burn-probability map on the six campaign fires vs the table, both scored as Brier skill over no growth, leads 1-3.\n\nNeeds: the binary to score Brier for forecast-growth cells against persistence and to read a distance table (or dump the probability maps for Python scoring). Table must come from the hundred fires only (they exclude the six).",
+  "guid": "a7b32780-29ca-4b2e-ad05-35d647c9f45e",
+  "id": "DS-039",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "611059df-30ce-4ffa-a932-1ab7b43ceb0b"
+    }
+  ],
+  "number": 39,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-19T07:06:11.186Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T07:06:11.186Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "next"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwn7i5iq9a6273",
+      "text": "Brier-vs-persistence scoring for model probability maps (binary or dump)",
+      "updatedAt": "2026-11-19T07:06:11.186Z"
+    },
+    {
+      "done": false,
+      "id": "tmwn7i5iqeaxxdv",
+      "text": "Pre-register, run 30 runs",
+      "updatedAt": "2026-11-19T07:06:11.186Z"
+    },
+    {
+      "done": false,
+      "id": "tmwn7i5iqaa5y8h",
+      "text": "Write-up and decision",
+      "updatedAt": "2026-11-19T07:06:11.186Z"
+    }
+  ],
+  "title": "E76: the model probability map against the learned distance table (Brier skill over no growth), six fires",
+  "type": "Spike",
+  "updatedAt": "2026-11-19T07:06:11.186Z",
+  "verifyCriteria": "- Pre-registered; six fires, five seeds; Brier skill of model map, table, and no growth at leads 1-3.\n- Published-results block; write-up with predictions scored."
+}
