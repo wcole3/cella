@@ -76,6 +76,11 @@
       "at": "2026-11-19T14:39:18.785Z",
       "author": "agent",
       "text": "E85 (TEST_PLAN v3.23): negative. Surround class adds +0.0005 (26/44), rim-near +0.0026 (36/44); gate 0.01. Ceiling (both samples): table 0.14; + true daily amount 0.20; + true depth 0.28; remaining 0.72 = direction. Write-up 86-e85. Next: fuel/terrain for the 100 fires (this ticket's remaining fetch)."
+    },
+    {
+      "at": "2026-11-19T14:40:39.518Z",
+      "author": "agent",
+      "text": "Remaining fetch started (background agent): pre-fire LANDFIRE fuel groups, unburnable share, canopy, elevation/slope/aspect on each of the 106 fires 125 m grids -> data/feds_fires/ground/, with placement and scar checks. For the direction question (E85: 0.72 of Brier error)."
     }
   ],
   "resolvedAt": null,
@@ -127,6 +132,6 @@
   ],
   "title": "Scenario set of 50-100 western-US fires for out-of-sample tests",
   "type": "Feature",
-  "updatedAt": "2026-11-19T14:39:18.785Z",
+  "updatedAt": "2026-11-19T14:40:39.518Z",
   "verifyCriteria": "- Selection rule, random seed and calibration/holdout split recorded in TEST_PLAN before any scored run.\n- At least 50 scenarios pass the day-0 alignment check and carry full provenance.\n- Circle, Ellipse and ring-distance nulls plus the E33 configuration (one seed scan grade) reported as distributions over the set.\n- Pipeline documented so a new fire can be added from a name, dates and bounding box."
 }

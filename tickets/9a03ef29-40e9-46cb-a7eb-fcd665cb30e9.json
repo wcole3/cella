@@ -25,15 +25,30 @@
       "at": "2026-11-19T14:17:40.457Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T14:40:39.563Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T14:40:39.612Z",
+      "author": "agent",
+      "text": "Fetch delegated to a background agent (source to be confirmed by it: GFS/HRRR forecast archives, <=8 GB, pilot first). Out-of-fold check of the ten E80 fits done (diag_r9_e80_out_of_fold.py): fast-only >= all fourteen on both samples; one-day-old weather keeps 50% on training fires vs -8% on test."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T14:17:40.457Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T14:40:39.563Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -69,6 +84,6 @@
   ],
   "title": "E81: how much of the weather gain survives a real day-ahead forecast? (HRRR forecast hours, hundred fires)",
   "type": "Spike",
-  "updatedAt": "2026-11-19T14:17:40.457Z",
+  "updatedAt": "2026-11-19T14:40:39.612Z",
   "verifyCriteria": "- Fetch script with provenance (source, run time, forecast hour, variables, box averaging), cached, re-runnable offline.\n- Pre-registered; share of the perfect-forecast gain kept, bootstrap over fires.\n- Out-of-fold check of the ten E80 fits.\n- Write-up with predictions scored and published-results block."
 }
