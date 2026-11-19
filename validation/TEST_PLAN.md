@@ -303,6 +303,59 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.25 (2026-11-19, before the E87 run): the ground ahead, on the
+  hundred fires (ticket DS-018).
+
+  **E87 — does the ground ahead say which side burns?** *Question:*
+  0.72 of the forecast error is direction (E85) and the perimeters do
+  not say it, in a table or a learner (E84 to E86). Does the ground:
+  what can burn, what cannot, which way is uphill? *Design:* E86's
+  learner, cells and sampling. Features: E86's geometry less the
+  heading (six), plus the ground from LANDFIRE 2016 Remap fuel and
+  canopy and LANDFIRE elevation on each fire's grid
+  (`scripts/fetch_feds_fires_ground.py`; placement and scar checks in
+  `data/feds_fires/ground/report.md`): *barriers* (share of the cell
+  that cannot burn; the same over the 1.1 km square; the same at
+  five points on the line from the nearest moving-edge cell), *fuel*
+  (share in each of six fuel groups, canopy cover, share disturbed in
+  the decade before), *terrain* (slope; climb from the nearest
+  moving-edge cell; climb over distance). The fuel map describes
+  2016 and carries the scars of the ten fires of that year, so they
+  are left out (rule 7): fitted on the 47 fires of 2017-2019, scored
+  on the 44 of 2020-2021, one day ahead. Arms: geometry only;
+  geometry + all the ground (primary); geometry + each group.
+  Beside them the table counted on the same 47 fires. Runner
+  `exp_r9_e87.py`. *Checked by running before this was written
+  (rule 8):* `--check` builds the samples and stops: 18.7 million
+  training cells on 1,729 fire-days; 15.2 million test cells (E86's);
+  2.5 % of training cells have no fuel value (sea and the two border
+  fires), which the learner takes as missing. No fit was made. Known
+  from the fetch's report, seen before this was written: over the 96
+  pre-fire fires the mean share that cannot burn is 0.031 inside the
+  final perimeter and 0.079 in the ring 1 to 3 km outside. *Gate:*
+  the trees with the ground have skill above the geometry-only trees
+  on at least 60 % of the test fires, with a median gain of at least
+  0.01. *Prediction, written before the run:*
+  (1) The gate fails on size: the ground helps on at least 60 % of
+  fires, by a median under 0.01. Ground that cannot burn is 1 % of
+  the cells of a typical grid, and E71 found slope worthless on six
+  fires.
+  (2) Barriers carry at least half of whatever the ground gains.
+  (3) Terrain alone gains under 0.003.
+  (4) The trees with the ground are above the table on more than
+  half the fires.
+  *Stop rule:* none. *What each outcome means:* a pass is the first
+  input found that says something about direction, and the reference
+  becomes a forecaster that reads the ground; the campaign's model,
+  which reads the same kind of layers, then has a fair opponent. A
+  fail says that at 125 m and a day, with fuel maps of this class,
+  neither the fire's shape nor the ground tells which side runs; what
+  is left is the wind at the fire and the fire's own state inside the
+  day, or the direction is not predictable at this scale.
+  *Known weaknesses, accepted:* fuel in areas disturbed before 2016
+  is aged by LANDFIRE to about 2019-2020; the elevation is the 2020
+  product; slopes from 125 m means are gentler than the ground's.
+
 - v3.24 (2026-11-19, before the E86 run): a forecaster learned from
   the fires themselves, perimeters only (ticket DS-018).
 
