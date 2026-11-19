@@ -1,0 +1,57 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-19T13:26:40.244Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E73: weather adds +0.030 AUC to \"does the fire grow tomorrow\" on 44 unseen FEDS fires. E77: on the six campaign fires it adds +0.012 even on the FEDS clock, where history alone already ranks days at 0.93-0.95.\n\nQuestion: is the weather gain a property of fires where history is a poor guide (short, stop-start fires)? Per test fire: gain vs history-only AUC, final size, number of days. No new data (exp_r9_e73 rows).",
+  "guid": "76bda683-3d92-4706-a59d-2e109133879c",
+  "id": "DS-041",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "611059df-30ce-4ffa-a932-1ab7b43ceb0b"
+    }
+  ],
+  "number": 41,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-19T13:26:40.244Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T13:26:40.244Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "weather"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwnl3gj8frokjv",
+      "text": "Pre-register; per-fire gains on the 44 test fires",
+      "updatedAt": "2026-11-19T13:26:40.244Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnl3gj8rw2e18",
+      "text": "Write-up",
+      "updatedAt": "2026-11-19T13:26:40.244Z"
+    }
+  ],
+  "title": "Where does the weather signal live? E73 weather gain by fire, against how well history alone does",
+  "type": "Spike",
+  "updatedAt": "2026-11-19T13:26:40.244Z",
+  "verifyCriteria": "- Pre-registered prediction of the sign of the relation.\n- Per-fire table and rank correlation of gain with history-only AUC, size, days; bootstrap interval.\n- Write-up; what it means for weather-gated forecasters on large fires."
+}

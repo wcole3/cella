@@ -1,0 +1,63 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-19T13:26:40.194Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E77 found no knob ever shifted station_hourly.json: every station-wind number (nulls Ellipse-on-station from E41, SMC_WIND_SOURCE=station from E46) paired a window with the station readings of a day and a half earlier. The re-stamped pack has the log on the real clock.\n\nRe-run the nulls station row (six fires) and the E46 station-wind model configuration (six fires, five seeds) on the re-stamped pack; compare with the stored reports. Expectation (not a result): within seed noise, as E68/E69 found for the gridded wind.",
+  "guid": "a934b964-09c9-4d3d-90ff-91c7696aaadc",
+  "id": "DS-040",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "9532a9ee-dcf7-4bb9-93f8-3019a57fe2c8"
+    }
+  ],
+  "number": 40,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-19T13:26:40.194Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-19T13:26:40.194Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "clock"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwnl3ghu577vkp",
+      "text": "Pre-register; nulls station row on re-stamped pack vs stored",
+      "updatedAt": "2026-11-19T13:26:40.194Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnl3ghu43fn3r",
+      "text": "E46 station-wind model runs, 30",
+      "updatedAt": "2026-11-19T13:26:40.194Z"
+    },
+    {
+      "done": false,
+      "id": "tmwnl3ghuj3ryzt",
+      "text": "Write-up; notes on earlier station numbers",
+      "updatedAt": "2026-11-19T13:26:40.194Z"
+    }
+  ],
+  "title": "Station wind was read 34 h early (E41-E76): re-run the station-wind rows on the re-stamped pack",
+  "type": "Bug",
+  "updatedAt": "2026-11-19T13:26:40.194Z",
+  "verifyCriteria": "- Pre-registered; six fires; five seeds for the model runs.\n- Old vs re-stamped station rows side by side; published-results block; write-up with predictions scored.\n- Earlier write-ups that quote a station-wind number get a note."
+}
