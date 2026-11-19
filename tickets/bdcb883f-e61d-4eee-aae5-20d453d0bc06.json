@@ -21,15 +21,25 @@
       "at": "2026-11-19T03:57:37.416Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T03:57:48.862Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T03:57:37.416Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T03:57:48.862Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -64,6 +74,6 @@
   ],
   "title": "E68/E69: wind on the right day (weather read 34 h later): ladder rungs, then the model",
   "type": "Spike",
-  "updatedAt": "2026-11-19T03:57:37.416Z",
+  "updatedAt": "2026-11-19T03:57:48.862Z",
   "verifyCriteria": "- Shift knobs unit-tested; unshifted ladder equals E60 exactly.\n- E68 pre-registered, six fires, each wind rung against rim and against its old-clock value.\n- E69 pre-registered, six fires, five seeds, same scores as E61/E63.\n- Write-ups with predictions scored; round-9 status table of clock-dependent results updated."
 }
