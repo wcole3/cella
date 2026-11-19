@@ -34,6 +34,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E69](76-e69-model-wind-right-day.md) | How much was the wrong day's wind costing the model? | 30 | nothing: at most 0.009 on any fire at any lead; the model barely answers to this wind on either clock |
 | [E73](77-e73-amount-hundred-fires.md) | With 3,144 fire-days, does weather say whether and how much a fire grows? | none (100 fires, areas + gridMET) | whether: yes, a little (AUC 0.894 against 0.864; gate passes by a hair); how much: no (5.5 % against a gate of 10 %); all signs as expected |
 | [E74](78-e74-gated-ring.md) | Does a ring that grows only when the weather fit expects growth beat doing nothing? | none (37 test fires) | no (2 of 37); nor does a ring handed the true growth (17 of 37): at one day a forecast beats persistence on the whole mask only if about half its new cells are right, and a ring places 39 % |
+| [E75](79-e75-probability-rings.md) | Scored as a probability per cell, does a ring-shaped forecast beat doing nothing? | none (37 test fires) | **yes**: a learned table of burn share by distance from the edge that moved has Brier skill above zero on 31 of 37 fires (median +0.12); the gate passes; as a 0/1 map the same ring loses on all 37 |
 
 ## What we know now
 
@@ -117,12 +118,21 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     no amount forecast can lift a ring over "no growth" on the whole
     mask, and a better fit of the amount (E73) orders the forecasters
     correctly without changing that.
+16. **A forecast that states its uncertainty beats persistence**
+    (E75). Half the cells 125 m outside a moving edge burn by the next
+    night on a growth day, one in ten at a kilometre. Read as
+    probabilities and scored by Brier, that table beats "no growth" on
+    31 of 37 unseen fires. The form of the forecast was the obstacle
+    in E72 and E74, not the information. This table is the row any
+    model's probability map now has to beat.
 
 ## Predictions that failed
 
 - E63 (3): the ring would pass its gate at three days. One fire above
   the model, not three. Tolerant F1 forgives the model's over-burn.
 - E63 (6): not knowing the area would cost at most 0.10. Buck: 0.116.
+- E75 (2): the edge-that-moved table would beat the whole-perimeter
+  table on 70 % of fires. 68 %.
 - E74 (3): a ring handed the true growth would beat "no growth" on
   70 % of fires. 17 of 37.
 - E73 (1, 3): I expected the amount to be learnable from history
@@ -159,10 +169,12 @@ same rows is in scope (TEST_PLAN rule 9).
    count on the hundred fires, starting with what needs no new data
    (the fire's geometry, 12-hourly history, gridMET wind direction
    against the rim's facing), then terrain and fuel for the set.
-1a. **Rings as probability maps.** A forecaster unsure of place
-   should say so: distance-decay rings scored by Brier beside
-   persistence, and the model's own probability map on the same
-   score.
+1a. **The model against the table** (E75, question 3). The model's
+   burn-probability map on the six fires against the distance table
+   learned from the hundred, both as Brier skill over "no growth".
+   The fairest test of the model so far. Then better tables
+   (cross-fitted weather weight, more splits) and two- and three-day
+   leads.
 1b. **Why the hundred score lower than the six.** Not the detection
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same

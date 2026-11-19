@@ -921,7 +921,7 @@ and published results from other models beside ours.
 
 ## 5h. November 18-19: a forecaster with no model in it, and a clock that was wrong
 
-Details in [experiments/](experiments/README.md) E63 to E74 and
+Details in [experiments/](experiments/README.md) E63 to E75 and
 [round-9.md](experiments/round-9.md), and every term in
 [experiments/GLOSSARY.md](experiments/GLOSSARY.md).
 
@@ -1065,6 +1065,18 @@ ahead, no forecast of the amount can make a ring beat doing nothing;
 only better placement can. That is the plainest statement yet of what
 the model, or anything else, has to do: put more than half of its new
 fire on ground that actually burns.
+
+**Changing what a forecast is.** A map that says "burned" or "not
+burned" for every cell has to commit, and is punished when it commits
+wrongly. So we let the forecast say how likely each cell is to burn
+instead, using nothing but a table counted from earlier fires: of all
+cells 250 m outside an edge that moved, about three in ten burned by
+the next night; at a kilometre, one in ten (E75). Scored fairly for
+probabilities, that table beats "the fire does nothing" on 31 of 37
+fires it had never seen. It is the first thing in this project to
+beat doing nothing out of sample, and it is a lookup table. From here
+on, a model's probability map has to beat that table to count as
+knowing where fire goes.
 
 ## 6. Reading any future results table: a checklist
 
