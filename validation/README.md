@@ -108,6 +108,16 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   day and on all 44 at two and three (median skill +0.14 to +0.15).
   It has no model in it. It is the row a model's probability map now
   has to beat.
+- **The model's map loses to that table as a forecast and adds to it
+  as an input** (E76). It is over-confident (the cells it gives 90 to
+  100 % burn 44 % of the time) and scores below the table on every
+  pre-fire fire. Read by a table that learns what its probabilities
+  mean, it improves on distance alone on all six fires at every lead
+  and seed (+0.01 to +0.07 of Brier skill at one day). On a hundred
+  fires nothing else has: not facts from the perimeters (E84 to E86)
+  and not fuel, barriers or terrain as facts about a cell (E87). On
+  the Brier scale about 0.7 of the error is which side of the fire
+  runs (E85).
 - The day's weather improves "does the fire grow tomorrow" a little
   (8 % of the Brier score on unseen fires; E73) and not "by how much".
   The gain is about the same on every kind of day and fire (E78,

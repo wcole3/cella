@@ -35,6 +35,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E73](77-e73-amount-hundred-fires.md) | With 3,144 fire-days, does weather say whether and how much a fire grows? | none (100 fires, areas + gridMET) | whether: yes, a little (AUC 0.894 against 0.864; gate passes by a hair); how much: no (5.5 % against a gate of 10 %); all signs as expected |
 | [E74](78-e74-gated-ring.md) | Does a ring that grows only when the weather fit expects growth beat doing nothing? | none (37 test fires) | no (2 of 37); nor does a ring handed the true growth (17 of 37): at one day a forecast beats persistence on the whole mask only if about half its new cells are right, and a ring places 39 % |
 | [E75](79-e75-probability-rings.md) | Scored as a probability per cell, does a ring-shaped forecast beat doing nothing? | none (37 test fires) | **yes**: a learned table of burn share by distance from the edge that moved has Brier skill above zero on 31 of 37 fires (median +0.12); the gate passes; as a 0/1 map the same ring loses on all 37 |
+| [E76](88-e76-model-vs-table.md) | Does the model's probability map beat a table of distances, and does it know anything about place that distance does not? | 30 | as issued, no: below the hundred-fire table on every pre-fire fire at every lead (over-confident: "nine in ten" means four in ten). As an input, yes: a table that reads its probability beats the distance table on every fire, lead and seed (+0.008 to +0.068 at one day; the 0.02 bar is cleared at three days only) |
 | [E77](80-e77-restamp.md) | Does the pack on its real clock agree better with everything else, and does moving the files change any number? | 12 `nulls` + 7 model (against stored reports) | **re-stamped**: every time 34 h later, the shift knobs gone; stored reports reproduced digit for digit; against FEDS the detection gap is −0.5 to +1.1 h (was +33.5 to +35.1); a second, independent test (the hundred-fire weather fit on the pack) had no power and said nothing |
 | [E78](81-e78-weather-where.md) | Does weather help only on the days a fire's history leaves open? | none (44 test fires, 1,279 days) | no: its gain is the same on days history calls confidently (+0.015 Brier on "sure grow", +0.015 on open, +0.008 on "sure quiet"); a fire-by-fire reading (it helps the fires whose history is a poor guide) was overstated and is corrected in E79 |
 | [E79](82-e79-follow-the-leader.md) | Can a forecaster tell, while the fire burns, whether to listen to the weather? | none (44 test fires) | no: following whichever fit is ahead on the fire so far scores between the two (0.1442; history 0.1498, weather 0.1374) and is worse than always using the weather; which fit is ahead does not last within a fire (11 of 23) |
@@ -43,6 +44,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E84](85-e84-table-run.md) | Does the table do better if it knows how far each stretch of the edge ran yesterday? | none (44 test fires) | no: ahead of the "grew yesterday" split on 24 of 44, median gain +0.0025; the pattern is real by cell count (odds ratio 1.5–1.7 within a fire-day, both samples) and a coin toss by day |
 | [E85](86-e85-table-surround.md) | Does the table do better if it knows how surrounded a cell is? | none (44 test fires); a ceiling on both sets | no: +0.0005 (26 of 44); moving edge nearby +0.0026 (36 of 44). Ceiling: with each day's true amount the table would reach +0.20, with the true depth too +0.28; the other 0.72 is which side burns |
 | [E86](87-e86-learned-perimeter.md) | Do all the perimeter facts together, in a learner, beat the table? | none (44 test fires, 15 million sampled cells) | no: boosted trees on all twelve are worse than the table (18 of 44, median −0.013); geometry alone +0.006; whole-fire features and the heading do the damage |
+| [E87](89-e87-ground.md) | Does the ground ahead say which side burns? | none (44 test fires, 15 million sampled cells) | no, not as facts about a cell: fuel, barriers and terrain make the learner worse (10 of 44, median −0.017) |
 
 ## What we know now
 
@@ -184,8 +186,36 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     was aimed at 0.06 of the scale. The same on the training fires
     and the unseen ones.
 
+23. **The model's map is a bad forecast and a useful input** (E76).
+    Scored as a probability it loses to the lookup table on every
+    pre-fire fire: it forecasts 1.1 to 4.2 times the growth, and the
+    cells it is surest of burn 44 % of the time. But its map ranks
+    cells, and a table that reads both distance and the model's
+    probability beats the distance table on all six fires, all three
+    leads and all five seeds, by +0.01 to +0.07 at one day. Inside a
+    forecast, at a fixed distance, its higher-rated cells burn about
+    1.5 times as often: that is knowledge of which side. It is the
+    first input in the round to add anything about direction, and it
+    is measured on six fires.
+24. **Facts about a cell do not place fire; what lies between may**
+    (E84 to E87, with E76). From the perimeters (run, surroundings,
+    heading) or the ground (fuel, barriers, slope), per-cell facts
+    add nothing on a hundred fires, in a table or a learner, and the
+    ground makes a learner worse. The model reads the same ground and
+    adds something. It spreads fire through the cells between. That
+    contrast is across different fires and is the next thing to test
+    properly.
+
 ## Predictions that failed
 
+- E87 (1, 2, 4): the ground would help a little, mostly through what
+  cannot burn. It hurts: ahead on 10 of 44 fires, median −0.017.
+- E76 (7, 8): the model would add to distance by 0.02 at one day, and
+  through knowing what cannot burn. It adds less than 0.02 on three
+  of five, and "reached at all" adds nothing; the graded probability
+  does.
+- E76 (5): the table's lead over the model would widen with the
+  lead. It narrows: the model's map improves as its ensemble spreads.
 - E86 (4): the fire's growth history would be worth more to a learner
   than any geometry. The trees are 0.019 better without it.
 - E85 (1): fire fills the bays in its own perimeter, so a table that
@@ -253,12 +283,14 @@ same rows is in scope (TEST_PLAN rule 9).
    E84, E85). What is untested on the hundred fires is the ground
    ahead: fuel, slope and barriers for the set (DS-018's remaining
    fetch), then wind direction against the edge's facing.
-1a. **The model against the table** (E75, question 3). The model's
-   burn-probability map on the six fires against the distance table
-   learned from the hundred, both as Brier skill over "no growth".
-   The fairest test of the model so far. Then better tables
-   (cross-fitted weather weight, more splits) and two- and three-day
-   leads.
+1a. **The model on the hundred fires** (E76, E87). Its map adds to
+   distance on six fires; per-cell ground facts add nothing on a
+   hundred. The fair test puts both on the same fires: scenarios for
+   the pre-fire FEDS fires from the layers fetched for E87, the
+   model's map read by a table there, beside a distance measured
+   through burnable ground (DS-045). And the over-confidence at its
+   source: a sweep of the filter scored on Brier skill, which has
+   never been the target (DS-046).
 1b. **Why the hundred score lower than the six.** Not the detection
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same

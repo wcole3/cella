@@ -1153,6 +1153,33 @@ question: *which side* of the fire will run. Nothing in the fire's
 outline answers it. All our work on weather and on "how much" was
 aimed at the small part; the large part is direction.
 
+**What the model turns out to be good for.** With that yardstick we
+finally put the fire model itself on the same footing as the lookup
+table (E76). Its ensemble gives every spot a chance of burning; so
+does the table. Taken at its word, the model is much worse than the
+table. It is wildly over-sure: of the places it says are nine-in-ten
+certain to burn by tomorrow, fewer than half do. But its map does put
+places in the right *order*. So we let a table read the model's
+number as well as the distance, learning from five fires what the
+model's "nine in ten" really means and applying that to the sixth.
+That combined forecast beat distance alone on all six fires, at one,
+two and three days, with every random seed. The gain is small. It is
+also the only thing in three months of work that says anything about
+which side of a fire will run: among spots the same distance from the
+edge, the ones the model favours burn about one and a half times as
+often.
+
+**And what does not help.** Two more attempts to find direction
+without the model both failed on the hundred fires. A learning
+program given every fact we could compute from the fire's outline did
+worse than the plain table (E86). Given the ground as well (what
+grows there, what cannot burn, how steep it is) it did worse still
+(E87). So knowing what a spot is like does not tell you whether fire
+reaches it. The model knows the same ground and does add something;
+the difference is that it burns its way toward a spot through
+everything in between. Whether that explanation holds needs the model
+run on the hundred fires, which is now possible and is next.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
