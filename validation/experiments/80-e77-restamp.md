@@ -188,11 +188,14 @@ fires (bar the provenance stamps).
 
 **Found on the way.**
 
-- *The station log was never moved.* `SMC_WEATHER_SHIFT_H` covered
-  `weather.json` and nothing else. Every station-wind number from E41
-  on (the Ellipse on station wind, `SMC_WIND_SOURCE=station`) paired
-  each window with the station's readings of a day and a half
-  earlier, and went on doing so after E67. The Round 9 runs with the
+- *The station log was never moved.* The clock audit had said so
+  ([70a](70a-clock-audit-rounds-1-8.md), point 3), and nothing was
+  done about it until now. `SMC_WEATHER_SHIFT_H` covered
+  `weather.json` and nothing else. Every station-wind number (E14, E15,
+  E17 and E22 in Round 3; the Ellipse on station wind from E41;
+  `SMC_WIND_SOURCE=station` in E46 and E48) paired each window with
+  the station's readings of a day and a half earlier, and went on
+  doing so after E67. The Round 9 runs with the
   knobs used the `prefire_lf2016` variant, which has no station log,
   so no Round 9 number is touched; B2 could not have caught it. The
   re-stamped pack has the log on the right clock: on Bear the
@@ -227,7 +230,7 @@ fires (bar the provenance stamps).
    were simply the wrong place to look for it, and the weather signal
    is a property of small fires. No new data. Ticket DS-041.
 2. *Were the station-wind results wrong, or just noisy?* The station
-   rows were read 34 hours early from E41 to E76. Test: the `nulls`
+   rows were read 34 hours early from E14 to E76. Test: the `nulls`
    Ellipse-on-station row and the E46 station-wind model runs again
    on the re-stamped pack, against the stored ones. E68 and E69 found
    the gridded wind's day barely matters, so the expectation is a

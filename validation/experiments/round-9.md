@@ -133,7 +133,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     fires' files is 34 hours later; the knobs that carried the
     correction since E67 are gone and the binary refuses them. Nothing
     the knobs covered moved by a digit. One thing they never covered
-    did: the station log, read 34 hours early from E41 to E76. The
+    did: the station log, read 34 hours early from E14 to E76. The
     hundred-fire weather fit adds +0.012 to the yes/no ranking on
     these six fires even on FEDS's own clock, so it could not confirm
     the move; the daily weather's signs do (seven of seven at the

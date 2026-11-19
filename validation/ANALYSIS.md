@@ -1087,8 +1087,8 @@ old switches on the new files. No burned cell was touched; only the
 labels saying *when*. To make sure the move changed nothing it should
 not, the new files were run against results already on disk, and
 they match to the last digit. The old files are kept, so any older
-number can be re-made. One thing turned up on the way: the airport
-weather-station record had never been shifted by any switch, so every
+number can be re-made. The move also fixed one thing the switches
+never reached: the airport weather-station record, so every
 station-wind result so far used readings from a day and a half too
 early. We also tried to confirm the 34 hours a second, independent
 way, with a growth forecaster trained on the hundred fires, and
