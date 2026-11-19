@@ -284,6 +284,62 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.2 (2026-11-18, before the E65 run): the amount of growth as its
+  own problem (ticket DS-014, step 1).
+
+  **E65 — does fire weather say which days grow more than
+  yesterday?** *Question:* "the same growth as yesterday" guesses a
+  day's growth within a factor of 1.7-2.2 and nothing simpler or more
+  averaged does better (E63). Does the change in the weather from one
+  window to the next predict the change in growth? *Design:* no
+  model, no masks: each fire's burned-area series and its
+  `weather.json` (hourly HRRR analyses over the fire's box, gridMET
+  daily). One row per pair of consecutive observation windows with
+  growth in both. Target y = ln(growth rate of the later window /
+  growth rate of the earlier). Predictors, the later window minus the
+  earlier: ln mean wind speed, ln max gust, max hourly vapour
+  pressure deficit, min relative humidity, ln max hourly wind x VPD
+  (a surface stand-in for Hot-Dry-Windy), mean 1-hour fuel moisture,
+  gridMET ERC, gridMET 100-hour fuel moisture. The weather of the
+  window being forecast is the analysis, a perfect weather forecast.
+  Forecasters of y, fitted on training fires only: "same as
+  yesterday" (y = 0); "drift" (the training mean of y); "momentum"
+  (intercept + the previous change); each predictor alone with an
+  intercept; and a ridge regression on all eight, standardised, its
+  penalty chosen from {0.1, 1, 10, 100} by leave-one-fire-out inside
+  the training fires. Score: mean |y - forecast| = mean |ln(forecast
+  growth / observed growth)|. Runner `exp_r9_e65.py`. *Checked by
+  running before this was written (rule 8):* `--features` prints each
+  fire's window weather and reads no growth; all six fires have every
+  weather hour of every window (Bear's first windows: mean wind 2.3-
+  2.9 m/s, max VPD 3.0-3.3 kPa, ERC 85-89). No relation between
+  weather and growth was looked at. *Gate, on the holdout:* fitted on
+  Bear, Brattain, Buck and Chimney and tested on Ferguson and Pier,
+  the ridge's error is at least 10 % below "same as yesterday" and
+  below "drift" on both fires. Leave-one-fire-out over all six is
+  printed beside it and is not the gate. *Prediction, written before
+  the run:*
+  (1) The gate fails: the ridge is not 10 % better than "same as
+  yesterday" on both holdout fires.
+  (2) No predictor's pooled rank correlation with y is above 0.3 in
+  size.
+  (3) "Drift" is better than "same as yesterday" on both holdout
+  fires (fires slow down on average), by less than 10 %.
+  (4) The signs, where there is one: more wind, gust, VPD and ERC go
+  with more growth, more humidity and fuel moisture with less, on at
+  least six of the eight predictors pooled.
+  *Stop rule:* none. *What each outcome means:* if the gate passes,
+  the fitted change goes in as a fifth area source for the rings and
+  is scored on placed fire (step 2 of DS-014), and the larger fire
+  set (DS-018) becomes worth building for it. If it fails with (4)
+  holding, the weather signal is real and small against the noise of
+  six fires; the daily perimeters' own timing error (a perimeter
+  mapped at 22:00 one day and 02:00 the next) is the first thing to
+  rule out, and DS-018 the second. If the signs are a coin toss,
+  day-to-day growth on these fires is not set by box-mean weather,
+  and what stops a fire (suppression, fuel breaks, the fire reaching
+  old burn scars) is the place to look.
+
 - v3.1 (2026-11-18, before the E64 run): the rim ring's shape.
 
   **E64 — how far does each part of the rim run?** *Question:* handed
