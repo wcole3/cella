@@ -23,6 +23,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | # | Question | Runs | Result |
 |---|---|---|---|
 | [E63](67-e63-ring-forecaster.md) | Given an area forecast from the fire's own growth, is a ring a better forecaster than the model? | 6 (no ensemble) | level: the rim ring on "the same growth as yesterday" is within 0.03 of the model on four pre-fire fires and 0.08–0.14 ahead on Bear; the gate (0.05 ahead on three) fails at every lead; on cumulative IoU the ring is ahead on four fires of six |
+| [E64](68-e64-rim-shapes.md) | Does what each part of the rim did yesterday say how far it runs next? | 6 (no ensemble) | no: each lit cell at yesterday's speed is 0.01–0.09 worse, its square root level, a two-day rim worse on every fire |
 | [E65](69-e65-growth-weather.md) | Does fire weather say which days grow more than yesterday? | none (area series + weather) | no: no weather change correlates with the change in growth above 0.17, five of eight signs are wrong, and the fitted model is 5–8 % better than "same as yesterday" against a gate of 10 % |
 
 ## What we know now
@@ -51,12 +52,18 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
    and Ferguson the highest-ERC fifth of days carried 0–1 % of the
    growth. The amount is predicted by the fire's own recent growth and
    by nothing else we hold.
+6. **Persistence is spent** (E64). Of the fire's own past, "which edge
+   moved in the last window" and "how much it grew" carry the signal.
+   How fast each part ran, and what moved the day before that, do not:
+   the first costs up to 0.09, the second 0.01–0.05.
 
 ## Predictions that failed
 
 - E63 (3): the ring would pass its gate at three days. One fire above
   the model, not three. Tolerant F1 forgives the model's over-burn.
 - E63 (6): not knowing the area would cost at most 0.10. Buck: 0.116.
+- E64 (4), half: a two-day rim would be within 0.03 of the one-day rim
+  on five fires. Four; it is 0.04–0.05 worse on Brattain and Chimney.
 - E65 (4): the weather terms would at least have the expected signs.
   Three of eight.
 - E63 (1), half: Buck is ahead of the model only once the forecast
@@ -67,9 +74,11 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 Proposals, each with the question it answers. Anything that beats the
 same rows is in scope (TEST_PLAN rule 9).
 
-1. **How far each part of the edge runs** (E64, next). Each rim cell
-   keeps the speed it had in the window before; a rim of the last two
-   windows. No new data.
+1. **Which parts of the lit rim go out, and which out-run the ring**
+   (E67). E64 ruled out yesterday's speed. Count the even ring's error
+   by cause, and test whether slope, fuel, wind against the rim's
+   facing or how long a stretch has been alight tell a stretch that
+   keeps burning from one that stops.
 2. **Timestamps on the perimeters** (DS-011). E65 ruled out box-mean
    weather for the amount. A daily perimeter mapped at an unknown hour
    moves growth between days; the 12-hourly satellite perimeters carry
