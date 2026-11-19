@@ -262,6 +262,11 @@ in `validation/results/analysis/`.
    `provenance.weather` block in `scenario.json` is filled in for every
    source, and any result quoted against another model or an observation
    names the wind convention, units, height, and averaging on both sides.
+   *Added v3.4:* the time base of the truth is checked against an
+   independent source before any weather is paired with it. The
+   six-fire pack's masks are 34 hours later than their stamps (E67);
+   a runner that uses weather names its shift (`SMC_WEATHER_SHIFT_H`,
+   `SMC_WIND_SHIFT_DAYS`).
 7. No input may post-date the event it is used to predict (added v2.1).
    A fuel, vegetation or canopy layer mapped after a fire carries that
    fire's scar. Every static layer's version and mapping year go in

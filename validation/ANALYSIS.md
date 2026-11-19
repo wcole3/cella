@@ -919,6 +919,110 @@ one-ingredient test first — beat the plain ring from yesterday's edge —
 before it goes into the model. Every table from here on carries the new-fire scores,
 and published results from other models beside ours.
 
+## 5h. November 18-19: a forecaster with no model in it, and a clock that was wrong
+
+Details in [experiments/](experiments/README.md) E63 to E70 and
+[round-9.md](experiments/round-9.md), and every term in
+[experiments/GLOSSARY.md](experiments/GLOSSARY.md).
+
+**The fairest opponent yet has no model in it.** Round 8 ended with the
+model behind a ring grown from the part of the fire's edge that moved
+the day before. But that ring had been told how big the fire would be,
+and the model had not. So we gave the ring its own guess: the fire will
+grow tomorrow by as much as it grew yesterday. That is the whole
+forecaster: start from the edge that moved, grow evenly, stop at
+yesterday's amount. Scored one, two and three days ahead exactly as the
+model is, it is within 0.03 of the model on four fires, clearly ahead
+on Bear, and behind only on Chimney, the one fire whose fuel map was
+drawn after it burned (E63). Thirty model runs a fire buy nothing this
+rule of thumb does not give for free.
+
+**Why they tie: the model burns too much, and the score mostly forgives
+it.** The model burns 1.1 to 3.9 times the real growth. Our main score
+gives credit for new fire within 375 m of real new fire, and most of
+the extra is that close, so the model loses on precision what it gains
+on reach. Scores that count every wrong cell do not forgive it: on the
+overlap of everything burned so far, "the fire does nothing tomorrow"
+beats the model on four fires. The model's amount turns out to follow
+how much edge was lit, which is yesterday's growth, not the day. It is
+a rule of thumb with a bias (E63).
+
+**Fixing the amount does not rescue the shape.** We then took the
+model's amount away and kept only its opinion of *which* cells burn
+first, cutting its probability map at the ring's amount. If its spread
+rule knew something about place, this is where it would show. It is
+level with the ring on four fires and behind on Bear (E66).
+
+**The fire's own history is used up.** Two natural improvements to the
+ring both made it worse. Letting each stretch of edge keep yesterday's
+speed (the head that ran two kilometres runs far again) costs up to
+0.09: a run is an event, not a habit. Counting two days of moving edge
+instead of one is worse on every fire: edge that sat still for a day
+has mostly stopped for good (E64). What the ring still misses is depth.
+The lit edge rarely goes out (eight or nine tenths of it has new fire
+beside it next day), but between a quarter and two thirds of each day's
+new fire lies more than 375 m beyond it, and an even ring cannot know
+where the deep runs will be.
+
+**Then the weather turned out to be on the wrong day.** Depth is what
+wind should explain, and three experiments had said wind explains
+nothing. A first try at predicting the amount of growth from weather
+agreed with them: no relation, most signs backwards (E65). Looking for
+better data on which part of the edge is burning, we put an
+independent satellite product on our grids, one that keeps the real
+time of every satellite pass. Its fire arrives a day and a half after
+ours, cell after cell, on every fire. Our truth came as one map per
+date, and we had stamped each at the start of that date. Each is really
+the fire as seen in the small hours of the *next* night: 34 hours later
+(E67). One of our fires is shown burning a day before it started.
+
+Nothing that compares maps with maps is touched by this. Everything
+that pairs a map with weather is. Since the first round, every wind
+the model has been given, and every wind, humidity and fuel-moisture
+value we tested, belonged to a day and a half before the growth it was
+supposed to explain. Read 34 hours later, the same weather behaves: all
+eight weather measures move the right way with growth (two of eight
+before), and the link is strongest at exactly the lag the satellite
+times give and gone a day either side (E67). It is still a weak guide
+to *how much* a fire grows, too weak to beat "the same as yesterday" by
+the margin we set.
+
+So the verdicts on wind from Rounds 2 to 8 are open again, and a list
+of which earlier conclusions stand and which do not is in
+[the clock audit](experiments/70a-clock-audit-rounds-1-8.md): 58 stand,
+40 were about wind or weather and were learned on the wrong day, 14
+cannot be told from the documents.
+
+**With the clock fixed, wind still does not say where.** This was the
+test that could have overturned three earlier experiments, so we ran
+it first: the same wind-stretched rings as before, with the weather of
+the right day (E68). The scores move by three thousandths on average.
+One fire, Brattain, gains a little. A direct count says why: on three
+of the six fires a day's growth simply does not point down the wind
+measured over the fire's surroundings, whichever day's wind is used.
+In this terrain the wind at the fire is steered by canyons and ridges
+that a three-kilometre weather grid averages away. So the earlier
+verdict on wind and *place* stands, now for the right reason, while
+the earlier verdict on weather and *amount* (E65) is replaced by a
+weak but real link (E67).
+
+**The satellite's hot pixels do not say where either.** The same
+satellite product records where it saw active fire at each pass. We
+tried starting the ring from the edge near those detections, and from
+the moving edge trimmed to the part still hot. Both are clearly worse
+than the plain moving edge (E70). At the pass that belongs to a map,
+between a third and three quarters of the hot pixels sit on ground
+that burned a day or more before: the satellite at 3 am sees what is
+still burning out, not where the fire will go.
+
+**Where this leaves the model.** Every form of the model we have, on
+its own amount, on the true amount, on the ring's amount, is level
+with or behind "the edge that moved, the same amount as yesterday" on
+every fire with a clean fuel map. What that rule misses is the depth
+of the day's run, and nothing we have tested predicts it: not the
+fire's past, not the wind, not the satellite's heat. That is the
+open problem, stated more narrowly than at any point before.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

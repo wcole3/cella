@@ -30,7 +30,7 @@ interesting where it beats them.
 
 ## Current status
 
-As of the latest round (Round 7, 2026-09-23/25). Details and caveats are
+As of the latest round (Round 9, 2026-11-19). Details and caveats are
 in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
 [experiment table](experiments/README.md).
 
@@ -81,13 +81,22 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   far, the daily wind of every model run included, was read a day and a
   half before the fire it was paired with. Read 34 h later, fire weather
   does track growth (all eight terms with the expected sign, two of
-  eight before). Results that compare masks with masks stand; the
-  verdicts on wind (E54, E56, E60) are being re-run
-  ([round-9.md](experiments/round-9.md)).
+  eight before). Results that compare masks with masks stand. The
+  verdicts on wind and *place* (E54, E56, E60) were re-run on the right
+  day and stand too: wind still does not place these fires (E68). Forty
+  earlier conclusions about wind or weather were learned on the wrong
+  day; the list, with what would re-test each, is in
+  [the clock audit](experiments/70a-clock-audit-rounds-1-8.md).
+- The model's shape adds nothing to the ring's (E66), and the
+  satellite's active-fire detections do not pick the edge that runs
+  (E70). What a ring misses is the depth of the day's run; nothing
+  tested so far predicts it ([round-9.md](experiments/round-9.md)).
 - "Bear 2020" is the first three weeks of the North Complex. Its truth
   stops growing on 2 September; the real fire did not (E67).
-- Known limits: the daily ERA5 wind input is weak, was read a day early
-  (above), and sometimes points the wrong way; the model cannot draw the long, thin shapes of Brattain,
+- Known limits: the daily ERA5 wind input is weak and was read a day
+  and a half early (above); "sometimes points the wrong way" was judged
+  on that wrong day, and on the right day growth still does not follow
+  it on three fires (E68); the model cannot draw the long, thin shapes of Brattain,
   Ferguson and Pier at their size (spotting lifts this for Ferguson, and
   maybe Pier, not Brattain).
 

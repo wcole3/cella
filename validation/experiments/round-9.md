@@ -26,6 +26,9 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E64](68-e64-rim-shapes.md) | Does what each part of the rim did yesterday say how far it runs next? | 6 (no ensemble) | no: each lit cell at yesterday's speed is 0.01–0.09 worse, its square root level, a two-day rim worse on every fire |
 | [E65](69-e65-growth-weather.md) | Does fire weather say which days grow more than yesterday? | none (area series + weather) | no: no weather change correlates with the change in growth above 0.17, five of eight signs are wrong, and the fitted model is 5–8 % better than "same as yesterday" against a gate of 10 % |
 | [E67](70-e67-clock-and-weather.md) | Is the truth on the clock we thought, and does weather track growth once it is? | none (FEDS audit; area series + weather) | **the day labels run 34 h early**; with the weather read 34 h later all eight terms have the expected sign (two of eight before) and wind × dryness goes from −0.11 to +0.25; the amount gate still fails |
+| [E66](71-e66-model-on-ring-area.md) | With its amount taken from the ring, is the model's shape worth anything? | 30 | no: its probability map cut at yesterday's growth is level with the rim ring on four pre-fire fires and 0.08–0.10 behind on Bear; it repairs the over-burn on cumulative IoU only |
+| [E68](72-e68-wind-right-day.md) | Does wind place fire, read on the right day? | 6 (no ensemble) | no: the wind rungs move by +0.003 on average; only Brattain gains; no rung passes; growth does not point down the wind on Bear, Buck or Chimney on any clock |
+| [E70](73-e70-hot-rim.md) | Does the satellite's active fire say which edge runs? | 6 (no ensemble) | no: 0.05–0.21 worse from the edge near detections, 0.04–0.13 worse from the moving edge pruned to what is still hot; the detections mostly mark old fire burning out |
 
 ## What we know now
 
@@ -61,12 +64,39 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
    moved in the last window" and "how much it grew" carry the signal.
    How fast each part ran, and what moved the day before that, do not:
    the first costs up to 0.09, the second 0.01–0.05.
+7. **The model's shape adds nothing to the ring's** (E66). With its
+   amount fixed at yesterday's growth, the model's probability map is
+   level with the rim ring on four pre-fire fires and behind on Bear.
+   The rim ring on yesterday's growth is now ahead of or level with
+   every form of the model on every pre-fire fire. Growth-aware member
+   weights were not built: their best case is this.
+8. **Wind does not place these fires, on the right day either** (E68).
+   The clock was wrong for E54, E56 and E60, and fixing it changes
+   their answer on one fire (Brattain, +0.04). On Bear, Buck and
+   Chimney a day's growth does not point down the wind over the fire's
+   box at any lag.
+9. **What a ring misses is depth** (E66, E68, from the masks). The lit
+   rim rarely goes out: 77–91 % of it has new fire within 375 m the
+   next day. But 26–67 % of a day's new fire lies more than 375 m past
+   any edge. Nothing tried says where those runs go: not yesterday's
+   speed (E64), not the wind (E68), not the satellite's hot pixels
+   (E70), not the model (E66).
+10. **Active-fire detections mark old fire, not the front** (E70). At
+    the pass that belongs to a mask, 36–77 % of new fire pixels are on
+    ground burned a day or more earlier. The same count confirms the
+    34 h clock a second way.
 
 ## Predictions that failed
 
 - E63 (3): the ring would pass its gate at three days. One fire above
   the model, not three. Tolerant F1 forgives the model's over-burn.
 - E63 (6): not knowing the area would cost at most 0.10. Buck: 0.116.
+- E70 (3): pruning the moving edge to the part still hot would be
+  harmless. It is 0.07–0.13 worse on all six fires.
+- E68 (4): the hourly-wind ring would be at or above the even ring on
+  four fires. Two.
+- E66 (2), half: the cut map would beat the model on strict IoU on
+  Bear and Buck. It is lower on both.
 - E64 (4), half: a two-day rim would be within 0.03 of the one-day rim
   on five fires. Four; it is 0.04–0.05 worse on Brattain and Chimney.
 - E65 (4): the weather terms would at least have the expected signs.
@@ -79,22 +109,22 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 Proposals, each with the question it answers. Anything that beats the
 same rows is in scope (TEST_PLAN rule 9).
 
-1. **Which parts of the lit rim go out, and which out-run the ring**
-   (E67). E64 ruled out yesterday's speed. Count the even ring's error
-   by cause, and test whether slope, fuel, wind against the rim's
-   facing or how long a stretch has been alight tell a stretch that
-   keeps burning from one that stops.
-2. **Wind, asked again on the right day** (E68, next). E60's wind
-   rungs from the rim that moved, with the hourly weather read 34 h
-   later and the daily wind one day later. Then the model's own wind.
-3. **The model's shape on the ring's amount.** Cut the model's
-   probability map at yesterday's growth and compare with the rim ring
-   on the same area. Says whether the spread rule places anything.
-4. **Why the rebuilt model over-burns** (DS-033): weight members on
-   growth, not on the whole burned mask.
+1. **Where the deep runs go.** The one loss left in "where". Untried
+   and not dependent on the clock: slope with its strength learned per
+   fire (helped Brattain and Chimney, hurt Bear at a fixed strength,
+   E60); the product's 12-hourly perimeters as a finer "edge that
+   moved" (E70, question 3); crown fire on the ladder (DS-013).
+2. **The model's own wind on the right day** (E69, running).
+3. **The time base** (DS-036, operator decision): re-stamp the truth
+   or keep the shift knobs; and the 40 earlier conclusions about wind
+   that were learned on the wrong day
+   ([audit](70a-clock-audit-rounds-1-8.md)). E68 says the largest
+   group of them (wind does not place fire) survives the fix.
+4. **The amount.** Weather tracks it once the clock is right (E67) and
+   is too weak on six fires to beat "the same as yesterday". A larger
+   fire set (DS-018) is what it needs.
 5. **A forecaster learned from the fires themselves** (rule 9): rank
    the cells outside the perimeter by features (distance to the rim
-   that moved, yesterday's local advance, slope, fuel, wind), fitted
-   on the other fires.
-6. Carried from Round 8: crown fire on the ladder (DS-013), 12-hourly
-   perimeters (DS-011), the neural CA's code under our nulls (DS-019).
+   that moved, slope, fuel, the right day's wind), fitted on the other
+   fires. The candidate for "depth" if item 1 fails.
+6. Carried: the neural CA's code under our nulls (DS-019).
