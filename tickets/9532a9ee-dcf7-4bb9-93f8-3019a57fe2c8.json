@@ -31,15 +31,25 @@
       "at": "2026-11-19T05:52:05.807Z",
       "author": "agent",
       "text": "Audit list done: validation/experiments/70a-clock-audit-rounds-1-8.md (112 conclusions: 58 stand, 40 wind-dependent, 14 unclear). E68 re-ran the largest group; verdict on wind and place survives. Operator decision still needed."
+    },
+    {
+      "at": "2026-11-19T13:26:24.775Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T03:57:37.475Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T13:26:24.775Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -74,6 +84,6 @@
   ],
   "title": "Truth time base: six-fire pack labels are ~34 h early; decide re-stamp vs shift knobs; audit Rounds 1-7 wind results",
   "type": "Bug",
-  "updatedAt": "2026-11-19T05:52:05.807Z",
+  "updatedAt": "2026-11-19T13:26:24.775Z",
   "verifyCriteria": "- Written decision: re-stamp or default shift.\n- If default shift: runners name it explicitly (rule 9 style), old numbers reproducible with shift 0.\n- List of Round 1-7 conclusions that depended on wind timing, each marked stands / re-run / dropped.\n- Bear tail decision recorded."
 }
