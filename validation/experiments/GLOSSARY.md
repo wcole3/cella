@@ -144,6 +144,23 @@ read [../ANALYSIS.md](../ANALYSIS.md) first.
   rim that moved in the window before (the `rim` rung, E60; the
   `active` rung of E57 is its soft version and scores the same).
   Neither is a forecast until something predicts the area for it.
+- **Rim ring on yesterday's growth.** The rim ring made into a real
+  forecast (E63): its area is the issuing area plus the growth rate of
+  the window before the forecast times the hours ahead ("the same
+  growth as yesterday"). No model, no weather. Within 0.03 tolerant F1
+  of the model on four pre-fire fires. Other area sources tried: the
+  mean of two windows (worse) and a damped rate (level).
+- **The truth's lag (`SMC_TRUTH_LAG_H`, `SMC_WEATHER_SHIFT_H`,
+  `SMC_WIND_SHIFT_DAYS`).** The six-fire pack's masks are stamped
+  00:00 UTC of their date and are really the fire at about 10:00 UTC
+  the next day: 34 h later (E67, checked per cell against FEDS). The
+  files keep their stamps; weather is paired with them by reading it
+  34 h later (hourly) or one day later (the scenario's daily wind).
+- **FEDS, hot rim.** FEDS is an independent fire-tracking product from
+  the same satellite, with a perimeter, an active fire line and the
+  new fire pixels every 12 hours, each with its real time (`feds.json`,
+  DS-011). A *hot rim* is the part of the issuing perimeter's edge
+  within reach of active fire at the last passes (E70).
 - **Lead (`SMC_LEAD`).** How many observations ahead a forecast is
   read. After an observation is scored, a copy of the ensemble is
   stepped on through the next windows with no new perimeter, and

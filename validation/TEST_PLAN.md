@@ -284,6 +284,50 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.7 (2026-11-18, before the E69 run and before E68's results):
+  the model's own wind on the right day (ticket DS-035).
+
+  **E69 — the model with its wind on the right day.** *Question:*
+  every model run so far read the scenario's daily wind about a day
+  and a half early (E67). How much was that worth? *Design:* the
+  default forecast mode, named explicitly, six fires x seeds 0-4,
+  `prefire_lf2016`, `SMC_LEAD=3`, with `SMC_WIND_SHIFT_DAYS=1` (each
+  daily wind entry takes the next day's speed and direction) and
+  nothing else changed. Compared seed for seed with E66's 30 runs,
+  which are the same configuration on the old clock, at leads 1-3:
+  the model's own forecast, its probability map cut at yesterday's
+  growth, and the rim ring on yesterday's growth beside both. Runner
+  `exp_r9_e69.py`, which checks that the forecasters no wind enters
+  (rings, "no growth") equal E66's on every run. *Checked by running
+  before this was written (rule 8), Brattain, seed 0, on a separate
+  build:* the report records the shift; the run differs from the old
+  clock's; the rings do not. **Seen before the predictions were
+  written:** that run's tolerant F1 at lead 1/2/3, old clock against
+  shifted: model 0.637/0.547/0.511 against 0.638/0.553/0.521; cut map
+  0.637/0.545/0.483 against 0.641/0.547/0.486; mean wind-strength
+  gene 0.715 against 0.713; and that Brattain's daily wind is a
+  vector mean of 0.8-3.7 m/s. E68 had not been run. *Gate, per lead:*
+  tolerant F1 of the model's own forecast with the wind one day
+  later more than 0.05 above the old clock's on at least three of
+  the five pre-fire fires and more than 0.05 below on none.
+  *Prediction, written before the run:*
+  (1) The gate fails at every lead: at lead 1 the change is within
+  0.03 on at least five of six fires.
+  (2) The mean change over the six fires is positive at lead 3.
+  (3) The wind-strength gene the filter learns is within 0.05 of its
+  old-clock value on all six fires.
+  *Stop rule:* none. *What each outcome means:* if the gate passes,
+  the shifted wind becomes the model's default input and Rounds
+  1-7's comparisons are owed a re-run at the recommended
+  configuration. If the change is within 0.03 nearly everywhere, the
+  model barely answers to this wind on either clock: a daily vector
+  mean of 1-4 m/s over the whole box is too weak a signal for its
+  wind law to turn into shape, and the model's wind question waits
+  for a stronger input (the hourly 3 km wind over the burning hours
+  of the right day, which E68 tests on the ladder first). If it gets
+  worse, a one-day shift is the wrong whole-day choice for a 34 h
+  lag and the hourly input is the only clean test.
+
 - v3.6 (2026-11-18, before the E70 run): the satellite's active fire
   as an input (ticket DS-011).
 
