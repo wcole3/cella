@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T15:34:51.787Z",
+      "sha": "1358fb1"
+    }
+  ],
   "createdAt": "2026-11-19T07:06:11.186Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -14,7 +19,11 @@
     }
   ],
   "number": 39,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-19T15:34:51.875Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -31,10 +40,25 @@
       "at": "2026-11-19T13:35:15.917Z",
       "author": "agent",
       "text": "Design widened: binary reports per-forecast SSE of the model map plus a distance x probability histogram, so one 30-run batch also tests whether the map knows more than distance (five-fire tables). Pre-registered TEST_PLAN v3.15; runs after E77 acceptance."
+    },
+    {
+      "at": "2026-11-19T15:34:51.787Z",
+      "author": "agent",
+      "text": "E76 run (30 runs, TEST_PLAN v3.15). Gate 1 fails every lead: raw map below hundred-fire table on all pre-fire fires (cells at 90-100% burn 44%). Gate 2 fails at 1-2 days, passes at 3; distance x model prob > distance on every fire/lead/seed (+0.008..+0.068 at 1 day); within-forecast OR ~1.5. Write-up 88-e76. Follow-ups DS-045, DS-046."
+    },
+    {
+      "at": "2026-11-19T15:34:51.826Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-19T15:34:51.875Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-19T07:06:11.186Z",
@@ -45,6 +69,11 @@
       "at": "2026-11-19T13:35:15.874Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-19T15:34:51.826Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -53,26 +82,26 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwn7i5iq9a6273",
       "text": "Brier-vs-persistence scoring for model probability maps (binary or dump)",
-      "updatedAt": "2026-11-19T07:06:11.186Z"
+      "updatedAt": "2026-11-19T15:34:51.787Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwn7i5iqeaxxdv",
       "text": "Pre-register, run 30 runs",
-      "updatedAt": "2026-11-19T07:06:11.186Z"
+      "updatedAt": "2026-11-19T15:34:51.787Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwn7i5iqaa5y8h",
       "text": "Write-up and decision",
-      "updatedAt": "2026-11-19T07:06:11.186Z"
+      "updatedAt": "2026-11-19T15:34:51.787Z"
     }
   ],
   "title": "E76: the model probability map against the learned distance table (Brier skill over no growth), six fires",
   "type": "Spike",
-  "updatedAt": "2026-11-19T13:35:15.917Z",
+  "updatedAt": "2026-11-19T15:34:51.875Z",
   "verifyCriteria": "- Pre-registered; six fires, five seeds; Brier skill of model map, table, and no growth at leads 1-3.\n- Published-results block; write-up with predictions scored."
 }
