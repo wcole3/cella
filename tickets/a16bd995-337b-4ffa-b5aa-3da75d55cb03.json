@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-19T17:51:50.647Z",
+      "sha": "dbcf7db"
+    }
+  ],
   "createdAt": "2026-11-19T17:43:54.110Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -25,15 +30,30 @@
       "at": "2026-11-19T17:43:54.110Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T17:51:50.606Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-19T17:51:50.647Z",
+      "author": "agent",
+      "text": "Audit done (92-two-truths.md): FEDS daily growth scored against pack growth: Brier skill -0.63..+0.04, tolerant F1 0.65-0.75 (5 fires; Bear excluded, FEDS = North Complex). Model/rim ring 0.63-0.78. 3-day windows: F1 0.77-0.88. One-day mask scores saturated. Open: re-score E76/E88 on window growth; FEDS self-check; operator decision on a longer-window metric."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T17:43:54.110Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T17:51:50.606Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -69,6 +89,6 @@
   ],
   "title": "Is direction knowable at this grain? How much of it FEDS smoothed perimeters hold; FEDS vs the pack masks on the shared fires",
   "type": "Spike",
-  "updatedAt": "2026-11-19T17:43:54.110Z",
+  "updatedAt": "2026-11-19T17:51:50.647Z",
   "verifyCriteria": "- Pre-registered where a gate applies; (a) and (b) need no new data.\n- Table: share of day-to-day growth on which FEDS and the pack agree, five fires; ceiling vs smoothing scale.\n- Write-up with what it implies for scoring on FEDS; published-results block."
 }
