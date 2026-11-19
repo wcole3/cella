@@ -84,7 +84,8 @@ def fire_rows(f, rng):
         d_rim, (iy, ix) = ndimage.distance_transform_edt(~rim, return_indices=True)
         b = np.clip(np.rint(d_rim).astype(int), 1, e76.DMAX + 1)
         y = (arrival >= 0) & (arrival <= am[i + 1])
-        days.append((len(days), float(y[out].sum())))
+        # cells that burned, and those of them beyond the tables' reach: every forecaster here gives them zero
+        days.append((len(days), float(y[out].sum()), float(y[out & (b > e76.DMAX)].sum())))
         # the sample: up to SAMPLE cells per distance bin within reach, weighted by what they stand for
         cand = np.flatnonzero(out & (b <= e76.DMAX))
         cb = b.ravel()[cand]
@@ -119,7 +120,7 @@ def fire_rows(f, rng):
         rows.append(np.column_stack([np.full(len(keep), len(days) - 1), weight, y.ravel()[keep], b.ravel()[keep],
                                      np.full(len(keep), state), feats]))
     if not rows:
-        return np.zeros((0, 5 + len(FEATURES))), np.zeros((0, 2))
+        return np.zeros((0, 5 + len(FEATURES))), np.zeros((0, 3))
     return np.vstack(rows), np.array(days)
 
 
@@ -144,13 +145,14 @@ FIRE, DAY, W, Y, BIN, STATE, F0 = 0, 1, 2, 3, 4, 5, 6
 
 
 def skills(rows, days, p):
-    """Per fire: 1 - (weighted squared error of `p` over the sampled cells) / (cells that burned, exact)."""
+    """Per fire: 1 - (weighted squared error of `p` over the sampled cells, plus one for every cell that burned
+    beyond the tables' reach) / (cells that burned, exact)."""
     err = rows[:, W] * (p - rows[:, Y]) ** 2
     out = {}
     for j in np.unique(days[:, 0]):
-        burned = days[days[:, 0] == j, 2].sum()
+        burned, far = days[days[:, 0] == j, 2].sum(), days[days[:, 0] == j, 3].sum()
         if (days[:, 0] == j).sum() >= 5 and burned > 0:
-            out[int(j)] = 1 - err[rows[:, FIRE] == j].sum() / burned
+            out[int(j)] = 1 - (err[rows[:, FIRE] == j].sum() + far) / burned
     return out
 
 
