@@ -25,15 +25,25 @@
       "at": "2026-11-17T15:54:53.400Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-19T03:21:38.443Z",
+      "author": "agent",
+      "text": "Status -> Working: Round 9: E63-E65 leave how far each part of the edge runs and perimeter timing as the open losses; FEDS fetch and rasterise started."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-17T15:54:53.400Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-19T03:21:38.443Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -71,6 +81,6 @@
   ],
   "title": "FEDS 12-hourly perimeters and active fire line as truth and assimilation input",
   "type": "Feature",
-  "updatedAt": "2026-11-17T15:54:53.955Z",
+  "updatedAt": "2026-11-19T03:21:38.443Z",
   "verifyCriteria": "- `truth_feds.json` (12-hourly arrival) and an active-fire-line layer per step for all six fires, or a written note naming any fire FEDS does not contain.\n- Comparison table: existing daily truth vs FEDS (IoU, area ratio, timing shift) per fire.\n- Bear 2020 identity and the existing truth's sensor provenance stated in scenario.json and validation/README.md.\n- FORMATS.md updated; day-0 alignment check passes on every fire."
 }
