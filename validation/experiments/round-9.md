@@ -72,6 +72,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E111](115-e111-pack-bear-flights.md) | Is the pack's record of Bear's days the fire's? | none (no forecast) | as much as FEDS's: overlap with the flights 0.74 against 0.71. But in its 15 kept days Bear advances 1 to 10 km² a night and no two records agree on which nights (7 pairs). The pack stops at 51 km² where the flights reach 236 |
 | [E112](116-e112-yesterday-two-truths.md) | Is "yesterday's share" the fire's, or the record's? | none (no forecast from a model) | the fire's: it gains +0.058 in FEDS and +0.042 in the infrared flights on the same 29 unseen fires. From FEDS to the flights it gains +0.001: a forecast issued at FEDS's edge is not a forecast of the flown edge |
 | [E113](117-e113-flown-edge-from-feds.md) | What can a forecast made from FEDS say about the flown edge? | none (no forecast from a model) | a good deal, if it may speak inside FEDS's outline: 0.66 of a night's flown growth is already inside it. Signed distance from FEDS's edge +0.074, the flown state's own table +0.049, outside FEDS only +0.002 |
+| [E114](118-e114-model-second-truth.md) | Does anything we concluded about the model change when the flown perimeter is its state and its judge? | 380 runs (76 scenarios × 5 seeds) | mostly not: raw map below "no growth", the no-model mean ahead of the model's table. But the table adds +0.014 to +0.018 (FEDS +0.003 to +0.006) and the model's rank adds +0.0045 to the mean on 21 fires of 21 |
 | [E116](120-e116-both-records.md) | Do the two records add up as a forecast of the flown edge? | none (no forecast from a model) | yes: flown distance, yesterday's share and whether FEDS holds the cell gain +0.107 against +0.085 for the flown record alone (above on 23 of 29) |
 
 ## What we know now
@@ -563,6 +564,19 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     kilometre; where it does not, 5.5 % falling to 2 %. This is the
     mark a model assimilating both records has to beat.
 
+52. **The model, judged by the flown perimeter** (E114). Started
+    from and corrected by the second record on 76 fires: the map as
+    issued is below "no growth" (18 of 24 unseen fires at one day)
+    and the no-model mean is ahead of the model's table (14 of 21
+    at three days), as on FEDS. But the model's table adds +0.014
+    to +0.018 over the distance table where on FEDS, same fires and
+    nights, it adds +0.003 to +0.006; and its rank within a row
+    adds +0.0045 to the mean on every one of 21 fires (FEDS +0.0012
+    on 16). The flown record is harder for a distance table (skill
+    0.013 to 0.029 lower). A gain that uniform may be the fuel map:
+    flown perimeters go round what cannot burn, FEDS's hull does
+    not.
+
 ## Predictions that failed
 
 - E111 (2): FEDS would overlap the flights better than the pack's
@@ -705,6 +719,12 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
   Three of eight. E67 found why: the clock. With it corrected, eight.
 - E63 (1), half: Buck is ahead of the model only once the forecast
   issued at the ignition is set aside.
+- E114 (2): the model's table would gain under +0.01 over the
+  distance table on the second record, as on FEDS. It gains +0.014
+  to +0.018.
+- E114 (5): the model's rank would not add +0.003 to the no-model
+  mean at three days on the second record. It adds +0.0045 on 21
+  fires of 21.
 
 ## Still open
 
@@ -777,8 +797,11 @@ same rows is in scope (TEST_PLAN rule 9).
    other (+0.001). E113: 0.66 of a night's flown growth is inside
    FEDS's outline; signed distance from FEDS's edge forecasts the
    flown edge (+0.074). E116: a table reading both records gains
-   +0.107 (flown alone +0.085). E114 (registered, running): the
-   model started from the second record, 76 scenarios. Left: raw
+   +0.107 (flown alone +0.085). E114: the model started from the
+   second record adds more than on FEDS (table +0.017, rank +0.0045
+   over the mean on 21 of 21). Left: whether that rank is the fuel
+   map (E117, no model); the satellite detections as a second
+   observation for the model; raw
    detections in place of FEDS's hull; flown distance by FEDS
    depth; the fires where FEDS's lead fails; the same on the pack
    fires

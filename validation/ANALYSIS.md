@@ -1514,6 +1514,20 @@ better than anything we have that uses one record alone. There is
 no fire model in it. That sets a higher bar for the model on this
 target than the one it has been judged against so far.
 
+Finally we ran the model itself from the flown outlines (E114): 76
+fires, started from the aircraft's perimeter and corrected by it
+each night. Most of what we had concluded on the satellite record
+came out the same. The model's own map is still worse than assuming
+no growth, and two simple forecasts averaged together still beat a
+table built from the model. Two things came out better for the
+model than we had predicted in writing. Its table helps about three
+times as much as on the satellite record, and its sense of which
+cells in a ring will burn, which had looked worthless, helps a
+little on every single fire. We suspect the reason is plain: the
+model knows where lakes and rock are, the flown outline goes round
+them, and the satellite outline is a smooth shape drawn straight
+across. That is the next thing to check.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
