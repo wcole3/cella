@@ -948,6 +948,62 @@
     "North Complex 2020, which contains our Bear 2020 fire, is in the corpus as a validation fire and is not scored. Preprint, not peer reviewed."
    ],
    "verified": "full text read 2026-11-17 (arXiv:2610.19191v1 preprint: sections 2 and 4, Tables 1-2, Supplementary Tables 1 and 5)"
+  },
+  {
+   "id": "scaduto2020-interpolated-detections-vs-infrared",
+   "model": "Not a spread model: daily fire perimeters interpolated from satellite active-fire detections (natural neighbour), compared with airborne infrared perimeters. The method behind the six-fire pack's masks (Cheng et al. 2022 cite it)",
+   "family": "truth against truth",
+   "paper": "Scaduto, Chen, Jin 2020, 'Satellite-Based Fire Progression Mapping: A Comprehensive Assessment for Large Fires in Northern California', IEEE JSTARS 13:5102-5114, doi:10.1109/JSTARS.2020.3019261",
+   "url": "https://ieeexplore.ieee.org/document/9177265/",
+   "same_fires_as_ours": false,
+   "metric": "Agreement of interpolated daily perimeters with USDA Forest Service NIROPS daily perimeters: R2 and RMSE of daily area, kappa and overall accuracy of the maps, share of pixels dated to the same day",
+   "values": {
+    "daily_area_R2_modis_plus_viirs": "0.70 +/- 0.31",
+    "daily_area_RMSE_thousand_acres": "1.25 +/- 1.21",
+    "two_day_window_R2": "0.83 +/- 0.20",
+    "kappa_viirs_375m": 0.55,
+    "overall_accuracy_viirs_375m": 0.59,
+    "pixels_same_day": "61%",
+    "pixels_within_one_day_additional": "25%"
+   },
+   "horizon": "not a forecast",
+   "protocol": {
+    "fit": "none",
+    "truth": "NIROPS airborne infrared daily perimeters",
+    "fires": "42 fires over 5,000 acres, Northern California, 2017-2018",
+    "note": "the interpolation is done inside a known final perimeter (per the FEDS paper's comparison table)"
+   },
+   "caveats": [
+    "Source: the abstract. Quote: 'the locational pixel-based comparison showed 61% matched to a single day and an additional 25% explained within +/-1 day of the estimation'.",
+    "Beside E108 (FEDS against filed perimeters): another product, other fires, pixels against 125 m cells; context only."
+   ],
+   "verified": "abstract read 2026-11-20 (open copy of the paper, hub.hku.hk); body not read"
+  },
+  {
+   "id": "gofer2024-goes-perimeters-vs-infrared",
+   "model": "Not a spread model: GOFER, hourly fire perimeters from GOES-16/17 active-fire detections, compared with airborne infrared perimeters and with FEDS",
+   "family": "truth against truth",
+   "paper": "Liu and co-authors 2024, the GOFER product (GOES-observed fire event representation), Earth System Science Data 16:1395 (title and author list not copied here: not re-read)",
+   "url": "https://essd.copernicus.org/articles/16/1395/2024/",
+   "same_fires_as_ours": false,
+   "metric": "Correlation and RMSE of area change against NIROPS perimeters; overlap (IoU) with FEDS perimeters",
+   "values": {
+    "area_change_r_vs_infrared": 0.86,
+    "area_change_RMSE_km2": 52.8,
+    "iou_vs_FEDS_first_50_hours": "under 0.5",
+    "mean_spatial_error_km": "0.75 +/- 0.21"
+   },
+   "horizon": "not a forecast",
+   "protocol": {
+    "fit": "none",
+    "truth": "NIROPS airborne infrared perimeters; FEDS",
+    "fires": "28 California fires over 50,000 acres, 2019-2021"
+   },
+   "caveats": [
+    "Values as relayed by a literature survey pass on 2026-11-20 from the paper's page; each number to be checked against the paper before quoting outside the experiment log.",
+    "Very large fires only; 2 km pixels."
+   ],
+   "verified": "relayed by a literature survey 2026-11-20; not re-read"
   }
  ],
  "not_found": [

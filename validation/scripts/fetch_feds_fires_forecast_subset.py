@@ -136,6 +136,8 @@ def call(path, token=None, method="GET", body=None):
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
         return {"status": "error", "http_response": e.code, "error_messages": [e.read().decode(errors="replace")[:500]]}
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:    # no answer: the next pass asks again
+        return {"status": "error", "http_response": None, "error_messages": [f"no answer: {type(e).__name__}"]}
 
 
 def metadata():
@@ -215,6 +217,9 @@ def step(todo, state, token, limit):
         if s.get("status") not in OPEN:
             continue
         r = call(f"status/{s['index']}", token)
+        if r.get("http_response") is None:
+            print(k, s["index"], "->", r["error_messages"])
+            continue
         status = str((r.get("data") or r.get("result") or {}).get("status", "")).lower()
         print(k, s["index"], "->", status or r.get("error_messages"))
         if status.startswith("completed"):
@@ -224,14 +229,18 @@ def step(todo, state, token, limit):
             folder.mkdir(parents=True, exist_ok=True)
             # Many entries of the list name one archive: each distinct address is fetched once.
             saved = []
-            for url in sorted({f["web_path"] for f in listed}):
-                name = Path(url.split("?")[0]).name
-                assert name.endswith((".tar", ".nc")) and "/" not in name, f"{k}: unexpected result file {url}"
-                req = urllib.request.Request(url, headers={"User-Agent": AGENT})
-                time.sleep(PAUSE)
-                with urllib.request.urlopen(req, timeout=600) as src:
-                    (folder / name).write_bytes(src.read())
-                saved.append(name)
+            try:
+                for url in sorted({f["web_path"] for f in listed}):
+                    name = Path(url.split("?")[0]).name
+                    assert name.endswith((".tar", ".nc")) and "/" not in name, f"{k}: unexpected result file {url}"
+                    req = urllib.request.Request(url, headers={"User-Agent": AGENT})
+                    time.sleep(PAUSE)
+                    with urllib.request.urlopen(req, timeout=600) as src:
+                        (folder / name).write_bytes(src.read())
+                    saved.append(name)
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                print(k, "download did not finish:", type(e).__name__, "- the next pass tries again")
+                continue
             have, asked = set(members(folder)), {MEMBER.search(f["wfile"]).groups() for f in listed}
             if {(f"{run:%Y%m%d%H}", f"{f:03d}") for run, f in have} != asked:
                 s.update(status="incomplete", archives=saved, files=len(have), listed=len(asked))
@@ -241,17 +250,26 @@ def step(todo, state, token, limit):
             s.update(status="downloaded", archives=saved, files=len(have),
                      bytes=sum((folder / n).stat().st_size for n in saved),
                      retrieved=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
-            call(f"purge/{s['index']}", token, method="DELETE")
+            save_state(state)                   # the download is kept whatever the purge call does
+            s["purged"] = call(f"purge/{s['index']}", token, method="DELETE").get("status") == "ok"
         elif status:
             s["status"] = "queued" if "queue" in status else "processing" if "process" in status else status
         save_state(state)
-    open_now = sum(1 for s in state.values() if s.get("status") in OPEN)
+    # A request that was downloaded but whose purge call got no answer still counts against the account's limit.
+    for k, s in state.items():
+        if s.get("status") == "downloaded" and s.get("purged") is False:
+            s["purged"] = call(f"purge/{s['index']}", token, method="DELETE").get("status") == "ok"
+            save_state(state)
+    open_now = sum(1 for s in state.values() if s.get("status") in OPEN or s.get("purged") is False)
     for k, w in todo.items():
         if open_now >= limit:
             break
         if k in state and state[k].get("status") not in ("error",):
             continue
         r = call("submit", token, method="POST", body=control(w)[0])
+        if r.get("http_response") is None:      # no answer: it may or may not have been taken; ask nothing more now
+            print(k, "submit got", r["error_messages"])
+            break
         index = (r.get("data") or r.get("result") or {}).get("request_id")
         state[k] = ({"index": index, "status": "submitted", "date": control(w)[0]["date"]} if index
                     else {"status": "error", "message": r.get("error_messages") or r.get("messages")})

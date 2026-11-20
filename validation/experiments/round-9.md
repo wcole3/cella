@@ -66,6 +66,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E105](109-e105-mean-of-two.md) | Does a plain mean of the two no-model forecasts hold on both kinds of fire? | none (stored reports) | on unseen fires yes (+0.0175 at three days against the amount forecast's +0.0130; above the table on 30 of 37; fire by fire level); on the pack at one and two observations ahead (five and four of five within 0.005 of the model or above), not at three (two; gate: four) |
 | [E106](110-e106-mean-weather-bound.md) | Given the window's own weather, does the mean match the model on the pack at three days, and what is weather worth to the forecaster carried? | none (stored reports) | yes on four pack fires of five (gate: four; Bear 0.028 below). On unseen fires +0.023, +0.029, +0.032 against +0.011, +0.013, +0.018 without: up to +0.009 fire by fire (an upper bound) |
 | [E107](111-e107-switch.md) | Can something known the night before say when to read yesterday's share alone? | none (stored reports) | no: by fire size or three days of growth every rule is −0.003 to −0.007 against the plain mean on the fires it changes; none promoted. Bear is a small fire in its scored days |
+| [E108](112-e108-two-truths.md) | Do two truths made in different ways (FEDS; perimeters filed by fire teams) agree on when a fire grew? | none (no forecast) | on the amount, yes: growth rank correlation +0.63 and +0.74 in the two halves, the same big nights 72 % and 63 %. On the cell, no: same night for 31 % of cells, FEDS two or more nights early for 29 %. The pack is not an independent record |
 
 ## What we know now
 
@@ -475,7 +476,32 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     training median in area: size is not why FEDS-fire class tables
     fail on it. The no-model forecaster to carry is the plain mean.
 
+45. **Two unlike records agree on how much a fire grew each night
+    and not on where its edge was** (E108). Perimeters filed by fire
+    teams, most from night infrared flights, exist for every sampled
+    FEDS fire of 2016–2019. On 52 matched fires, read against FEDS:
+    a night's growth correlates +0.63 (reporting half) and +0.74 by
+    rank within a fire, FEDS's big nights are big in the filed
+    record 72 % and 63 % of the time, and the two agree on whether
+    a night grew at all on 78 %. But FEDS's area is a quarter larger
+    at the same time, and a cell reaches its perimeter on the same
+    night as the filed one for 31 % of cells and two or more nights
+    earlier for 29 %; it is late for 1 %. The six-fire pack is made
+    from interpolated MODIS and VIIRS detections (Cheng et al.
+    2022): a second sample of fires, not a second kind of truth.
+    Amount results stand on what both records share; cell-by-cell
+    results at short leads stand on FEDS's edge alone.
+
 ## Predictions that failed
+
+- E108 (1): the step of FEDS that matches a filed night would be
+  the same night's. The choosing half picked the afternoon after, by
+  0.017; the other half has the same night ahead by 0.12. Not
+  resolved on 21 fires. (4): 50 to 70 % of big nights shared. 72 %.
+  (5): 50 to 65 % of cells on the same night, as Scaduto et al.
+  found for interpolated detections. 31 %. (6), half: filed area
+  0.80 to 0.95 of FEDS's. 0.79. (7): infrared-only nights would
+  agree better by 0.05. +0.02 and −0.13.
 
 - E103 (1): the scan would promote yesterday's and the matched share
   together. It promoted yesterday's alone; together they are the
@@ -650,7 +676,15 @@ same rows is in scope (TEST_PLAN rule 9).
    E107: size is not the switch, nor a run of growth. Left on Bear:
    steadiness of the profile as a switch (one more rule on the same
    fires; low prior), and a second set of pack-quality fires
-   (operator).
+   (operator). E108: "pack-quality" is not a kind of truth (the pack
+   is interpolated detections); the second record that exists is
+   the filed perimeters, for 52 fires of 2016–2019.
+1g. **A second truth** (E108). Left: whether FEDS's lead at the
+   cell is space or filing time (E109); the same forecasts scored
+   against both records on about 38 fires (scenario variants with
+   the filed truth; model runs); a source for the test fires of
+   2020–2021 (the published infrared-flight set of 2020–2024; NIFC's
+   operational archive).
 1d. **The default filter** (E94, question 4): decided by the
    operator on 2026-11-20. Amount weights with the prior floor at
    0.02 and sharpness 3 are the binary's default; the filter before
@@ -659,7 +693,8 @@ same rows is in scope (TEST_PLAN rule 9).
 1b. **Why the hundred score lower than the six.** Not the detection
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same
-   fires (agency infrared perimeters for 2020) would say.
+   fires (agency infrared perimeters for 2020) would say. E108 has
+   that second truth for 2016–2019: FEDS's edge runs ahead of it.
 3. **The time base** (DS-036): re-stamped in E77. Left: Bear's last
    nine days, where the truth stops and the fire did not (operator
    decision); the station-wind results, read 34 hours early until E77

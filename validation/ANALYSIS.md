@@ -1436,6 +1436,21 @@ the fires it touched. It also turned out that the big fire was not
 big during the days we score, so its size was never the explanation.
 The plain average stays the forecast to use.
 
+All of this had been scored against records made from satellite fire
+detections. We found a record made another way for sixty of our
+fires: the outline the fire team filed each day, usually drawn from
+an infrared flight that night (E108). We also learned that our six
+original fires are not such a record: their daily outlines are
+interpolated satellite detections too. Putting the two records side
+by side on 52 fires, they agree well on how much a fire grew each
+night (the big nights are mostly the same nights) and poorly on
+where the edge was: the satellite outline is about a quarter larger
+and reaches a given spot two or more nights before the filed one for
+three spots in ten. So what we have learned about "how big a day" is
+about the fire. What we have learned about "exactly which cells burn
+next" is partly about one record's way of drawing an edge, and needs
+checking against the other.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
