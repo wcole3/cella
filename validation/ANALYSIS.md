@@ -1249,6 +1249,23 @@ draw a confident ring, while a real fire takes one part of that ring.
 Nothing in the ensemble says "one of these sides, and I do not know
 which". Giving it a way to say that is the next experiment.
 
+**Letting the ensemble disagree about direction.** That experiment
+was run (E93). The model has a setting that turns each member's wind
+by its own random angle; with a wind strong enough to steer the fire,
+members now push in different directions. Result: for the first time
+the model's own odds beat "nothing will happen" on most fires it had
+never seen, at one, two and three days. But the check that matters
+failed. When a table reads this new map alongside the distance, it
+learns no more about where fire goes than it learned from the old
+map. The members disagree at random, so their disagreement is
+caution, not knowledge, and the lookup table is already cautious in
+the right proportion for free. Across five different ways of running
+the ensemble, how good the model's odds *look* swings enormously;
+what the model actually *knows* about place stays the same small
+amount. The best forecast we can issue on new fires today is the
+lookup table with the model's map as a second opinion, and it is only
+slightly better than the table alone.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

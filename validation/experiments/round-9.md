@@ -51,6 +51,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E90](94-e90-overconfidence.md) | Can the filter's existing settings make the model's map less wrong? | 235 (scan) + 480 (confirmation) | one can: a prior floor of 0.02 on the spread probability takes the raw map's median skill from −0.28 to +0.02 on 44 unseen fires (better on all 44); widening the ensemble makes it worse; as a mask the model then under-burns |
 | [E91](95-e91-growth-weight.md) | Does a filter that sees over-burn stop the model over-burning? | 141 (scan) + 480 | no: weighting on the overlap of new fire rewards burning everywhere (raw map −0.50, growth 1.65 times the observed) |
 | [E92](96-e92-amount-weight.md) | Held to the right amount of new fire, does the ensemble become an honest probability? | 141 (scan) + 480 | the amount, yes (1.16 times the observed; masks a little better than the default on about 30 of 44 fires); the probability, no (−0.17 at one day, −0.30 at three) |
+| [E93](97-e93-direction-spread.md) | If the members push in different directions, is their mean a better probability? | 141 (scan) + 480 | a better raw map, yes (+0.05 to +0.09, above "no growth" on 32–37 of 44 unseen fires); a map that knows more, no (what a table gets from it: +0.005 at three days, default +0.008) |
 
 ## What we know now
 
@@ -266,6 +267,16 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     ring; the table beats it by spreading the same amount thinly over
     every side.
 
+30. **What the model says can be changed a great deal; what it knows
+    about place cannot** (E90 to E93). Across five designs of the
+    ensemble (default, slow prior, growth-overlap weights, amount
+    weights, free wind rotation with a strong wind) its raw map's
+    skill at three days runs from −0.63 to +0.09 on unseen fires.
+    What a table can get from that map stays between +0.002 and
+    +0.008 throughout. The best issued forecast on unseen fires is
+    the table reading the default model's map, +0.168 at three days
+    against the table's +0.154.
+
 ## Predictions that failed
 
 - E92 (2, 3): a model held to the right amount would beat the floor
@@ -356,14 +367,13 @@ same rows is in scope (TEST_PLAN rule 9).
    E84, E85). What is untested on the hundred fires is the ground
    ahead: fuel, slope and barriers for the set (DS-018's remaining
    fetch), then wind direction against the edge's facing.
-1a. **A score with headroom** (two records, question 1). One-day
-   mask scores on the six fires are at the truth's noise level.
-   Growth over two or three days, or a score that forgives a day,
-   has room. Re-score E76 and E88 on window growth and against
-   FEDS; check the hundred-fire record against itself half a day
-   apart (DS-047). Changing the plan's metrics is the operator's
-   call. And the model's over-confidence at its source, now testable
-   on 44 unseen fires in under an hour (DS-046).
+1a. **The model at the grain it was built for** (E93, question 1).
+   On FEDS perimeters at 125 m the model adds +0.005 to a table,
+   whatever is done to its ensemble. On the pack's 30 m masks it
+   added +0.03 (E76). The remaining test is the pack at 30 m with
+   the amount weights and the lower prior floor, judged at three
+   days (DS-048), and a sharper truth for some 2020–2021 fires
+   (DS-047).
 1b. **Why the hundred score lower than the six.** Not the detection
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same
