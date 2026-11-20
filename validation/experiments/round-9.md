@@ -579,6 +579,12 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 
 ## Predictions that failed
 
+- E114 (2): the model's table would gain under +0.01 over the
+  distance table on the second record, as on FEDS. It gains +0.014
+  to +0.018.
+- E114 (5): the model's rank would not add +0.003 to the no-model
+  mean at three days on the second record. It adds +0.0045 on 21
+  fires of 21.
 - E111 (2): FEDS would overlap the flights better than the pack's
   Bear by 0.05. The pack is 0.025 ahead. (3): the pack's and FEDS's
   growth would correlate with the flights' at +0.5 and +0.7 on
@@ -719,12 +725,6 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
   Three of eight. E67 found why: the clock. With it corrected, eight.
 - E63 (1), half: Buck is ahead of the model only once the forecast
   issued at the ignition is set aside.
-- E114 (2): the model's table would gain under +0.01 over the
-  distance table on the second record, as on FEDS. It gains +0.014
-  to +0.018.
-- E114 (5): the model's rank would not add +0.003 to the no-model
-  mean at three days on the second record. It adds +0.0045 on 21
-  fires of 21.
 
 ## Still open
 
