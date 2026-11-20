@@ -32,6 +32,10 @@
     {
       "at": "2026-11-20T20:27:46.143Z",
       "sha": "c995083"
+    },
+    {
+      "at": "2026-11-20T20:57:36.529Z",
+      "sha": "8c25c68"
     }
   ],
   "createdAt": "2026-11-20T18:12:12.739Z",
@@ -94,6 +98,11 @@
       "at": "2026-11-20T20:27:46.143Z",
       "author": "agent",
       "text": "E116: table reading both records +0.107 vs flown-only +0.085 on 29 unseen fires (above on 23); gate passes. E114 batch at 37/380."
+    },
+    {
+      "at": "2026-11-20T20:57:36.529Z",
+      "author": "agent",
+      "text": "E114: model on second truth (380 runs): table +0.017 over distance (FEDS +0.003), rank +0.0045 over mean on 21/21; mean still ahead of table. Next E117: is rank the fuel map."
     }
   ],
   "resolvedAt": null,
@@ -134,10 +143,10 @@
       "updatedAt": "2026-11-20T18:24:05.868Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwpaqipvuew0y4",
       "text": "Pre-register and score standing forecasts against the second truth",
-      "updatedAt": "2026-11-20T18:12:12.739Z"
+      "updatedAt": "2026-11-20T20:57:36.529Z"
     },
     {
       "done": true,
@@ -148,6 +157,6 @@
   ],
   "title": "Second truth for the FEDS fires: daily perimeters filed by fire teams (NIFC archive), 2016-2019",
   "type": "Spike",
-  "updatedAt": "2026-11-20T20:27:46.143Z",
+  "updatedAt": "2026-11-20T20:57:36.529Z",
   "verifyCriteria": ""
 }
