@@ -334,6 +334,103 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.48 (2026-11-20, before any agreement number between the two
+  truths is computed): a second truth for the FEDS fires of
+  2016–2019, and how far it agrees with FEDS on a fire's day-by-day
+  growth (ticket DS-060).
+
+  **Why.** Both truths in hand are made from satellite active-fire
+  detections: FEDS from VIIRS 375 m; the six-fire pack from MODIS
+  and VIIRS detections interpolated to daily perimeters (Cheng et
+  al. 2022, after Scaduto et al. 2020; found 2026-11-20, the pack's
+  own paper names MODIS only). The pack is a second sample of fires,
+  not an independent record. An independent one exists for
+  2016–2019: the perimeters fire teams filed day by day, most from
+  night-time infrared flights (NIFC Open Data, "Historic Perimeters
+  <year>", the GeoMAC archive; no login). The archive says of itself
+  that a record is "not the final or official perimeter" and has no
+  accuracy assessment.
+  **Data, built before this was written.**
+  `scripts/survey_nifc_perimeters.py` (attributes only): all 60
+  sampled FEDS fires of 2016–2019 have filed perimeters inside their
+  span; 55 have a largest filed area within a factor 2 of FEDS's
+  final area; 46 of those have at least five days with an infrared
+  record. `scripts/fetch_feds_fires_perimeters.py` lays each record
+  on the fire's own 125 m grid with FEDS's rule (cell centre inside).
+  **E108 — do the two truths agree on when a fire grew?**
+  *Question:* the amount forecasts of E100 to E107 are scored on
+  FEDS's day-to-day growth. If a record made another way puts the
+  growth on other days, part of what those forecasts miss is the
+  truth's own noise, and a ceiling follows. *Design:* no model, no
+  forecast. Fires: every fire the fetch writes. A filed record
+  belongs to the night N whose noon-to-noon window (its stored time,
+  read as local) holds it; a night's filed area is the area inside
+  any record up to its last record. Hours 20 to 03 hold 79 % of the
+  3,339 records (91 % of the infrared ones), so the stored times are
+  taken to be flight times in local time. FEDS's area "at" night N
+  is read at one of five candidate steps: FEDS's night step labelled
+  N+1 (the overpass near 01:30 local in the same night; the expected
+  one), the afternoon step of N (twelve hours earlier), the
+  afternoon step of N+1 (twelve hours later), the night step of N
+  and the night step of N+2 (a day either way). Day-to-day growth is taken between
+  consecutive nights that both have a record. *The reading is chosen
+  on half the fires and everything is reported on the other half
+  (rule 10):* fires in key order, odd-numbered ones choose the
+  reading with the highest median within-fire rank correlation of
+  growth (fires with at least 8 consecutive-night pairs), and the
+  even-numbered ones are the report; the odd half's numbers are
+  given beside them and marked. Runner `exp_r9_e108.py`.
+  *Measures, at the chosen reading:*
+  (M1) level: per fire the median of |ln(filed area / FEDS area)|
+  over nights, and the overlap (intersection over union) of the two
+  final burned areas.
+  (M2) growth: within-fire rank correlation of the two nights'
+  growths; median and quartiles over fires with at least 8 pairs.
+  (M3) grew or not: a night grows when it gains at least 50 cells
+  (`GROWS`, as in E73 on); share of pairs where the two agree, and
+  Cohen's kappa pooled.
+  (M4) big days: of the nights in a fire's upper quartile of growth
+  by FEDS, the share that are in its upper quartile by the filed
+  record (chance 25 %); fires with at least 8 pairs, pooled.
+  (M5) cells: for cells burned in both, FEDS's arrival night minus
+  the filed arrival night; share at zero and within one night.
+  (M6) the same as M2 between nights whose last record is an
+  infrared one on both ends.
+  *Seen before this was written:* the survey's counts and areas; the
+  hour-of-day histogram of the stored times (no FEDS value in it);
+  the final areas of four fires from the fetch's log (filed 0.84 to
+  0.93 of FEDS on Chimney, Pier, Buck, Ferguson). Nothing by day.
+  *Predictions, written before the runner exists:*
+  (1) The chosen reading is the night step of N+1. The afternoon
+  steps either side are within 0.10 of it in median correlation;
+  the readings a day off are lower by at least 0.10.
+  (2) M2: the median within-fire correlation is between 0.5 and 0.8.
+  (3) M3: the two agree on grew-or-not on 75 to 90 % of pairs.
+  (4) M4: 50 to 70 % of FEDS's big days are big days in the filed
+  record.
+  (5) M5: 50 to 65 % of cells arrive on the same night and 80 to
+  90 % within one (Scaduto et al. 2020 report 61 % and 86 % for
+  interpolated detections against infrared flights on 42 fires).
+  (6) M1: the final overlap has a median of at least 0.75; the
+  filed area is 0.80 to 0.95 of FEDS's at the median night.
+  (7) M6: infrared-to-infrared pairs correlate higher than all
+  pairs by at least 0.05.
+  *Stated risks:* the match of a FEDS fire to an incident is by
+  place, dates and area, not by a shared identifier; a complex of
+  several incidents is skipped. Hand-sketched and GPS records are
+  mixed with infrared ones. A record's time is as filed. 2016–2019
+  only: the test fires of 2020–2021 are not covered, so this says
+  nothing yet about them. *Stop rule:* none. *What each outcome
+  means:* a median correlation at or above 0.5 with M4 above half
+  says the day-to-day growth the forecasts are scored on is mostly
+  the fire's; the filed record can then be used as a second scoring
+  truth for the training-era fires (out of fold) and the same source
+  sought for 2020–2021. Below 0.5 says the two records disagree on
+  which days a fire grew as much as the forecasts and FEDS do; the
+  amount forecasts' ceiling on FEDS is then partly a ceiling of the
+  record, and they would need scoring on windows longer than a day
+  or against both truths before more is tuned on FEDS alone.
+
 - v3.47 (2026-11-20, operator's decision): the amount-weighted
   filter is the default of `wildfire_smc`.
 
