@@ -103,9 +103,7 @@ next-day models are given the amount implicitly and scored on masks:
 the Next Day Wildfire Spread network (PR-AUC 28.4 against
 persistence's 11.5 on 1 km MODIS masks) and FireGraphNet (PR-AUC
 0.071 against a ring-distance null's 0.037) predict cells; none
-reports how much of its error is the day's total. Operational
-growth forecasts treat the amount as the product (acres per day from
-a spread model) and are not scored cell by cell. We hold no published
+reports how much of its error is the day's total. We hold no published
 figure for what knowing the day's amount is worth to a spatial
 forecast; ours is +0.08 Brier skill over a table at +0.14.
 

@@ -74,6 +74,9 @@ def passes(f, full=True):
                "gain3": float(np.mean(gains)) if gains else 0.0, "adv3": float(np.mean(gains)) / rim_n if gains else None,
                "true": {lead: (area[i + lead] - area[i]) / rim_n for lead in r9.LEADS if i + lead < len(am)},
                "true_gain": {lead: area[i + lead] - area[i] for lead in r9.LEADS if i + lead < len(am)}}
+        # for E98 (added after E97 was scored; E97 reads none of these)
+        row.update(day=i, date=str(z["step_label"][a])[:10], area=area[i], rim_n=rim_n,
+                   gains=[area[j] - area[j - 1] for j in range(1, i + 1)][-3:])
         if full:
             _, last = e76.rim_of(base, arrival)
             day = base & (arrival >= last - 1)

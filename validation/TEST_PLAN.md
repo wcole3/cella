@@ -334,6 +334,57 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.37 (2026-11-20, after E97, before the E98 scan): a forecast of
+  the amount mixed into the table (ticket DS-050).
+
+  **E98 — can the class of tomorrow's advance be forecast well
+  enough to pay?** *Question:* E97: the true class of a fire's
+  advance is worth +0.08 to a distance table on unseen fires;
+  yesterday's class, +0.009 at one day and +0.0025 at three. A
+  forecaster that gives each class a probability can hedge, and can
+  read the last three days, the fire's age and size, and weather.
+  *Design:* no model run. Forecasts at every night pass from a
+  fire's fourth day with gridMET weather on file (E73's days), one
+  to three days ahead. Classes of the advance over the window: no
+  growth, then four at the training quartiles. A cell's probability
+  is the mixture of the true-class tables under the class forecast.
+  Class forecasters: training frequencies by grew or not; boosted
+  trees (E73's, defaults); the trees averaged half and half with
+  those frequencies; multinomial logistic regression on standardised
+  predictors. Predictors: history; history + the night before's
+  weather; history + the window's own weather (an upper bound, not
+  issuable). Runner `exp_r9_e98.py`. *Scan:* five-fold by fire
+  inside the 56 training fires of 2016-2019 (`--scan`). *Promotion
+  rule, fixed now:* of the issuable arms (not the window's own
+  weather), the one with the highest out-of-fold median gain over
+  the grew-or-not table at three days goes to the 44 test fires if
+  that gain is at least +0.01 and it is ahead on at least 60 % of
+  the training fires. If none does, the same at one day, reported as
+  a one-day result. If none does at either, nothing is scored on the
+  test fires. *Checked before this was written (rule 8):* the first
+  form of the runner, out of fold on the training fires. Seen there:
+  the trees make the mixture worse than the reference (history
+  -0.014, -0.014, -0.019 at one, two, three days; with the night
+  before's weather -0.003, -0.013, -0.020; with the window's own
+  +0.003, -0.002, +0.006); the frequencies by grew or not +0.005,
+  +0.004, +0.003; E97's table +0.002, +0.003, +0.003; the true class
+  +0.066, +0.073, +0.081. The logistic and the halved arms were
+  added after seeing that and have not been run. *Prediction,
+  written before the scan:*
+  (1) No issuable arm meets the bar at three days.
+  (2) The logistic fit with the night before's weather gains between
+  -0.005 and +0.008 at one day.
+  (3) The logistic fit with the window's own weather is above the
+  one with the night before's at the median at every lead.
+  (4) The halved trees are within 0.006 of the frequencies by grew
+  or not at every lead, for history and for the night before.
+  *Stop rule:* the promotion rule. *What each outcome means:* a
+  promoted arm that passes on the test fires is the first addition
+  to the table to clear +0.01. No promotion says the amount is not
+  forecastable from these predictors at this sample size, and the
+  +0.08 stays a ceiling: the remaining sources are the fire itself
+  in more detail (what the pack's filter reads) and more fires.
+
 - v3.36 (2026-11-20, after E96, before E97 is scored on the test
   fires): the amount in the table, with no model (ticket DS-050).
 
