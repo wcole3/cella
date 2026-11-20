@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T13:17:12.920Z",
+      "sha": "ea75920"
+    }
+  ],
   "createdAt": "2026-11-20T13:12:49.561Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -9,7 +14,11 @@
   "id": "DS-055",
   "links": [],
   "number": 55,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T13:17:13.003Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -21,10 +30,25 @@
       "at": "2026-11-20T13:13:39.545Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T13:17:12.920Z",
+      "author": "agent",
+      "text": "E104 done: joint +0.000, product -0.008 over amount forecast out of fold; none promoted. Two no-model forecasts split by fire kind. Write-up 108."
+    },
+    {
+      "at": "2026-11-20T13:17:12.965Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T13:17:13.003Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T13:12:49.561Z",
@@ -35,37 +59,42 @@
       "at": "2026-11-20T13:13:39.545Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T13:17:12.965Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwp01i8px8urxs",
       "text": "Pre-register E104 (TEST_PLAN v3.43) with the instrument check disclosed",
-      "updatedAt": "2026-11-20T13:12:49.561Z"
+      "updatedAt": "2026-11-20T13:17:12.920Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp01i8putzspy",
       "text": "Scan inside the training fires; apply the promotion rule",
-      "updatedAt": "2026-11-20T13:12:49.561Z"
+      "updatedAt": "2026-11-20T13:17:12.920Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp01i8pdeoh9c",
       "text": "Score on the test fires and the pack",
-      "updatedAt": "2026-11-20T13:12:49.561Z"
+      "updatedAt": "2026-11-20T13:17:12.920Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp01i8p7pc2ux",
       "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
-      "updatedAt": "2026-11-20T13:12:49.561Z"
+      "updatedAt": "2026-11-20T13:17:12.920Z"
     }
   ],
   "title": "E104: the depth profile inside the fitted amount forecast (class tables with yesterday's share by row)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T13:13:39.545Z",
+  "updatedAt": "2026-11-20T13:17:13.003Z",
   "verifyCriteria": ""
 }
