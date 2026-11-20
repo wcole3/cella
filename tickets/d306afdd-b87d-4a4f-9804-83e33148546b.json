@@ -28,6 +28,10 @@
     {
       "at": "2026-11-20T20:25:34.320Z",
       "sha": "e8fd5dc"
+    },
+    {
+      "at": "2026-11-20T20:27:46.143Z",
+      "sha": "c995083"
     }
   ],
   "createdAt": "2026-11-20T18:12:12.739Z",
@@ -85,6 +89,11 @@
       "at": "2026-11-20T20:25:34.320Z",
       "author": "agent",
       "text": "E114 registered (v3.54): model started from and scored on second record, 76 scenarios (second125_t12) x 5 seeds; batch running."
+    },
+    {
+      "at": "2026-11-20T20:27:46.143Z",
+      "author": "agent",
+      "text": "E116: table reading both records +0.107 vs flown-only +0.085 on 29 unseen fires (above on 23); gate passes. E114 batch at 37/380."
     }
   ],
   "resolvedAt": null,
@@ -139,6 +148,6 @@
   ],
   "title": "Second truth for the FEDS fires: daily perimeters filed by fire teams (NIFC archive), 2016-2019",
   "type": "Spike",
-  "updatedAt": "2026-11-20T20:25:34.320Z",
+  "updatedAt": "2026-11-20T20:27:46.143Z",
   "verifyCriteria": ""
 }
