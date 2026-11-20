@@ -1,0 +1,65 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T14:14:22.524Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E105/E106: on Bear only yesterday's share at full weight works; on unseen fires the mean of the two no-model forecasts is safer. E107 scans five rules known at issue time (three area thresholds, three days of growth, both) inside the 47 training fires with a fixed promotion rule; a promoted rule is then scored on the 2020-2021 FEDS fires and the pack at 120 m. No model run.",
+  "guid": "cea7d6e0-21fb-49aa-97a4-a70bcb814b86",
+  "id": "DS-058",
+  "links": [],
+  "number": 58,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-20T14:14:22.524Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-20T14:14:22.576Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Working",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T14:14:22.524Z",
+      "by": "agent",
+      "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T14:14:22.576Z",
+      "by": "agent",
+      "status": "Working"
+    }
+  ],
+  "tags": [],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwp28nr0qae2p8",
+      "text": "Pre-register E107 (TEST_PLAN v3.46)",
+      "updatedAt": "2026-11-20T14:14:22.524Z"
+    },
+    {
+      "done": false,
+      "id": "tmwp28nr0e3s7z4",
+      "text": "Scan inside the training fires; apply the promotion rule; score or report firing shares",
+      "updatedAt": "2026-11-20T14:14:22.524Z"
+    },
+    {
+      "done": false,
+      "id": "tmwp28nr07i5lcq",
+      "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
+      "updatedAt": "2026-11-20T14:14:22.524Z"
+    }
+  ],
+  "title": "E107: a switch for the weight on yesterday's share (fire size, three days of growth)",
+  "type": "Spike",
+  "updatedAt": "2026-11-20T14:14:22.576Z",
+  "verifyCriteria": ""
+}
