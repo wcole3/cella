@@ -81,7 +81,8 @@ def forecasts(variant, name, wx_key, report):
     area = [float(((sc["arrival"] >= 0) & (sc["arrival"] <= t + 1e-6)).sum()) * sc["unit"] ** 2 for t in sc["obs"]]
     reps = [json.loads(Path(report(s)).read_text()) for s in range(5)]
     hists = [{(p["issued_hours"], p["lead"]): (np.array(p["hist_cells"], float), np.array(p["hist_burned"], float),
-                                               p["hours"]) for p in rep["lead"]["probability"]} for rep in reps]
+                                               p["hours"], p["expected"]) for p in rep["lead"]["probability"]}
+             for rep in reps]
     out = []
     for k, t in enumerate(sc["obs"]):
         if k < FIRST:
@@ -109,7 +110,10 @@ def forecasts(variant, name, wx_key, report):
             gain = float(nb[0][1].sum()) * sc["unit"] ** 2
             out.append({"fire": name, "lead": lead, "issued": t, "nb": nb, "state": sc["states"][t],
                         "night": hist + night, "perfect": hist + perfect, "gain1": gains[-1], "gain": gain,
-                        "adv": gain / rim})
+                        "adv": gain / rim,
+                        # for E101 (added after E100 was scored; E100 reads neither): the model's expected count
+                        # of burned cells, mean of the seeds, in 125 m cells; and the edge
+                        "expected": float(np.mean([h[(t, lead)][3] for h in hists])) * sc["unit"] ** 2, "rim": rim})
     return out
 
 

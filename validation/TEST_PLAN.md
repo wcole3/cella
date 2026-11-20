@@ -334,6 +334,90 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.40 (2026-11-20, after E100, before E101's scan or any score on
+  the pack or the test fires): the model's expected count and the
+  fire's half-days as predictors of the amount (ticket DS-052).
+
+  **E101 — is the model's amount the same information as the fitted
+  amount, and do the half-days add to the combined forecaster?**
+  *Question:* E100's fitted forecast of the amount (history and the
+  night before's weather) beat the model's map on unseen FEDS fires
+  and lost to it on Bear, Ferguson and Pier of the pack. The model's
+  own expected count of burned cells was never a predictor in that
+  fit, and E99's half-days were never in this pipeline. *Design:* no
+  model run; E100's pipeline unchanged (forecasts, distance rows,
+  classes, true-class tables, boosted trees averaged with the base
+  frequencies; tables and fits from the 47 pre-fire FEDS fires of
+  2017-2019). Predictor sets of the class fit: night (E100's, the
+  reference); model (ln(1 + the model's expected count of burned
+  cells over the window, mean of five seeds), and that count over
+  the cells on the edge); night + model; half-days + night (E99's
+  nine half-day terms; FEDS fires only, the pack's daily masks have
+  none); half-days + night + model. Each read two ways: mixed over
+  the true-class distance tables ("amount") and over the true-class
+  tables by distance and the rank of the model's probability
+  ("rank"). Runner `exp_r9_e101.py`.
+  (a) No scan: night, model and night + model as amount forecasts on
+  the pack's five pre-fire fires at 120 m (primary) and the FEDS
+  fires of 2020-2021; with them, per fire, the rank correlation of
+  the true gain with the model's count and with yesterday's gain.
+  (b) Scan, five-fold by fire inside the 47 training fires: night +
+  model, half-days + night, half-days + night + model, read under
+  rank against the night set under rank. *Promotion rule, fixed
+  here:* at three observations ahead, the candidate with the highest
+  median gain over the night set goes to the test fires if that
+  median is at least +0.003 and it is above the night set on at
+  least 60 % of the scan's fires; on a tie the set with fewer
+  predictors; otherwise none goes. +0.003 is the size of the model's
+  whole knowledge of place (E96): a smaller addition is not worth a
+  further source of data. On the test fires only the night set and
+  the promoted one are read under rank.
+  *Checked before this was written (rule 8), `--check`, the 47
+  training fires only, no fit and no score:* the half-day terms read
+  from the FEDS files line up with the scenarios (cells burned at
+  the issuing step differ by 0). The model's expected count over the
+  true gain on growth windows, quartiles: 0.49 / 1.04 / 2.00 at one
+  ahead, 0.52 / 1.26 / 2.68 at three. Rank correlation with the true
+  gain within a fire, median over fires: the model's count +0.61,
+  +0.59, +0.51 at one, two, three ahead; yesterday's gain +0.64,
+  +0.65, +0.61. Already seen, from E100: the model's table and the
+  night-set amount forecast on the pack and on the test fires.
+  *Gate (a), the pack at 120 m, three observations ahead (v3.30):*
+  the amount forecast from night + model is within 0.005 of the
+  better of the model's table and the night-set amount forecast, or
+  above it, on at least four of five fires. A pass reads "the
+  model's amount can be carried into a fitted forecaster as one
+  number". *Gate (b), the test fires, three ahead:* the promoted
+  set under rank is above the night set under rank on at least 60 %
+  of fires with a median gain of at least +0.003. *Prediction,
+  written before the scan and before scoring:*
+  (1) Gate (a) fails: on Bear the amount forecast with the model's
+  count stays more than 0.005 below the model's table.
+  (2) On the pack the amount forecast from night + model is above
+  the one from night on at least three of five fires at three ahead.
+  (3) On the test fires the median gain of night + model over night,
+  as amount, is within 0.002 of zero at every lead.
+  (4) The model's count has the higher rank correlation with the
+  true gain on at least three of five pack fires at three ahead, and
+  on fewer than half of the test fires at every lead.
+  (5) The scan promotes a set with the half-days in it; on the test
+  fires its median gain over the night set is above zero and under
+  +0.003 at three ahead, so gate (b) fails.
+  *Stated risks:* the class fit learns what the model's count is
+  worth on FEDS fires, where it is no better than yesterday's gain,
+  and is then applied to the pack, where the model's amount is good.
+  The count is the mean of five runs, smoother than one run's. The
+  test fires of (b) are the fires E99 scored its half-days on: a
+  second pipeline, not a second sample of fires. *Stop rule:* none.
+  *What each outcome means:* gate (a) passing says the model can be
+  used as an amount predictor inside a fitted forecaster and its map
+  is not needed for the amount. Failing with the fit ignoring the
+  count (prediction 3 holding and the pack unchanged from E100) says
+  the worth of the model's amount is particular to the fires it is
+  learned on, and a forecaster for the pack's kind of fire needs the
+  pack's kind of truth to learn from. Gate (b) passing makes the
+  promoted set the best issuable forecast; failing leaves E100's.
+
 - v3.39 (2026-11-20, after E99, before E100 is scored on the pack
   or the test fires): the no-model amount forecaster against the
   spread model (ticket DS-051).
