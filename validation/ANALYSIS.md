@@ -1528,6 +1528,13 @@ model knows where lakes and rock are, the flown outline goes round
 them, and the satellite outline is a smooth shape drawn straight
 across. That is the next thing to check.
 
+We checked (E117), and the suspicion was only half right. The flown
+outlines do avoid lakes and rock more than the satellite outline
+does. But such ground is about a twentieth of the land around a
+fire, and a forecast that knows the fuel map gains nothing at the
+typical fire. So the model's small edge on the flown record is not
+simply its map of what can burn. We do not yet know what it is.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

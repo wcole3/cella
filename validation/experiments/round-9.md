@@ -74,6 +74,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E113](117-e113-flown-edge-from-feds.md) | What can a forecast made from FEDS say about the flown edge? | none (no forecast from a model) | a good deal, if it may speak inside FEDS's outline: 0.66 of a night's flown growth is already inside it. Signed distance from FEDS's edge +0.074, the flown state's own table +0.049, outside FEDS only +0.002 |
 | [E114](118-e114-model-second-truth.md) | Does anything we concluded about the model change when the flown perimeter is its state and its judge? | 380 runs (76 scenarios × 5 seeds) | mostly not: raw map below "no growth", the no-model mean ahead of the model's table. But the table adds +0.014 to +0.018 (FEDS +0.003 to +0.006) and the model's rank adds +0.0045 to the mean on 21 fires of 21 |
 | [E116](120-e116-both-records.md) | Do the two records add up as a forecast of the flown edge? | none (no forecast from a model) | yes: flown distance, yesterday's share and whether FEDS holds the cell gain +0.107 against +0.085 for the flown record alone (above on 23 of 29) |
+| [E117](121-e117-fuel-map.md) | Is the model's place on the flown record the fuel map? | none (no forecast from a model) | no: burnable-or-not adds +0.0004 in the flights (15 of 29 fires), fuel class +0.003 (15 of 29). The hull does cross more unburnable ground, at a size that does not matter |
 
 ## What we know now
 
@@ -577,6 +578,14 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     flown perimeters go round what cannot burn, FEDS's hull does
     not.
 
+53. **The fuel map is not the model's place** (E117). A distance
+    table that knows burnable from unburnable gains +0.0004 in the
+    flights and −0.0006 in FEDS on 29 unseen fires; by fuel class
+    +0.003 on half of them. Flown perimeters do go round unburnable
+    ground more than FEDS's hull, but it is a twentieth of the
+    cells in play. What the model's rank adds on the flown record
+    (E114) is still unexplained and still +0.003 to +0.005.
+
 ## Predictions that failed
 
 - E114 (2): the model's table would gain under +0.01 over the
@@ -799,9 +808,11 @@ same rows is in scope (TEST_PLAN rule 9).
    flown edge (+0.074). E116: a table reading both records gains
    +0.107 (flown alone +0.085). E114: the model started from the
    second record adds more than on FEDS (table +0.017, rank +0.0045
-   over the mean on 21 of 21). Left: whether that rank is the fuel
-   map (E117, no model); the satellite detections as a second
-   observation for the model; raw
+   over the mean on 21 of 21). E117: that rank is not the fuel
+   map. Left: the model's probability per cell beside fuel, slope,
+   wind-facing and exact distance (an output added to the example
+   binary; one run); the satellite detections as a second
+   observation for the model (proposed to the operator); raw
    detections in place of FEDS's hull; flown distance by FEDS
    depth; the fires where FEDS's lead fails; the same on the pack
    fires
