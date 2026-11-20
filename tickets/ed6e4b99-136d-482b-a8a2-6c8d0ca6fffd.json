@@ -1,0 +1,55 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T13:03:25.919Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E102: yesterday's share by distance row (no model) matches the spread model's table at one observation ahead and trails at three. E103 tests a lead-matched no-model profile (the share of each row that burned over the last L observations, from the edge as it was L observations ago, for a forecast L ahead) against the model's whole table, and a table keyed on both to see what the model adds to it. Pack at 120 m and 30 m, 44 unseen FEDS fires. No model run.",
+  "guid": "ed6e4b99-136d-482b-a8a2-6c8d0ca6fffd",
+  "id": "DS-054",
+  "links": [],
+  "number": 54,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-20T13:03:25.919Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T13:03:25.919Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwozpfbz2iujl8",
+      "text": "Pre-check the lead-matched instrument on training fires; pre-register E103 (TEST_PLAN v3.42)",
+      "updatedAt": "2026-11-20T13:03:25.919Z"
+    },
+    {
+      "done": false,
+      "id": "tmwozpfbzhkdm7n",
+      "text": "Score on the pack and the FEDS test fires",
+      "updatedAt": "2026-11-20T13:03:25.919Z"
+    },
+    {
+      "done": false,
+      "id": "tmwozpfbzgcrx05",
+      "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
+      "updatedAt": "2026-11-20T13:03:25.919Z"
+    }
+  ],
+  "title": "E103: a no-model depth profile of the forecast's own length, and whether the model's profile adds to it",
+  "type": "Spike",
+  "updatedAt": "2026-11-20T13:03:25.919Z",
+  "verifyCriteria": ""
+}

@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T13:03:25.767Z",
+      "sha": "cb3bcae"
+    }
+  ],
   "createdAt": "2026-11-20T12:56:27.163Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -9,7 +14,11 @@
   "id": "DS-053",
   "links": [],
   "number": 53,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T13:03:25.864Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -21,10 +30,25 @@
       "at": "2026-11-20T12:56:30.293Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T13:03:25.767Z",
+      "author": "agent",
+      "text": "E102 done: gate passes, model's addition = depth profile (96-117 % on 4 of 5). No-model yesterday's share matches model at 1 ahead, trails at 3. Write-up 106."
+    },
+    {
+      "at": "2026-11-20T13:03:25.808Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T13:03:25.864Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T12:56:27.163Z",
@@ -35,31 +59,36 @@
       "at": "2026-11-20T12:56:30.293Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T13:03:25.808Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwozgg7vqj6wvk",
       "text": "Pre-check the row-mean instrument on training fires; pre-register E102 (TEST_PLAN v3.41)",
-      "updatedAt": "2026-11-20T12:56:27.163Z"
+      "updatedAt": "2026-11-20T13:03:25.767Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwozgg7vcjixg0",
       "text": "Score on the pack at 120 m and the FEDS test fires",
-      "updatedAt": "2026-11-20T12:56:27.163Z"
+      "updatedAt": "2026-11-20T13:03:25.767Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwozgg7vu8a6f9",
       "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
-      "updatedAt": "2026-11-20T12:56:27.163Z"
+      "updatedAt": "2026-11-20T13:03:25.767Z"
     }
   ],
   "title": "E102: is the spread model's addition its depth profile? (distance x row-mean probability)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T12:56:30.293Z",
+  "updatedAt": "2026-11-20T13:03:25.864Z",
   "verifyCriteria": ""
 }
