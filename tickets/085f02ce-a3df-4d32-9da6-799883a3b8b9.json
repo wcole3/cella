@@ -16,15 +16,25 @@
       "at": "2026-11-20T13:12:49.561Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-20T13:13:39.545Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-20T13:12:49.561Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T13:13:39.545Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [],
@@ -56,6 +66,6 @@
   ],
   "title": "E104: the depth profile inside the fitted amount forecast (class tables with yesterday's share by row)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T13:12:49.561Z",
+  "updatedAt": "2026-11-20T13:13:39.545Z",
   "verifyCriteria": ""
 }
