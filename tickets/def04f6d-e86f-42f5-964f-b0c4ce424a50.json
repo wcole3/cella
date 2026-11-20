@@ -1,0 +1,58 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T08:10:20.723Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E96: what the spread model adds to a distance table is mostly its amount forecast (+0.02 on the pack, +0.003 on the hundred fires); place is +0.003 on both. True amount is worth +0.07-0.10 on the hundred fires. Test the no-model form: split the table by how much the fire advanced yesterday, not only whether.\n\nE83 forecasts and split (56 train / 44 test FEDS fires). Tables: grew-or-not (reference), yesterday advance quartile classes (primary), three-day mean, true-amount class (ceiling). Standing gate at three days.",
+  "guid": "def04f6d-e86f-42f5-964f-b0c4ce424a50",
+  "id": "DS-050",
+  "links": [],
+  "number": 50,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-20T08:10:20.723Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T08:10:20.723Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "table"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwop8iiboc8rud",
+      "text": "Pre-register; in-sample check",
+      "updatedAt": "2026-11-20T08:10:20.724Z"
+    },
+    {
+      "done": false,
+      "id": "tmwop8iib5imma2",
+      "text": "Score on test fires",
+      "updatedAt": "2026-11-20T08:10:20.724Z"
+    },
+    {
+      "done": false,
+      "id": "tmwop8iibji329t",
+      "text": "Write-up",
+      "updatedAt": "2026-11-20T08:10:20.724Z"
+    }
+  ],
+  "title": "E97: the amount in the probability table with no model (yesterday advance classes; true-amount ceiling), hundred fires",
+  "type": "Spike",
+  "updatedAt": "2026-11-20T08:10:20.724Z",
+  "verifyCriteria": "- Pre-registered with the in-sample check disclosed.\n- Scored on the 44 test fires at 1/2/3 days; ceiling reported.\n- Write-up with predictions scored, published-results block, follow-up."
+}
