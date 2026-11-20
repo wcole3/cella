@@ -1415,6 +1415,19 @@ still bad, and nothing known the night before tells us that a fire
 is the running kind. That, and the wind of the days ahead, is where
 the fire model still earns its keep.
 
+**How much of that is just knowing the weather?** Most of it (E106).
+We gave the averaged forecast the weather that was later recorded
+for the days being forecast, which is better than any real forecast
+could be. On four of the five original fires it then matched or beat
+the fire model three days ahead, and on new fires its gain nearly
+doubled. So the fire model's advantage at three days was mostly that
+it was told the wind and the simple forecasts were not. The one
+exception is the big running fire, where no amount of weather helps
+the "how big a day" forecast: its idea of a big day, learned from
+ordinary fires, does not fit a fire that size. This also sizes the
+prize for fetching real weather forecasts: at best about as much
+again as the simple forecast already gains.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

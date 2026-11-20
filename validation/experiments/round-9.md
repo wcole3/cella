@@ -64,6 +64,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E103](107-e103-matched-profile.md) | Does a no-model profile of the forecast's own length hold at three days, and does the model's profile add to it? | none (stored reports) | no: the last three days' share is worse than yesterday's everywhere it was scored (scan −0.003 against +0.002; pack, below on four of five; unseen fires −0.002 against +0.003). Yesterday's share: within 0.005 of the model or above on five pack fires of five at one and two ahead, three at three (gate: four). The model's profile adds +0.004 on the pack, nothing on unseen fires |
 | [E104](108-e104-profile-in-amount.md) | Does yesterday's share by row add to the fitted amount forecast? | none (stored reports) | no: +0.000 at three days out of fold as a joint table, −0.008 as a product; nothing promoted. The two no-model forecasts are each best on a different kind of fire (yesterday's share on Bear, Ferguson, Pier; the class forecast on Brattain, Buck and on 25 of 37 unseen fires) |
 | [E105](109-e105-mean-of-two.md) | Does a plain mean of the two no-model forecasts hold on both kinds of fire? | none (stored reports) | on unseen fires yes (+0.0175 at three days against the amount forecast's +0.0130; above the table on 30 of 37; fire by fire level); on the pack at one and two observations ahead (five and four of five within 0.005 of the model or above), not at three (two; gate: four) |
+| [E106](110-e106-mean-weather-bound.md) | Given the window's own weather, does the mean match the model on the pack at three days, and what is weather worth to the forecaster carried? | none (stored reports) | yes on four pack fires of five (gate: four; Bear 0.028 below). On unseen fires +0.023, +0.029, +0.032 against +0.011, +0.013, +0.018 without: up to +0.009 fire by fire (an upper bound) |
 
 ## What we know now
 
@@ -453,6 +454,19 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     supplies a day out; a lead at three days on running fires that
     no table has matched.
 
+43. **The model's three-day lead on the pack is the weather, except
+    on Bear** (E106). With the amount half given the window's own
+    weather (an upper bound), the mean is within 0.005 of the
+    model's table or above it on Brattain, Buck, Ferguson and Pier
+    at three observations ahead, ahead by 0.012 and 0.048 on the
+    first two. On unseen fires it gains +0.023, +0.029, +0.032
+    against the issuable mean's +0.011, +0.013, +0.018: up to +0.009
+    fire by fire is the most a weather forecast could add. Bear
+    stays at +0.005 against the model's +0.033: every forecast with
+    FEDS-fire class tables in it loses there, with or without
+    weather, and yesterday's share at full weight (+0.046) is the
+    only no-model forecast that works.
+
 ## Predictions that failed
 
 - E103 (1): the scan would promote yesterday's and the matched share
@@ -621,7 +635,10 @@ same rows is in scope (TEST_PLAN rule 9).
    days. Left: a weight on yesterday's share that depends on the
    fire (scan inside the training fires); the weather bound on the
    pack at three days (what the model has there that no table
-   does).
+   does). E106: weather is the lead on four fires of five. Left:
+   Bear (why FEDS-fire class tables are wrong for it; whether fire
+   size is the switch for the weight on yesterday's share), and
+   what a real forecast keeps of the bound (operator, DS-044).
 1d. **The default filter** (E94, question 4): amount weights with
    the prior floor at 0.02 are recommended to the operator as the
    default; the present one would stay as a named mode.
