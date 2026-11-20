@@ -1321,6 +1321,26 @@ filter is fitted to how fast the fire has been growing. That points
 the next work at forecasting the amount directly, which is also where
 the largest known headroom is.
 
+**Forecasting the amount.** Three quick experiments followed, none
+using the fire model at all (E97 to E99). First: how much is the
+amount worth? If the lookup table were simply told how far the fire's
+edge would advance (in four rough classes), it would improve by about
++0.08, more than half again on top of what it scores now. That is by
+far the largest prize found on the hundred fires. Second: can we
+forecast it? Not from the fire's own recent history; yesterday's
+growth says little about tomorrow's beyond "it was growing". The
+weather of the day itself does: knowing it recovers about a third of
+the prize (+0.023), and this held on fires the method had never seen.
+That is an upper limit, because the weather record we used is written
+after the fact; a real forecast would keep some share of it. Third:
+what can be issued the night before? Adding the satellite's
+half-daily record of how active the fire was, with yesterday's
+weather, gives about +0.01. That is small, but it is the first
+improvement to the table in fifteen attempts to reach the threshold
+set for all of them, and it only just reaches it. One caution worth
+repeating in plain terms: a forecast of the amount must be modest. A
+confident one made the table worse than having none.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
