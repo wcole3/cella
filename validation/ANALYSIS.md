@@ -1304,6 +1304,23 @@ both forms, the benefit disappears when the fire is rebuilt from the
 coarse satellite outlines and the coarser weather; for the other two
 it does not. Four fires are too few to say more.
 
+**Where, or how much?** One more experiment (E96) finally separated
+the two things a fire forecast can know: *where* the fire will go and
+*how much* it will grow. The trick: instead of reading the model's
+odds for each spot, read only the model's ranking of spots that are
+equally far from the fire, on the same day. A ranking says which
+spots the model prefers; it says nothing about how much fire it
+expects. Result: the ranking alone improves the lookup table by a
+sliver (+0.003), and by the same sliver on the six fires and on the
+hundred. Nearly everything else the model contributes on the six
+fires is its sense of how much the fire will grow that day. So the
+picture is now simple. The model's detailed geometry (fuel, slope and
+wind on a grid) tells it very little about where. What it does well,
+on the fires where it does well, is judge the amount, because its
+filter is fitted to how fast the fire has been growing. That points
+the next work at forecasting the amount directly, which is also where
+the largest known headroom is.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

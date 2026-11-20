@@ -54,6 +54,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E93](97-e93-direction-spread.md) | If the members push in different directions, is their mean a better probability? | 141 (scan) + 480 | a better raw map, yes (+0.05 to +0.09, above "no growth" on 32–37 of 44 unseen fires); a map that knows more, no (what a table gets from it: +0.005 at three days, default +0.008) |
 | [E94](98-e94-pack-amount.md) | At the grain it was built for, with an honest amount, what does the model know about place? | 30 | more than with the default filter, by a table's reading: gain over distance +0.013 to +0.22 (default −0.001 to +0.16), higher on six fires of six at every lead; growth 0.9–1.5 times the observed; raw map above "no growth" on three of five pre-fire fires at three days. Whether the gain is place or amount is open |
 | [E95](99-e95-grain.md) | Is the model's addition a matter of grain? | 150 | no: at 120 m the pack keeps the gain (median +0.030 at three days against +0.032 at 30 m; gate: below half on four of five, got none) and the honest amount; with tables from 47 unrelated fires the gain is +0.02 on five of five |
+| [E96](100-e96-rank-table.md) | Is what the model adds to a distance table knowledge of where, or of how much? | none (stored reports) | how much: the rank of its probability within a forecast and distance row adds +0.003 on the pack and +0.003 on the hundred fires; the whole probability +0.024 and +0.006. Where is at least half on one pack fire of five (gate: four) |
 
 ## What we know now
 
@@ -312,8 +313,24 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     is built from FEDS perimeters and gridMET wind, and on the other
     two it does not.
 
+33. **The model knows how much, and only slightly where** (E96). Read
+    for the rank of its probability alone (which cells it prefers at
+    a given distance in a given forecast, with no information on the
+    amount) the model's map adds +0.003 to a distance table on the
+    pack and +0.003 on 44 unseen FEDS fires, with either filter. The
+    rest of what it adds, +0.02 on the pack and +0.003 on the hundred
+    fires, is its forecast of the amount, the depth and its
+    confidence. This is the same verdict at 30 m and 120 m, with
+    tables from 47 FEDS fires or four pack fires, and in both halves
+    of each fire's forecasts. It makes item 30 exact: the constant
+    is the +0.003 of place; what differs between the pack and the
+    hundred fires is how good the filter's amount is.
+
 ## Predictions that failed
 
+- E96 (4): the default filter would know place as well as the
+  amount-weighted one. On Bear, Buck and Pier its ranks are worse by
+  0.007 to 0.008 and at or below zero.
 - E95 (1, 2): the model's addition would fall by half at 120 m and
   at every step of the ladder. It does not fall on any fire by half,
   and rises on two.
@@ -420,10 +437,11 @@ same rows is in scope (TEST_PLAN rule 9).
 1e. **Experiments on the pack can run at 120 m** (E95): the same
    gain and amount at about a hundredth of the run time. Tolerant F1
    is the score that does not carry over.
-1c. **Is the pack's gain place or amount?** (E94, look 3.) On six
-   fires the default model's addition can be had from one number per
-   forecast; on 44 unseen fires that number is worse than nothing.
-   Not a finding until the two agree.
+1c. **A forecast of the amount that needs no model** (E96, question
+   1). The pack's gain is the filter's amount (E96). The table is
+   split only by whether the fire grew yesterday; split by how much,
+   it is the no-model form of the same knowledge. On the hundred
+   fires the true amount is worth +0.07 to +0.10. E97.
 1d. **The default filter** (E94, question 4): amount weights with
    the prior floor at 0.02 are recommended to the operator as the
    default; the present one would stay as a named mode.
