@@ -334,6 +334,68 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.58 (2026-11-20, after E117, before any run on the swapped
+  truth): the pack's scenarios with FEDS as the truth (ticket
+  DS-047).
+
+  **E118 — is it the perimeters?** *Question:* a table reading the
+  model's probability adds more on the pack's fires (+0.033 at
+  three days at 120 m, E105) than on FEDS fires (+0.002 to +0.006),
+  and not because of the grain (E95). The pack's scenario and the
+  FEDS scenario of the same fire differ in truth, fuel, wind and
+  grid at once (question 1a of round 9). The pack's masks are
+  interpolated detections (E108): a smooth surface a spreading
+  model may fit by construction. This changes the truth alone.
+  *Data, built before this was written:* variant `pack120_feds`:
+  the `pack120` scenario of each of the five pre-fire pack fires
+  with its truth replaced by FEDS's record of the fire, read at the
+  centre of each 120 m cell; the pack's observation at 10:00 UTC on
+  a date uses the FEDS night pass labelled with that date; cells
+  burned at hour 0 are the ignition. Fuel, elevation, wind and
+  ticks are the pack's. *Checked before this was written (rule 8),
+  the two truths only, no model:* every pack observation has a FEDS
+  step (15, 22, 30, 30, 31). At the last one FEDS holds 1.34, 1.05,
+  1.17, 1.15, 1.10 times the pack's cells (Bear, Brattain, Buck,
+  Ferguson, Pier), overlap 0.74, 0.82, 0.80, 0.87, 0.87; daily
+  growth rank correlation +0.61, +0.87, +0.69, +0.82, +0.93. *Runs:*
+  five fires × seeds 0–4, 32 members, `SMC_LEAD=3`, amount weights
+  (E94's settings, as E95's 120 m runs): 25 runs. *Reading:* E105's
+  pipeline with tables and fits from the 47 pre-fire FEDS fires, as
+  E100 on. Three columns per fire: the pack's truth (E95's runs),
+  FEDS's truth on the pack's scenario (these), FEDS's own scenario
+  of the fire (`feds125_t12`, the standing runs). Runner
+  `exp_r9_e118.py`. *Gate ("it is the perimeters"), three days:*
+  the model's table gains less over the distance table with FEDS's
+  truth than with the pack's on at least four fires of five, and
+  with FEDS's truth it is within 0.01 of the gain on FEDS's own
+  scenario on at least three. *Predictions, written before any
+  run:*
+  (1) The first half of the gate holds: lower with FEDS's truth on
+  four fires of five.
+  (2) The median over the five fires of the model's gain with
+  FEDS's truth at three days is under +0.015.
+  (3) Yesterday's share gains less with FEDS's truth than with the
+  pack's at one day on four fires of five (E111's guess: the
+  interpolation makes consecutive days alike).
+  (4) With FEDS's truth the no-model mean is within 0.005 of the
+  model's table or above it on four fires of five at three days (on
+  the pack's truth: two).
+  *Stated risks:* five fires, two of them the holdout pair
+  (Ferguson, Pier), as every pack result; an existence check. FEDS
+  at 125 m sampled onto 120 m cells. The tables are counted on FEDS
+  fires at 125 m, so the FEDS-truth column is on home ground and
+  the pack-truth column is not: a lower gain could come from a
+  better-fitting distance table and not from a worse model (the
+  distance table's own skill is printed for that). *Stop rule:*
+  none. *What each outcome means:* the gate passing says the
+  model's larger addition on the pack was a property of the pack's
+  masks; the pack then tells us about interpolated masks and the
+  campaign's reference for the model is the FEDS and flown fires.
+  The gain staying with FEDS's truth says it is the pack's fuel,
+  wind or grid, and the FEDS scenarios are the poorer ones: then
+  the wind (ERA5 hourly against gridMET daily) is the first thing
+  to swap.
+
 - v3.57 (2026-11-20, after E114, before E117 is scored on the test
   fires; v3.56 is held with E115 for the GFS experiment of DS-044):
   the fuel map as the model's place (ticket DS-060).
