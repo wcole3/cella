@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T13:12:23.919Z",
+      "sha": "1307d37"
+    }
+  ],
   "createdAt": "2026-11-20T13:03:25.919Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -9,7 +14,11 @@
   "id": "DS-054",
   "links": [],
   "number": 54,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T13:12:24.006Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -21,10 +30,25 @@
       "at": "2026-11-20T13:04:34.886Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T13:12:23.919Z",
+      "author": "agent",
+      "text": "E103 done: matched (L-day) share worse than yesterday's everywhere; yesterday's promoted; gate fails 3 of 5 at three ahead, 5 of 5 at one and two. Write-up 107."
+    },
+    {
+      "at": "2026-11-20T13:12:23.961Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T13:12:24.006Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T13:03:25.919Z",
@@ -35,31 +59,36 @@
       "at": "2026-11-20T13:04:34.886Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T13:12:23.961Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwozpfbz2iujl8",
       "text": "Pre-check the lead-matched instrument on training fires; pre-register E103 (TEST_PLAN v3.42)",
-      "updatedAt": "2026-11-20T13:03:25.919Z"
+      "updatedAt": "2026-11-20T13:12:23.919Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwozpfbzhkdm7n",
       "text": "Score on the pack and the FEDS test fires",
-      "updatedAt": "2026-11-20T13:03:25.919Z"
+      "updatedAt": "2026-11-20T13:12:23.919Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwozpfbzgcrx05",
       "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
-      "updatedAt": "2026-11-20T13:03:25.919Z"
+      "updatedAt": "2026-11-20T13:12:23.919Z"
     }
   ],
   "title": "E103: a no-model depth profile of the forecast's own length, and whether the model's profile adds to it",
   "type": "Spike",
-  "updatedAt": "2026-11-20T13:04:34.886Z",
+  "updatedAt": "2026-11-20T13:12:24.006Z",
   "verifyCriteria": ""
 }
