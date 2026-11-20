@@ -75,6 +75,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E114](118-e114-model-second-truth.md) | Does anything we concluded about the model change when the flown perimeter is its state and its judge? | 380 runs (76 scenarios × 5 seeds) | mostly not: raw map below "no growth", the no-model mean ahead of the model's table. But the table adds +0.014 to +0.018 (FEDS +0.003 to +0.006) and the model's rank adds +0.0045 to the mean on 21 fires of 21 |
 | [E116](120-e116-both-records.md) | Do the two records add up as a forecast of the flown edge? | none (no forecast from a model) | yes: flown distance, yesterday's share and whether FEDS holds the cell gain +0.107 against +0.085 for the flown record alone (above on 23 of 29) |
 | [E117](121-e117-fuel-map.md) | Is the model's place on the flown record the fuel map? | none (no forecast from a model) | no: burnable-or-not adds +0.0004 in the flights (15 of 29 fires), fuel class +0.003 (15 of 29). The hull does cross more unburnable ground, at a size that does not matter |
+| [E118](122-e118-pack-feds-truth.md) | Is the model's larger addition on the pack the perimeters? | 25 runs (pack scenarios, FEDS truth) | yes on four fires of five: median gain at three days +0.033 with the pack's masks, +0.001 with FEDS's record on the same scenario, +0.004 on FEDS's own scenario. Brattain keeps its +0.02 on every record |
 
 ## What we know now
 
@@ -586,8 +587,21 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     cells in play. What the model's rank adds on the flown record
     (E114) is still unexplained and still +0.003 to +0.005.
 
+54. **The model's larger addition on the pack was the pack's
+    masks** (E118). The pack's scenarios with only the truth
+    changed to FEDS's record of the same fires: the model's table
+    over the distance table at three days goes from a median
+    +0.033 to +0.001, the level of FEDS's own scenarios (+0.004).
+    Bear and Pier fall below the distance table; Buck's +0.1 was a
+    distance table that did not fit the pack's Buck; Brattain keeps
+    +0.02 on every record. The pack's masks are an interpolated
+    surface, which a spreading model fits. Question 1a is answered.
+
 ## Predictions that failed
 
+- E118 (3): yesterday's share would gain less with FEDS's truth
+  than with the pack's on four pack fires of five at one day. Three
+  (Bear, Buck, Pier); on Brattain and Ferguson it gains more.
 - E114 (2): the model's table would gain under +0.01 over the
   distance table on the second record, as on FEDS. It gains +0.014
   to +0.018.
@@ -747,7 +761,10 @@ same rows is in scope (TEST_PLAN rule 9).
    ahead: fuel, slope and barriers for the set (DS-018's remaining
    fetch), then wind direction against the edge's facing.
 1a. **Why the model adds more on the pack than on the hundred
-   fires** (E94, E95). Not the grain and not the tables (E95). On
+   fires** (E94, E95). *Answered by E118: the pack's masks (four
+   fires of five). Left: the shape of a night's growth in the pack,
+   FEDS and the flights; Brattain, where the gain is on every
+   record.* Not the grain and not the tables (E95). On
    Buck and Pier the gain goes when the scenario is built from FEDS
    perimeters and gridMET wind; on Brattain and Ferguson it stays.
    The pack's 120 m scenario with its truth swapped for the FEDS

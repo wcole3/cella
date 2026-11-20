@@ -1535,6 +1535,20 @@ fire, and a forecast that knows the fuel map gains nothing at the
 typical fire. So the model's small edge on the flown record is not
 simply its map of what can burn. We do not yet know what it is.
 
+The same day we settled an older puzzle (E118). On our original six
+fires the model had always looked far more useful than on the
+hundred others. Those six come with outlines made by smoothing
+satellite detections into a continuous surface. We kept everything
+about those scenarios (terrain, fuel, wind) and swapped in the
+other satellite record's outlines of the same fires. The model's
+advantage vanished on four of the five fires we could test. A
+smooth surface grows in neat bands, and a spreading model produces
+neat bands, so the two agreed for a reason that has little to do
+with the fire. The six fires were telling us about their outlines.
+Our honest estimate of what the model adds is the small one from
+the hundred fires, and the somewhat larger one from the flown
+perimeters.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
