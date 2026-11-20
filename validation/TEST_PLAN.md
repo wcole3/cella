@@ -334,6 +334,57 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.51 (2026-11-20, after E110, before E111 is run): the pack's
+  Bear against North Complex's infrared flights (ticket DS-060).
+
+  **E111 — is the pack's record of Bear's days the fire's?**
+  *Question:* every forecast with FEDS-fire class tables fails on
+  the pack's Bear (E104 to E107) and only yesterday's share works
+  there. E110 found FEDS's North Complex among the fires that agree
+  best with the flights. The pack's Bear is a 22 by 19 km box of
+  that complex with masks from another product (interpolated MODIS
+  and VIIRS detections). It has not been compared with anything.
+  *Design:* one fire; no model, no forecast. On the pack's own 30 m
+  grid: the pack's daily masks; the flights of incident
+  CA-PNF-001308, a flight belonging to the night its local solar
+  time falls in; FEDS's North Complex sampled onto the grid and read
+  at the night step of N+1 as in E110. The pack's mask dated D
+  stands for about 10:00 UTC on D+1 (E67, E77), so for flight night
+  N the expected mask is the one dated N; N−1 and N+1 are read
+  beside it. Two spans: the pack's kept dates (to 2 September, the
+  15 observations every experiment uses) and the dropped ones (3 to
+  10 September). Each record against the flights: the flights' area
+  over the record's at the median night; overlap on growing nights
+  (all, and even- and odd-numbered nights apart: the second sample
+  one fire allows); rank correlation of a night's growth; grew or
+  not (E73's 50 cells of 125 m, in 30 m cells); for cells new in
+  both, the share first held on the same night and the share the
+  record holds two or more nights early. Runner `exp_r9_e111.py`.
+  *Checked before this was written (rule 8), FEDS and the pack
+  only, no flight:* the pack's grid is its buffered box with row 0
+  north (the pack's 2 September mask overlaps FEDS 0.735 that way
+  and 0.356 the other way up). *Predictions, written before the
+  run:*
+  (1) Of the three pack readings the mask dated N has the highest
+  overlap on the kept dates.
+  (2) On the kept dates FEDS overlaps the flights better than the
+  pack does, by at least 0.05.
+  (3) On the kept dates the pack's growth correlates with the
+  flights' at +0.5 or more and FEDS's at +0.7 or more.
+  (4) The flights' area is 0.6 to 0.9 of the pack's at the median
+  kept night.
+  (5) On the dropped dates the pack's growth correlation with the
+  flights is lower than on the kept dates.
+  *Stated risks:* one fire, about a dozen nights a span; a box cut
+  from a complex, so growth entering from outside the box counts as
+  growth. *Stop rule:* none. *What each outcome means:* the pack
+  agreeing with the flights about as FEDS does says Bear's days are
+  the fire's and the class tables fail there for a reason in the
+  fire. The pack clearly worse than FEDS (overlap lower by 0.05, or
+  growth correlation under +0.5) says part of what is odd about Bear
+  is the pack's masks, and Bear should be re-scored on FEDS or the
+  flights before more is read from it.
+
 - v3.50 (2026-11-20, after E109, before E110 is run): E108 and E109
   again on the test-year fires, against infrared flights alone
   (ticket DS-060).
