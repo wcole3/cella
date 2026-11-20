@@ -109,7 +109,9 @@ in sign (+0.013, −0.005).
    long edge. A check that needs no new data: the true-class ceiling
    on the largest FEDS test fires against the smallest. If the
    ceiling falls with size, the class needs a size term or a
-   different denominator (the moving edge).
+   different denominator (the moving edge). *Added after E107:* the
+   size candidate is wrong. Every forecast of Bear scored here is of
+   a fire below the training fires' median area ([E107](111-e107-switch.md)).
 3. *Can the weight on yesterday's share be chosen by fire?* Same
    check, read the other way: if yesterday's share beats the class
    forecast on the largest unseen fires, size is the switch.

@@ -1428,6 +1428,14 @@ ordinary fires, does not fit a fire that size. This also sizes the
 prize for fetching real weather forecasts: at best about as much
 again as the simple forecast already gains.
 
+We looked for a simple rule that would tell us, the night before,
+that a fire is the running kind and should be read from yesterday's
+reach alone (E107). Fire size does not do it and neither does "it
+has grown three days in a row": each rule made the forecast worse on
+the fires it touched. It also turned out that the big fire was not
+big during the days we score, so its size was never the explanation.
+The plain average stays the forecast to use.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

@@ -65,6 +65,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E104](108-e104-profile-in-amount.md) | Does yesterday's share by row add to the fitted amount forecast? | none (stored reports) | no: +0.000 at three days out of fold as a joint table, −0.008 as a product; nothing promoted. The two no-model forecasts are each best on a different kind of fire (yesterday's share on Bear, Ferguson, Pier; the class forecast on Brattain, Buck and on 25 of 37 unseen fires) |
 | [E105](109-e105-mean-of-two.md) | Does a plain mean of the two no-model forecasts hold on both kinds of fire? | none (stored reports) | on unseen fires yes (+0.0175 at three days against the amount forecast's +0.0130; above the table on 30 of 37; fire by fire level); on the pack at one and two observations ahead (five and four of five within 0.005 of the model or above), not at three (two; gate: four) |
 | [E106](110-e106-mean-weather-bound.md) | Given the window's own weather, does the mean match the model on the pack at three days, and what is weather worth to the forecaster carried? | none (stored reports) | yes on four pack fires of five (gate: four; Bear 0.028 below). On unseen fires +0.023, +0.029, +0.032 against +0.011, +0.013, +0.018 without: up to +0.009 fire by fire (an upper bound) |
+| [E107](111-e107-switch.md) | Can something known the night before say when to read yesterday's share alone? | none (stored reports) | no: by fire size or three days of growth every rule is −0.003 to −0.007 against the plain mean on the fires it changes; none promoted. Bear is a small fire in its scored days |
 
 ## What we know now
 
@@ -467,6 +468,13 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     weather, and yesterday's share at full weight (+0.046) is the
     only no-model forecast that works.
 
+44. **No rule known the night before picks Bear's kind of fire**
+    (E107). Fire size and a three-day run of growth, as switches to
+    yesterday's share alone, are each worse than the plain mean on
+    the fires they change. Bear in its scored days is under the
+    training median in area: size is not why FEDS-fire class tables
+    fail on it. The no-model forecaster to carry is the plain mean.
+
 ## Predictions that failed
 
 - E103 (1): the scan would promote yesterday's and the matched share
@@ -639,6 +647,10 @@ same rows is in scope (TEST_PLAN rule 9).
    Bear (why FEDS-fire class tables are wrong for it; whether fire
    size is the switch for the weight on yesterday's share), and
    what a real forecast keeps of the bound (operator, DS-044).
+   E107: size is not the switch, nor a run of growth. Left on Bear:
+   steadiness of the profile as a switch (one more rule on the same
+   fires; low prior), and a second set of pack-quality fires
+   (operator).
 1d. **The default filter** (E94, question 4): amount weights with
    the prior floor at 0.02 are recommended to the operator as the
    default; the present one would stay as a named mode.
