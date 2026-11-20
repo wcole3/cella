@@ -1,0 +1,65 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T14:09:57.594Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E105: the mean of the fitted amount forecast and yesterday's share by row matches the model's table on the pack at one and two observations ahead, not at three; the model is given the window's wind. E106 gives the amount half the window's own gridMET weather (an upper bound on any weather forecast) and asks (a) what that adds to the mean on unseen FEDS fires (the stake of the GFS fetch, DS-044) and (b) whether the mean then matches the model on the pack at three days. No model run.",
+  "guid": "049888bd-7804-4140-8329-56f4525a1eb4",
+  "id": "DS-057",
+  "links": [],
+  "number": 57,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-20T14:09:57.594Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-20T14:09:57.638Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Working",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T14:09:57.594Z",
+      "by": "agent",
+      "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T14:09:57.638Z",
+      "by": "agent",
+      "status": "Working"
+    }
+  ],
+  "tags": [],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwp22zbu5n1cke",
+      "text": "Five-fold check inside the training fires; pre-register E106 (TEST_PLAN v3.45)",
+      "updatedAt": "2026-11-20T14:09:57.594Z"
+    },
+    {
+      "done": false,
+      "id": "tmwp22zbupzw92n",
+      "text": "Score on the pack and the test fires",
+      "updatedAt": "2026-11-20T14:09:57.594Z"
+    },
+    {
+      "done": false,
+      "id": "tmwp22zbu62tx2z",
+      "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
+      "updatedAt": "2026-11-20T14:09:57.594Z"
+    }
+  ],
+  "title": "E106: the weather upper bound for the mean of the two no-model forecasts (pack at three days; stake of the forecast fetch)",
+  "type": "Spike",
+  "updatedAt": "2026-11-20T14:09:57.638Z",
+  "verifyCriteria": ""
+}
