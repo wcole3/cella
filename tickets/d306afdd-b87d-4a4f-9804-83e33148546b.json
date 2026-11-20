@@ -24,6 +24,10 @@
     {
       "at": "2026-11-20T20:16:56.808Z",
       "sha": "102c2ae"
+    },
+    {
+      "at": "2026-11-20T20:25:34.320Z",
+      "sha": "e8fd5dc"
     }
   ],
   "createdAt": "2026-11-20T18:12:12.739Z",
@@ -76,6 +80,11 @@
       "at": "2026-11-20T20:16:56.808Z",
       "author": "agent",
       "text": "E113: 0.66 of nightly flown growth lies inside FEDS outline; signed-distance FEDS table +0.074 vs flown-state +0.049 (29 fires). Model re-score needs flown-state scenarios."
+    },
+    {
+      "at": "2026-11-20T20:25:34.320Z",
+      "author": "agent",
+      "text": "E114 registered (v3.54): model started from and scored on second record, 76 scenarios (second125_t12) x 5 seeds; batch running."
     }
   ],
   "resolvedAt": null,
@@ -130,6 +139,6 @@
   ],
   "title": "Second truth for the FEDS fires: daily perimeters filed by fire teams (NIFC archive), 2016-2019",
   "type": "Spike",
-  "updatedAt": "2026-11-20T20:16:56.808Z",
+  "updatedAt": "2026-11-20T20:25:34.320Z",
   "verifyCriteria": ""
 }
