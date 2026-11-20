@@ -50,7 +50,11 @@
   "id": "DS-060",
   "links": [],
   "number": 60,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T20:59:52.216Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -112,10 +116,20 @@
       "at": "2026-11-20T20:59:43.912Z",
       "author": "agent",
       "text": "E117: fuel map is not the model rank gain (burnable split +0.0004 in flights, 15/29 fires). All tasks done; open: per-cell probe, detections as 2nd observation."
+    },
+    {
+      "at": "2026-11-20T20:59:52.174Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T20:59:52.216Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T18:12:12.739Z",
@@ -126,6 +140,11 @@
       "at": "2026-11-20T18:24:05.827Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T20:59:52.174Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -166,6 +185,6 @@
   ],
   "title": "Second truth for the FEDS fires: daily perimeters filed by fire teams (NIFC archive), 2016-2019",
   "type": "Spike",
-  "updatedAt": "2026-11-20T20:59:43.912Z",
+  "updatedAt": "2026-11-20T20:59:52.216Z",
   "verifyCriteria": ""
 }

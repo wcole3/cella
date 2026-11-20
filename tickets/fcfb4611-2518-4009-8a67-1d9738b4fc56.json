@@ -1,0 +1,61 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T20:59:52.270Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E114: started from infrared-flight perimeters the spread model's rank adds +0.0045 to the no-model mean on 21 of 21 unseen fires; E117: not the fuel map. E116: a no-model table reading flown edge + FEDS outline scores +0.107 vs +0.085 flown-only. Find what the rank is made of, and test FEDS detections as a second observation for the model.\n\nScenarios: data/scenario_variants/second125_t12 (76 fires). Write-ups: validation/experiments/118, 120, 121.",
+  "guid": "fcfb4611-2518-4009-8a67-1d9738b4fc56",
+  "id": "DS-061",
+  "links": [],
+  "number": 61,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-20T20:59:52.270Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T20:59:52.270Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwpgq4paucxon0",
+      "text": "Add per-cell forecast probability output to the example binary (example change only)",
+      "updatedAt": "2026-11-20T20:59:52.270Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpgq4palx4e3q",
+      "text": "Regress rank on fuel, slope, wind-facing and exact distance on the second-truth runs",
+      "updatedAt": "2026-11-20T20:59:52.270Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpgq4pa7y1k12",
+      "text": "Design and pre-register FEDS outline as a second observation for the model; gate against E116 table (+0.107)",
+      "updatedAt": "2026-11-20T20:59:52.270Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpgq4pakd827j",
+      "text": "Operator decision if any cella_lib library change is needed",
+      "updatedAt": "2026-11-20T20:59:52.270Z"
+    }
+  ],
+  "title": "Model on the flown record: what its rank knows, and satellite detections as a second observation",
+  "type": "Spike",
+  "updatedAt": "2026-11-20T20:59:52.270Z",
+  "verifyCriteria": ""
+}
