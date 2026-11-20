@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T14:12:38.684Z",
+      "sha": "135d4ed"
+    }
+  ],
   "createdAt": "2026-11-20T14:09:57.594Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -9,7 +14,11 @@
   "id": "DS-057",
   "links": [],
   "number": 57,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T14:12:38.790Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -21,10 +30,25 @@
       "at": "2026-11-20T14:09:57.638Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T14:12:38.684Z",
+      "author": "agent",
+      "text": "E106 done: both gates pass. Own-weather mean +0.032 vs +0.018 at three days on unseen fires; matches model on 4 of 5 pack fires at three days, Bear outstanding. Write-up 110."
+    },
+    {
+      "at": "2026-11-20T14:12:38.742Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T14:12:38.790Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T14:09:57.594Z",
@@ -35,31 +59,36 @@
       "at": "2026-11-20T14:09:57.638Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T14:12:38.742Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwp22zbu5n1cke",
       "text": "Five-fold check inside the training fires; pre-register E106 (TEST_PLAN v3.45)",
-      "updatedAt": "2026-11-20T14:09:57.594Z"
+      "updatedAt": "2026-11-20T14:12:38.684Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp22zbupzw92n",
       "text": "Score on the pack and the test fires",
-      "updatedAt": "2026-11-20T14:09:57.594Z"
+      "updatedAt": "2026-11-20T14:12:38.684Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp22zbu62tx2z",
       "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
-      "updatedAt": "2026-11-20T14:09:57.594Z"
+      "updatedAt": "2026-11-20T14:12:38.684Z"
     }
   ],
   "title": "E106: the weather upper bound for the mean of the two no-model forecasts (pack at three days; stake of the forecast fetch)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T14:09:57.638Z",
+  "updatedAt": "2026-11-20T14:12:38.790Z",
   "verifyCriteria": ""
 }
