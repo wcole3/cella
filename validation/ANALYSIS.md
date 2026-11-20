@@ -1336,8 +1336,8 @@ after the fact; a real forecast would keep some share of it. Third:
 what can be issued the night before? Adding the satellite's
 half-daily record of how active the fire was, with yesterday's
 weather, gives about +0.01. That is small, but it is the first
-improvement to the table in fifteen attempts to reach the threshold
-set for all of them, and it only just reaches it. One caution worth
+improvement to the table to reach the threshold set for all of them,
+and it only just reaches it. One caution worth
 repeating in plain terms: a forecast of the amount must be modest. A
 confident one made the table worse than having none.
 

@@ -16,9 +16,9 @@ the one issuable arm to clear the bar inside the training fires at
 three days (+0.0114, 31 of 48), so the rule sent it to the test
 fires. There it gains +0.0093, +0.0113 and +0.0100 at one, two and
 three days on 28, 27 and 26 of 37. The standing gate asks +0.01 on
-60 % at three days: it passes with nothing to spare. After fourteen
-additions under +0.01 on these fires, two forecasts of the amount
-reach it, one of them issuable.
+60 % at three days: it passes with nothing to spare. Every earlier
+addition to the table on these fires was under +0.01; two forecasts
+of the amount reach it, one of them issuable.
 
 **Question.** (a) Does the window's own weather forecast the amount
 on unseen fires? (b) Do the fire's last half-days?
@@ -68,8 +68,9 @@ half-days + the night before's weather).
 | 5 | The best half-days arm at one day gains between +0.004 and +0.014 out of fold | held: +0.0094 |
 | 6 | In the halved trees the half-days add to history at one day | held: +0.0069 against +0.0056 |
 
-**How much to believe (b).** It is the best of eight issuable arms at
-the gate's lead, picked on the training fires, and it cleared the bar
+**How much to believe (b).** It is the best of twelve issuable arms at
+the gate's lead (the eight above and the four unhalved trees), picked
+on the training fires, and it cleared the bar
 there by 0.0014 and on the test fires by 0.00001. The same arm is
 positive on 70 to 76 % of unseen fires at every lead and its three
 medians are +0.009, +0.011, +0.010, so that it helps is not in doubt;
@@ -120,21 +121,21 @@ differ between rows, so neighbours, not a ranking):
   now a distance table mixed over a hedged forecast of the amount,
   with no spread model in it: +0.168 against the table's +0.138 on
   these fires and forecasts.
-- Weather matters to fire growth in this record, as the amount, and
-  only as the day's own. E65 to E80 kept finding it weak because it
-  was asked for the wrong thing (which cells, or a yes/no) or given
-  the day before.
+- Weather matters to fire growth in this record as the amount, and
+  as the day's own. On fire-days it took 5.5 % off the error in how
+  much (E73); on the forecast we would issue it is the largest
+  addition found.
 - The amount has a ceiling of +0.09 and a way in. Direction has
   neither.
 
 **Published results beside ours.** Different fires and scores;
 context only (`validation/external_benchmarks.json`). The Next Day
-Wildfire Spread network and FireGraphNet are given the day's weather
-as analysed, as our upper bound is, and report cell-level PR-AUC
-(28.4 against persistence's 11.5; 0.071 against a ring-distance
-null's 0.037); neither reports what the weather adds by itself, and
-the first found a network given only the previous mask had the higher
-recall. We hold no published figure for a forecast issued with the
+Wildfire Spread network is given GRIDMET's daily weather, an
+analysis as our upper bound is, and reports a cell-level PR-AUC of
+28.4 against persistence's 11.5; it does not report what the weather
+adds by itself, and found a network given only the previous mask had
+the higher recall. FireGraphNet reports 0.071 against a ring-distance
+null's 0.037. We hold no published figure for a forecast issued with the
 night before's information only. Ours, on unseen fires at three
 days: +0.010 Brier skill from the night before, +0.023 with the
 day's weather, over a table at +0.138.
@@ -147,7 +148,7 @@ test fires once. The halving weight and all fit settings are E98's,
 unvaried. The test set here is 37 fires (forecasts from a fire's
 fourth day with weather on file), not E83's 44, and its reference is
 +0.138 where E83's is +0.151. FEDS's 12-hour new-pixel counts depend
-on overpass coverage; a cloudy pass reads as a quiet half-day.
+on overpass coverage; a cloudy pass may read as a quiet half-day.
 
 **Provenance.** Scan, confirmation and promoted arm at `c8a1827`;
 about 80 seconds each.
