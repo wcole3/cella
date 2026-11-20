@@ -334,6 +334,63 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.49 (2026-11-20, after E108, before E109 is run): is FEDS's
+  lead over the filed perimeter a matter of space or of time?
+  (ticket DS-060).
+
+  **E109 — shrink FEDS, or shift it?** *Question:* E108 found
+  FEDS's burned area a quarter larger than the filed one on the same
+  night, and FEDS two or more nights early at 24 to 32 % of cells.
+  Two readings fit: FEDS's outline is drawn around 375 m detections
+  and reaches past the mapped edge (space), or a filed record shows
+  the fire as it was some time before its stamp (time). They ask for
+  different repairs. *Design:* no model, no forecast; E108's 52
+  fires, nights and halves. FEDS is read at the night step of N+1,
+  moved by j half-day steps (j = +1, 0, −1, −2, −3, −4, −6: twelve
+  hours later to three days earlier) and shrunk by r cells (a cell
+  stays when its distance to the nearest unburned cell is more than
+  r cells of 125 m; r = 0 to 6). Per fire, the mean over its growing
+  nights (filed area between 5 % and 95 % of its final filed area)
+  of the overlap (intersection over union) of the filed burned area
+  and the transformed FEDS one. *Chosen on the odd-numbered fires,
+  reported on the even-numbered (rule 10):* the best shift alone
+  (r = 0), the best shrink alone (j = 0), and the best pair, each by
+  the median over fires. *Reported:* the overlap as it is, under
+  each of the three, and on how many fires the best shrink is above
+  the best shift; then, under the best shrink alone, E108's M5 (the
+  night a cell is reached) and M2 (growth correlation) again.
+  Runner `exp_r9_e109.py`. *Why the night step of N+1 and not E108's
+  chosen step:* E108's choosing half picked the afternoon after by
+  0.017 and its reporting half put the night step 0.12 ahead; over
+  all 38 fires the night step's median is +0.74 against +0.66. The
+  shifts here include the afternoon after (j = +1), so the choice is
+  tested again and not assumed. This uses both of E108's halves and
+  is said here. *Known before this was written:* all of E108. A
+  round figure: for a 150 km² fire with an outline two to three
+  times a circle's, an excess of 27 % in area is a band 300 to 450 m
+  wide. *Predictions, written before the runner exists:*
+  (1) The best shrink alone is 2, 3 or 4 cells (250 to 500 m).
+  (2) The best shrink is above the best shift by at least 0.03 in
+  median overlap, and on at least 60 % of fires.
+  (3) The best shift alone is j = 0 or −1, and gains under 0.01 over
+  no shift.
+  (4) Under the best shrink, cells reached on the same night rise by
+  at least 10 points in each half and cells FEDS reaches two or more
+  nights early fall below 15 %.
+  (5) Under the best shrink, the growth correlation changes by less
+  than 0.05 in each half.
+  *Stated risks:* shrinking also eats the back edge and unburned
+  islands, where FEDS is not ahead; a band is a crude stand-in for
+  what the outline does. A filed record can be both late and inside.
+  *Stop rule:* none. *What each outcome means:* the shrink winning,
+  with (4) holding, says FEDS's lead is its outline: a FEDS truth
+  shrunk by that band is a cheap second scoring for every fire we
+  have, test fires included, before any filed record is fetched for
+  them. The shift winning says the stamps are late and nothing about
+  FEDS's outline needs mending. Neither helping says the two records
+  differ in ways a band or a lag does not describe, and only scoring
+  against the filed record itself will do.
+
 - v3.48 (2026-11-20, before any agreement number between the two
   truths is computed): a second truth for the FEDS fires of
   2016–2019, and how far it agrees with FEDS on a fire's day-by-day
