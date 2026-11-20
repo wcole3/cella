@@ -38,7 +38,8 @@ def main():
     for r in e109.SHRINKS:
         print(f"  shrink {r}   {med((0, r)):.3f}")
     d = [table[k][0, BAND] - table[k][0, 0] for k in keys]
-    print(f"  band of {BAND} above FEDS as it is on {sum(x > 0 for x in d)} of {len(d)} fires, median {np.median(d):+.3f}")
+    print(f"  band of {BAND} above FEDS as it is on {sum(x > 0 for x in d)} of {len(d)} fires, "
+          f"median {np.median(d):+.3f}")
     out = {"fires": [f["key"] for f in fires], "by_reading": by_reading,
            "overlap": {k: ({f"{j},{r}": v for (j, r), v in t.items()} if t else None) for k, t in table.items()}}
     rows = {}

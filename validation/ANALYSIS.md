@@ -1460,6 +1460,16 @@ So there is no quick fix that turns one record into the other; to
 know how a forecast does against the filed outlines we will have to
 score it against them.
 
+Finally we repeated the comparison on the fires our forecasts are
+actually tested on, the ones from 2020 and 2021, using a cleaner
+second record: outlines from night-time infrared flights only
+(E110). Thirty-seven of those forty-six fires have them. The answer
+was the same on both points: the two records agree on how much a
+fire grew each night, slightly better than before, and disagree on
+exactly where the edge was, by the same margin. That makes "how big
+a day" a safe thing to keep working on, and "which cells burn next"
+the thing to re-score against the flights before trusting.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

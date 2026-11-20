@@ -68,6 +68,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E107](111-e107-switch.md) | Can something known the night before say when to read yesterday's share alone? | none (stored reports) | no: by fire size or three days of growth every rule is −0.003 to −0.007 against the plain mean on the fires it changes; none promoted. Bear is a small fire in its scored days |
 | [E108](112-e108-two-truths.md) | Do two truths made in different ways (FEDS; perimeters filed by fire teams) agree on when a fire grew? | none (no forecast) | on the amount, yes: growth rank correlation +0.63 and +0.74 in the two halves, the same big nights 72 % and 63 %. On the cell, no: same night for 31 % of cells, FEDS two or more nights early for 29 %. The pack is not an independent record |
 | [E109](113-e109-shrink-or-shift.md) | Is FEDS's lead over the filed perimeter space or time? | none (no forecast) | not time: no shift helps. Partly space: a 250 m band evens the areas (0.82 to 0.92) and lifts the overlap 0.709 to 0.727; cells on the same night 42 % to 49 %, 17 % still two or more nights early. No cheap correction |
+| [E110](114-e110-flights.md) | Do E108's findings hold on the test-year fires against infrared flights alone? | none (no forecast) | yes: growth correlation +0.80, big nights shared 71 %; cells on the same night 39 %, FEDS two or more nights early 25 %. North Complex (Bear) agrees better than most |
 
 ## What we know now
 
@@ -504,7 +505,23 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     Two records of one fire overlap 0.71 on a growing night: the
     number to read any overlap score beside.
 
+47. **Both findings hold on the test-year fires against infrared
+    flights alone** (E110). 37 fires of 2020–2021, a published set
+    of flight perimeters with times in UTC: growth correlates +0.80
+    by rank within a fire, the same big nights 71 % of the time;
+    cells on the same night 39 %, FEDS two or more nights early at
+    25 % and late at 1 %. So the amount our forecasts are scored on
+    is the fire's, on the very fires they are tested on, and FEDS's
+    early edge is FEDS's, not the filed archive's. North Complex,
+    which holds Bear, is among the best-agreeing fires (+0.85).
+
 ## Predictions that failed
+
+- E110 (4): no shift of FEDS would beat none by 0.01. Twelve hours
+  earlier is +0.026 better against the flights. (6): the same
+  night's step would correlate best. The afternoon before, by 0.012.
+  Both because a flight is flown before FEDS's night step and FEDS
+  runs ahead.
 
 - E109 (4): shrunk by the best band, cells on the same night would
   rise by 10 points and those two nights early fall below 15 %. +5
@@ -697,8 +714,10 @@ same rows is in scope (TEST_PLAN rule 9).
    (operator). E108: "pack-quality" is not a kind of truth (the pack
    is interpolated detections); the second record that exists is
    the filed perimeters, for 52 fires of 2016–2019.
-1g. **A second truth** (E108, E109). Not filing time, and a band
-   is not enough (E109). Left: where along the edge FEDS is ahead
+1g. **A second truth** (E108 to E110). Not filing time, and a band
+   is not enough (E109); the same on the test-year fires against
+   infrared flights (E110: 37 of 46 fires now have a second truth).
+   Left: the pack's Bear against North Complex's flights; where along the edge FEDS is ahead
    (bays between lobes, or flanks the filed record did not redraw);
    the same forecasts scored
    against both records on about 38 fires (scenario variants with
