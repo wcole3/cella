@@ -12,6 +12,10 @@
     {
       "at": "2026-11-20T20:13:31.207Z",
       "sha": "7ada8b2"
+    },
+    {
+      "at": "2026-11-20T23:46:12.468Z",
+      "sha": "9cd7cc8"
     }
   ],
   "createdAt": "2026-11-19T14:17:40.457Z",
@@ -102,6 +106,11 @@
       "at": "2026-11-20T20:13:31.207Z",
       "author": "agent",
       "text": "Full fetch stalled at 24/106: 5 requests failed at archive, identical resubmit returns dead index. Client now retries with +1 day (7ada8b2); fetch restarted."
+    },
+    {
+      "at": "2026-11-20T23:46:12.468Z",
+      "author": "agent",
+      "text": "All 106 fires fetched (2 came back empty, re-asked). E115 registered (v3.56); scan promotes bound-fit form (+0.0060 of bound +0.0070)."
     }
   ],
   "resolvedAt": null,
@@ -161,6 +170,6 @@
   ],
   "title": "E81: how much of the weather gain survives a real day-ahead forecast? (HRRR forecast hours, hundred fires)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T20:13:31.207Z",
+  "updatedAt": "2026-11-20T23:46:12.468Z",
   "verifyCriteria": "- Fetch script with provenance (source, run time, forecast hour, variables, box averaging), cached, re-runnable offline.\n- Pre-registered; share of the perfect-forecast gain kept, bootstrap over fires.\n- Out-of-fold check of the ten E80 fits.\n- Write-up with predictions scored and published-results block."
 }
