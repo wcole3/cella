@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T07:31:35.101Z",
+      "sha": "fbbec64"
+    }
+  ],
   "createdAt": "2026-11-19T20:07:58.497Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -31,6 +36,11 @@
       "at": "2026-11-20T07:31:29.473Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T07:31:35.101Z",
+      "author": "agent",
+      "text": "E94 pack 30 m, amount mode: gate passes; growth 0.9-1.5x, raw map >0 on 3/5 at 3 days, table-read gain up 6/6. Write-up 98. Next: E95 pack at 120 m."
     }
   ],
   "resolvedAt": null,
@@ -65,10 +75,10 @@
       "updatedAt": "2026-11-19T20:07:58.497Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnzfjfl684eq8",
       "text": "Pack at 30 m",
-      "updatedAt": "2026-11-19T20:07:58.497Z"
+      "updatedAt": "2026-11-20T07:31:35.101Z"
     },
     {
       "done": false,
@@ -79,6 +89,6 @@
   ],
   "title": "Scan the p0 prior (floor 0.03-0.05, ceiling) on the training fires; does the lower floor hold on the pack at 30 m?",
   "type": "Spike",
-  "updatedAt": "2026-11-20T07:31:29.473Z",
+  "updatedAt": "2026-11-20T07:31:35.101Z",
   "verifyCriteria": "- Pre-registered; scan on training fires only; promotion rule fixed first.\n- Confirmation on the 44 test fires, five seeds; pack run, five seeds.\n- Write-up with predictions scored and published-results block."
 }
