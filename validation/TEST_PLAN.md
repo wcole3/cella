@@ -334,6 +334,73 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.43 (2026-11-20, after E103, before E104's scan or any score on
+  the pack or the test fires): the depth profile inside the fitted
+  amount forecast (ticket DS-055).
+
+  **E104 — does yesterday's share by row add to the fitted amount
+  forecast?** *Question:* E100's fitted forecast of the class of a
+  fire's advance, mixed over true-class distance tables, is the best
+  issuable forecast on unseen fires and fails on Bear (-0.047),
+  where a no-model table keyed on yesterday's share by distance row
+  gains +0.034 on all of Bear's forecasts (E102). The class says how
+  big a day; yesterday's share says where along the distance axis.
+  *Design:* no model run; E100's pipeline unchanged (forecasts from
+  a fire's fourth observation with weather on file; tables and fits
+  from the 47 pre-fire FEDS fires of 2017-2019; trees on history and
+  the night before's weather averaged with the base frequencies).
+  Yesterday's share in E102's five classes. Arms: distance
+  (reference); the model's table; the amount forecast (E100);
+  yesterday's share alone (E102's table on these forecasts); *joint*
+  (P(class) x the class's table by distance and yesterday's share;
+  under 200 training cells, the class's distance value); *product*
+  (the amount forecast times, row by row, the ratio of the
+  yesterday's-share table to the distance table, clipped to 0..1);
+  each of amount, joint and product under the rank of the model's
+  probability; the true class. Runner `exp_r9_e104.py`. *Scan and
+  promotion rule, fixed here:* five-fold by fire inside the 47
+  training fires (`--scan`); at three observations ahead the form
+  (joint or product) with the higher median gain over the amount
+  forecast goes to the pack and the test fires if that median is at
+  least +0.003 and it is above the amount forecast on at least 60 %
+  of the scan's fires; otherwise neither goes, and on the pack and
+  the test fires only the amount forecast, yesterday's share alone
+  and the model's table are read. *Checked before this was written
+  (rule 8):* `--check`, in sample on the 47 training fires (the
+  instrument only; the trees are fitted to these forecasts, so the
+  class forecast is close to the true class): the amount forecast
+  +0.055 to +0.064 over distance, the true class +0.066 to +0.075,
+  yesterday's share alone +0.003 to +0.004; over the amount
+  forecast, the joint form +0.0009, +0.0002, +0.0004 at one, two,
+  three ahead and the product form -0.003 to -0.004. So with the
+  class nearly known, yesterday's share adds almost nothing: it may
+  be a stand-in for the class. Nothing out of fold was seen.
+  *Gates, three observations ahead:* (a) the test fires: the
+  promoted form is above the amount forecast on at least 60 % of
+  fires with a median gain of at least +0.003; (b) the pack at 120
+  m: the promoted form is within 0.005 of the model's table or above
+  it on at least four of five fires (E100's gate, which the amount
+  forecast failed with two). *Prediction, written before the scan
+  and before scoring:*
+  (1) Neither form meets the bar in the scan: the joint form's
+  median gain over the amount forecast is within 0.002 of zero at
+  every lead and the product form's is below zero at three.
+  (2) On the pack at three ahead, yesterday's share alone, on these
+  forecasts, is above the amount forecast on Bear by at least 0.05
+  and within 0.005 of the model's table or above it on at least
+  three of five fires.
+  (3) On the test fires yesterday's share alone gains less at the
+  median than the amount forecast at every lead.
+  *Stated risks:* the joint table has 25 classes per row and class,
+  the kind of table that has not travelled (E103). Bear has 9
+  forecasts at three ahead in this pipeline. *Stop rule:* none.
+  *What each outcome means:* a form that passes (a) and (b) is the
+  forecaster to carry forward and needs no model. If neither is
+  promoted and (2) and (3) hold, the two no-model forecasts are each
+  best on a different kind of fire (the class forecast on FEDS
+  fires, yesterday's row-wise share on the pack's running fires) and
+  what would join them is not a table product.
+
 - v3.42 (2026-11-20, after E102, before E103's scan or any score on
   the pack or the test fires): a no-model depth profile of the
   forecast's own length (ticket DS-054).

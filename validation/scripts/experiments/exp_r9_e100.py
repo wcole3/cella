@@ -113,7 +113,10 @@ def forecasts(variant, name, wx_key, report):
                         "adv": gain / rim,
                         # for E101 (added after E100 was scored; E100 reads neither): the model's expected count
                         # of burned cells, mean of the seeds, in 125 m cells; and the edge
-                        "expected": float(np.mean([h[(t, lead)][3] for h in hists])) * sc["unit"] ** 2, "rim": rim})
+                        "expected": float(np.mean([h[(t, lead)][3] for h in hists])) * sc["unit"] ** 2, "rim": rim,
+                        # for E104 (as above): cells and burned cells by distance row over the day before the
+                        # forecast, from the forecast issued one observation earlier
+                        "prev": tuple(x.sum(1) for x in hists[0][(sc["obs"][k - 1], 1)][:2])})
     return out
 
 
