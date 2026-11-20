@@ -205,7 +205,7 @@ def tables(res):
              ref="rank_amount")
         return
     form = res["promoted"]
-    arms = [a for a in ARMS[1:] if a in next(iter(res["feds"].values()))["1"]["all"]]
+    arms = [a for a in ARMS[1:] if not any(a in (f, f"rank_{f}") for f in FORMS if f != form)]
     print(f"\nTables and fits from {res['train_fires']} FEDS fires ({res['train_forecasts']} forecasts). Promoted by "
           f"the scan: {form or 'none'}")
     print("\nThe pack at 120 m: gain over the distance table; in brackets the even- and odd-numbered forecasts\n")

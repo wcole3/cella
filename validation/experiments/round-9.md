@@ -62,6 +62,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E101](105-e101-amount-predictors.md) | Is the model's amount the same information as the fitted amount, and do the half-days add to the combined forecaster? | none (stored reports) | the same or less: the model's expected count orders a fire's days no better than yesterday's gain and adds −0.000 to −0.002 to the amount forecast on unseen fires; on the pack within 0.005 of the better arm on one fire of five (gate: four). Half-days +0.0025 at three days in the scan (bar +0.003): none promoted |
 | [E102](106-e102-depth-profile.md) | Is what the model adds to a distance table its depth profile? | none (stored reports) | yes on four pack fires of five (gate: four): the row's mean probability alone recovers 96–117 % of the whole. With no model, the share of the same row that burned the day before matches the model's table at one observation ahead (pack +0.028 against +0.023; unseen fires level) and is behind at three (+0.017 against +0.024) |
 | [E103](107-e103-matched-profile.md) | Does a no-model profile of the forecast's own length hold at three days, and does the model's profile add to it? | none (stored reports) | no: the last three days' share is worse than yesterday's everywhere it was scored (scan −0.003 against +0.002; pack, below on four of five; unseen fires −0.002 against +0.003). Yesterday's share: within 0.005 of the model or above on five pack fires of five at one and two ahead, three at three (gate: four). The model's profile adds +0.004 on the pack, nothing on unseen fires |
+| [E104](108-e104-profile-in-amount.md) | Does yesterday's share by row add to the fitted amount forecast? | none (stored reports) | no: +0.000 at three days out of fold as a joint table, −0.008 as a product; nothing promoted. The two no-model forecasts are each best on a different kind of fire (yesterday's share on Bear, Ferguson, Pier; the class forecast on Brattain, Buck and on 25 of 37 unseen fires) |
 
 ## What we know now
 
@@ -423,6 +424,20 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     both. Tables with 25 to 30 classes per row have now gained on
     the pack and lost on unseen fires three times.
 
+41. **Two no-model forecasts, each best on a different kind of
+    fire** (E104). Yesterday's share by row adds nothing to the
+    fitted class forecast (+0.000 at three days out of fold): given
+    the class, the profile is known. On identical forecasts at three
+    days, yesterday's share alone is 0.093 ahead of the class
+    forecast on Bear and 0.012 on Pier; the class forecast is ahead
+    on Brattain, Buck and 25 of 37 unseen fires (median 0.011). On
+    Bear the true class is worth +0.009 and yesterday's share
+    +0.046: FEDS-fire class tables do not describe Bear's days. On
+    Buck the true class is worth +0.31 and the forecast gets +0.12:
+    the class matters and is not forecast. Yesterday's share matches
+    the model's table on all five pack fires at one and two days in
+    this pipeline too.
+
 ## Predictions that failed
 
 - E103 (1): the scan would promote yesterday's and the matched share
@@ -584,7 +599,9 @@ same rows is in scope (TEST_PLAN rule 9).
    model's profile adds only on the pack. Left: class tables keyed
    on yesterday's share inside the fitted amount forecast (E104),
    and why the model leads at three days on Brattain and Pier (the
-   window's weather is the candidate).
+   window's weather is the candidate). E104: the joint table adds
+   nothing. Left: a plain mean of the two no-model forecasts (E105);
+   a class of the moving edge's advance for fires like Bear.
 1d. **The default filter** (E94, question 4): amount weights with
    the prior floor at 0.02 are recommended to the operator as the
    default; the present one would stay as a named mode.

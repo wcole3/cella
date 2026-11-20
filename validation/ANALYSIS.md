@@ -1396,6 +1396,16 @@ at three days is not about how far back you look. The likeliest
 remaining difference is that the model is given the wind for the
 days ahead.
 
+**Two simple forecasts, two kinds of fire.** We now have two
+forecasts that use no fire model: the fitted "how big a day" forecast
+and the "how far did it reach yesterday" table. We tried to fuse
+them into one (E104) and the fusion added nothing: once you know how
+big the day is, yesterday's reach tells you nothing more. But side
+by side they split the fires cleanly. Yesterday's reach is much the
+better on the big running fire and the fitted forecast is the better
+on the fires that stall and on most new fires. Neither is a
+substitute for the other.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
