@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T13:20:30.706Z",
+      "sha": "d900161"
+    }
+  ],
   "createdAt": "2026-11-20T13:17:52.772Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -9,7 +14,11 @@
   "id": "DS-056",
   "links": [],
   "number": 56,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T13:20:30.799Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -21,10 +30,25 @@
       "at": "2026-11-20T13:17:52.812Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T13:20:30.706Z",
+      "author": "agent",
+      "text": "E105 done: mean passes gate (a) on unseen fires (+0.0175, 30 of 37), fails gate (b) on pack at three ahead (2 of 5). All four predictions held. Write-up 109."
+    },
+    {
+      "at": "2026-11-20T13:20:30.745Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T13:20:30.799Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T13:17:52.772Z",
@@ -35,31 +59,36 @@
       "at": "2026-11-20T13:17:52.812Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T13:20:30.745Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwp08078gp38ee",
       "text": "Five-fold check inside the training fires; pre-register E105 (TEST_PLAN v3.44)",
-      "updatedAt": "2026-11-20T13:17:52.772Z"
+      "updatedAt": "2026-11-20T13:20:30.706Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp080787kp8pa",
       "text": "Score on the pack and the test fires",
-      "updatedAt": "2026-11-20T13:17:52.772Z"
+      "updatedAt": "2026-11-20T13:20:30.706Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp080781rvww1",
       "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
-      "updatedAt": "2026-11-20T13:17:52.772Z"
+      "updatedAt": "2026-11-20T13:20:30.706Z"
     }
   ],
   "title": "E105: the plain mean of the two no-model forecasts (fitted amount forecast + yesterday's share by row)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T13:17:52.812Z",
+  "updatedAt": "2026-11-20T13:20:30.799Z",
   "verifyCriteria": ""
 }
