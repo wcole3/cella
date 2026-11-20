@@ -334,6 +334,68 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.53 (2026-11-20, after E112, before E113 is scored on the test
+  fires): a forecast of the flown edge issued from the satellite
+  record (ticket DS-060).
+
+  **E113 — what can a forecast made from FEDS say about the flown
+  edge?** *Question:* E112's cross arm (made from FEDS, scored on
+  the flights) gained +0.001. It spoke only about cells outside
+  FEDS's mask and counted as burned every such cell the flights
+  hold the next night, growth or not. Before any model run is
+  scored against the flights the target has to be fixed, and the
+  satellite-state forecast given its fair chance at it. *Design:*
+  no model. E112's forecasts (three consecutive flown nights; FEDS
+  at the night step of the same night). One domain and one target
+  for every arm: the cells the other record does not hold at night
+  N, burned if it holds them at N+1. Counted first: the share of
+  that growth lying inside FEDS's mask at N, and the share of
+  E112's cross-arm "burned" cells the other record already held at
+  N. Arms: (a) flown state, rows by distance from the other
+  record's mask (E112's reference); (b) that by class of yesterday's
+  share (E112's "other → other"); (c) FEDS state, outside rows only,
+  "no growth" inside FEDS's mask; (d) FEDS state, rows by signed
+  distance from FEDS's edge, outside 1 to 81 and inside by depth 1
+  to 40 cells; (e) (d) with the outside rows by class of FEDS's
+  yesterday's share. Tables counted on the 52 fires of 2016–2019
+  (filed perimeters), scored on the fires of 2020–2021 with flights
+  and 5 or more forecasts; Brier skill over "no growth" per fire.
+  Runner `exp_r9_e113.py`. *Checked before this was written (rule
+  8), in sample on the 52 fires, no test fire read:* 43 fires, 714
+  forecasts. Of the filed record's nightly growth 0.65 lies inside
+  FEDS's mask at the median fire (0.57 pooled); 0.46 of the cross
+  arm's burned cells were already filed. Skill at the median: (a)
+  +0.058, (b) +0.074, (c) +0.007, (d) +0.067, (e) +0.083; (d) is
+  above (a) on 31 of 43 fires by +0.013; (e) over (d) +0.006 (28 of
+  43). So in sample the signed table from FEDS forecasts the filed
+  edge as well as the filed state's own distance table. *Gate:* the
+  signed FEDS table (d) keeps at least half of (a)'s median skill
+  and is above zero on 60 % of fires. *Predictions, written before
+  the test fires are read:*
+  (1) At the median test fire 0.4 to 0.7 of the flights' nightly
+  growth lies inside FEDS's mask.
+  (2) (c) is below (a) on at least three fires in four.
+  (3) The gate passes.
+  (4) (d) is at or above (a) on more than half the fires.
+  (5) FEDS's yesterday's share adds to the signed table by less
+  than the standing gate asks: median of (e) minus (d) above zero
+  and under +0.01.
+  *Stated risks:* as E112 (tables from filed perimeters scored on
+  flights; busy stretches; one reading of FEDS; day steps). The
+  signed table has 121 rows and no fallback for thin ones beyond
+  the clamp. A cell deep inside FEDS's mask that the flights never
+  hold is in the domain every night: it weighs the inside rows
+  toward "never". *Stop rule:* none. *What each outcome means:* the
+  gate passing says the satellite state does carry the flown edge's
+  next night, as a lead (FEDS holds tonight what the flights draw
+  tomorrow), and a forecast is to be scored against the flights
+  over every cell not yet flown, with the forecaster free to speak
+  inside FEDS's mask; a spread model started at FEDS's edge cannot
+  be scored that way without a table over signed distance or a
+  start from the flown perimeter. The gate failing says the two
+  records' edges are too far apart for any FEDS-state forecast and
+  flown-truth scoring needs flown-state scenarios.
+
 - v3.52 (2026-11-20, after E111, before E112 is scored on the test
   fires): yesterday's share in a record made another way (ticket
   DS-060).
