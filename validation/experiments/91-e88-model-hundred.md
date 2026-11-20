@@ -107,6 +107,15 @@ leave-one-fire-out among the five.
 | Pier* | +0.016 | +0.020 | −0.001 |
 | Mean | +0.029 | +0.012 | +0.002 |
 
+_Correction (2026-11-20, [E95](99-e95-grain.md)): the first two
+columns are not like for like (five-fire tables with Chimney, not
+split, against four-fire tables split by yesterday; two seeds at
+120 m; Bear before its tail was cut). With the same tables at both
+grains and five seeds the default filter's mean gain is +0.024 at
+30 m and +0.017 at 120 m, and with amount weights the gain does not
+fall at all. "The coarser grid costs most of Bear's and Buck's" is
+right for Bear and a third for Buck._
+
 On the pack's masks the coarser grid costs the model's addition on
 Bear and Buck and nothing on the other three. Moving to FEDS's
 perimeters and gridMET's wind costs most of what is left. So the

@@ -53,6 +53,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E92](96-e92-amount-weight.md) | Held to the right amount of new fire, does the ensemble become an honest probability? | 141 (scan) + 480 | the amount, yes (1.16 times the observed; masks a little better than the default on about 30 of 44 fires); the probability, no (−0.17 at one day, −0.30 at three) |
 | [E93](97-e93-direction-spread.md) | If the members push in different directions, is their mean a better probability? | 141 (scan) + 480 | a better raw map, yes (+0.05 to +0.09, above "no growth" on 32–37 of 44 unseen fires); a map that knows more, no (what a table gets from it: +0.005 at three days, default +0.008) |
 | [E94](98-e94-pack-amount.md) | At the grain it was built for, with an honest amount, what does the model know about place? | 30 | more than with the default filter, by a table's reading: gain over distance +0.013 to +0.22 (default −0.001 to +0.16), higher on six fires of six at every lead; growth 0.9–1.5 times the observed; raw map above "no growth" on three of five pre-fire fires at three days. Whether the gain is place or amount is open |
+| [E95](99-e95-grain.md) | Is the model's addition a matter of grain? | 150 | no: at 120 m the pack keeps the gain (median +0.030 at three days against +0.032 at 30 m; gate: below half on four of five, got none) and the honest amount; with tables from 47 unrelated fires the gain is +0.02 on five of five |
 
 ## What we know now
 
@@ -222,7 +223,8 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     tried on the hundred fires and under the +0.01 asked of all of
     them. A path length through burnable ground adds +0.001. On the
     pack's own 30 m masks the model's addition is several times
-    larger (E76; +0.012 at 120 m), so some of what it knows is finer
+    larger (E76; +0.012 at 120 m, a figure E95 corrects: the gain
+    does not fall with the grain), so some of what it knows is finer
     than FEDS's smoothed perimeters can show. As issued, its map
     loses to the table on every fire.
 
@@ -295,8 +297,26 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     44 unseen FEDS fires that one number makes the table worse on 32
     to 42 of them.
 
+32. **The model does not need a fine grid, and the pack's gain is not
+    the tables'** (E95). Coarsened to 60, 120 and 240 m with its
+    truth, the pack keeps what the amount-weighted model adds to
+    distance (median +0.032, +0.022, +0.030, +0.023 at three days)
+    and its honest amount; only tolerant F1 falls. Read by tables
+    counted on 47 FEDS fires that share nothing with the pack, the
+    amount-weighted map still adds +0.007 to +0.078 on all five
+    pre-fire fires at every lead, in both halves of each fire's
+    forecasts; the default filter's map adds a third to a half of
+    that. Why the same filter adds +0.006 on 44 unseen fires is not
+    explained: not the grid, not the tables; on two of the four fires
+    we hold in both forms (Buck, Pier) the gain goes when the scenario
+    is built from FEDS perimeters and gridMET wind, and on the other
+    two it does not.
+
 ## Predictions that failed
 
+- E95 (1, 2): the model's addition would fall by half at 120 m and
+  at every step of the ladder. It does not fall on any fire by half,
+  and rises on two.
 - E94 (3, half; 4): the raw map would be below the five-fire distance
   table on every pre-fire fire, and the mask's tolerant F1 would stay
   within 0.02 of the default's. On Buck the raw map is above a
@@ -391,12 +411,15 @@ same rows is in scope (TEST_PLAN rule 9).
    ahead: fuel, slope and barriers for the set (DS-018's remaining
    fetch), then wind direction against the edge's facing.
 1a. **Why the model adds more on the pack than on the hundred
-   fires** (E94, questions 1 and 3). At 30 m on the pack's masks a
-   table gains +0.036 from the amount-weighted model's map; at 125 m
-   on FEDS perimeters, +0.006. Fires, truth, wind and grain all
-   differ. The pack coarsened to 120 m changes only the grain (E95,
-   DS-048); a sharper truth for some 2020–2021 fires would test the
-   perimeters (DS-047).
+   fires** (E94, E95). Not the grain and not the tables (E95). On
+   Buck and Pier the gain goes when the scenario is built from FEDS
+   perimeters and gridMET wind; on Brattain and Ferguson it stays.
+   The pack's 120 m scenario with its truth swapped for the FEDS
+   record would say whether it is the perimeters (DS-047); with two
+   fires carrying the difference it is an existence check.
+1e. **Experiments on the pack can run at 120 m** (E95): the same
+   gain and amount at about a hundredth of the run time. Tolerant F1
+   is the score that does not carry over.
 1c. **Is the pack's gain place or amount?** (E94, look 3.) On six
    fires the default model's addition can be had from one number per
    forecast; on 44 unseen fires that number is worse than nothing.

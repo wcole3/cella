@@ -1288,6 +1288,22 @@ rule adopted in this round (check any unplanned finding on a second
 sample before believing it) it is recorded as an open question, not a
 result.
 
+**Is it the coarser grid?** The obvious suspect for "works on the six
+fires, barely on the hundred" was resolution: the six are mapped at
+30 m, the hundred at 125 m. E95 tested exactly that by blurring the
+six fires to 60, 120 and 240 m and running everything again. The
+model's contribution did not shrink. So the grid is cleared, and
+there is a practical bonus: experiments on these fires can be run on
+the coarse grid about a hundred times faster. We also checked a
+worry of our own, that the model only looked useful on the six fires
+because the lookup table it was compared with had been built from too
+few fires. Using the table built from 47 unrelated fires instead, the
+model still adds about the same. What remains unexplained is why the
+hundred fires show so little. For two of the four fires we have in
+both forms, the benefit disappears when the fire is rebuilt from the
+coarse satellite outlines and the coarser weather; for the other two
+it does not. Four fires are too few to say more.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
