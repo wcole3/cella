@@ -33,7 +33,8 @@ use crate::growth::{Arm, GrowthReport, GrowthTracker};
 use crate::knobs::{Knobs, WindSource};
 use crate::ladder::{Terrain, area_matched, newly_burned};
 use crate::lead::{self, Issue, LeadReport, LeadTracker};
-use crate::modes::assim::{growth_score, maybe_assimilate};
+use crate::knobs::Weight;
+use crate::modes::assim::{maybe_assimilate, member_score};
 use crate::modes::evolve::FitReport;
 use crate::nulls::{
     anderson_lb, chamfer_from, grow_ellipse, load_station, radial_mask_from, station_vector_mean,
@@ -108,8 +109,8 @@ struct Report {
     /// E67 (`SMC_WIND_SHIFT_DAYS`): the scenario's daily wind was read this
     /// many days later than its hours say. Zero unless set.
     wind_shift_days: usize,
-    /// E91 (`SMC_WEIGHT`): what the filter scored members on, `overlap`
-    /// (the whole burned map's IoU) or `growth`.
+    /// E91, E92 (`SMC_WEIGHT`): what the filter scored members on:
+    /// `overlap` (the whole burned map's IoU), `growth` or `amount`.
     weight_on: String,
     /// E77: the scenario's format. 3 = its times are on the satellite's
     /// clock; 2 = the pack's date stamps, about 34 hours early.
@@ -416,10 +417,9 @@ pub(crate) fn run(
             for i in 0..members {
                 let mask = ens.member_mask(i, burnt);
                 ious.push(iou(&mask, &obs));
-                weight_scores.push(if knobs.weight_on_growth {
-                    growth_score(&mask, &obs, &prev_obs)
-                } else {
-                    ious[i]
+                weight_scores.push(match knobs.weight {
+                    Weight::Overlap => ious[i],
+                    other => member_score(other, &mask, &obs, &prev_obs),
                 });
                 areas.push(mask.iter().filter(|&&b| b).count() as f64);
             }
@@ -630,7 +630,7 @@ pub(crate) fn run(
                 &mut ens,
                 assim,
                 &obs,
-                knobs.weight_on_growth.then_some(&prev_obs[..]),
+                (knobs.weight != Weight::Overlap).then_some((&prev_obs[..], knobs.weight)),
                 burnt,
                 obs_idx,
                 truth.observed_at.len(),
@@ -697,7 +697,7 @@ pub(crate) fn run(
         state_correction: forecast_mode.state_correction_name().to_string(),
         seed_rim: forecast_mode.seed_rim_name().to_string(),
         wind_shift_days,
-        weight_on: if knobs.weight_on_growth { "growth" } else { "overlap" }.to_string(),
+        weight_on: knobs.weight.name().to_string(),
         scenario_format: sc.format_version,
         lead: lead_tracker.map(LeadTracker::finish),
         growth: growth.finish(),

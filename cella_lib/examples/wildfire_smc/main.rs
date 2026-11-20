@@ -97,11 +97,13 @@
 //! Ensemble / filter settings:
 //! - `SMC_BETA` (10): selection sharpness for resampling; larger = the best
 //!   members dominate more.
-//! - `SMC_WEIGHT=overlap|growth` (overlap; E91): what a member is scored on
-//!   when the filter weights it. `overlap` is the IoU of its whole burned
-//!   map with the observed one. `growth` is the IoU of what it burned since
-//!   the last observation with what was observed to burn since then, which
-//!   sees over-burn that the whole map's IoU hides.
+//! - `SMC_WEIGHT=overlap|growth|amount` (overlap; E91, E92): what a member
+//!   is scored on when the filter weights it. `overlap` is the IoU of its
+//!   whole burned map with the observed one. `growth` is the IoU of what it
+//!   burned since the last observation with what was observed to burn since
+//!   then (E91: it rewards burning everywhere). `amount` is how close the
+//!   number of cells it burned since the last observation is to the number
+//!   observed, wherever they are.
 //! - `SMC_SIGMA` (0.2): size of the mutation applied to resampled children.
 //! - `SMC_IMMIGRANTS` (0): fraction of fresh random members per assimilation.
 //! - `SMC_CROSSOVER` (0): crossover (gene mixing between two parents) rate.

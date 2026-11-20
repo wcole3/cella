@@ -334,6 +334,51 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.31 (2026-11-19, before the E92 scan, after E91's scan): weighting
+  members on the amount of new fire (ticket DS-046).
+
+  **E92 — held to the right amount of new fire, wherever it puts it,
+  does the ensemble become an honest probability?** *Question:* E91's
+  scan (seen before this was written) found that weighting members on
+  the overlap of their new fire with the observed new fire makes the
+  model burn *more* (raw-map skill −0.60 against the default's −0.21
+  on the training fires; above E90's floor arm on 0 of 47): with poor
+  placement the member that burns everywhere overlaps best, the same
+  arithmetic as E74. A member cannot be held to where. It can be held
+  to how much. *Design:* `SMC_WEIGHT=amount`: a member's score is
+  minus |ln((its new cells + 1) / (observed new cells + 1))| since
+  the last observation. Scan on the 47 pre-fire FEDS fires of
+  2017-2019, seed 0: amount weights with the default prior; with the
+  prior floor at 0.02; and that with `SMC_BETA=3`. The arm with the
+  highest median raw-map skill on the training fires is run on all 96
+  scenarios with seeds 0-4. Runner `exp_r9_e92.py`. *Checked by
+  running before this was written (rule 8):* the example's tests pass
+  (125), among them the score's own (equal counts score 0 wherever
+  the cells are; burning the lot scores below zero, where the overlap
+  score rises). No amount-weighted run was made. *Gate, on the 44
+  test fires (v3.30: three observations ahead is primary):* the
+  confirmed arm's raw-map median skill at three ahead is at least
+  0.03 above the floor arm's (+0.055); the median growth of its
+  consensus mask over observed at one ahead is between 0.7 and 1.3
+  (default 1.19, floor arm 0.54); and its median tolerant F1 at one
+  ahead is not more than 0.01 below the default's (0.443).
+  *Prediction, written before the scan:*
+  (1) Amount weights with the lower floor are the best arm; on the
+  training fires the consensus mask's growth is 0.8 to 1.2 times the
+  observed.
+  (2) Its raw map beats the floor arm's on at least 60 % of training
+  fires.
+  (3) The gate passes on all three counts.
+  (4) What the map adds to distance when read by a table stays
+  between +0.002 and +0.008 at one day.
+  *Stop rule:* none. *What each outcome means:* a pass is a forecast
+  mode honest in amount on both kinds of score, and the base for
+  later model work. A fail on the growth ratio says a 32-member
+  filter cannot track the day's amount from yesterday's (E73: the
+  amount is hard to forecast); a fail on the skill with the ratio
+  right says the model's placement, not its amount, is what keeps its
+  map below the table.
+
 - v3.30 (2026-11-19, operator's decisions): (a) section 3 gains
   metric 6 (Brier skill against "no growth") and makes it primary,
   read first at three observations ahead; one-day mask scores become

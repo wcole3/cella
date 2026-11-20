@@ -141,9 +141,8 @@ pub(crate) struct Knobs {
     pub(crate) steps_scale: f64,
     pub(crate) seed: u64,
     pub(crate) beta: f64,
-    /// `SMC_WEIGHT=growth` (E91): members are weighted by how well they matched
-    /// what burned since the last observation, not the whole burned map.
-    pub(crate) weight_on_growth: bool,
+    /// `SMC_WEIGHT` (E91, E92): what the filter scores a member on.
+    pub(crate) weight: Weight,
     pub(crate) sigma: f64,
     pub(crate) immigrants: f64,
     pub(crate) crossover: f64,
@@ -443,7 +442,7 @@ impl Knobs {
             steps_scale: env_f64("SMC_STEPS_SCALE", 1.0),
             seed: env_f64("SMC_SEED", 0.0) as u64,
             beta: env_f64("SMC_BETA", 10.0),
-            weight_on_growth: weight_on_growth_from(std::env::var("SMC_WEIGHT").ok().as_deref()),
+            weight: weight_from(std::env::var("SMC_WEIGHT").ok().as_deref()),
             sigma: env_f64("SMC_SIGMA", 0.2),
             immigrants: env_f64("SMC_IMMIGRANTS", 0.0),
             crossover: env_f64("SMC_CROSSOVER", 0.0),
@@ -536,13 +535,38 @@ pub(crate) fn apply_wind_shift_days(sc: &mut Scenario, days: usize) {
     }
 }
 
-/// `SMC_WEIGHT=overlap|growth` (unset = `overlap`): what the filter scores a
-/// member on. Anything else is a typo and stops the run.
-pub(crate) fn weight_on_growth_from(value: Option<&str>) -> bool {
+/// What the filter scores a member on (`SMC_WEIGHT`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Weight {
+    /// IoU of the member's whole burned map with the observed one (the
+    /// library's own score; the default).
+    Overlap,
+    /// E91: IoU of what the member burned since the last observation with
+    /// what was observed to burn since then.
+    Growth,
+    /// E92: how close the *number* of cells the member burned since the last
+    /// observation is to the number observed, wherever they are.
+    Amount,
+}
+
+impl Weight {
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Weight::Overlap => "overlap",
+            Weight::Growth => "growth",
+            Weight::Amount => "amount",
+        }
+    }
+}
+
+/// `SMC_WEIGHT=overlap|growth|amount` (unset = `overlap`). Anything else is
+/// a typo and stops the run.
+pub(crate) fn weight_from(value: Option<&str>) -> Weight {
     match value {
-        None | Some("overlap") => false,
-        Some("growth") => true,
-        Some(other) => panic!("SMC_WEIGHT must be overlap or growth, not {other:?}"),
+        None | Some("overlap") => Weight::Overlap,
+        Some("growth") => Weight::Growth,
+        Some("amount") => Weight::Amount,
+        Some(other) => panic!("SMC_WEIGHT must be overlap, growth or amount, not {other:?}"),
     }
 }
 
@@ -637,11 +661,13 @@ mod e30b_steps_scale_tests {
     }
 
     #[test]
-    fn the_weight_knob_takes_two_words() {
-        assert!(!weight_on_growth_from(None));
-        assert!(!weight_on_growth_from(Some("overlap")));
-        assert!(weight_on_growth_from(Some("growth")));
-        assert!(std::panic::catch_unwind(|| weight_on_growth_from(Some("grwoth"))).is_err());
+    fn the_weight_knob_takes_three_words() {
+        assert_eq!(weight_from(None), Weight::Overlap);
+        assert_eq!(weight_from(Some("overlap")), Weight::Overlap);
+        assert_eq!(weight_from(Some("growth")), Weight::Growth);
+        assert_eq!(weight_from(Some("amount")), Weight::Amount);
+        assert_eq!(Weight::Amount.name(), "amount");
+        assert!(std::panic::catch_unwind(|| weight_from(Some("grwoth"))).is_err());
     }
 
     /// E77: format 2 keeps E67's 34 h unless told otherwise; format 3 is
