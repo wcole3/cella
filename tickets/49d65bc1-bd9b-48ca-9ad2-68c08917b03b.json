@@ -19,11 +19,7 @@
     }
   ],
   "number": 42,
-  "pendingClose": {
-    "at": "2026-11-19T14:14:49.641Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -50,10 +46,15 @@
       "at": "2026-11-19T14:14:49.641Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T02:52:17.178Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T02:52:17.178Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-19T14:10:10.649Z",
@@ -69,6 +70,11 @@
       "at": "2026-11-19T14:14:49.605Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T02:52:17.178Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -97,6 +103,6 @@
   ],
   "title": "E79: use weather only when a fire has stopped following its own record (running-error switch), 44 unseen fires",
   "type": "Spike",
-  "updatedAt": "2026-11-19T14:14:49.641Z",
+  "updatedAt": "2026-11-20T02:52:17.178Z",
   "verifyCriteria": "- Pre-registered; cut fixed on 2016-2019 fires only.\n- Brier and AUC of switch vs both fits, bootstrap over fires; campaign six reported.\n- E75 per-fire skill difference vs history-only AUC.\n- Write-up with predictions scored and published-results block."
 }

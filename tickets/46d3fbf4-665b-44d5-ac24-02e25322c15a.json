@@ -19,11 +19,7 @@
     }
   ],
   "number": 46,
-  "pendingClose": {
-    "at": "2026-11-19T20:08:07.604Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -55,10 +51,15 @@
       "at": "2026-11-19T20:08:07.604Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T02:52:15.428Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T02:52:15.428Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-19T15:34:42.392Z",
@@ -74,6 +75,11 @@
       "at": "2026-11-19T20:08:07.572Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T02:52:15.428Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -102,6 +108,6 @@
   ],
   "title": "The model over-confidence at its source: sweep the filter (beta, immigrants, members, state rebuild) scored on Brier skill",
   "type": "Spike",
-  "updatedAt": "2026-11-19T20:08:07.604Z",
+  "updatedAt": "2026-11-20T02:52:15.428Z",
   "verifyCriteria": "- Pre-registered; six fires, five seeds for any promoted setting (three for the scan).\n- Raw Brier skill, reliability, and the existing mask scores per setting.\n- Write-up with predictions scored and published-results block."
 }

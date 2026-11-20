@@ -23,11 +23,7 @@
     }
   ],
   "number": 45,
-  "pendingClose": {
-    "at": "2026-11-19T17:44:01.489Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -59,10 +55,15 @@
       "at": "2026-11-19T17:44:01.489Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T02:52:12.925Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T02:52:12.925Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-19T15:34:42.342Z",
@@ -78,6 +79,11 @@
       "at": "2026-11-19T17:44:01.447Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T02:52:12.925Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -119,6 +125,6 @@
   ],
   "title": "Run the model on the pre-fire FEDS fires: scenarios from the fetched ground layers; its map read by a table, beside a through-burnable-ground distance",
   "type": "Feature",
-  "updatedAt": "2026-11-19T17:44:01.489Z",
+  "updatedAt": "2026-11-20T02:52:12.925Z",
   "verifyCriteria": "- Converter for FEDS fires to scenario format 3, with provenance and a check against one campaign fire built both ways.\n- Pre-registered; held-out-by-fire tables; Brier skill vs E83 table at one to three days.\n- Geodesic-distance table and monotone-ground learner on the same fires.\n- Write-up with predictions scored and published-results block."
 }

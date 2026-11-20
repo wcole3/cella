@@ -19,11 +19,7 @@
     }
   ],
   "number": 39,
-  "pendingClose": {
-    "at": "2026-11-19T15:34:51.875Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -55,10 +51,15 @@
       "at": "2026-11-19T15:34:51.875Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T02:52:14.211Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T02:52:14.211Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-19T07:06:11.186Z",
@@ -74,6 +75,11 @@
       "at": "2026-11-19T15:34:51.826Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T02:52:14.211Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -102,6 +108,6 @@
   ],
   "title": "E76: the model probability map against the learned distance table (Brier skill over no growth), six fires",
   "type": "Spike",
-  "updatedAt": "2026-11-19T15:34:51.875Z",
+  "updatedAt": "2026-11-20T02:52:14.211Z",
   "verifyCriteria": "- Pre-registered; six fires, five seeds; Brier skill of model map, table, and no growth at leads 1-3.\n- Published-results block; write-up with predictions scored."
 }

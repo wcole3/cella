@@ -19,11 +19,7 @@
     }
   ],
   "number": 40,
-  "pendingClose": {
-    "at": "2026-11-19T18:54:27.977Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -50,10 +46,15 @@
       "at": "2026-11-19T18:54:27.977Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T02:52:18.690Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T02:52:18.690Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-19T13:26:40.194Z",
@@ -69,6 +70,11 @@
       "at": "2026-11-19T18:54:27.929Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T02:52:18.690Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -97,6 +103,6 @@
   ],
   "title": "Station wind was read 34 h early (E41-E76): re-run the station-wind rows on the re-stamped pack",
   "type": "Bug",
-  "updatedAt": "2026-11-19T18:54:27.977Z",
+  "updatedAt": "2026-11-20T02:52:18.690Z",
   "verifyCriteria": "- Pre-registered; six fires; five seeds for the model runs.\n- Old vs re-stamped station rows side by side; published-results block; write-up with predictions scored.\n- Earlier write-ups that quote a station-wind number get a note."
 }
