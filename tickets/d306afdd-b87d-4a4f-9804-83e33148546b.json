@@ -12,6 +12,10 @@
     {
       "at": "2026-11-20T18:34:07.882Z",
       "sha": "4aecdad"
+    },
+    {
+      "at": "2026-11-20T18:37:28.168Z",
+      "sha": "e3c3a1c"
     }
   ],
   "createdAt": "2026-11-20T18:12:12.739Z",
@@ -49,6 +53,11 @@
       "at": "2026-11-20T18:34:07.882Z",
       "author": "agent",
       "text": "E110 done: infrared flights (Magstadt 2026) on 37 of 46 test-year fires; growth corr +0.80, same-night cells 39 %, FEDS 2+ nights early 25 %. Findings replicate."
+    },
+    {
+      "at": "2026-11-20T18:37:28.168Z",
+      "author": "agent",
+      "text": "E111 done: pack Bear vs North Complex flights: overlap 0.74 (FEDS 0.71), flown/pack area 0.78; growth corr ~0 on 7 pairs; pack stops at 51 km2 vs flights 236."
     }
   ],
   "resolvedAt": null,
@@ -103,6 +112,6 @@
   ],
   "title": "Second truth for the FEDS fires: daily perimeters filed by fire teams (NIFC archive), 2016-2019",
   "type": "Spike",
-  "updatedAt": "2026-11-20T18:34:07.882Z",
+  "updatedAt": "2026-11-20T18:37:28.168Z",
   "verifyCriteria": ""
 }
