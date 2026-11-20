@@ -26,15 +26,25 @@
       "at": "2026-11-20T06:10:06.646Z",
       "author": "agent",
       "text": "Scope after E91-E93: the pack run should be the amount-weighted mode (SMC_WEIGHT=amount, floor 0.02, beta 3) at 30 m, judged at three days on Brier skill and on the table-read gain; floor scan 0.03-0.05 is secondary. Bear is now 15 observations."
+    },
+    {
+      "at": "2026-11-20T07:31:29.473Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-19T20:07:58.497Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T07:31:29.473Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -69,6 +79,6 @@
   ],
   "title": "Scan the p0 prior (floor 0.03-0.05, ceiling) on the training fires; does the lower floor hold on the pack at 30 m?",
   "type": "Spike",
-  "updatedAt": "2026-11-20T06:10:06.646Z",
+  "updatedAt": "2026-11-20T07:31:29.473Z",
   "verifyCriteria": "- Pre-registered; scan on training fires only; promotion rule fixed first.\n- Confirmation on the 44 test fires, five seeds; pack run, five seeds.\n- Write-up with predictions scored and published-results block."
 }
