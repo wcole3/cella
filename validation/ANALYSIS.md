@@ -1470,6 +1470,15 @@ exactly where the edge was, by the same margin. That makes "how big
 a day" a safe thing to keep working on, and "which cells burn next"
 the thing to re-score against the flights before trusting.
 
+One of our six original fires, Bear, had been our example of a fire
+that runs. We checked its outlines against the flights too (E111).
+They are as good as the satellite record's. But the two weeks of
+Bear that we score are a slow stretch, a few square kilometres a
+night, in which the records cannot agree on which night was the
+bigger one; the fire's famous run came a week later, after our
+copy of it ends. So Bear tells us less about running fires than we
+had been reading into it.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

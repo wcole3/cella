@@ -69,6 +69,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E108](112-e108-two-truths.md) | Do two truths made in different ways (FEDS; perimeters filed by fire teams) agree on when a fire grew? | none (no forecast) | on the amount, yes: growth rank correlation +0.63 and +0.74 in the two halves, the same big nights 72 % and 63 %. On the cell, no: same night for 31 % of cells, FEDS two or more nights early for 29 %. The pack is not an independent record |
 | [E109](113-e109-shrink-or-shift.md) | Is FEDS's lead over the filed perimeter space or time? | none (no forecast) | not time: no shift helps. Partly space: a 250 m band evens the areas (0.82 to 0.92) and lifts the overlap 0.709 to 0.727; cells on the same night 42 % to 49 %, 17 % still two or more nights early. No cheap correction |
 | [E110](114-e110-flights.md) | Do E108's findings hold on the test-year fires against infrared flights alone? | none (no forecast) | yes: growth correlation +0.80, big nights shared 71 %; cells on the same night 39 %, FEDS two or more nights early 25 %. North Complex (Bear) agrees better than most |
+| [E111](115-e111-pack-bear-flights.md) | Is the pack's record of Bear's days the fire's? | none (no forecast) | as much as FEDS's: overlap with the flights 0.74 against 0.71. But in its 15 kept days Bear advances 1 to 10 km² a night and no two records agree on which nights (7 pairs). The pack stops at 51 km² where the flights reach 236 |
 
 ## What we know now
 
@@ -515,7 +516,23 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     early edge is FEDS's, not the filed archive's. North Complex,
     which holds Bear, is among the best-agreeing fires (+0.85).
 
+48. **The pack's Bear is as good a record as FEDS, of a slow
+    fortnight** (E111; one fire). Against the infrared flights on
+    the pack's own grid: overlap 0.74 on growing nights (FEDS 0.71),
+    flown area 0.78 of the pack's. In the 15 days every experiment
+    uses, the box gains 1 to 10 km² a night and the three records do
+    not agree on which nights (7 pairs; too few to weigh). The run
+    that made North Complex (8 September: 54 to 236 km² in the box)
+    is after the pack's masks stop. Bear as scored is not a test of
+    a fire that runs.
+
 ## Predictions that failed
+
+- E111 (2): FEDS would overlap the flights better than the pack's
+  Bear by 0.05. The pack is 0.025 ahead. (3): the pack's and FEDS's
+  growth would correlate with the flights' at +0.5 and +0.7 on
+  Bear's kept days. −0.07 and −0.21, on 7 pairs. (1): the pack's
+  mask a day older fits better than the expected one.
 
 - E110 (4): no shift of FEDS would beat none by 0.01. Twelve hours
   earlier is +0.026 better against the flights. (6): the same
@@ -717,7 +734,10 @@ same rows is in scope (TEST_PLAN rule 9).
 1g. **A second truth** (E108 to E110). Not filing time, and a band
    is not enough (E109); the same on the test-year fires against
    infrared flights (E110: 37 of 46 fires now have a second truth).
-   Left: the pack's Bear against North Complex's flights; where along the edge FEDS is ahead
+   The pack's Bear is as good a record as FEDS (E111), of days in
+   which little happens. Left: how alike consecutive days are in
+   each record (is yesterday's share on Bear reading the pack's
+   interpolation?); where along the edge FEDS is ahead
    (bays between lobes, or flanks the filed record did not redraw);
    the same forecasts scored
    against both records on about 38 fires (scenario variants with
