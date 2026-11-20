@@ -4,6 +4,10 @@
     {
       "at": "2026-11-20T08:18:16.700Z",
       "sha": "6547fba"
+    },
+    {
+      "at": "2026-11-20T08:24:35.002Z",
+      "sha": "ae71168"
     }
   ],
   "createdAt": "2026-11-20T08:10:20.723Z",
@@ -14,7 +18,11 @@
   "id": "DS-050",
   "links": [],
   "number": 50,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T08:24:35.085Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -31,10 +39,25 @@
       "at": "2026-11-20T08:18:16.700Z",
       "author": "agent",
       "text": "E97: yesterday advance classes +0.009 @1d, +0.0025 @3d (gate fails); true class +0.08. E98 scan: nothing issuable >= +0.01; own-day weather +0.015-0.02. Write-ups 101, 102."
+    },
+    {
+      "at": "2026-11-20T08:24:35.002Z",
+      "author": "agent",
+      "text": "E99: own-day weather +0.023-0.027 on 30-31/37 unseen fires (bound); issuable arm (history+half-days+night-before wx) +0.0093/+0.0113/+0.0100, passes at the bar. Write-ups 101-103."
+    },
+    {
+      "at": "2026-11-20T08:24:35.049Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T08:24:35.085Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T08:10:20.723Z",
@@ -45,6 +68,11 @@
       "at": "2026-11-20T08:10:35.348Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T08:24:35.049Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -53,26 +81,26 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwop8iiboc8rud",
       "text": "Pre-register; in-sample check",
-      "updatedAt": "2026-11-20T08:10:20.724Z"
+      "updatedAt": "2026-11-20T08:24:35.002Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwop8iib5imma2",
       "text": "Score on test fires",
-      "updatedAt": "2026-11-20T08:10:20.724Z"
+      "updatedAt": "2026-11-20T08:24:35.002Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwop8iibji329t",
       "text": "Write-up",
-      "updatedAt": "2026-11-20T08:10:20.724Z"
+      "updatedAt": "2026-11-20T08:24:35.002Z"
     }
   ],
   "title": "E97: the amount in the probability table with no model (yesterday advance classes; true-amount ceiling), hundred fires",
   "type": "Spike",
-  "updatedAt": "2026-11-20T08:18:16.700Z",
+  "updatedAt": "2026-11-20T08:24:35.085Z",
   "verifyCriteria": "- Pre-registered with the in-sample check disclosed.\n- Scored on the 44 test fires at 1/2/3 days; ceiling reported.\n- Write-up with predictions scored, published-results block, follow-up."
 }

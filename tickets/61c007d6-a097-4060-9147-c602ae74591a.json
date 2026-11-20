@@ -1,0 +1,59 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T08:24:35.146Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E96: the spread model adds +0.02 to a distance table on the pack, mostly as amount; place is +0.003. E99: a no-model amount forecast adds +0.010 (issuable) / +0.023 (own-day weather) on unseen FEDS fires. Does the no-model forecaster match the model where the model is good?\n\nOne pipeline: the binary distance rows and forecasts of the pack 120 m runs (E95) and the 47 FEDS training runs (E92). Arms: distance table (reference), distance x model probability, amount-class mixture from history + night-before weather, same with own-day weather, true class, model rank under the amount forecast.",
+  "guid": "61c007d6-a097-4060-9147-c602ae74591a",
+  "id": "DS-051",
+  "links": [],
+  "number": 51,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-20T08:24:35.146Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T08:24:35.146Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "table",
+    "model"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwopqtsaar9wo3",
+      "text": "Pre-register; build",
+      "updatedAt": "2026-11-20T08:24:35.146Z"
+    },
+    {
+      "done": false,
+      "id": "tmwopqtsab79dtf",
+      "text": "Score on the pack",
+      "updatedAt": "2026-11-20T08:24:35.146Z"
+    },
+    {
+      "done": false,
+      "id": "tmwopqtsazvudqc",
+      "text": "Write-up",
+      "updatedAt": "2026-11-20T08:24:35.146Z"
+    }
+  ],
+  "title": "E100: the no-model amount forecaster read on the pack, against the spread model, in one pipeline",
+  "type": "Spike",
+  "updatedAt": "2026-11-20T08:24:35.146Z",
+  "verifyCriteria": "- Pre-registered; fits and tables from the 47 FEDS training fires only.\n- Scored on the five pre-fire pack fires at 120 m, three leads, halves reported.\n- Write-up with predictions scored and published-results block."
+}
