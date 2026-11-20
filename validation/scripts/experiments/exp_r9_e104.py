@@ -59,6 +59,8 @@ BAR_GAIN, BAR_SHARE = 0.003, 0.6               # over the amount forecast, three
 MARGIN = 0.005                                 # the pack: against the model's table
 MEAN = False                                   # E105 sets this and adds its two arms to ARMS; E104 has neither
 PERFECT = False                                # E106: the amount forecast given the window's own weather, and its mean
+SWITCH = {}                                    # E107: name -> rule(forecast) -> bool; where true, yesterday's share
+#                                                alone is read, elsewhere the mean of the two
 
 
 def fit_score(train, test):
@@ -138,6 +140,9 @@ def fit_score(train, test):
                  "true": err(by_true[e100.klass(x["gain"], x["adv"], edges)])}
             if MEAN:                            # E105: the plain mean of the amount forecast and yesterday's share
                 e["mean"], e["rank_mean"] = err((amount + yest) / 2), sse((rank_p + yest[:, None]) / 2)
+            for name, rule in SWITCH.items():
+                e[name] = err(yest) if rule(x) else err((amount + yest) / 2)
+                e[f"on_{name}"] = float(rule(x)) * br.sum()      # read back as the share of forecasts switched
             if PERFECT:
                 e["amount_perfect"] = err(pw[j] @ by_true)
                 e["mean_perfect"] = err((pw[j] @ by_true + yest) / 2)
@@ -153,7 +158,8 @@ def fit_score(train, test):
     for (fire, lead, half), a in acc.items():
         if a["burned"] > 0 and (half != "all" or a["n"] >= e100.MIN_FORECASTS):
             res.setdefault(fire, {}).setdefault(str(lead), {})[half] = {
-                "forecasts": a["n"], **{arm: 1 - a[arm] / a["burned"] for arm in ARMS}}
+                "forecasts": a["n"], **{arm: a[arm] / a["burned"] if arm.startswith("on_") else 1 - a[arm] / a["burned"]
+                                        for arm in ARMS}}
     return {f: {lead: v for lead, v in by.items() if "all" in v} for f, by in res.items()}
 
 

@@ -334,6 +334,59 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.46 (2026-11-20, after E106, before E107's scan or any score on
+  the pack or the test fires): a switch for the weight on
+  yesterday's share (ticket DS-058).
+
+  **E107 — can something known the night before say when to read
+  yesterday's share alone?** *Question:* on Bear only yesterday's
+  share at full weight works (+0.046 at three observations ahead;
+  the mean of the two +0.008; with the window's weather +0.005).
+  On unseen fires the mean is the safer forecast. *Design:* no model
+  run; E105's pipeline unchanged. Rules, each known when the
+  forecast is issued: the fire's area at or above the median, the
+  upper quartile, the upper tenth of the training forecasts' (ln
+  cells 8.48, 9.31, 9.88: 4,800, 11,000, 19,600 cells of 125 m);
+  growth of at least 50 cells on each of the last three days; the
+  upper quartile and three days' growth together. Where a rule is
+  true the forecast reads yesterday's share alone, elsewhere the
+  mean of the two. Runner `exp_r9_e107.py`. *Scan and promotion
+  rule, fixed here:* five-fold by fire inside the 47 training fires;
+  at three observations ahead, among rules that change at least 10
+  fires, the one with the highest median gain over the mean among
+  the fires it changes goes forward if that median is at least
+  +0.003 and it is above the mean on at least 60 % of them;
+  otherwise none, and then no rule is scored on the test fires or
+  the pack: only how often each fires on each pack fire is reported.
+  *Checked before this was written (rule 8), training forecasts
+  only, no score:* the three area thresholds are the 50th, 75th and
+  90th percentiles of ln area over the 1,588 training forecasts at
+  three ahead, and 35, 21 and 9 of 47 fires have a forecast above
+  them; 36 % of forecasts follow three days of growth, on 45 fires.
+  Known from E104 and E105: on the test fires yesterday's share is
+  ahead of the amount forecast on 12 of 37 at three days; on the
+  pack, on Bear, Ferguson and Pier. *Gates, three ahead, if a rule
+  is promoted:* (a) the test fires: among the fires it changes,
+  above the mean on at least 60 % with a median gain of at least
+  +0.003; (b) the pack at 120 m: within 0.005 of the model's table
+  or above it on at least four of five fires. *Prediction, written
+  before the scan:*
+  (1) No rule is promoted: every rule's median gain over the mean
+  among the fires it changes is below +0.003 at three ahead.
+  (2) The area rules are below zero at the median at three ahead:
+  size does not mark the fires where yesterday's share is the
+  better forecast.
+  (3) On the pack, no rule fires on most of Bear's and Pier's
+  forecasts while leaving most of Brattain's and Buck's alone.
+  *Stated risks:* five rules on 47 fires; a promoted rule is a
+  candidate, to be believed only if both gates pass. Bear is one
+  fire. *Stop rule:* none. *What each outcome means:* a rule
+  passing both gates gives one no-model forecaster for both kinds of
+  fire. None promoted, with (3) holding, says the switch is not in
+  the fire's size or its recent run of growth, and Bear's difference
+  has to be looked for in what the class tables assume (the
+  denominator of the advance), not in a weight.
+
 - v3.45 (2026-11-20, after E105, before E106 is scored on the pack
   or the test fires): the weather bound for the mean of the two
   no-model forecasts (ticket DS-057).
