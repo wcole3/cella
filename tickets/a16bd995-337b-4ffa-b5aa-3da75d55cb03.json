@@ -4,6 +4,10 @@
     {
       "at": "2026-11-19T17:51:50.647Z",
       "sha": "dbcf7db"
+    },
+    {
+      "at": "2026-11-20T21:06:23.101Z",
+      "sha": "ce877e7"
     }
   ],
   "createdAt": "2026-11-19T17:43:54.110Z",
@@ -50,6 +54,11 @@
       "at": "2026-11-20T08:03:24.050Z",
       "author": "agent",
       "text": "E95: grain and tables cleared. Buck, Pier lose the gain in FEDS form; Brattain, Ferguson keep it. Queued: pack 120 m scenario with FEDS truth swapped in (existence check)."
+    },
+    {
+      "at": "2026-11-20T21:06:23.101Z",
+      "author": "agent",
+      "text": "E118: pack scenarios with FEDS truth: model gain at 3 days median +0.033 -> +0.001 (4 of 5 fires; Brattain stays). It is the perimeters. Second-truth task done under DS-060."
     }
   ],
   "resolvedAt": null,
@@ -99,6 +108,6 @@
   ],
   "title": "Is direction knowable at this grain? How much of it FEDS smoothed perimeters hold; FEDS vs the pack masks on the shared fires",
   "type": "Spike",
-  "updatedAt": "2026-11-20T08:03:24.050Z",
+  "updatedAt": "2026-11-20T21:06:23.101Z",
   "verifyCriteria": "- Pre-registered where a gate applies; (a) and (b) need no new data.\n- Table: share of day-to-day growth on which FEDS and the pack agree, five fires; ceiling vs smoothing scale.\n- Write-up with what it implies for scoring on FEDS; published-results block."
 }
