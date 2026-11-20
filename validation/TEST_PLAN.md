@@ -334,6 +334,82 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.54 (2026-11-20, after E113, before any model run on the second
+  record): the spread model started from and scored on the second
+  record (ticket DS-060).
+
+  **E114 — does anything we concluded about the model change when
+  the flown perimeter is its state and its judge?** *Question:*
+  every model result of this round is scored on FEDS. E113: the
+  model's maps cannot be re-scored on the flown edge, because the
+  model holds everything inside FEDS's outline as burned and two
+  thirds of a night's flown growth is in there. So the model is run
+  again from the second record. *Data, built before this was
+  written:* variant `second125_t12`
+  (`convert_feds_fires_second_truth.py`): the `feds125_t12`
+  scenarios with only the truth, the ignition cells and the first
+  hour changed. One observation per night that has a record, at the
+  hour of the FEDS night pass E108 reads beside it; nights without a
+  record are gaps. Filed perimeters for 2017–2019 (41 fires, 906
+  observations), infrared flights for 2020–2021 (35 fires, 846
+  observations); 5 or more observations and E108's 2 % rule. *Runs:*
+  76 scenarios, seeds 0–4, 32 members, `SMC_LEAD=3`, the settings of
+  the standing FEDS runs (amount weights, prior floor 0.02,
+  sharpness 3): 380 runs. *Reading:* E105's pipeline unchanged
+  (distance table by state; the model's table; the fitted amount
+  forecast from the night before; yesterday's share; their mean;
+  the model's rank under the mean). Tables and fits from the
+  non-campaign fires of 2017–2019 in the variant, scored on the
+  non-campaign fires of 2020–2021 in it; a fire needs 5 forecasts at
+  a lead. Only forecasts on regular days are read: the window ends
+  exactly as many days after the issue as its lead, and the
+  observation before the issue is one day before it. Beside it, the
+  standing FEDS runs of the same test fires restricted to the same
+  issue nights and windows, with the standing FEDS tables: paired
+  differences per fire. The map as issued against "no growth".
+  Runner `exp_r9_e114.py` (`--check`: five-fold by fire inside the
+  training fires, read before the test fires and reported with
+  them). *Checked before this was written (rule 8):* one run on one
+  scenario with a gap (2020_52369, seed 0, to a scratch directory,
+  no score read): the binary takes observations 24 and 48 hours
+  apart and reports each window's hours. No model run on the
+  variant has been scored. *Gate:* at three days, the model's rank
+  under the mean is above the mean by +0.003 at the median and on
+  60 % of the test fires (E104's bar): the model knows place that
+  the no-model forecasts lack, when the flown edge is the judge.
+  *Predictions, written before any run:*
+  (1) The distance table's skill at one day is lower in the second
+  record than in FEDS on the same fires and nights (median paired
+  difference below zero).
+  (2) The model's table gains under +0.01 over the distance table
+  at the median at every lead (FEDS: +0.002 to +0.006), and is
+  above it on at least half the fires at one day.
+  (3) Yesterday's share passes the standing gate at one day (above
+  the distance table on 60 % of fires, median +0.01).
+  (4) At three days the mean of the two is above the model's table
+  at the median and on 60 % of fires.
+  (5) The gate fails.
+  (6) The map as issued is below "no growth" on more than half the
+  test fires at one day.
+  *Stated risks:* tables from filed perimeters of mixed methods,
+  scored on infrared flights. Flights begin days after ignition:
+  the model starts from a large fire and the first days are not
+  scored. Gaps thin the regular forecasts, so fewer fires reach 5
+  at a lead than in FEDS; the amount fit's history terms are gains
+  over gaps of unequal length. The FEDS side uses tables from all
+  FEDS training forecasts, the second-record side from its own
+  fewer ones. Five seeds. *Stop rule:* none; a run that fails is
+  reported, not replaced. *Compute:* 380 runs, two workers, under an
+  hour by E92's batch. *What each outcome means:* paired differences
+  near zero and the gate failing say the round's conclusions about
+  the model (it adds the amount, little place; the no-model mean is
+  level with it on unseen fires) hold whichever record is the
+  judge. The gate passing says place was hidden by FEDS's early
+  edge and the place results (E85 to E107) need the second record.
+  The model's table well above the mean in the second record and
+  not in FEDS would say the model was being held back by the
+  satellite outline it was corrected with.
+
 - v3.53 (2026-11-20, after E112, before E113 is scored on the test
   fires): a forecast of the flown edge issued from the satellite
   record (ticket DS-060).
