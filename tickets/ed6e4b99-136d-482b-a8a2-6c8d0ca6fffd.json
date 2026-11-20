@@ -16,15 +16,25 @@
       "at": "2026-11-20T13:03:25.919Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-20T13:04:34.886Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-20T13:03:25.919Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T13:04:34.886Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [],
@@ -50,6 +60,6 @@
   ],
   "title": "E103: a no-model depth profile of the forecast's own length, and whether the model's profile adds to it",
   "type": "Spike",
-  "updatedAt": "2026-11-20T13:03:25.919Z",
+  "updatedAt": "2026-11-20T13:04:34.886Z",
   "verifyCriteria": ""
 }
