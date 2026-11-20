@@ -16,15 +16,25 @@
       "at": "2026-11-20T12:49:25.008Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-20T12:50:00.550Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-20T12:49:25.008Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T12:50:00.550Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [],
@@ -56,6 +66,6 @@
   ],
   "title": "E101: the model's expected count and the half-days as predictors of the amount (one forecaster, E100 pipeline)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T12:49:25.008Z",
+  "updatedAt": "2026-11-20T12:50:00.550Z",
   "verifyCriteria": ""
 }
