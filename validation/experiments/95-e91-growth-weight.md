@@ -101,10 +101,10 @@ its blindness, at least does not *pay* for over-burn.
 
 **Published results beside ours.** Different fires and scores;
 context only (`validation/external_benchmarks.json`). The ensemble
-data-assimilation papers we hold for fire (Rochoux et al. 2015,
-front-marker distance on a grass burn) update parameters and front
-position from the distance between simulated and observed fronts,
-which is a placement-and-amount measure in one; none weights members
+data-assimilation paper we hold for fire (Rochoux et al. 2015, a
+grass burn) is scored on the distance between simulated and observed
+front markers, which carries place and amount together; none weights
+members
 on an overlap of new burned area, and none is scored as a
 probability. PyTorchFire calibrates on the Jaccard overlap of the
 whole burned area, the analogue of our default weight.
@@ -117,6 +117,7 @@ rows of the confirmation were not in the plan's gate beyond tolerant
 F1 and are shown in full. These are the 125 m FEDS scenarios.
 
 **Provenance.** Library and example at `cb48a8d` (hook and
-`SMC_WEIGHT=growth`); scan with binary `cb48a8d`… see reports'
-`binary_git`; confirmation with binary `a9dacb7`; 141 runs in 14
+`SMC_WEIGHT=growth`); scan with binary `cb48a8d`,
+confirmation with `a9dacb7` (each a clean HEAD at its batch start);
+141 runs in 14
 minutes and 480 in 49, 2 workers.
