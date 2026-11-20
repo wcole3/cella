@@ -61,6 +61,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E100](104-e100-amount-vs-model.md) | Where the spread model is good, does a forecast of the amount with no model in it do as well? | none (stored reports) | on two pack fires of five (Buck, Brattain: better); the model is ahead on Bear, Ferguson, Pier (gate: four). On unseen FEDS fires the amount forecast gains +0.011 to +0.013 against the model's +0.002 to +0.006; the model's rank under it, +0.014 to +0.016 |
 | [E101](105-e101-amount-predictors.md) | Is the model's amount the same information as the fitted amount, and do the half-days add to the combined forecaster? | none (stored reports) | the same or less: the model's expected count orders a fire's days no better than yesterday's gain and adds −0.000 to −0.002 to the amount forecast on unseen fires; on the pack within 0.005 of the better arm on one fire of five (gate: four). Half-days +0.0025 at three days in the scan (bar +0.003): none promoted |
 | [E102](106-e102-depth-profile.md) | Is what the model adds to a distance table its depth profile? | none (stored reports) | yes on four pack fires of five (gate: four): the row's mean probability alone recovers 96–117 % of the whole. With no model, the share of the same row that burned the day before matches the model's table at one observation ahead (pack +0.028 against +0.023; unseen fires level) and is behind at three (+0.017 against +0.024) |
+| [E103](107-e103-matched-profile.md) | Does a no-model profile of the forecast's own length hold at three days, and does the model's profile add to it? | none (stored reports) | no: the last three days' share is worse than yesterday's everywhere it was scored (scan −0.003 against +0.002; pack, below on four of five; unseen fires −0.002 against +0.003). Yesterday's share: within 0.005 of the model or above on five pack fires of five at one and two ahead, three at three (gate: four). The model's profile adds +0.004 on the pack, nothing on unseen fires |
 
 ## What we know now
 
@@ -410,7 +411,25 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     and the profile is persistence at one day and the model's own
     work at three.
 
+40. **The no-model profile is yesterday's, not a longer one** (E103).
+    For a three-day forecast, the share of each row that burned over
+    the last three days is a worse key than the share that burned
+    yesterday: out of fold inside the training fires, on four pack
+    fires of five, and on unseen fires. Both keys together fit in
+    sample and fail out of fold. So the model's lead at three days
+    (0.006 to 0.014 on two or three pack fires) is not the length of
+    the key. Its profile adds +0.004 to yesterday's share on the
+    pack and nothing on unseen fires; its rank +0.001 to +0.002 on
+    both. Tables with 25 to 30 classes per row have now gained on
+    the pack and lost on unseen fires three times.
+
 ## Predictions that failed
+
+- E103 (1): the scan would promote yesterday's and the matched share
+  together. It promoted yesterday's alone; together they are the
+  worst at three days out of fold. (4), half: the model's profile
+  would add 0.005 to yesterday's share on Pier and under 0.005 on
+  Buck. +0.004 and +0.010.
 
 - E102 (2): profile and where together would be within 0.003 of the
   whole on four pack fires. Three. (3): the model's profile would
@@ -561,7 +580,11 @@ same rows is in scope (TEST_PLAN rule 9).
    Next: a no-model profile of the forecast's own length (the last
    three days' reach for a three-day forecast), and whether the
    model's profile adds to it (E103); then the profile inside the
-   fitted amount forecaster.
+   fitted amount forecaster. E103: the longer key is worse; the
+   model's profile adds only on the pack. Left: class tables keyed
+   on yesterday's share inside the fitted amount forecast (E104),
+   and why the model leads at three days on Brattain and Pier (the
+   window's weather is the candidate).
 1d. **The default filter** (E94, question 4): amount weights with
    the prior floor at 0.02 are recommended to the operator as the
    default; the present one would stay as a named mode.

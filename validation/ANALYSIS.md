@@ -1386,6 +1386,16 @@ the model on the original fires and on new ones. The model only
 pulls ahead at two and three days, where yesterday's single day is a
 poorer guide and the model's simulation carries the fire forward.
 
+We tried the obvious repair for the longer forecasts: instead of
+yesterday's reach, use the reach over the last three days for a
+three-day forecast (E103). It was worse everywhere we scored it. The
+most recent day says more about the next three than a three-day
+average does, because the average still remembers a run that has
+stopped or misses one that has just begun. So the model's advantage
+at three days is not about how far back you look. The likeliest
+remaining difference is that the model is given the wind for the
+days ahead.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
