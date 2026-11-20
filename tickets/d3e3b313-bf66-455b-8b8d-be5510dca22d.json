@@ -1,0 +1,55 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T14:30:59.369Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Operator decided: amount weights as the default. Binary default now SMC_WEIGHT=amount, SMC_BETA=3, p0 prior floor 0.02; previous filter kept as a named mode (r5_common.OVERLAP_ENV) and earlier runners pinned to it so their numbers reproduce. TEST_PLAN v3.47.",
+  "guid": "d3e3b313-bf66-455b-8b8d-be5510dca22d",
+  "id": "DS-059",
+  "links": [],
+  "number": 59,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-20T14:30:59.369Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T14:30:59.369Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwp2u0x573r232",
+      "text": "Change the example defaults and docs; unit tests and clippy",
+      "updatedAt": "2026-11-20T14:30:59.369Z"
+    },
+    {
+      "done": false,
+      "id": "tmwp2u0x5p5lm4x",
+      "text": "Pin earlier runners; verify old and new reports reproduce to the digit",
+      "updatedAt": "2026-11-20T14:30:59.369Z"
+    },
+    {
+      "done": false,
+      "id": "tmwp2u0x5n23360",
+      "text": "Record in TEST_PLAN and round-9",
+      "updatedAt": "2026-11-20T14:30:59.369Z"
+    }
+  ],
+  "title": "Make the amount-weighted filter the default of wildfire_smc (operator decision 2026-11-20)",
+  "type": "Chore",
+  "updatedAt": "2026-11-20T14:30:59.369Z",
+  "verifyCriteria": ""
+}
