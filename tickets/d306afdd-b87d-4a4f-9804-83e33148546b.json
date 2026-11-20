@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T18:24:05.868Z",
+      "sha": "b51127b"
+    }
+  ],
   "createdAt": "2026-11-20T18:12:12.739Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -16,15 +21,30 @@
       "at": "2026-11-20T18:12:12.739Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-20T18:24:05.827Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T18:24:05.868Z",
+      "author": "agent",
+      "text": "E108 done: 52 fires; growth rank corr +0.63/+0.74 (halves), big nights shared 72/63 %; cells same night 31 %, FEDS 2+ nights early 29 %. Pack masks are interpolated detections."
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-20T18:12:12.739Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T18:24:05.827Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -33,22 +53,22 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwpaqipvimc81o",
       "text": "Survey coverage of the 2016-2019 fires (attributes only)",
-      "updatedAt": "2026-11-20T18:12:12.739Z"
+      "updatedAt": "2026-11-20T18:24:05.868Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwpaqipv265wdi",
       "text": "Fetch the shapes, rasterise to each fire 125 m grid, build arrival times",
-      "updatedAt": "2026-11-20T18:12:12.739Z"
+      "updatedAt": "2026-11-20T18:24:05.868Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwpaqipvg7j35y",
       "text": "Agreement of the two truths: area by day, timing, edge distance",
-      "updatedAt": "2026-11-20T18:12:12.739Z"
+      "updatedAt": "2026-11-20T18:24:05.868Z"
     },
     {
       "done": false,
@@ -65,6 +85,6 @@
   ],
   "title": "Second truth for the FEDS fires: daily perimeters filed by fire teams (NIFC archive), 2016-2019",
   "type": "Spike",
-  "updatedAt": "2026-11-20T18:12:12.739Z",
+  "updatedAt": "2026-11-20T18:24:05.868Z",
   "verifyCriteria": ""
 }
