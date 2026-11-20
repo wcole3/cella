@@ -56,6 +56,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E95](99-e95-grain.md) | Is the model's addition a matter of grain? | 150 | no: at 120 m the pack keeps the gain (median +0.030 at three days against +0.032 at 30 m; gate: below half on four of five, got none) and the honest amount; with tables from 47 unrelated fires the gain is +0.02 on five of five |
 | [E96](100-e96-rank-table.md) | Is what the model adds to a distance table knowledge of where, or of how much? | none (stored reports) | how much: the rank of its probability within a forecast and distance row adds +0.003 on the pack and +0.003 on the hundred fires; the whole probability +0.024 and +0.006. Where is at least half on one pack fire of five (gate: four) |
 | [E97](101-e97-amount-table.md) | Does a table split by how much the fire advanced yesterday beat one split by whether it grew? | none (44 test fires) | for a day, nearly: +0.009 at one day (35 of 44), +0.0025 at three (24 of 44; gate 60 % and 0.01). The true amount's class is worth +0.08 at every lead on 43–44 of 44 |
+| [E98](102-e98-amount-forecast.md) | Can the class of tomorrow's advance be forecast well enough to pay? | none (56 training fires, five-fold) | not from what is on file the night before (best +0.009 at one day, +0.004 at three; nothing promoted); with the window's own weather +0.015 to +0.02 at every lead (36–39 of 48 fires) |
 
 ## What we know now
 
@@ -335,6 +336,17 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     +0.009 at one day (35 of 44) and +0.0025 at three. Every other
     addition tried on these fires is at or under +0.008.
 
+35. **The day's own weather forecasts a fifth of the amount; the
+    night before's, almost none** (E98, inside the training fires).
+    A hedged forecast of the class of a fire's advance, mixed over
+    the true-amount tables, gains +0.015 to +0.02 over the
+    grew-or-not table at every lead when it is given the window's
+    own weather, on three fires in four: the first addition to clear
+    +0.01. Given history and the night before's weather it gains
+    +0.009 at one day and +0.002 to +0.004 at three. A confident
+    class forecast is worse than none. Not yet scored on the test
+    fires (E99).
+
 ## Predictions that failed
 
 - E97 (2): yesterday's advance would add under +0.006 at one day on
@@ -468,7 +480,9 @@ same rows is in scope (TEST_PLAN rule 9).
    were learned on the wrong day
    ([audit](70a-clock-audit-rounds-1-8.md)). E68 says the largest
    group of them (wind does not place fire) survives the fix.
-3a. **What a real weather forecast keeps** (E80, question 1). The
+3a. **What a real weather forecast keeps** (E80, question 1; E98,
+   question 2: the stake is now +0.015 to +0.02 on the table, and
+   the fetch is put to the operator). The
    weather's gain needs tomorrow's fast weather. The fast-terms fit
    with an archived day-ahead forecast in place of the analysis, on
    the hundred fires: the share of the gain kept says whether
