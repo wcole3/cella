@@ -334,6 +334,73 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.52 (2026-11-20, after E111, before E112 is scored on the test
+  fires): yesterday's share in a record made another way (ticket
+  DS-060).
+
+  **E112 — is "yesterday's share" the fire's, or the record's?**
+  *Question:* the no-model forecast that leads at short range (E102
+  on) reads, for each distance row outside the edge, the share of
+  the same row that burned over the day before. FEDS draws its edge
+  as a hull around satellite detections and the pack interpolates
+  detections to daily masks; either could make one day look like the
+  next whatever the fire did. E108 to E110: FEDS's edge runs ahead
+  of the filed and flown perimeters, cell by cell. If the forecast
+  works because of how FEDS is drawn, it will not work in the other
+  record. *Design:* no model. A forecast is three consecutive nights
+  N−1, N, N+1 that the other record has (E108's nights; FEDS read at
+  the night step of the same night, E108's "night N+1"). In a
+  record, the domain is the cells outside its mask at night N; a
+  cell's row is its distance from that mask in cells of 125 m,
+  rounded, 1 to 81 (the report's rows); it burned if it is inside
+  the mask at night N+1; yesterday's share of a row is the same
+  count from N−1 to N. Three arms: made and scored in FEDS; made and
+  scored in the other record; made from FEDS and scored on the other
+  record (cells outside FEDS's mask at N that the other record holds
+  at N+1: what the forecast is worth to someone judged by the flown
+  perimeter). Per arm two tables, counted on the fires of 2016–2019
+  with filed perimeters (52 by v3.48's rule): share burned by row
+  (the reference), and by row and class of yesterday's share (E102's
+  classes 0, to 0.02, to 0.10, to 0.30, above; a bin under 200 cells
+  falls back to the row). Scored on the fires of 2020–2021 with
+  infrared flights (E110's), per fire with at least 5 forecasts:
+  Brier skill over "no growth"; the gain is yesterday's share over
+  the distance table. No split by whether the fire grew the day
+  before (E102 had one; yesterday's share carries it). Runner
+  `exp_r9_e112.py`. *Checked before this was written (rule 8), in
+  sample on the 52 fires the tables are counted on, no test fire
+  read:* 732 forecasts, 43 fires with 5 or more; median gain of
+  yesterday's share +0.048 in FEDS (above zero on 38 of 43), +0.026
+  in the filed record (34 of 43), +0.005 made from FEDS and scored
+  on the filed record (26 of 43); filed minus FEDS −0.017, filed
+  above FEDS on 13 of 43. The rank correlation across rows of
+  yesterday's share with the day's own is +0.91 in FEDS and +0.86 in
+  the filed record: both mostly say that burning falls off with
+  distance, so it is printed and not gated. *Predictions, written
+  before the test fires are read:*
+  (1) In FEDS the gain passes the standing gate (v3.30: above zero
+  on 60 % of fires, median +0.01 or more).
+  (2) In the flights the gain passes the same gate.
+  (3) The gain in the flights is smaller than in FEDS on the same
+  fires: median difference below zero, flights above FEDS on fewer
+  than half the fires.
+  (4) Made from FEDS and scored on the flights, the gain fails the
+  gate (median under +0.01).
+  (5) The distance table's own skill is lower made from FEDS and
+  scored on the flights than made and scored in FEDS, at the median.
+  *Stated risks:* the tables for the other record are counted on
+  filed perimeters of mixed methods and scored on infrared flights,
+  another kind of record again; three consecutive flown nights pick
+  a fire's busy stretches; one reading of FEDS; day steps where the
+  standing forecast used half-days. *Stop rule:* none. *What each
+  outcome means:* (2) holding says yesterday's share is something
+  fires do, seen by two instruments. (1) holding with (2) failing
+  says the standing no-model result is partly how FEDS is drawn, and
+  every table keyed on it needs the second record. (4) says whether
+  a forecast made from the satellite record is worth anything when
+  the flown perimeter is the judge; that it fails in sample is
+  expected from an edge that runs ahead (E108).
+
 - v3.51 (2026-11-20, after E110, before E111 is run): the pack's
   Bear against North Complex's infrared flights (ticket DS-060).
 
