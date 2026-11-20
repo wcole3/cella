@@ -334,6 +334,83 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.42 (2026-11-20, after E102, before E103's scan or any score on
+  the pack or the test fires): a no-model depth profile of the
+  forecast's own length (ticket DS-054).
+
+  **E103 — does a no-model profile hold at three days, and does the
+  model's profile add to it?** *Question:* a table keyed on the
+  share of each distance row that burned over the day before, with
+  no model, matches the model's table at one observation ahead and
+  trails it at three (E102). Yesterday's share describes one day and
+  was asked about three. *Design:* no model run; E102's forecasts,
+  reports, class edges and scoring; tables from the 47 pre-fire FEDS
+  fires of 2017-2019 split by whether the fire grew the day before.
+  No-model keys: yesterday's share (E102); the matched share (for a
+  forecast L observations ahead, the share of each row that burned
+  over the last L observations, from the edge as it was L
+  observations ago; a fire's first L forecasts use the longest
+  window there is; the same five classes); both together. With the
+  model: each single share x the model's profile (E102's six classes
+  of the row mean), and each single share x the rank of the model's
+  probability (E96). Runner `exp_r9_e103.py`. *Scan and promotion
+  rule, fixed here:* the three no-model tables five-fold by fire
+  inside the 47 training fires (`--scan`); the one with the highest
+  median gain over the distance table at three observations ahead is
+  "the no-model profile"; within 0.0005, the one with fewer classes
+  (yesterday's, then matched, then both). All arms are then scored
+  on the pack's five pre-fire fires at 120 m (primary) and 30 m and
+  the 44 FEDS fires of 2020-2021; the gate reads the promoted one.
+  *Checked before this was written (rule 8):* `--edges`, training
+  fires only: the matched share is zero for 85, 77 and 70 % of cells
+  at one, two, three ahead, and 47 and 94 of 1,729 and 1,682
+  forecasts have a window shorter than the lead. `--check`, in
+  sample on the 47 fires the tables are counted on (the instrument
+  only; the no-model arms do not depend on the filter), median gain
+  over distance at one, two, three ahead: yesterday's share +0.007,
+  +0.005, +0.002; the matched share +0.007, +0.002, -0.001; both
+  +0.007, +0.008, +0.003; the model's whole table +0.003, +0.003,
+  +0.004. The first draft of this plan had the matched share as the
+  only no-model key and as the gate's arm; having seen it below
+  yesterday's in sample on the training fires, the scan and the
+  promotion rule were added before anything else was run. Already
+  seen, from E102: yesterday's share on the pack and the test fires
+  (pack at 120 m, three ahead: within 0.005 of the model's whole
+  table or above it on Bear, Buck and Ferguson; 0.014 below on
+  Brattain, 0.007 on Pier). If the scan promotes yesterday's share
+  the gate's answer is therefore known (three of five) and the
+  experiment's content is its other arms. *Gate, the pack at 120 m,
+  amount weights, three observations ahead (v3.30):* the promoted
+  no-model table is within 0.005 of the model's whole table or above
+  it on at least four of five fires. A pass reads "at three days as
+  at one, the model's map on the pack is matched by a table of the
+  fire's own recent reach". *Second samples:* the same count at 30
+  m; even- and odd-numbered forecasts. The promoted table is also
+  read against the standing gate on the test fires at three ahead.
+  *Prediction, written before the scan and before scoring:*
+  (1) The scan promotes yesterday's and matched together; the
+  matched share alone is the lowest of the three at two and three
+  ahead.
+  (2) The gate fails: the promoted table is more than 0.005 below
+  the model's whole table on Brattain and on at least one other
+  fire.
+  (3) On the pack at 120 m, three ahead, the matched share alone is
+  below yesterday's share on at least three of five fires.
+  (4) Yesterday's share x the model's profile is above yesterday's
+  share alone by at least 0.005 on Brattain and Pier at three ahead,
+  and within 0.005 of it on Bear and Buck.
+  (5) On the 44 test fires yesterday's share x the model's rank
+  gains a median +0.001 to +0.004 over yesterday's share alone at
+  every lead.
+  *Stated risks:* the scan is on FEDS fires and the gate on the
+  pack; the key that is best on one may not be on the other. Five
+  pack fires. *Stop rule:* none. *What each outcome means:* a pass
+  says the model's map can be matched on the pack from the fire's
+  own record at every lead tested. A fail with (4) holding says the
+  model's contribution at two and three days is its rolled-forward
+  profile, which the fire's record does not hold, and the forecast
+  to carry is the no-model share with the model's profile on it.
+
 - v3.41 (2026-11-20, after E101, before E102 is scored on the pack
   or the test fires): the model's depth profile (ticket DS-053).
 
