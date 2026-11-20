@@ -1,0 +1,70 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T18:12:12.739Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "Both truths in hand are satellite active-fire products (FEDS: VIIRS; the six-fire pack: MODIS+VIIRS detections interpolated, per Cheng 2022). A truth made another way (perimeters filed daily by incident teams, many from night infrared flights) would say whether results hold for the fire or only for the detections.\n\nSurvey 2026-11-20 (attributes only, scripts/survey_nifc_perimeters.py): all 60 sampled FEDS fires of 2016-2019 have filed perimeters inside their span; 55 match FEDS final area within a factor 2; 46 have >=5 infrared days, 33 have >=12. Chimney, Pier, Buck, Ferguson are among them (three truths on four fires). 2020-2021 needs other sources (NIFC operational archive; NIROPS set of Magstadt 2026; GOFER).",
+  "guid": "d306afdd-b87d-4a4f-9804-83e33148546b",
+  "id": "DS-060",
+  "links": [],
+  "number": 60,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-20T18:12:12.739Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T18:12:12.739Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "validation",
+    "data"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwpaqipvimc81o",
+      "text": "Survey coverage of the 2016-2019 fires (attributes only)",
+      "updatedAt": "2026-11-20T18:12:12.739Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpaqipv265wdi",
+      "text": "Fetch the shapes, rasterise to each fire 125 m grid, build arrival times",
+      "updatedAt": "2026-11-20T18:12:12.739Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpaqipvg7j35y",
+      "text": "Agreement of the two truths: area by day, timing, edge distance",
+      "updatedAt": "2026-11-20T18:12:12.739Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpaqipvuew0y4",
+      "text": "Pre-register and score standing forecasts against the second truth",
+      "updatedAt": "2026-11-20T18:12:12.739Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpaqipvchfp2c",
+      "text": "Scope 2020-2021 sources (NIFC operational archive, NIROPS curated set, GOFER)",
+      "updatedAt": "2026-11-20T18:12:12.739Z"
+    }
+  ],
+  "title": "Second truth for the FEDS fires: daily perimeters filed by fire teams (NIFC archive), 2016-2019",
+  "type": "Spike",
+  "updatedAt": "2026-11-20T18:12:12.739Z",
+  "verifyCriteria": ""
+}
