@@ -55,6 +55,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E94](98-e94-pack-amount.md) | At the grain it was built for, with an honest amount, what does the model know about place? | 30 | more than with the default filter, by a table's reading: gain over distance +0.013 to +0.22 (default −0.001 to +0.16), higher on six fires of six at every lead; growth 0.9–1.5 times the observed; raw map above "no growth" on three of five pre-fire fires at three days. Whether the gain is place or amount is open |
 | [E95](99-e95-grain.md) | Is the model's addition a matter of grain? | 150 | no: at 120 m the pack keeps the gain (median +0.030 at three days against +0.032 at 30 m; gate: below half on four of five, got none) and the honest amount; with tables from 47 unrelated fires the gain is +0.02 on five of five |
 | [E96](100-e96-rank-table.md) | Is what the model adds to a distance table knowledge of where, or of how much? | none (stored reports) | how much: the rank of its probability within a forecast and distance row adds +0.003 on the pack and +0.003 on the hundred fires; the whole probability +0.024 and +0.006. Where is at least half on one pack fire of five (gate: four) |
+| [E97](101-e97-amount-table.md) | Does a table split by how much the fire advanced yesterday beat one split by whether it grew? | none (44 test fires) | for a day, nearly: +0.009 at one day (35 of 44), +0.0025 at three (24 of 44; gate 60 % and 0.01). The true amount's class is worth +0.08 at every lead on 43–44 of 44 |
 
 ## What we know now
 
@@ -326,8 +327,19 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     is the +0.003 of place; what differs between the pack and the
     hundred fires is how good the filter's amount is.
 
+34. **The amount is the largest lever on the hundred fires, and
+    yesterday carries a tenth of it** (E97). A distance table told
+    which of four classes the fire's advance really fell in scores
+    +0.08 above the grew-or-not table at one, two and three days, on
+    43 or 44 of 44 unseen fires. Told yesterday's class it gains
+    +0.009 at one day (35 of 44) and +0.0025 at three. Every other
+    addition tried on these fires is at or under +0.008.
+
 ## Predictions that failed
 
+- E97 (2): yesterday's advance would add under +0.006 at one day on
+  fewer than 70 % of fires. It adds +0.009 on 80 %, twice what the
+  training fires showed in sample.
 - E96 (4): the default filter would know place as well as the
   amount-weighted one. On Bear, Buck and Pier its ranks are worse by
   0.007 to 0.008 and at or below zero.
