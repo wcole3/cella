@@ -1,0 +1,61 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T12:49:25.008Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E100 left two things apart: the spread model's expected burned count was never a predictor in the fitted amount forecast, and E99's half-day activity was never in the model-run pipeline. E101 puts both in the class fit (E100 pipeline, no model run): (a) night / model count / both as amount forecasts on the pack at 120 m and the 2020-2021 FEDS fires; (b) scan inside the 47 training fires for the best set under the model's rank, one promoted to the test fires by a fixed rule.",
+  "guid": "14a07ea3-2d71-4dae-8910-0fdfd307f899",
+  "id": "DS-052",
+  "links": [],
+  "number": 52,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-20T12:49:25.008Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T12:49:25.008Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwoz7ehcl1mk32",
+      "text": "Pre-register E101 in TEST_PLAN (v3.40) with the pre-check disclosed",
+      "updatedAt": "2026-11-20T12:49:25.008Z"
+    },
+    {
+      "done": false,
+      "id": "tmwoz7ehc60d91e",
+      "text": "Run the scan inside the training fires and apply the promotion rule",
+      "updatedAt": "2026-11-20T12:49:25.008Z"
+    },
+    {
+      "done": false,
+      "id": "tmwoz7ehcnnuio5",
+      "text": "Score (a) on the pack and test fires and (b) promoted set on the test fires",
+      "updatedAt": "2026-11-20T12:49:25.008Z"
+    },
+    {
+      "done": false,
+      "id": "tmwoz7ehcpa997o",
+      "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
+      "updatedAt": "2026-11-20T12:49:25.008Z"
+    }
+  ],
+  "title": "E101: the model's expected count and the half-days as predictors of the amount (one forecaster, E100 pipeline)",
+  "type": "Spike",
+  "updatedAt": "2026-11-20T12:49:25.008Z",
+  "verifyCriteria": ""
+}
