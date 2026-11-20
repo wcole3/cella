@@ -334,6 +334,53 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.36 (2026-11-20, after E96, before E97 is scored on the test
+  fires): the amount in the table, with no model (ticket DS-050).
+
+  **E97 — does a table split by how much the fire advanced
+  yesterday beat one split by whether it grew?** *Question:* E96:
+  what the spread model adds to a distance table is mostly a
+  forecast of the amount, worth +0.02 on the pack and +0.003 on the
+  hundred fires, where the true amount is worth +0.07 to +0.10
+  (E94). The table knows the amount only as grew or not (E75, E83).
+  *Design:* no model run. E83's forecasts and split (every night
+  pass; one, two, three days ahead; counted on the 56 FEDS fires of
+  2016-2019, scored on the fires of 2020-2021). A fire's advance
+  over a day is the cells it gained over the cells on its edge at
+  the start. Tables by distance from the edge that moved and:
+  grew or not (E83's, the reference); yesterday's advance in four
+  classes cut at the training quartiles, with first day and no
+  growth kept apart (primary); the three-day mean advance in the
+  same form; the true advance over the forecast's own window in the
+  same form (a ceiling, not a forecast). A class and bin with under
+  200 training cells takes the pooled value. Runner
+  `exp_r9_e97.py`. *Checked before this was written (rule 8):* the
+  runner in sample on its 56 training fires (`--check`). Seen: the
+  class edges (0.31, 0.67, 1.47 cells per edge cell); in-sample
+  median gain over grew-or-not of +0.0045, +0.0030, +0.0020 at one,
+  two, three days for yesterday's classes (ahead on 33 to 34 of 55),
+  -0.002 for the three-day mean, +0.068 to +0.078 for the true
+  amount's class. Nothing was scored on the test fires. *Gate
+  (standing, at three days, v3.30):* yesterday's classes above the
+  reference on at least 60 % of the test fires with a median gain of
+  at least 0.01. *Prediction, written before scoring:*
+  (1) The gate fails: the median gain at three days is between
+  -0.002 and +0.005.
+  (2) At one day the median gain is under +0.006 and yesterday's
+  classes are ahead on fewer than 70 % of fires.
+  (3) The three-day mean is not above the reference at the median at
+  any lead.
+  (4) The true amount's class gains at least +0.05 at the median at
+  every lead and is ahead on at least 90 % of fires.
+  *Stop rule:* none; the in-sample check already says the primary
+  will fail, and the test-fire score is run for the record and for
+  the ceiling. *What each outcome means:* a fail with the ceiling
+  intact says the amount is worth a great deal and yesterday's
+  amount does not carry it: what is missing is a forecast of
+  tomorrow's amount, and the candidates are the weather (E73, E80)
+  and whatever the filter reads from the fire's shape on the pack
+  that it cannot read from FEDS perimeters.
+
 - v3.35 (2026-11-20, after E95, before E96 is scored): where, or
   how much (ticket DS-048).
 
