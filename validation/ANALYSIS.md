@@ -1451,6 +1451,15 @@ about the fire. What we have learned about "exactly which cells burn
 next" is partly about one record's way of drawing an edge, and needs
 checking against the other.
 
+We then asked whether the satellite outline is simply early because
+the filed outlines are stamped late, or simply fat by a fixed margin
+(E109). It is not the stamps: sliding the satellite record in time
+only makes the match worse. Trimming a 250 m band off it evens out
+the areas but the two still disagree on when half the cells burned.
+So there is no quick fix that turns one record into the other; to
+know how a forecast does against the filed outlines we will have to
+score it against them.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

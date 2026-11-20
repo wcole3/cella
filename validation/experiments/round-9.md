@@ -67,6 +67,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E106](110-e106-mean-weather-bound.md) | Given the window's own weather, does the mean match the model on the pack at three days, and what is weather worth to the forecaster carried? | none (stored reports) | yes on four pack fires of five (gate: four; Bear 0.028 below). On unseen fires +0.023, +0.029, +0.032 against +0.011, +0.013, +0.018 without: up to +0.009 fire by fire (an upper bound) |
 | [E107](111-e107-switch.md) | Can something known the night before say when to read yesterday's share alone? | none (stored reports) | no: by fire size or three days of growth every rule is −0.003 to −0.007 against the plain mean on the fires it changes; none promoted. Bear is a small fire in its scored days |
 | [E108](112-e108-two-truths.md) | Do two truths made in different ways (FEDS; perimeters filed by fire teams) agree on when a fire grew? | none (no forecast) | on the amount, yes: growth rank correlation +0.63 and +0.74 in the two halves, the same big nights 72 % and 63 %. On the cell, no: same night for 31 % of cells, FEDS two or more nights early for 29 %. The pack is not an independent record |
+| [E109](113-e109-shrink-or-shift.md) | Is FEDS's lead over the filed perimeter space or time? | none (no forecast) | not time: no shift helps. Partly space: a 250 m band evens the areas (0.82 to 0.92) and lifts the overlap 0.709 to 0.727; cells on the same night 42 % to 49 %, 17 % still two or more nights early. No cheap correction |
 
 ## What we know now
 
@@ -492,7 +493,24 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     Amount results stand on what both records share; cell-by-cell
     results at short leads stand on FEDS's edge alone.
 
+46. **FEDS's lead at the cell is not the filed record being late,
+    and a band does not remove it** (E109). FEDS read earlier or
+    later never matches the filed area better than FEDS as it is.
+    Shrunk by 250 m it has nearly the filed area (0.92) and overlaps
+    it a little better (0.727 from 0.709 on growing nights, on 19
+    fires of 26), but under half of cells are reached on the same
+    night and 17 % are still two or more nights early. FEDS's excess
+    sits in particular places along the edge, not evenly around it.
+    Two records of one fire overlap 0.71 on a growing night: the
+    number to read any overlap score beside.
+
 ## Predictions that failed
+
+- E109 (4): shrunk by the best band, cells on the same night would
+  rise by 10 points and those two nights early fall below 15 %. +5
+  and +7 points; 17 and 18 %. (2), half: the band would beat the
+  best shift by 0.03 in median overlap. 0.018 between medians,
+  +0.038 at the median fire.
 
 - E108 (1): the step of FEDS that matches a filed night would be
   the same night's. The choosing half picked the afternoon after, by
@@ -679,8 +697,10 @@ same rows is in scope (TEST_PLAN rule 9).
    (operator). E108: "pack-quality" is not a kind of truth (the pack
    is interpolated detections); the second record that exists is
    the filed perimeters, for 52 fires of 2016–2019.
-1g. **A second truth** (E108). Left: whether FEDS's lead at the
-   cell is space or filing time (E109); the same forecasts scored
+1g. **A second truth** (E108, E109). Not filing time, and a band
+   is not enough (E109). Left: where along the edge FEDS is ahead
+   (bays between lobes, or flanks the filed record did not redraw);
+   the same forecasts scored
    against both records on about 38 fires (scenario variants with
    the filed truth; model runs); a source for the test fires of
    2020–2021 (the published infrared-flight set of 2020–2024; NIFC's
