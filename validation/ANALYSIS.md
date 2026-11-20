@@ -1371,6 +1371,21 @@ thing to measure. The half-day satellite activity was also tried in
 this combined forecast and fell just short of the bar we set in
 advance, so it was not carried forward.
 
+**What the fire model actually contributes: how far the fire will
+reach.** We then measured that leftover directly (E102). For each
+band of distance from the fire's edge, we told the lookup table only
+how much of that band the model expected to burn, and nothing about
+which spots. On four of the five original fires that single piece of
+information reproduced everything the model's full map had added.
+So the model's contribution is a forecast of reach: on this
+particular day, will the fire creep a few hundred metres or run for
+kilometres. Then the uncomfortable part. We built the same thing
+with no model at all, by looking at how far the fire reached
+yesterday, band by band. For a forecast one day ahead, that matched
+the model on the original fires and on new ones. The model only
+pulls ahead at two and three days, where yesterday's single day is a
+poorer guide and the model's simulation carries the fire forward.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

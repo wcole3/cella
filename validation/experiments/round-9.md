@@ -60,6 +60,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E99](103-e99-weather-bound-half-days.md) | Does the window's own weather forecast the amount on unseen fires, and do the fire's last half-days? | none (37 test fires) | (a) yes: +0.023 to +0.027 on 30–31 of 37 (an upper bound). (b) at the bar: the promoted issuable arm gains +0.0093 / +0.0113 / +0.0100 at one / two / three days on 28 / 27 / 26 of 37 |
 | [E100](104-e100-amount-vs-model.md) | Where the spread model is good, does a forecast of the amount with no model in it do as well? | none (stored reports) | on two pack fires of five (Buck, Brattain: better); the model is ahead on Bear, Ferguson, Pier (gate: four). On unseen FEDS fires the amount forecast gains +0.011 to +0.013 against the model's +0.002 to +0.006; the model's rank under it, +0.014 to +0.016 |
 | [E101](105-e101-amount-predictors.md) | Is the model's amount the same information as the fitted amount, and do the half-days add to the combined forecaster? | none (stored reports) | the same or less: the model's expected count orders a fire's days no better than yesterday's gain and adds −0.000 to −0.002 to the amount forecast on unseen fires; on the pack within 0.005 of the better arm on one fire of five (gate: four). Half-days +0.0025 at three days in the scan (bar +0.003): none promoted |
+| [E102](106-e102-depth-profile.md) | Is what the model adds to a distance table its depth profile? | none (stored reports) | yes on four pack fires of five (gate: four): the row's mean probability alone recovers 96–117 % of the whole. With no model, the share of the same row that burned the day before matches the model's table at one observation ahead (pack +0.028 against +0.023; unseen fires level) and is behind at three (+0.017 against +0.024) |
 
 ## What we know now
 
@@ -390,7 +391,32 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     half-days in this pipeline add +0.0025 at three days inside the
     training fires, under the bar set first: not promoted.
 
+39. **The model's addition on the pack is its depth profile, and a
+    day ahead the fire's own yesterday supplies it** (E102). A table
+    told only the mean of the model's probability in each distance
+    row (how much of the row, not which cells) gains what the whole
+    probability gains on Bear, Brattain, Buck and Pier (96 to 117 %
+    at 120 m, three ahead; the same at 30 m and in both halves of
+    the forecasts). With the default filter the profile is worth
+    nothing on the pack: it is what amount weights bought. A table
+    with no model, keyed on the share of the same row that burned
+    over the day before, gains a pack median +0.028 at one
+    observation ahead against the model's +0.023 (ahead on three of
+    five at 120 m, four at 30 m), and +0.017 against +0.024 at three
+    (behind on all five at 30 m). On 44 unseen fires: level at one
+    day (+0.0074, +0.0068), behind at three (+0.0028, +0.0064), and
+    less steady from fire to fire. So the split of the model's
+    addition is: place within a row, +0.003; the profile, the rest;
+    and the profile is persistence at one day and the model's own
+    work at three.
+
 ## Predictions that failed
+
+- E102 (2): profile and where together would be within 0.003 of the
+  whole on four pack fires. Three. (3): the model's profile would
+  gain +0.001 to +0.004 on the test fires. +0.004 to +0.006. (5):
+  yesterday's share would be below the model's profile on three pack
+  fires at 120 m. Two; it is above it on Bear, Buck and Ferguson.
 
 - E101 (3): adding the model's count to the amount fit would change
   it by under 0.002 on the test fires at every lead. At three days
@@ -530,6 +556,12 @@ same rows is in scope (TEST_PLAN rule 9).
    its probability falls with distance on the day. A table read by
    distance and the row's mean probability would measure it (E102);
    if it holds, yesterday's own profile is the no-model form.
+   E102: it holds on four fires of five, and yesterday's profile
+   matches the model at one observation ahead and not at three.
+   Next: a no-model profile of the forecast's own length (the last
+   three days' reach for a three-day forecast), and whether the
+   model's profile adds to it (E103); then the profile inside the
+   fitted amount forecaster.
 1d. **The default filter** (E94, question 4): amount weights with
    the prior floor at 0.02 are recommended to the operator as the
    default; the present one would stay as a named mode.
