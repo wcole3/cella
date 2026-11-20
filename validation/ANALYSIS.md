@@ -1266,6 +1266,28 @@ amount. The best forecast we can issue on new fires today is the
 lookup table with the model's map as a second opinion, and it is only
 slightly better than the table alone.
 
+**Back on the six original fires, at full detail.** All of the above
+was on a hundred fires mapped coarsely from satellite. The model was
+built for the six campaign fires, mapped at 30 m. E94 ran the
+amount-weighted version there. It passed its test. The model used to
+forecast up to three and a half times as much new fire as happened on
+these fires; now it forecasts between 0.9 and 1.5 times. Its own odds
+beat "nothing will happen" on three of the five fires it can be
+fairly judged on, three days out (before: one). And the lookup table
+gets more out of this model's map than out of the old one's, on all
+six fires. On these fires the best forecast we can issue is the table
+with the model as a second opinion, and here the second opinion is
+worth having: +0.31 against the table's +0.27. Two cautions. First,
+this is six fires; on the hundred, the same model adds almost
+nothing, and we do not yet know whether that is the coarser grid, the
+coarser satellite outlines or the fires. Second, we tried to work out
+whether the model is telling the table *where* the fire will go or
+only *how much* it will grow. On the six fires it looked like "how
+much". On the hundred fires that explanation fell apart. Under the
+rule adopted in this round (check any unplanned finding on a second
+sample before believing it) it is recorded as an open question, not a
+result.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

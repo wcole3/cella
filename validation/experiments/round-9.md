@@ -52,6 +52,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E91](95-e91-growth-weight.md) | Does a filter that sees over-burn stop the model over-burning? | 141 (scan) + 480 | no: weighting on the overlap of new fire rewards burning everywhere (raw map −0.50, growth 1.65 times the observed) |
 | [E92](96-e92-amount-weight.md) | Held to the right amount of new fire, does the ensemble become an honest probability? | 141 (scan) + 480 | the amount, yes (1.16 times the observed; masks a little better than the default on about 30 of 44 fires); the probability, no (−0.17 at one day, −0.30 at three) |
 | [E93](97-e93-direction-spread.md) | If the members push in different directions, is their mean a better probability? | 141 (scan) + 480 | a better raw map, yes (+0.05 to +0.09, above "no growth" on 32–37 of 44 unseen fires); a map that knows more, no (what a table gets from it: +0.005 at three days, default +0.008) |
+| [E94](98-e94-pack-amount.md) | At the grain it was built for, with an honest amount, what does the model know about place? | 30 | more than with the default filter, by a table's reading: gain over distance +0.013 to +0.22 (default −0.001 to +0.16), higher on six fires of six at every lead; growth 0.9–1.5 times the observed; raw map above "no growth" on three of five pre-fire fires at three days. Whether the gain is place or amount is open |
 
 ## What we know now
 
@@ -277,8 +278,30 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     the table reading the default model's map, +0.168 at three days
     against the table's +0.154.
 
+31. **On the pack at 30 m the over-burn was the filter's, and the
+    model's map is worth reading** (E94). Weighted on the amount of
+    new fire, with slower members allowed, the same model forecasts
+    0.9 to 1.5 times the observed growth on six fires (default 1.0
+    to 3.5), its raw map is above "no growth" on three of five
+    pre-fire fires at three days (default: one), and a table reading
+    its map beats distance by a median +0.036, more than with the
+    default filter on every fire at every lead and in 35 of 36
+    halves of the forecasts. The same filter adds +0.006 at 125 m on
+    the hundred fires. Not settled: whether the pack's gain is
+    knowledge of place. The odds of picking the right side at a
+    given distance did not rise, and a distance table scaled to one
+    number from the default model (its expected count) does as well
+    as reading its whole map on four of five pre-fire fires; on the
+    44 unseen FEDS fires that one number makes the table worse on 32
+    to 42 of them.
+
 ## Predictions that failed
 
+- E94 (3, half; 4): the raw map would be below the five-fire distance
+  table on every pre-fire fire, and the mask's tolerant F1 would stay
+  within 0.02 of the default's. On Buck the raw map is above a
+  distance table that over-forecasts a slow fire; the mask is better
+  by 0.04 on Bear and Buck and worse by 0.02 on Chimney.
 - E92 (2, 3): a model held to the right amount would beat the floor
   arm's map. It beats it on 1 of 47 training fires: with the right
   amount and this placement, a confident map loses to "no growth".
@@ -367,13 +390,20 @@ same rows is in scope (TEST_PLAN rule 9).
    E84, E85). What is untested on the hundred fires is the ground
    ahead: fuel, slope and barriers for the set (DS-018's remaining
    fetch), then wind direction against the edge's facing.
-1a. **The model at the grain it was built for** (E93, question 1).
-   On FEDS perimeters at 125 m the model adds +0.005 to a table,
-   whatever is done to its ensemble. On the pack's 30 m masks it
-   added +0.03 (E76). The remaining test is the pack at 30 m with
-   the amount weights and the lower prior floor, judged at three
-   days (DS-048), and a sharper truth for some 2020–2021 fires
-   (DS-047).
+1a. **Why the model adds more on the pack than on the hundred
+   fires** (E94, questions 1 and 3). At 30 m on the pack's masks a
+   table gains +0.036 from the amount-weighted model's map; at 125 m
+   on FEDS perimeters, +0.006. Fires, truth, wind and grain all
+   differ. The pack coarsened to 120 m changes only the grain (E95,
+   DS-048); a sharper truth for some 2020–2021 fires would test the
+   perimeters (DS-047).
+1c. **Is the pack's gain place or amount?** (E94, look 3.) On six
+   fires the default model's addition can be had from one number per
+   forecast; on 44 unseen fires that number is worse than nothing.
+   Not a finding until the two agree.
+1d. **The default filter** (E94, question 4): amount weights with
+   the prior floor at 0.02 are recommended to the operator as the
+   default; the present one would stay as a named mode.
 1b. **Why the hundred score lower than the six.** Not the detection
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same
