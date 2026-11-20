@@ -334,6 +334,51 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.33 (2026-11-20, before the E94 run): the amount-weighted model
+  on the pack at 30 m (ticket DS-048).
+
+  **E94 — at the grain it was built for, with an honest amount, what
+  does the model know about place?** *Question:* on FEDS perimeters
+  at 125 m the model's map adds about +0.005 to a distance table
+  whatever is done to its ensemble (E88, E90 to E93). On the pack's
+  30 m masks it added +0.03 (E76), with the default filter, a map
+  over-burning 1.1 to 4.2 times, and Bear's tail. E92's mode
+  forecasts the right amount on unseen fires. Does it on the pack,
+  and does the model's addition to distance survive, grow or shrink
+  when the amount is honest? *Design:* six fires x seeds 0-4,
+  `prefire_lf2016` on the re-stamped pack with Bear ending at 2
+  September, default forecast mode named, `SMC_WEIGHT=amount`, the
+  prior floor on `p0` at 0.02, `SMC_BETA=3` (E92's confirmed arm,
+  unchanged), `SMC_LEAD=3`: 30 runs. Against E76's 30 runs, with
+  E76's Bear forecasts cut to the same 15 observations. Per fire and
+  lead: the raw map's Brier skill; the gain of a table reading
+  distance x the model's probability over distance (tables from the
+  other five fires of the same arm); the consensus mask's tolerant
+  F1 and growth over observed. Runner `exp_r9_e94.py`. *Checked
+  before this was written (rule 8):* the mode is E92's, run 480
+  times on the FEDS scenarios; the dry run lists 30 jobs; the binary
+  runs the trimmed Bear (15 observations). No pack run was made in
+  this mode. *Gate, at three observations ahead (v3.30), pre-fire
+  fires:* the raw map's skill is above the default's on at least
+  four of five, and the gain over distance is not more than 0.005
+  below the default's on at least four of five. *Prediction, written
+  before the run:*
+  (1) The gate passes.
+  (2) The consensus mask's growth over observed at one ahead is
+  between 0.8 and 1.4 on at least four of six fires (it was 1.0 to
+  3.5 with the default filter).
+  (3) The raw map's skill at three ahead is above zero on at least
+  two of the five pre-fire fires and below the five-fire distance
+  table on all five.
+  (4) Tolerant F1 at one ahead is within 0.02 of the default's on at
+  least four of six fires.
+  *Stop rule:* none. *What each outcome means:* a pass makes the
+  amount-weighted mode the model's best form on both sets of fires
+  and the candidate for the default (rule 9: decided separately). A
+  fail on the gain says the model's addition to distance on the pack
+  came with its over-burn, and E76's +0.03 was not the model
+  knowing where.
+
 - v3.32 (2026-11-19, before the E93 scan, after E92's scan): members
   that disagree about direction (ticket DS-049).
 
