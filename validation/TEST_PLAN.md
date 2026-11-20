@@ -136,6 +136,37 @@ time of the truth, as ensemble means:
    growth by construction. Area error is reported separately as
    ln(forecast area / observed area).
 
+6. **Brier skill against "no growth"** (added v3.12 for E75; *primary
+   since v3.30, operator's decision of 2026-11-19*). A forecast is a
+   probability per cell (a 0/1 map is the special case). Over the cells
+   outside the perimeter the forecast was issued from, the sum of
+   (probability − outcome)², summed over a fire's forecasts at a lead;
+   skill is one minus that over the same sum for "no growth" (which is
+   the number of cells that burned). Above zero beats doing nothing; 1 is
+   perfect. For a model, the mean over seeds of the per-seed skill. The
+   binary writes what is needed per forecast in `lead.probability`.
+
+**Which score is primary (v3.30).** From E91 on, a forecaster is judged
+first on metric 6, and first at *three observations ahead* (growth over
+three days since the forecast was issued), with one and two reported
+beside. Reason, from the audit of the two satellite records of the six
+fires ([experiments/92-two-truths.md](experiments/92-two-truths.md)):
+one record's day of growth scored against the other's reaches a tolerant
+F1 of only 0.65 to 0.75, which the model and the rim ring already
+match, so one-day mask scores on these fires cannot separate
+forecasters; over three days the records agree at 0.77 to 0.88. The
+growth scores of metric 5 stay in every report as secondary scores. A
+gap between two forecasters under 0.05 in a one-day mask score on the
+six fires is not read as a difference. Gates registered before v3.30
+are scored as they were registered.
+
+**Reference rows for metric 6 (v3.30).** On the FEDS fires of 2020–2021:
+the distance table of E83 (distance from the edge that moved, split by
+whether the fire grew the day before), median skill +0.138, +0.152 and
++0.151 at one, two and three days. A forecaster's gate on those fires
+is the one used in E84 to E89 unless its plan says otherwise: above the
+reference on at least 60 % of fires with a median gain of at least 0.01.
+
 Ensembles: minimum 3 seeds during development, 10 for reported results;
 report the mean and, for reported results, the min–max across seeds. Never
 report a best seed.
@@ -302,6 +333,24 @@ in `validation/results/analysis/`.
    written up and corrected the same day.
 
 ## 9. Plan changelog
+
+- v3.30 (2026-11-19, operator's decisions): (a) section 3 gains
+  metric 6 (Brier skill against "no growth") and makes it primary,
+  read first at three observations ahead; one-day mask scores become
+  secondary and gaps under 0.05 on the six fires are not read as
+  differences; reference rows and the standing gate on the FEDS
+  fires are written down. E91, registered an hour earlier with a
+  one-day gate, is scored as registered and its three-day numbers
+  are reported beside. (b) Bear's truth is cut at the observation of
+  2 September 2020, after which the pack's masks stop growing while
+  the fire (the North Complex) did not (E67): the scenario ends
+  there in every variant, the converter does the same, and the full
+  record stays under `data/clock_v2/`. Bear numbers from here on are
+  on 15 observations, not 23, and are not comparable with earlier
+  ones window for window; the eight dropped windows carried almost
+  no scored growth. (c) DS-044 (a real day-ahead weather forecast)
+  is dropped: the amount is worth at most 0.06 of the Brier scale
+  (E85).
 
 - v3.29 (2026-11-19, before the E91 scan): weighting members on the
   day's growth (ticket DS-046; the library hook

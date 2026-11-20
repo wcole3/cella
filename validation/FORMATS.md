@@ -205,6 +205,18 @@ A converter for any new truth source must state what real time each
 observation is, and check it against an independent record (TEST_PLAN
 rule 6).
 
+**A scenario ended early (`trimmed`, 2026-11-19).** `scenario.json` may
+carry a `trimmed` block (`observations_kept`, `observations_dropped`,
+`why`, `by`): the truth's last observations were dropped because the
+record cannot be trusted there. `truth.json`'s `observed_at` and the
+scenario's `wind` then hold only the kept observations, and cells that
+first burn later are −1. One scenario has it: Bear 2020 ends at the
+pack's mask of 2 September (15 observations of 23), after which the
+pack's masks stop growing while the fire, the North Complex, did not
+(E67; TEST_PLAN v3.30). `scripts/trim_pack.py` applied it and
+`convert_pytorchfire.py` writes the same; the whole record is under
+`data/clock_v2/`.
+
 ## What converters must and must not do
 
 - MUST populate every field above; no optional provenance.

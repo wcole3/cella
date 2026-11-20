@@ -224,22 +224,33 @@ def verify() -> bool:
     for d in dirs:
         rel = d.relative_to(DATA)
         o = OLD / rel
+        if not (o / "scenario.json").exists():
+            continue                       # a variant built after the re-stamp: nothing to compare with
         new, old = json.loads((d / "scenario.json").read_text()), json.loads((o / "scenario.json").read_text())
+        # A scenario ended early since (trim_pack.py) is compared on the observations it kept.
+        kept = new.get("trimmed", {}).get("observations_kept")
+        new.pop("trimmed", None)
         check(new["format_version"] == 3 and old["format_version"] == 2, f"{rel}: formats")
         t_new, t_old = dt.datetime.strptime(new["t0_utc"], ISO), dt.datetime.strptime(old["t0_utc"], ISO)
         check((t_new - t_old) == dt.timedelta(hours=SHIFT_H), f"{rel}: t0 moved {SHIFT_H} h")
         check(new["clock"]["pack_wind"] == old["wind"] and new["clock"]["pack_t0_utc"] == old["t0_utc"],
               f"{rel}: the clock block keeps the pack's wind and t0")
         n = len(old["wind"])
+        check(len(new["wind"]) == (kept or n), f"{rel}: wind entries")
         check(all(a["hours"] == b["hours"] for a, b in zip(new["wind"], old["wind"]))
               and all(new["wind"][i]["speed_ms"] == old["wind"][min(i + 1, n - 1)]["speed_ms"]
-                      and new["wind"][i]["from_deg"] == old["wind"][min(i + 1, n - 1)]["from_deg"] for i in range(n)),
+                      and new["wind"][i]["from_deg"] == old["wind"][min(i + 1, n - 1)]["from_deg"]
+                      for i in range(kept or n)),
               f"{rel}: wind entry k is the pack's k+1")
         skip = {"format_version", "t0_utc", "wind", "clock"}
         check({k: v for k, v in new.items() if k not in skip} == {k: v for k, v in old.items() if k not in skip},
               f"{rel}: scenario.json otherwise unchanged")
         tn, to = json.loads((d / "truth.json").read_text()), json.loads((o / "truth.json").read_text())
         check(tn["format_version"] == 3 and tn["t0_utc"] == new["t0_utc"], f"{rel}: truth format and t0")
+        if kept:
+            last = to["observed_at"][kept - 1]
+            to["observed_at"] = to["observed_at"][:kept]
+            to["arrival_hours"] = [a if a <= last else -1.0 for a in to["arrival_hours"]]
         check(all(tn[k] == to[k] for k in to if k != "format_version"), f"{rel}: truth cells and times unchanged")
         for name in ("config.json", "layers.json"):
             if (o / name).exists():

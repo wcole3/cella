@@ -129,7 +129,16 @@ in [ANALYSIS.md](ANALYSIS.md) (section 5f) and the
   none and half with weather one day old (E80), so it is an upper
   bound until a real forecast is tried.
 - "Bear 2020" is the first three weeks of the North Complex. Its truth
-  stops growing on 2 September; the real fire did not (E67).
+  stops growing on 2 September; the real fire did not (E67). Since
+  2026-11-19 the scenario ends there (15 observations, not 23;
+  `scripts/trim_pack.py`), so Bear's numbers from E91 on are not
+  comparable window for window with earlier ones.
+- **How forecasts are judged changed on 2026-11-19** (TEST_PLAN v3.30):
+  first on the Brier skill of a probability map against "no growth",
+  three days ahead. One-day mask scores on the six fires are at the
+  level at which two satellite records of the same fire agree with
+  each other ([audit](experiments/92-two-truths.md)), so small gaps
+  there are no longer read as differences.
 - Known limits: the daily ERA5 wind input is weak and, before E77, was
   read a day and a half early (above); "sometimes points the wrong way" was judged
   on that wrong day, and on the right day growth still does not follow

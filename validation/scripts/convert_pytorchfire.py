@@ -42,6 +42,10 @@ FORMAT_VERSION = 3  # v3: times on the satellite's clock (v2: wind "from_deg" re
 CLOCK_SHIFT_H = 34  # the pack's mask for date D is the fire at about 10:00 UTC on D+1 (E67)
 WIND_DAY_SHIFT = 1  # so window k, opening 10:00 UTC on pack day k+1, takes that day's wind
 ISO = "%Y-%m-%dT%H:%M:%SZ"
+# Observations kept where the pack's record cannot be trusted to its end (TEST_PLAN v3.30; trim_pack.py).
+KEEP = {"Bear_2020": 15}
+KEEP_WHY = {"Bear_2020": "the pack's masks stop growing after 2 September 2020 while the fire (the North Complex) "
+                         "did not (validation E67); TEST_PLAN v3.30"}
 
 # FBFM40 fuel model code -> (cella fuel class name, veg_factor).
 # Grouped by the standard Scott & Burgan families; factors are a first-guess
@@ -86,7 +90,8 @@ def convert_fire(f: h5py.File, name: str, out_root: Path) -> None:
     h, w = int(g.attrs["height"]), int(g.attrs["width"])
     fuel_codes = g["230FBFM40"][()]
     elevation = g["ELEV2020"][()].astype(np.float32)
-    dates = sorted(g["fire"].keys())  # chronological
+    all_dates = sorted(g["fire"].keys())  # chronological
+    dates = all_dates[:KEEP.get(name, len(all_dates))]
     t0 = dt.datetime.fromisoformat(dates[0])
     hours = [ (dt.datetime.fromisoformat(d) - t0).total_seconds() / 3600.0 for d in dates ]
 
@@ -105,8 +110,10 @@ def convert_fire(f: h5py.File, name: str, out_root: Path) -> None:
     names[day0] = "Burning"
 
     # The pack's daily wind, one entry per date, as format 2 wrote it.
+    # (Over every date of the pack, kept or not: the last kept window still takes the next day's wind.)
     pack_wind = []
-    for d, hrs in zip(dates, hours):
+    for d in all_dates:
+        hrs = (dt.datetime.fromisoformat(d) - t0).total_seconds() / 3600.0
         u = float(np.nanmean(g["u_component_of_wind_10m"][d][()]))
         v = float(np.nanmean(g["v_component_of_wind_10m"][d][()]))
         speed, from_deg = wind_to_speed_from(u, v)
@@ -114,7 +121,8 @@ def convert_fire(f: h5py.File, name: str, out_root: Path) -> None:
     # The schedule: window k has the wind of pack day k+1 (the last keeps the last day's).
     last = len(pack_wind) - 1
     wind = [{**w, "speed_ms": pack_wind[min(i + WIND_DAY_SHIFT, last)]["speed_ms"],
-             "from_deg": pack_wind[min(i + WIND_DAY_SHIFT, last)]["from_deg"]} for i, w in enumerate(pack_wind)]
+             "from_deg": pack_wind[min(i + WIND_DAY_SHIFT, last)]["from_deg"]}
+            for i, w in enumerate(pack_wind)][:len(dates)]
     t0_real = (t0 + dt.timedelta(hours=CLOCK_SHIFT_H)).strftime(ISO)
 
     scenario = {
@@ -141,6 +149,9 @@ def convert_fire(f: h5py.File, name: str, out_root: Path) -> None:
                         "33.5-35.1 h after the pack's stamps on all six fires) and 80-e77-restamp.md",
             "stamped_by": "validation/scripts/convert_pytorchfire.py",
         },
+        **({"trimmed": {"observations_kept": len(dates), "observations_dropped": len(all_dates) - len(dates),
+                        "why": KEEP_WHY[name], "by": "validation/scripts/convert_pytorchfire.py"}}
+           if len(dates) < len(all_dates) else {}),
         "provenance": {
             "source": "PyTorchFire six-fire pack (dataset.hdf5)",
             "source_url": "https://github.com/mzhen77/neural-ca-wildfire",
