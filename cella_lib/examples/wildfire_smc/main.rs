@@ -95,15 +95,24 @@
 //! `SMC_DIAG`) are on when set to a number above 0, e.g. `=1`.
 //!
 //! Ensemble / filter settings:
-//! - `SMC_BETA` (10): selection sharpness for resampling; larger = the best
-//!   members dominate more.
-//! - `SMC_WEIGHT=overlap|growth|amount` (overlap; E91, E92): what a member
+//! - `SMC_BETA` (3; 10 until the amount-weighted filter became the default):
+//!   selection sharpness for resampling; larger = the best members dominate
+//!   more.
+//! - `SMC_WEIGHT=overlap|growth|amount` (amount; E91, E92): what a member
 //!   is scored on when the filter weights it. `overlap` is the IoU of its
 //!   whole burned map with the observed one. `growth` is the IoU of what it
 //!   burned since the last observation with what was observed to burn since
 //!   then (E91: it rewards burning everywhere). `amount` is how close the
 //!   number of cells it burned since the last observation is to the number
 //!   observed, wherever they are.
+//!
+//!   The amount-weighted filter (`SMC_WEIGHT=amount`, `SMC_BETA=3`, the
+//!   spread probability's prior from 0.02) is the default by the operator's
+//!   decision of 2026-11-20 (validation E90, E92, E94 to E106). The filter
+//!   before it is `SMC_WEIGHT=overlap SMC_BETA=10
+//!   SMC_PRIOR=validation/scripts/experiments/priors/e25_floor_008.json`.
+//!   Like the forecast mode below, this default is the current baseline,
+//!   not a commitment; the library's own defaults are unchanged.
 //! - `SMC_SIGMA` (0.2): size of the mutation applied to resampled children.
 //! - `SMC_IMMIGRANTS` (0): fraction of fresh random members per assimilation.
 //! - `SMC_CROSSOVER` (0): crossover (gene mixing between two parents) rate.
@@ -270,7 +279,7 @@
 //! `contain_a`/`contain_b`, and whether it was contained) and
 //! `min_growth_uncontained` (the smallest of those raw growths).
 //!
-//! Default genes (the E25 prior): `model.p0` log-uniform 0.08–0.6,
+//! Default genes (the E25 prior, floor lowered in E90): `model.p0` log-uniform 0.02–0.6,
 //! `model.burn_duration` 5–20, `tau_days` log-uniform 2–100 days,
 //! `wind_scale` 0–1.5.
 //!

@@ -441,7 +441,7 @@ impl Knobs {
             arrival_jitter: env_f64_opt("SMC_ARRIVAL_JITTER"),
             steps_scale: env_f64("SMC_STEPS_SCALE", 1.0),
             seed: env_f64("SMC_SEED", 0.0) as u64,
-            beta: env_f64("SMC_BETA", 10.0),
+            beta: env_f64("SMC_BETA", 3.0),
             weight: weight_from(std::env::var("SMC_WEIGHT").ok().as_deref()),
             sigma: env_f64("SMC_SIGMA", 0.2),
             immigrants: env_f64("SMC_IMMIGRANTS", 0.0),
@@ -539,13 +539,14 @@ pub(crate) fn apply_wind_shift_days(sc: &mut Scenario, days: usize) {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Weight {
     /// IoU of the member's whole burned map with the observed one (the
-    /// library's own score; the default).
+    /// library's own score; the default until validation E107).
     Overlap,
     /// E91: IoU of what the member burned since the last observation with
     /// what was observed to burn since then.
     Growth,
     /// E92: how close the *number* of cells the member burned since the last
-    /// observation is to the number observed, wherever they are.
+    /// observation is to the number observed, wherever they are. The default
+    /// (operator's decision after validation E94 to E106).
     Amount,
 }
 
@@ -559,13 +560,13 @@ impl Weight {
     }
 }
 
-/// `SMC_WEIGHT=overlap|growth|amount` (unset = `overlap`). Anything else is
+/// `SMC_WEIGHT=overlap|growth|amount` (unset = `amount`). Anything else is
 /// a typo and stops the run.
 pub(crate) fn weight_from(value: Option<&str>) -> Weight {
     match value {
-        None | Some("overlap") => Weight::Overlap,
+        Some("overlap") => Weight::Overlap,
         Some("growth") => Weight::Growth,
-        Some("amount") => Weight::Amount,
+        None | Some("amount") => Weight::Amount,
         Some(other) => panic!("SMC_WEIGHT must be overlap, growth or amount, not {other:?}"),
     }
 }
@@ -662,7 +663,7 @@ mod e30b_steps_scale_tests {
 
     #[test]
     fn the_weight_knob_takes_three_words() {
-        assert_eq!(weight_from(None), Weight::Overlap);
+        assert_eq!(weight_from(None), Weight::Amount);
         assert_eq!(weight_from(Some("overlap")), Weight::Overlap);
         assert_eq!(weight_from(Some("growth")), Weight::Growth);
         assert_eq!(weight_from(Some("amount")), Weight::Amount);

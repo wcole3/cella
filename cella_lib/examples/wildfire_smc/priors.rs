@@ -11,10 +11,13 @@ use cella_lib::wildfire::driver::{
 use cella_lib::wildfire::{SpottingParams, WildfireModel};
 use cella_lib::GeneSpec;
 
-/// The E25 prior as genes.
+/// The E25 prior as genes, with the floor of the spread probability at 0.02
+/// (validation E90; it was 0.08). The older prior is
+/// `validation/scripts/experiments/priors/e25_floor_008.json` under
+/// `SMC_PRIOR`.
 pub(crate) fn default_genes() -> Vec<GeneSpec> {
     vec![
-        GeneSpec::log_range("model.p0", 0.08, 0.6),
+        GeneSpec::log_range("model.p0", 0.02, 0.6),
         GeneSpec::range("model.burn_duration", 5.0, 20.0),
         GeneSpec::log_range(GENE_TAU_DAYS, 2.0, 100.0),
         GeneSpec::range(GENE_WIND_SCALE, 0.0, 1.5),

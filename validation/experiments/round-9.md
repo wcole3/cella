@@ -651,9 +651,11 @@ same rows is in scope (TEST_PLAN rule 9).
    steadiness of the profile as a switch (one more rule on the same
    fires; low prior), and a second set of pack-quality fires
    (operator).
-1d. **The default filter** (E94, question 4): amount weights with
-   the prior floor at 0.02 are recommended to the operator as the
-   default; the present one would stay as a named mode.
+1d. **The default filter** (E94, question 4): decided by the
+   operator on 2026-11-20. Amount weights with the prior floor at
+   0.02 and sharpness 3 are the binary's default; the filter before
+   it is a named mode, and earlier runners are pinned to it
+   (TEST_PLAN v3.47).
 1b. **Why the hundred score lower than the six.** Not the detection
    gaps or the merged objects (E72, checked after the run). The hull
    smoothing or the fires themselves; a second truth for the same

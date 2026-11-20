@@ -334,6 +334,33 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.47 (2026-11-20, operator's decision): the amount-weighted
+  filter is the default of `wildfire_smc`.
+
+  **What changed.** With no filter knob named the binary now runs
+  `SMC_WEIGHT=amount`, `SMC_BETA=3` and the spread probability's
+  prior from 0.02 (it ran `overlap`, 10 and 0.08). This is the
+  filter of E92's `amount_floor_b3` arm and of E94 to E107: it
+  forecasts 1.05 to 1.47 times the observed growth on the pack where
+  the old one forecast 1.0 to 3.5 times (E94), and the depth profile
+  that a table reads from it is what the model adds (E102). The
+  filter before it stays as a named mode: `SMC_WEIGHT=overlap
+  SMC_BETA=10 SMC_PRIOR=scripts/experiments/priors/e25_floor_008.json`
+  (`r5_common.OVERLAP_ENV`; the new one is `AMOUNT_ENV`). Known
+  costs, unchanged by this: Brattain's raw map is worse under amount
+  weights (E94) and Chimney was not re-examined.
+  **Earlier runners are pinned.** `r5_common.forecast_env` gives a
+  job each of the three knobs it does not name at its old value, as
+  v2.13 did for the forecast mode, so every earlier experiment
+  re-runs to the same numbers. New runners name `AMOUNT_ENV`.
+  **Checked** on Brattain at 120 m, seed 0: the binary with no
+  filter knob gives E95's amount-weighted report to the last digit;
+  an old job through the harness gives E95's default-filter report;
+  `AMOUNT_ENV` through the harness gives the amount-weighted one.
+  125 unit tests of the example pass.
+  **Not a commitment (rule 9).** A baseline to beat, as the forecast
+  mode is. The library's own defaults are unchanged.
+
 - v3.46 (2026-11-20, after E106, before E107's scan or any score on
   the pack or the test fires): a switch for the weight on
   yesterday's share (ticket DS-058).

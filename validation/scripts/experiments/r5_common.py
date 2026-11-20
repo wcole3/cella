@@ -32,8 +32,20 @@ REBUILT_ENV = {"SMC_STATE_CORRECTION": "fresh", "SMC_SEED_RIM": "recent"}
 LEGACY_ENV = {"SMC_STATE_CORRECTION": "none"}
 
 
+# The filter the binary ran by default until 2026-11-20 (overlap weights, sharpness 10, the spread probability's
+# prior from 0.08) and the one it runs now (amount weights; operator's decision after E94 to E106, TEST_PLAN v3.47).
+PRIORS = Path(__file__).resolve().parent / "priors"
+OVERLAP_ENV = {"SMC_WEIGHT": "overlap", "SMC_BETA": "10", "SMC_PRIOR": str(PRIORS / "e25_floor_008.json")}
+AMOUNT_ENV = {"SMC_WEIGHT": "amount", "SMC_BETA": "3", "SMC_PRIOR": str(PRIORS / "p0_floor_002.json")}
+
+
 def forecast_env(env):
-    """The forecast-mode knobs a job gets when it names none.
+    """The forecast-mode and filter knobs a job gets when it names none.
+
+    Filter: every runner written before v3.47 that left `SMC_WEIGHT`, `SMC_BETA` or `SMC_PRIOR` unset meant the
+    binary's default of the time (`OVERLAP_ENV`), so each of the three a job does not name is pinned to that
+    value: their numbers stay reproducible on a binary whose default has moved. New runners pass `AMOUNT_ENV`
+    (or any other filter) in the job's env. The forecast mode, as before:
 
     Every runner written before v2.13 left `SMC_STATE_CORRECTION` unset and
     meant "no correction", so that is what an unset job is pinned to here:
@@ -43,7 +55,7 @@ def forecast_env(env):
     other mode) in the job's env.
     """
     named = "SMC_STATE_CORRECTION" in env or "SMC_IMM_SOURCE" in env
-    return {} if named else LEGACY_ENV
+    return {**{k: v for k, v in OVERLAP_ENV.items() if k not in env}, **({} if named else LEGACY_ENV)}
 
 
 def run(out_dir, fire, label, env, members=32, mode="assim", argv_prefix=(), scenario_root=None):
