@@ -1406,6 +1406,15 @@ better on the big running fire and the fitted forecast is the better
 on the fires that stall and on most new fires. Neither is a
 substitute for the other.
 
+The simplest way to use both is to average them (E105). The average
+is a safe choice on new fires: about as good as the fitted forecast
+fire by fire, and less often badly wrong. On the original fires it
+matches the fire model one and two days ahead. Three days ahead on
+the big running fire it does not, because half of a bad forecast is
+still bad, and nothing known the night before tells us that a fire
+is the running kind. That, and the wind of the days ahead, is where
+the fire model still earns its keep.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
