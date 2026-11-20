@@ -1,0 +1,64 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T04:18:41.793Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E90-E92: no member weighting makes the raw probability map honest. With the right amount of growth (E92) it still scores below no-growth; the floor arm (E90) only wins by under-forecasting. Members differ in speed, never in which side of the fire runs, so their mean is a confident ring.\n\nStep 1 (E93, existing knobs): SMC_WIND_ROT_GENE=180 with a wider wind-strength prior, so members push in different directions.\nStep 2 (PROPOSAL, touches cella_lib/src/wildfire/driver.rs; not started): per-member random share of the moving edge lit at each rebuild (seed_from_observations needs a member-specific random source), share as a gene.",
+  "guid": "c74b0a0f-8c85-4082-a2de-96d9889f52ba",
+  "id": "DS-049",
+  "links": [
+    {
+      "kind": "relates-to",
+      "targetGuid": "46d3fbf4-665b-44d5-ac24-02e25322c15a"
+    }
+  ],
+  "number": 49,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-20T04:18:41.793Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T04:18:41.793Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [
+    "round-9",
+    "model",
+    "next"
+  ],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwogym0xqjlryb",
+      "text": "E93: rotation-gene scan and confirmation",
+      "updatedAt": "2026-11-20T04:18:41.793Z"
+    },
+    {
+      "done": false,
+      "id": "tmwogym0x46sjmr",
+      "text": "Write-up",
+      "updatedAt": "2026-11-20T04:18:41.793Z"
+    },
+    {
+      "done": false,
+      "id": "tmwogym0x18z09m",
+      "text": "Driver proposal (per-member lit-edge share)",
+      "updatedAt": "2026-11-20T04:18:41.793Z"
+    }
+  ],
+  "title": "Directional diversity in the ensemble: members that differ in which side burns (wind-rotation gene now; per-member lit-edge share as a driver proposal)",
+  "type": "Feature",
+  "updatedAt": "2026-11-20T04:18:41.793Z",
+  "verifyCriteria": "- E93 pre-registered, scanned on training fires, confirmed on the 44 test fires; write-up.\n- Driver proposal written up with design and test plan for the operator; implemented only on approval."
+}
