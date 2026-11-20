@@ -14,11 +14,7 @@
   "id": "DS-057",
   "links": [],
   "number": 57,
-  "pendingClose": {
-    "at": "2026-11-20T14:12:38.790Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -45,10 +41,15 @@
       "at": "2026-11-20T14:12:38.790Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:18.374Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:18.374Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T14:09:57.594Z",
@@ -64,6 +65,11 @@
       "at": "2026-11-20T14:12:38.742Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:18.374Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [],
@@ -89,6 +95,6 @@
   ],
   "title": "E106: the weather upper bound for the mean of the two no-model forecasts (pack at three days; stake of the forecast fetch)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T14:12:38.790Z",
+  "updatedAt": "2026-11-20T14:22:18.374Z",
   "verifyCriteria": ""
 }

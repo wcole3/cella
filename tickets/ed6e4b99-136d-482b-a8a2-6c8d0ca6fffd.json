@@ -14,11 +14,7 @@
   "id": "DS-054",
   "links": [],
   "number": 54,
-  "pendingClose": {
-    "at": "2026-11-20T13:12:24.006Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -45,10 +41,15 @@
       "at": "2026-11-20T13:12:24.006Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:19.974Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:19.974Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T13:03:25.919Z",
@@ -64,6 +65,11 @@
       "at": "2026-11-20T13:12:23.961Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:19.974Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [],
@@ -89,6 +95,6 @@
   ],
   "title": "E103: a no-model depth profile of the forecast's own length, and whether the model's profile adds to it",
   "type": "Spike",
-  "updatedAt": "2026-11-20T13:12:24.006Z",
+  "updatedAt": "2026-11-20T14:22:19.974Z",
   "verifyCriteria": ""
 }

@@ -18,11 +18,7 @@
   "id": "DS-050",
   "links": [],
   "number": 50,
-  "pendingClose": {
-    "at": "2026-11-20T08:24:35.085Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -54,10 +50,15 @@
       "at": "2026-11-20T08:24:35.085Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:22.259Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:22.259Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T08:10:20.723Z",
@@ -73,6 +74,11 @@
       "at": "2026-11-20T08:24:35.049Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:22.259Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -101,6 +107,6 @@
   ],
   "title": "E97: the amount in the probability table with no model (yesterday advance classes; true-amount ceiling), hundred fires",
   "type": "Spike",
-  "updatedAt": "2026-11-20T08:24:35.085Z",
+  "updatedAt": "2026-11-20T14:22:22.259Z",
   "verifyCriteria": "- Pre-registered with the in-sample check disclosed.\n- Scored on the 44 test fires at 1/2/3 days; ceiling reported.\n- Write-up with predictions scored, published-results block, follow-up."
 }

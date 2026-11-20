@@ -14,11 +14,7 @@
   "id": "DS-058",
   "links": [],
   "number": 58,
-  "pendingClose": {
-    "at": "2026-11-20T14:16:42.450Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -45,10 +41,15 @@
       "at": "2026-11-20T14:16:42.450Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:17.785Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:17.785Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T14:14:22.524Z",
@@ -64,6 +65,11 @@
       "at": "2026-11-20T14:16:42.405Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:17.785Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [],
@@ -89,6 +95,6 @@
   ],
   "title": "E107: a switch for the weight on yesterday's share (fire size, three days of growth)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T14:16:42.450Z",
+  "updatedAt": "2026-11-20T14:22:17.786Z",
   "verifyCriteria": ""
 }

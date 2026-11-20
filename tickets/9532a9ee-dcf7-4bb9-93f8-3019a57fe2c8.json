@@ -27,11 +27,7 @@
     }
   ],
   "number": 36,
-  "pendingClose": {
-    "at": "2026-11-20T02:59:59.733Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -73,10 +69,15 @@
       "at": "2026-11-20T02:59:59.733Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:16.994Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:16.994Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-19T03:57:37.475Z",
@@ -92,6 +93,11 @@
       "at": "2026-11-20T02:59:59.695Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:16.994Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -126,6 +132,6 @@
   ],
   "title": "Truth time base: six-fire pack labels are ~34 h early; decide re-stamp vs shift knobs; audit Rounds 1-7 wind results",
   "type": "Bug",
-  "updatedAt": "2026-11-20T02:59:59.733Z",
+  "updatedAt": "2026-11-20T14:22:16.994Z",
   "verifyCriteria": "- Written decision: re-stamp or default shift.\n- If default shift: runners name it explicitly (rule 9 style), old numbers reproducible with shift 0.\n- List of Round 1-7 conclusions that depended on wind timing, each marked stands / re-run / dropped.\n- Bear tail decision recorded."
 }

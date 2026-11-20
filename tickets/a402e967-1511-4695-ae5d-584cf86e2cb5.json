@@ -14,11 +14,7 @@
   "id": "DS-056",
   "links": [],
   "number": 56,
-  "pendingClose": {
-    "at": "2026-11-20T13:20:30.799Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -45,10 +41,15 @@
       "at": "2026-11-20T13:20:30.799Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:18.935Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:18.935Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T13:17:52.772Z",
@@ -64,6 +65,11 @@
       "at": "2026-11-20T13:20:30.745Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:18.935Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [],
@@ -89,6 +95,6 @@
   ],
   "title": "E105: the plain mean of the two no-model forecasts (fitted amount forecast + yesterday's share by row)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T13:20:30.799Z",
+  "updatedAt": "2026-11-20T14:22:18.935Z",
   "verifyCriteria": ""
 }

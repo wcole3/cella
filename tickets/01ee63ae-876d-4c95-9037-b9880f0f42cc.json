@@ -14,11 +14,7 @@
   "id": "DS-053",
   "links": [],
   "number": 53,
-  "pendingClose": {
-    "at": "2026-11-20T13:03:25.864Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -45,10 +41,15 @@
       "at": "2026-11-20T13:03:25.864Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:20.494Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:20.494Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T12:56:27.163Z",
@@ -64,6 +65,11 @@
       "at": "2026-11-20T13:03:25.808Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:20.494Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [],
@@ -89,6 +95,6 @@
   ],
   "title": "E102: is the spread model's addition its depth profile? (distance x row-mean probability)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T13:03:25.864Z",
+  "updatedAt": "2026-11-20T14:22:20.494Z",
   "verifyCriteria": ""
 }

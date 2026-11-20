@@ -14,11 +14,7 @@
   "id": "DS-055",
   "links": [],
   "number": 55,
-  "pendingClose": {
-    "at": "2026-11-20T13:17:13.003Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -45,10 +41,15 @@
       "at": "2026-11-20T13:17:13.003Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:19.446Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:19.446Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T13:12:49.561Z",
@@ -64,6 +65,11 @@
       "at": "2026-11-20T13:17:12.965Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:19.446Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [],
@@ -95,6 +101,6 @@
   ],
   "title": "E104: the depth profile inside the fitted amount forecast (class tables with yesterday's share by row)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T13:17:13.003Z",
+  "updatedAt": "2026-11-20T14:22:19.446Z",
   "verifyCriteria": ""
 }

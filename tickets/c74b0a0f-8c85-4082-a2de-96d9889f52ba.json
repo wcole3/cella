@@ -19,11 +19,7 @@
     }
   ],
   "number": 49,
-  "pendingClose": {
-    "at": "2026-11-20T06:10:06.598Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "High",
   "record": [
     {
@@ -50,10 +46,15 @@
       "at": "2026-11-20T06:10:06.598Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:16.381Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:16.381Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T04:18:41.793Z",
@@ -69,6 +70,11 @@
       "at": "2026-11-20T06:10:06.552Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:16.381Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -98,6 +104,6 @@
   ],
   "title": "Directional diversity in the ensemble: members that differ in which side burns (wind-rotation gene now; per-member lit-edge share as a driver proposal)",
   "type": "Feature",
-  "updatedAt": "2026-11-20T06:10:06.599Z",
+  "updatedAt": "2026-11-20T14:22:16.381Z",
   "verifyCriteria": "- E93 pre-registered, scanned on training fires, confirmed on the 44 test fires; write-up.\n- Driver proposal written up with design and test plan for the operator; implemented only on approval."
 }

@@ -14,11 +14,7 @@
   "id": "DS-051",
   "links": [],
   "number": 51,
-  "pendingClose": {
-    "at": "2026-11-20T08:29:36.132Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -45,10 +41,15 @@
       "at": "2026-11-20T08:29:36.132Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:21.660Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:21.660Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T08:24:35.146Z",
@@ -64,6 +65,11 @@
       "at": "2026-11-20T08:29:36.094Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:21.660Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [
@@ -93,6 +99,6 @@
   ],
   "title": "E100: the no-model amount forecaster read on the pack, against the spread model, in one pipeline",
   "type": "Spike",
-  "updatedAt": "2026-11-20T08:29:36.132Z",
+  "updatedAt": "2026-11-20T14:22:21.660Z",
   "verifyCriteria": "- Pre-registered; fits and tables from the 47 FEDS training fires only.\n- Scored on the five pre-fire pack fires at 120 m, three leads, halves reported.\n- Write-up with predictions scored and published-results block."
 }

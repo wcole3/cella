@@ -14,11 +14,7 @@
   "id": "DS-052",
   "links": [],
   "number": 52,
-  "pendingClose": {
-    "at": "2026-11-20T12:56:27.109Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -45,10 +41,15 @@
       "at": "2026-11-20T12:56:27.109Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T14:22:21.118Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-20T14:22:21.118Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T12:49:25.008Z",
@@ -64,6 +65,11 @@
       "at": "2026-11-20T12:56:27.073Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-20T14:22:21.118Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [],
@@ -95,6 +101,6 @@
   ],
   "title": "E101: the model's expected count and the half-days as predictors of the amount (one forecaster, E100 pipeline)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T12:56:27.109Z",
+  "updatedAt": "2026-11-20T14:22:21.118Z",
   "verifyCriteria": ""
 }
