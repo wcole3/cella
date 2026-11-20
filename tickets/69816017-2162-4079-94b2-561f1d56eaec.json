@@ -50,6 +50,11 @@
       "at": "2026-11-20T08:03:23.999Z",
       "author": "agent",
       "text": "E95 grain ladder (150 runs): gain survives at 120 m (median +0.030 vs +0.032), gate fails; 47-fire tables still +0.02 on 5/5. Write-up 99. Floor scan 0.03-0.05 not run."
+    },
+    {
+      "at": "2026-11-20T08:29:36.176Z",
+      "author": "agent",
+      "text": "E96 (write-up 100): model addition is mostly amount; place +0.003 on pack and hundred fires alike. Remaining on this ticket: floor scan 0.03-0.05 (not run; low value after E94-E96). Default-filter decision is with the operator."
     }
   ],
   "resolvedAt": null,
@@ -98,6 +103,6 @@
   ],
   "title": "Scan the p0 prior (floor 0.03-0.05, ceiling) on the training fires; does the lower floor hold on the pack at 30 m?",
   "type": "Spike",
-  "updatedAt": "2026-11-20T08:03:23.999Z",
+  "updatedAt": "2026-11-20T08:29:36.176Z",
   "verifyCriteria": "- Pre-registered; scan on training fires only; promotion rule fixed first.\n- Confirmation on the 44 test fires, five seeds; pack run, five seeds.\n- Write-up with predictions scored and published-results block."
 }

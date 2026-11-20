@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T08:29:36.053Z",
+      "sha": "d7ef3f7"
+    }
+  ],
   "createdAt": "2026-11-20T08:24:35.146Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -9,22 +14,56 @@
   "id": "DS-051",
   "links": [],
   "number": 51,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T08:29:36.132Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
       "at": "2026-11-20T08:24:35.146Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-20T08:29:36.008Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T08:29:36.053Z",
+      "author": "agent",
+      "text": "E100: pack gate fails (model ahead on Bear, Ferguson, Pier; forecaster ahead on Buck, Brattain). Unseen FEDS fires: forecaster +0.011-0.013 vs model +0.002-0.006; rank under amount +0.014-0.016. Write-up 104."
+    },
+    {
+      "at": "2026-11-20T08:29:36.094Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T08:29:36.132Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T08:24:35.146Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T08:29:36.008Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-11-20T08:29:36.094Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -34,26 +73,26 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwopqtsaar9wo3",
       "text": "Pre-register; build",
-      "updatedAt": "2026-11-20T08:24:35.146Z"
+      "updatedAt": "2026-11-20T08:29:36.053Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwopqtsab79dtf",
       "text": "Score on the pack",
-      "updatedAt": "2026-11-20T08:24:35.146Z"
+      "updatedAt": "2026-11-20T08:29:36.053Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwopqtsazvudqc",
       "text": "Write-up",
-      "updatedAt": "2026-11-20T08:24:35.146Z"
+      "updatedAt": "2026-11-20T08:29:36.053Z"
     }
   ],
   "title": "E100: the no-model amount forecaster read on the pack, against the spread model, in one pipeline",
   "type": "Spike",
-  "updatedAt": "2026-11-20T08:24:35.146Z",
+  "updatedAt": "2026-11-20T08:29:36.132Z",
   "verifyCriteria": "- Pre-registered; fits and tables from the 47 FEDS training fires only.\n- Scored on the five pre-fire pack fires at 120 m, three leads, halves reported.\n- Write-up with predictions scored and published-results block."
 }
