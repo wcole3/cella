@@ -77,6 +77,14 @@ Usage:
 
 `--step` makes one pass: ask the status of open requests, download and purge the finished ones, submit new ones up
 to `--open` (default 4, at most 8). Run it again every few minutes until `--plan` shows nothing left.
+
+Requests that fail at the archive (full fetch, 2026-11-20: 5 of the first 30 came back with status "Error", no
+reason given; their dates and boxes were ordinary and other requests over the same dates finished). The archive
+keeps a purged request for hours as "Set for Purge" and answers an identical request with that same dead index, so
+a retry has to differ: it asks for one more day of runs after the fire's last day (runs no fire-day reads). After
+three failures a fire is set aside as "failed" and the others carry on. Statuses in the state file: submitted,
+queued, processing (open); downloaded; error (failed at the archive, will be asked again); failed; refused (the
+submit call itself was turned down; not repeated); incomplete (the download lacks listed files; left on the server).
 """
 import argparse
 import datetime as dt
@@ -122,6 +130,7 @@ LEAD_TEXT = {
     "lead3": "00 UTC run of D-2, f057-f078",
 }
 OPEN = ("submitted", "queued", "processing")
+TRIES = 3                                       # times a request may fail at the archive before it is set aside
 
 
 def call(path, token=None, method="GET", body=None):
@@ -162,15 +171,16 @@ def check(rows):
     return lo, hi
 
 
-def control(w):
-    """The control file of one fire, and the number of grid nodes in its box."""
+def control(w, extra=0):
+    """The control file of one fire, and the number of grid nodes in its box. `extra` days are added after the last
+    day: runs no fire-day reads, asked for only so that a request that failed at the archive is a new request."""
     west, south, east, north = w["box_lonlat"]
     q = lambda x, f: f(x * 4) / 4  # noqa: E731
     wlon, slat, elon, nlat = q(west, math.floor) - 0.25, q(south, math.floor) - 0.25, q(east, math.ceil) + 0.25, \
         q(north, math.ceil) + 0.25
-    day = lambda s, hh: dt.date.fromisoformat(s).strftime("%Y%m%d") + hh  # noqa: E731
+    day = lambda s, hh, n=0: (dt.date.fromisoformat(s) + dt.timedelta(days=n)).strftime("%Y%m%d") + hh  # noqa: E731
     nodes = round((elon - wlon) * 4 + 1) * round((nlat - slat) * 4 + 1)
-    return {"dataset": DATASET, "date": f"{day(w['day'][0], '0000')}/to/{day(w['day'][-1], '1800')}",
+    return {"dataset": DATASET, "date": f"{day(w['day'][0], '0000')}/to/{day(w['day'][-1], '1800', extra)}",
             "datetype": "init",
             "param": "/".join(PARAMS), "level": "HTGL:2/10;SFC:0", "product": "/".join(PRODUCTS + RAIN),
             "oformat": "netCDF", "nlat": nlat, "slat": slat, "wlon": wlon, "elon": elon}, nodes
@@ -252,6 +262,15 @@ def step(todo, state, token, limit):
                      retrieved=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
             save_state(state)                   # the download is kept whatever the purge call does
             s["purged"] = call(f"purge/{s['index']}", token, method="DELETE").get("status") == "ok"
+        elif status == "error" or "purge" in status:
+            # The archive's own processing failed. It is purged; the archive keeps a purged request for hours as
+            # "Set for Purge" and answers an identical request with it, so the next try asks for one day more
+            # (`control`). After TRIES failures the fire is set aside as "failed" and the others carry on.
+            gone = "purge" in status or call(f"purge/{s['index']}", token, method="DELETE").get("status") == "ok"
+            s["failures"] = s.get("failures", 0) + gone
+            s["status"] = "error" if gone and s["failures"] < TRIES else "failed" if gone else "submitted"
+            print(k, s["index"], "failed at the archive", s["failures"], "time(s):",
+                  "purged" if gone else "purge got no answer, asked again next pass")
         elif status:
             s["status"] = "queued" if "queue" in status else "processing" if "process" in status else status
         save_state(state)
@@ -266,13 +285,15 @@ def step(todo, state, token, limit):
             break
         if k in state and state[k].get("status") not in ("error",):
             continue
-        r = call("submit", token, method="POST", body=control(w)[0])
+        failures = state.get(k, {}).get("failures", 0)
+        body = control(w, extra=failures)[0]
+        r = call("submit", token, method="POST", body=body)
         if r.get("http_response") is None:      # no answer: it may or may not have been taken; ask nothing more now
             print(k, "submit got", r["error_messages"])
             break
         index = (r.get("data") or r.get("result") or {}).get("request_id")
-        state[k] = ({"index": index, "status": "submitted", "date": control(w)[0]["date"]} if index
-                    else {"status": "error", "message": r.get("error_messages") or r.get("messages")})
+        state[k] = ({"index": index, "status": "submitted", "date": body["date"], "failures": failures}
+                    if index else {"status": "refused", "message": r.get("error_messages") or r.get("messages")})
         print(k, "submitted as", index if index else state[k])
         save_state(state)
         if not index:
