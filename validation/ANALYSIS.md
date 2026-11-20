@@ -1341,6 +1341,20 @@ and it only just reaches it. One caution worth
 repeating in plain terms: a forecast of the amount must be modest. A
 confident one made the table worse than having none.
 
+**The fitted amount forecast against the fire model.** Finally the
+two were compared on exactly the same forecasts (E100). On fires
+neither had seen, the small fitted forecast of the amount (a handful
+of numbers about the fire's last three days and yesterday's weather)
+improves the lookup table by more than the fire model's map does.
+On the six original fires the answer splits: the fitted forecast is
+better on the fires that stop and start, and the fire model is better
+on the fires that run, where it seems to know how deep the day's
+burning will go in more detail than "small, medium or large". The
+model's one piece of knowledge about place, its ranking of spots, is
+worth the same small amount whichever amount forecast it is paired
+with, and the pairing is the best forecast we can currently issue on
+new fires.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

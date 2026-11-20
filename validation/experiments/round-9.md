@@ -58,6 +58,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E97](101-e97-amount-table.md) | Does a table split by how much the fire advanced yesterday beat one split by whether it grew? | none (44 test fires) | for a day, nearly: +0.009 at one day (35 of 44), +0.0025 at three (24 of 44; gate 60 % and 0.01). The true amount's class is worth +0.08 at every lead on 43–44 of 44 |
 | [E98](102-e98-amount-forecast.md) | Can the class of tomorrow's advance be forecast well enough to pay? | none (56 training fires, five-fold) | not from what is on file the night before (best +0.009 at one day, +0.004 at three; nothing promoted); with the window's own weather +0.015 to +0.02 at every lead (36–39 of 48 fires) |
 | [E99](103-e99-weather-bound-half-days.md) | Does the window's own weather forecast the amount on unseen fires, and do the fire's last half-days? | none (37 test fires) | (a) yes: +0.023 to +0.027 on 30–31 of 37 (an upper bound). (b) at the bar: the promoted issuable arm gains +0.0093 / +0.0113 / +0.0100 at one / two / three days on 28 / 27 / 26 of 37 |
+| [E100](104-e100-amount-vs-model.md) | Where the spread model is good, does a forecast of the amount with no model in it do as well? | none (stored reports) | on two pack fires of five (Buck, Brattain: better); the model is ahead on Bear, Ferguson, Pier (gate: four). On unseen FEDS fires the amount forecast gains +0.011 to +0.013 against the model's +0.002 to +0.006; the model's rank under it, +0.014 to +0.016 |
 
 ## What we know now
 
@@ -359,8 +360,23 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     issuable forecast on unseen fires at three days has no spread
     model in it.
 
+37. **Amount forecast against spread model, on the same forecasts**
+    (E100). With every table and fit from 47 FEDS fires: on unseen
+    FEDS fires a fitted forecast of the amount (history and
+    yesterday's weather) gains +0.011 to +0.013 over the table and
+    the model's map +0.002 to +0.006; fire by fire the forecast is
+    ahead on about 65 %. On the pack the forecast wins on the fires
+    that stall (Buck, Brattain) and the model on the fires that run
+    (Bear, Ferguson, Pier), where it also beats a table told the true
+    class: the model's amount there is finer than a class. The
+    model's rank under the amount forecast adds +0.001 to +0.003 on
+    both sets: place and amount add.
+
 ## Predictions that failed
 
+- E100 (1, half): the model would be ahead of the no-model amount
+  forecast on Buck. The forecast is ahead there at every lead, by
+  0.10 at one observation.
 - E99 (4): no forecaster with the fire's last half-days would clear
   the bar at three days. One does inside the training fires and
   holds, just, on the test fires.
