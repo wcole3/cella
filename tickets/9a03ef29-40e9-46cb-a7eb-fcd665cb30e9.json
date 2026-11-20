@@ -79,6 +79,11 @@
       "at": "2026-11-20T14:28:24.673Z",
       "author": "agent",
       "text": "Operator: tackle the fetch. Pilot log has no 429s (server load, no documented limit). Nicer door: GDEX batch subset API; fetch_feds_fires_forecast_subset.py plans 106 per-fire requests (~281 MB). Blocked on operator GDEX_TOKEN."
+    },
+    {
+      "at": "2026-11-20T17:51:23.161Z",
+      "author": "agent",
+      "text": "Token present. Pilot request 984281 (fire 2016_53789) accepted by subset service; two-level-type level line confirmed; queued."
     }
   ],
   "resolvedAt": null,
@@ -138,6 +143,6 @@
   ],
   "title": "E81: how much of the weather gain survives a real day-ahead forecast? (HRRR forecast hours, hundred fires)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T14:28:24.673Z",
+  "updatedAt": "2026-11-20T17:51:23.161Z",
   "verifyCriteria": "- Fetch script with provenance (source, run time, forecast hour, variables, box averaging), cached, re-runnable offline.\n- Pre-registered; share of the perfect-forecast gain kept, bootstrap over fires.\n- Out-of-fold check of the ten E80 fits.\n- Write-up with predictions scored and published-results block."
 }
