@@ -22,6 +22,7 @@ from scipy.stats import spearmanr
 ROOT = Path(__file__).resolve().parents[2]
 FIRES = ROOT / "data" / "feds_fires"
 OUT = ROOT / "results" / "experiments" / "exp108_two_truths.json"
+SOURCE = "perimeters"                            # E110 reads "perimeters_flights"
 GROWS = 50                                       # cells of 125 m, as E73's GROWS
 MIN_PAIRS = 8
 OUTSIDE = 0.02                                   # of the final filed area on the grid
@@ -32,7 +33,7 @@ EXPECTED = "night N+1"
 
 
 def load(key):
-    f, p = np.load(FIRES / f"{key}.npz"), np.load(FIRES / "perimeters" / f"{key}.npz")
+    f, p = np.load(FIRES / f"{key}.npz"), np.load(FIRES / SOURCE / f"{key}.npz")
     labels = [dt.datetime.fromisoformat(str(s)) for s in f["step_label"]]
     times = [dt.datetime.fromisoformat(str(s)) for s in p["record_time"]]
     nights = [(t - dt.timedelta(hours=12)).date() for t in times]
@@ -141,12 +142,16 @@ def pooled(rows):
             "infrared_minus_all": q([a - b for a, b in both]) if both else None}
 
 
-def main():
-    index = json.loads((FIRES / "perimeters" / "index.json").read_text())
-    # v3.48's amendment: a record outside the fire's grid is not this fire
+def usable():
+    """The fires of SOURCE whose records stay on the fire's grid (v3.48's amendment), loaded, in key order."""
+    index = json.loads((FIRES / SOURCE / "index.json").read_text())
     keys = sorted(r["key"] for r in index if "skipped" not in r and r["final_union_km2"] > 0
                   and r["largest_outside_km2"] <= OUTSIDE * r["final_union_km2"])
-    fires = [load(k) for k in keys]
+    return [load(k) for k in keys]
+
+
+def main():
+    fires = usable()
     halves = {"choose (odd-numbered)": fires[0::2], "report (even-numbered)": fires[1::2]}
     scores = {h: {rd: [dict(measures(f, rd), key=f["key"]) for f in fs] for rd in READINGS} for h, fs in halves.items()}
     summary = {h: {rd: pooled(rows) for rd, rows in by.items()} for h, by in scores.items()}

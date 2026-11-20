@@ -86,51 +86,60 @@ def pages(key, year, ident):
         n += 1
 
 
-def one(row, fire):
-    """Lay one fire's records on its grid. Returns the index row."""
+def lay(key, fire, records, incident, name, out=None):
+    """Lay one fire's records on its grid and write `<key>.npz`. `records`: (time as filed, id, method, filed km2,
+    shapely geometry in longitude and latitude). Returns the index row."""
+    out = out or OUT
     g = fire["grid"]
     grid = Affine(g["cell_m"], 0.0, g["upper_left"][0], 0.0, -g["cell_m"], g["upper_left"][1])
     shape_hw = (g["height"], g["width"])
     cell_km2 = (g["cell_m"] / 1000.0) ** 2
     t0 = dt.datetime.fromisoformat(fire["t0_utc"].replace("Z", ""))
     recs = []
-    for f in pages(row["key"], fire["year"], row["incident"]):
-        a = f["properties"]
-        ident = a.get("OBJECTID", a.get("objectid"))
-        if a["perimeterdatetime"] is None or f["geometry"] is None:
-            continue
-        poly = shapely.make_valid(transform(TO_GRID, shape(f["geometry"])))
+    for when, ident, method, filed, geometry in records:
+        poly = shapely.make_valid(transform(TO_GRID, geometry))
         if poly.is_empty or poly.area == 0:
             continue
-        when = dt.datetime(1970, 1, 1) + dt.timedelta(milliseconds=a["perimeterdatetime"])
         mask = features.rasterize([(poly, 1)], out_shape=shape_hw, transform=grid, fill=0, dtype="uint8").astype(bool)
-        recs.append({"when": when, "id": ident, "method": a["mapmethod"] or "", "filed": (a["gisacres"] or 0.0)
-                     / survey.ACRES_PER_KM2, "mask": mask, "poly_km2": poly.area / 1e6})
+        recs.append({"when": when, "id": ident, "method": method, "filed": filed, "mask": mask,
+                     "poly_km2": poly.area / 1e6})
     recs.sort(key=lambda r: (r["when"], r["id"]))
     arrival, union = np.full(shape_hw, -1, np.int16), []
     for i, r in enumerate(recs):
         arrival[r["mask"] & (arrival < 0)] = i
         union.append(float((arrival >= 0).sum()) * cell_km2)
     raster = [float(r["mask"].sum()) * cell_km2 for r in recs]
-    OUT.mkdir(parents=True, exist_ok=True)
+    infrared = [any(s in r["method"] for s in ("Infrared", "IR")) for r in recs]
+    out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
-        OUT / f"{row['key']}.npz", arrival_record=arrival,
+        out / f"{key}.npz", arrival_record=arrival,
         record_time=np.array([r["when"].isoformat() for r in recs]),
         record_hours=np.array([(r["when"] - t0).total_seconds() / 3600.0 for r in recs], np.float32),
-        record_method=np.array([r["method"] for r in recs]),
-        record_infrared=np.array([any(s in r["method"] for s in ("Infrared", "IR")) for r in recs]),
+        record_method=np.array([r["method"] for r in recs]), record_infrared=np.array(infrared),
         record_filed_km2=np.array([r["filed"] for r in recs], np.float32),
         record_raster_km2=np.array(raster, np.float32), record_union_km2=np.array(union, np.float32),
         record_outside_km2=np.array([r["poly_km2"] - a for r, a in zip(recs, raster)], np.float32),
         record_id=np.array([r["id"] for r in recs], np.int64), upper_left=np.array(g["upper_left"]),
-        cell_m=g["cell_m"], crs="EPSG:9311", t0_utc=fire["t0_utc"], incident=row["incident"], name=row["name"])
+        cell_m=g["cell_m"], crs="EPSG:9311", t0_utc=fire["t0_utc"], incident=incident, name=name)
     days = sorted({r["when"].date() for r in recs})
-    return {"key": row["key"], "incident": row["incident"], "name": row["name"], "records": len(recs),
-            "days": len(days), "first": str(days[0]), "last": str(days[-1]),
-            "infrared_records": sum(any(s in r["method"] for s in ("Infrared", "IR")) for r in recs),
+    return {"key": key, "incident": incident, "name": name, "records": len(recs),
+            "days": len(days), "first": str(days[0]), "last": str(days[-1]), "infrared_records": sum(infrared),
             "final_union_km2": round(union[-1], 2), "final_filed_km2": round(max(r["filed"] for r in recs), 2),
             "largest_outside_km2": round(max(r["poly_km2"] - a for r, a in zip(recs, raster)), 2),
             "feds_raster_km2": fire["raster_final_km2"]}
+
+
+def one(row, fire):
+    """Fetch one fire's incident and lay its records on the fire's grid. Returns the index row."""
+    records = []
+    for f in pages(row["key"], fire["year"], row["incident"]):
+        a = f["properties"]
+        if a["perimeterdatetime"] is None or f["geometry"] is None:
+            continue
+        when = dt.datetime(1970, 1, 1) + dt.timedelta(milliseconds=a["perimeterdatetime"])
+        records.append((when, a.get("OBJECTID", a.get("objectid")), a["mapmethod"] or "",
+                        (a["gisacres"] or 0.0) / survey.ACRES_PER_KM2, shape(f["geometry"])))
+    return lay(row["key"], fire, records, row["incident"], row["name"])
 
 
 def main():

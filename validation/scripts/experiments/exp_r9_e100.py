@@ -116,7 +116,9 @@ def forecasts(variant, name, wx_key, report):
                         "expected": float(np.mean([h[(t, lead)][3] for h in hists])) * sc["unit"] ** 2, "rim": rim,
                         # for E104 (as above): cells and burned cells by distance row over the day before the
                         # forecast, from the forecast issued one observation earlier
-                        "prev": tuple(x.sum(1) for x in hists[0][(sc["obs"][k - 1], 1)][:2])})
+                        "prev": tuple(x.sum(1) for x in hists[0][(sc["obs"][k - 1], 1)][:2]),
+                        # for E110 (as above): the weather file's index of the day of issue and the window's days
+                        "w": w, "days": n_days})
     return out
 
 

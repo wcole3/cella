@@ -334,6 +334,58 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.50 (2026-11-20, after E109, before E110 is run): E108 and E109
+  again on the test-year fires, against infrared flights alone
+  (ticket DS-060).
+
+  **E110 — does the second truth say the same on other fires, from
+  another source?** *Question:* E108 and E109 used the perimeters
+  filed for fires of 2016–2019, a record of mixed methods whose
+  stored times had to be read as local. The test fires are of
+  2020–2021. For those years there is a published set of the
+  infrared flights alone with times in UTC (Magstadt and co-authors
+  2026; 737 incidents, 12,706 perimeters). If E108's two findings
+  (the amount agrees; the cell does not, FEDS being early) are about
+  FEDS and not about that archive, they hold here. *Data, built
+  before this was written:* `scripts/build_feds_fires_flights.py`
+  matches each sampled FEDS fire of 2020–2021 to an incident by
+  place, dates and area and lays the flights on the fire's grid: 39
+  of 46 fires written, 37 with at least 8 flight nights; North
+  Complex (which holds Bear) has 55. The 2 % rule of v3.48 drops two
+  more by the build's log. *Design:* no model, no forecast, nothing
+  chosen: FEDS is read at the night step of the same night and the
+  band is 2 cells with no shift, as E109 left them. All fires
+  together; E108's measures M1 to M5 with FEDS as it is and shrunk;
+  E109's overlap on growing nights for every shift and every band;
+  the growth correlation under each of E108's five readings.
+  Runner `exp_r9_e110.py`. *Seen before this was written:* the
+  build's log (counts, final areas: flown area mostly 0.8 to 0.95 of
+  FEDS's). Nothing by night. *Predictions, written before the run:*
+  (1) Growth rank correlation, median over fires: 0.65 to 0.80.
+  (2) Grew-or-not agreement 75 to 85 %; FEDS's big nights big in the
+  flights 60 to 75 % of the time.
+  (3) Flown area 0.77 to 0.87 of FEDS's at the median night; cells
+  on the same night 30 to 45 %; FEDS two or more nights early at 20
+  to 30 % of cells and late at no more than 3 %.
+  (4) No shift of FEDS is above none by more than 0.01 in median
+  overlap, and a day earlier is lower by at least 0.02.
+  (5) The best band is 1, 2 or 3 cells; 2 cells are above FEDS as it
+  is by 0.01 to 0.05 at the median fire; with them cells on the same
+  night rise by 4 to 9 points and stay under 55 %.
+  (6) Of the five readings the night step of the same night has the
+  highest median growth correlation.
+  *Stated risks:* the match is by place, dates and area; flights
+  start after ignition and skip nights; the set's authors set
+  missing times to 21:00 local. Local time is taken as solar time
+  from the fire's longitude. *Stop rule:* none. *What each outcome
+  means:* (1) to (5) holding says E108 and E109 describe FEDS: the
+  amount results of E98 to E107, scored on these same test fires,
+  rest on growth that an independent record shares, and the cell
+  results need the second scoring. A clearly better agreement here
+  (same night above 55 %, FEDS early under 15 %) says much of E108's
+  disagreement was the filed archive's mixed methods and loose
+  times, and the infrared flights are the truth to score against.
+
 - v3.49 (2026-11-20, after E108, before E109 is run): is FEDS's
   lead over the filed perimeter a matter of space or of time?
   (ticket DS-060).

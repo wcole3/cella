@@ -59,10 +59,7 @@ def shrunk(fire, r):
 
 
 def main():
-    index = json.loads((e108.FIRES / "perimeters" / "index.json").read_text())
-    keys = sorted(r["key"] for r in index if "skipped" not in r and r["final_union_km2"] > 0
-                  and r["largest_outside_km2"] <= e108.OUTSIDE * r["final_union_km2"])
-    fires = [e108.load(k) for k in keys]
+    fires = e108.usable()
     table = {f["key"]: overlaps(f) for f in fires}
     halves = {"choose": [f["key"] for f in fires[0::2] if table[f["key"]]],
               "report": [f["key"] for f in fires[1::2] if table[f["key"]]]}
