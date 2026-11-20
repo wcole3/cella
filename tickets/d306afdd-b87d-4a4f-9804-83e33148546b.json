@@ -20,6 +20,10 @@
     {
       "at": "2026-11-20T20:13:31.164Z",
       "sha": "853abcc"
+    },
+    {
+      "at": "2026-11-20T20:16:56.808Z",
+      "sha": "102c2ae"
     }
   ],
   "createdAt": "2026-11-20T18:12:12.739Z",
@@ -67,6 +71,11 @@
       "at": "2026-11-20T20:13:31.164Z",
       "author": "agent",
       "text": "E112: yesterday's share gains +0.058 in FEDS, +0.042 in flights (29 unseen fires); FEDS-to-flights +0.001. All 5 predictions held. Next E113: fair cross-record target."
+    },
+    {
+      "at": "2026-11-20T20:16:56.808Z",
+      "author": "agent",
+      "text": "E113: 0.66 of nightly flown growth lies inside FEDS outline; signed-distance FEDS table +0.074 vs flown-state +0.049 (29 fires). Model re-score needs flown-state scenarios."
     }
   ],
   "resolvedAt": null,
@@ -121,6 +130,6 @@
   ],
   "title": "Second truth for the FEDS fires: daily perimeters filed by fire teams (NIFC archive), 2016-2019",
   "type": "Spike",
-  "updatedAt": "2026-11-20T20:13:31.164Z",
+  "updatedAt": "2026-11-20T20:16:56.808Z",
   "verifyCriteria": ""
 }
