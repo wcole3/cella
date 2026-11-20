@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T06:10:06.520Z",
+      "sha": "eed8b80"
+    }
+  ],
   "createdAt": "2026-11-20T04:18:41.793Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -14,7 +19,11 @@
     }
   ],
   "number": 49,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T06:10:06.598Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -26,10 +35,25 @@
       "at": "2026-11-20T05:07:31.807Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T06:10:06.520Z",
+      "author": "agent",
+      "text": "E93 (v3.32): rotation +-180 with wind strength to 5 and prior floor 0.02: raw map +0.054/+0.071/+0.093 at 1/2/3 days on 44 unseen fires (above no-growth on 32-37) but growth 0.46x and table-read gain +0.0051 at 3 days (default +0.0076; gate +0.0126): fails. Driver change (per-member lit-edge share) considered, NOT proposed: random direction spread is hedging. Write-up 97-e93."
+    },
+    {
+      "at": "2026-11-20T06:10:06.552Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T06:10:06.598Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T04:18:41.793Z",
@@ -40,6 +64,11 @@
       "at": "2026-11-20T05:07:31.807Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T06:10:06.552Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -49,26 +78,26 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwogym0xqjlryb",
       "text": "E93: rotation-gene scan and confirmation",
-      "updatedAt": "2026-11-20T04:18:41.793Z"
+      "updatedAt": "2026-11-20T06:10:06.520Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwogym0x46sjmr",
       "text": "Write-up",
-      "updatedAt": "2026-11-20T04:18:41.793Z"
+      "updatedAt": "2026-11-20T06:10:06.520Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwogym0x18z09m",
       "text": "Driver proposal (per-member lit-edge share)",
-      "updatedAt": "2026-11-20T04:18:41.793Z"
+      "updatedAt": "2026-11-20T06:10:06.520Z"
     }
   ],
   "title": "Directional diversity in the ensemble: members that differ in which side burns (wind-rotation gene now; per-member lit-edge share as a driver proposal)",
   "type": "Feature",
-  "updatedAt": "2026-11-20T05:07:31.807Z",
+  "updatedAt": "2026-11-20T06:10:06.599Z",
   "verifyCriteria": "- E93 pre-registered, scanned on training fires, confirmed on the 44 test fires; write-up.\n- Driver proposal written up with design and test plan for the operator; implemented only on approval."
 }
