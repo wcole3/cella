@@ -334,6 +334,57 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.44 (2026-11-20, after E104, before E105 is scored on the pack
+  or the test fires): the plain mean of the two no-model forecasts
+  (ticket DS-056).
+
+  **E105 — does a plain mean of the two no-model forecasts hold on
+  both kinds of fire?** *Question:* the fitted amount forecast
+  (E100) is best on unseen FEDS fires and on Brattain and Buck;
+  yesterday's share by distance row (E102) on Bear, Ferguson and
+  Pier; no table joins them (E104). *Design:* no model run; E104's
+  pipeline and arms, with two more: the mean, cell by cell, of the
+  amount forecast and yesterday's share; and the mean of the rank
+  under the amount forecast and yesterday's share. Equal weights; no
+  parameter and no scan. Tables and fits from the 47 pre-fire FEDS
+  fires of 2017-2019; scored on the pack's five pre-fire fires at
+  120 m and the FEDS fires of 2020-2021. Runner `exp_r9_e105.py`.
+  *Checked before this was written (rule 8):* `--check`, five-fold
+  by fire inside the 47 training fires, median gain over the
+  distance table at one, two, three ahead (fires above): the amount
+  forecast +0.0090, +0.0053, +0.0075 (29, 27, 28 of 45, 42, 40);
+  yesterday's share +0.0048, +0.0030, +0.0022 (29, 25, 25); the mean
+  +0.0109, +0.0077, +0.0097 (36, 33, 29); the rank under the mean
+  +0.0099, +0.0090, +0.0091 (36, 32, 29) against the rank under the
+  amount forecast +0.0068, +0.0069, +0.0066. Fire by fire the mean
+  is +0.0018, +0.0018, +0.0004 over the amount forecast. Already
+  seen, from E104: both forecasts on the pack and the test fires.
+  From those and the convexity of the score, the mean's gain on a
+  pack fire at three ahead is at least the mean of the two gains:
+  Bear -0.001, Brattain +0.015, Buck +0.110, Ferguson -0.005, Pier
+  +0.022. *Gates, three observations ahead:* (a) the test fires: the
+  mean's median gain over the distance table is no more than 0.003
+  below the amount forecast's and it is above the table on at least
+  60 % of fires; (b) the pack at 120 m: the mean is within 0.005 of
+  the model's table or above it on at least four of five fires.
+  Both passing reads "one forecast with no model holds on both kinds
+  of fire". *Prediction, written before scoring:*
+  (1) Gate (a) passes.
+  (2) Gate (b) fails: the mean stays more than 0.005 below the
+  model's table on Bear and on at least one of Ferguson and Pier.
+  (3) On the test fires the mean is above the distance table on more
+  fires than either forecast alone at every lead.
+  (4) On Bear at three ahead the mean gains between +0.005 and +0.03
+  over the distance table.
+  *Stated risks:* equal weights are not the best weights for either
+  kind of fire. Bear has 9 forecasts at three ahead. *Stop rule:*
+  none. *What each outcome means:* both gates passing gives a
+  no-model forecaster to carry on both sets. (a) alone says the mean
+  is a safe replacement for the amount forecast on unseen fires and
+  the pack's running fires still need either the model or
+  yesterday's share at full weight, which is a question of knowing
+  the kind of fire in advance.
+
 - v3.43 (2026-11-20, after E103, before E104's scan or any score on
   the pack or the test fires): the depth profile inside the fitted
   amount forecast (ticket DS-055).

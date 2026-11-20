@@ -57,6 +57,7 @@ ARMS = ("distance", "model", "amount", "yesterday", *FORMS, "rank_amount", *[f"r
 K, YC = e100.K, e102.YC
 BAR_GAIN, BAR_SHARE = 0.003, 0.6               # over the amount forecast, three ahead (scan and test fires)
 MARGIN = 0.005                                 # the pack: against the model's table
+MEAN = False                                   # E105 sets this and adds its two arms to ARMS; E104 has neither
 
 
 def fit_score(train, test):
@@ -126,6 +127,8 @@ def fit_score(train, test):
                  "product": err(np.clip(amount * r, 0.0, 1.0)),
                  "rank_amount": sse(rank_p), "rank_joint": sse(rank_j), "rank_product": sse(rank_p * r[:, None]),
                  "true": err(by_true[e100.klass(x["gain"], x["adv"], edges)])}
+            if MEAN:                            # E105: the plain mean of the amount forecast and yesterday's share
+                e["mean"], e["rank_mean"] = err((amount + yest) / 2), sse((rank_p + yest[:, None]) / 2)
             i = count.get(x["fire"], 0)
             count[x["fire"]] = i + 1
             for half in ("all", "even" if i % 2 == 0 else "odd"):
