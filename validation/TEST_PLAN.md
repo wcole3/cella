@@ -334,6 +334,50 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.32 (2026-11-19, before the E93 scan, after E92's scan): members
+  that disagree about direction (ticket DS-049).
+
+  **E93 — if the members push in different directions, is their mean
+  a better probability?** *Question:* no weighting of the members
+  makes the raw map honest. E92's scan (seen before this was
+  written): held to the right amount of new fire (consensus growth
+  1.13 times the observed) the map still scores −0.21 on the training
+  fires; E90's floor arm scored +0.02 by forecasting less than
+  half the growth. The members differ in speed, never in side. The
+  model has a per-member wind rotation gene and a wind-strength
+  gene. Opened wide, do they give the ensemble the missing kind of
+  spread? *Design:* scan on the 47 pre-fire FEDS fires of 2017-2019,
+  seed 0, default weights: `SMC_WIND_ROT_GENE=180` with the default
+  prior; with the prior floor at 0.02; and that with the wind-strength
+  gene allowed to 5 (default 1.5). The arm with the highest median
+  raw-map skill on the training fires is run on all 96 scenarios
+  with seeds 0-4. Runner `exp_r9_e93.py`. *Checked before this was
+  written (rule 8):* both knobs are documented and were run in
+  Rounds 6 and 7 (E30b, E45); the wind law at 3 m/s and strength 5
+  gives exp(15 x 0.045) = 2.0 downwind and exp(15 x (0.045 - 0.262))
+  = 0.04 upwind from the config's `c1` and `c2`. No run was made for
+  this. *Gate, on the 44 test fires at three observations ahead
+  (v3.30):* what the confirmed arm's map adds to distance when read
+  by a table (distance x probability over distance) is at least 0.005
+  above the default's (+0.0076), and its raw map's median skill is
+  not below the floor arm's (+0.055). *Prediction, written before
+  the scan:*
+  (1) With the default wind strength the rotation changes the raw
+  map's median by less than 0.05 either way: at strength 1.5 or less
+  the wind hardly shapes the fire.
+  (2) With strength to 5 the raw map beats the floor arm's on at
+  least 60 % of training fires.
+  (3) The gate fails on the first count: members pointing different
+  ways hedge the map without knowing which way is right.
+  *Stop rule:* none. *What each outcome means:* a pass says direction
+  can be learned by the filter from the fire itself once members are
+  allowed to differ in it, and this becomes the forecast mode to
+  build on. A better raw map with no more to tell a table says the
+  spread is hedging, which a table does more cheaply. No change says
+  the wind law is too weak a handle on direction, and a member-level
+  choice of which edge is lit (a change to the driver, to be
+  proposed) is the remaining way.
+
 - v3.31 (2026-11-19, before the E92 scan, after E91's scan): weighting
   members on the amount of new fire (ticket DS-046).
 
