@@ -21,15 +21,25 @@
       "at": "2026-11-20T04:18:41.793Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-20T05:07:31.807Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-20T04:18:41.793Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T05:07:31.807Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -59,6 +69,6 @@
   ],
   "title": "Directional diversity in the ensemble: members that differ in which side burns (wind-rotation gene now; per-member lit-edge share as a driver proposal)",
   "type": "Feature",
-  "updatedAt": "2026-11-20T04:18:41.793Z",
+  "updatedAt": "2026-11-20T05:07:31.807Z",
   "verifyCriteria": "- E93 pre-registered, scanned on training fires, confirmed on the 44 test fires; write-up.\n- Driver proposal written up with design and test plan for the operator; implemented only on approval."
 }
