@@ -58,6 +58,7 @@ K, YC = e100.K, e102.YC
 BAR_GAIN, BAR_SHARE = 0.003, 0.6               # over the amount forecast, three ahead (scan and test fires)
 MARGIN = 0.005                                 # the pack: against the model's table
 MEAN = False                                   # E105 sets this and adds its two arms to ARMS; E104 has neither
+PERFECT = False                                # E106: the amount forecast given the window's own weather, and its mean
 
 
 def fit_score(train, test):
@@ -108,6 +109,14 @@ def fit_score(train, test):
         p = np.zeros((len(te), K))
         p[:, trees.classes_] = trees.predict_proba(x_of(te))
         p = (p + np.array([base[int(x["gain1"] >= e73.GROWS)] for x in te])) / 2
+        if PERFECT:                             # E100's bound arm: logistic fit on history and the window's weather
+            from sklearn.linear_model import LogisticRegression
+            from sklearn.pipeline import make_pipeline
+            from sklearn.preprocessing import StandardScaler
+            x_w = lambda part: np.array([x["perfect"] for x in part], float)  # noqa: E731
+            logit = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)).fit(x_w(tr), k_tr)
+            pw = np.zeros((len(te), K))
+            pw[:, logit.classes_] = logit.predict_proba(x_w(te))
         count = {}
         for j, x in enumerate(te):
             nr, br = rows(x)
@@ -129,6 +138,9 @@ def fit_score(train, test):
                  "true": err(by_true[e100.klass(x["gain"], x["adv"], edges)])}
             if MEAN:                            # E105: the plain mean of the amount forecast and yesterday's share
                 e["mean"], e["rank_mean"] = err((amount + yest) / 2), sse((rank_p + yest[:, None]) / 2)
+            if PERFECT:
+                e["amount_perfect"] = err(pw[j] @ by_true)
+                e["mean_perfect"] = err((pw[j] @ by_true + yest) / 2)
             i = count.get(x["fire"], 0)
             count[x["fire"]] = i + 1
             for half in ("all", "even" if i % 2 == 0 else "odd"):

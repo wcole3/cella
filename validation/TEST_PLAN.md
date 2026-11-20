@@ -334,6 +334,64 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.45 (2026-11-20, after E105, before E106 is scored on the pack
+  or the test fires): the weather bound for the mean of the two
+  no-model forecasts (ticket DS-057).
+
+  **E106 — given the window's own weather, does the mean match the
+  model on the pack at three days, and what is weather worth to the
+  forecaster now carried?** *Question:* the mean of the fitted
+  amount forecast and yesterday's share by row matches the model's
+  table on the pack at one and two observations ahead and on two
+  fires of five at three (E105). The model is given the window's
+  wind; the mean is given the night before's weather. *Design:* no
+  model run; E105's pipeline and arms, with two more: E100's bound
+  arm (the logistic class fit on history and the window's own
+  gridMET weather, mixed over the true-class tables), and the mean
+  of that and yesterday's share. gridMET is an analysis, so both are
+  upper bounds on what any weather forecast could give. Tables and
+  fits from the 47 pre-fire FEDS fires of 2017-2019; scored on the
+  pack's five pre-fire fires at 120 m and the FEDS fires of
+  2020-2021. No scan. Runner `exp_r9_e106.py`. *Checked before this
+  was written (rule 8):* `--check`, five-fold by fire inside the 47
+  training fires, median gain over the distance table at one, two,
+  three ahead (fires above): the mean (E105) +0.0109, +0.0077,
+  +0.0097; the amount forecast with own weather +0.0182, +0.0135,
+  +0.0147 (30, 29, 28 of 45, 42, 40); the mean with own weather
+  +0.0151, +0.0142, +0.0156 (37, 32, 31). Fire by fire the mean
+  with own weather is +0.0052, +0.0041, +0.0060 over the mean (30,
+  25, 30 fires). Already seen: every other arm on the pack and the
+  test fires (E100, E104, E105), among them the amount forecast with
+  own weather on the pack at three ahead (Bear -0.055, Brattain
+  +0.043, Buck +0.139, Ferguson -0.000, Pier +0.027) and yesterday's
+  share (+0.046, +0.007, +0.100, -0.002, +0.028). By the convexity
+  of the score the new mean on a pack fire is at least the average
+  of those two: Bear -0.005, Brattain +0.025, Buck +0.120, Ferguson
+  -0.001, Pier +0.028, against the model's +0.033, +0.016, +0.101,
+  +0.004, +0.033. *Gates, three observations ahead:* (a) the test
+  fires: the mean with own weather is above the mean (E105) on at
+  least 60 % of fires with a median gain of at least +0.003; (b) the
+  pack at 120 m: the mean with own weather is within 0.005 of the
+  model's table or above it on at least four of five fires.
+  *Prediction, written before scoring:*
+  (1) Gate (a) passes, with a median gain of +0.004 to +0.009.
+  (2) Gate (b) passes with four: every fire but Bear.
+  (3) On Bear at three ahead the mean with own weather is not above
+  the mean with the night before's (+0.008).
+  (4) On the test fires the mean with own weather is within 0.003 of
+  the amount forecast with own weather at the median, fire by fire,
+  at every lead, and above the distance table on more fires.
+  *Stated risks:* the bound is not a forecast: a real day-ahead
+  forecast keeps an unknown share of it (the fetch, DS-044, is the
+  operator's decision). Gate (b)'s floors leave Pier at the margin.
+  *Stop rule:* none. *What each outcome means:* (a) passing sizes
+  what a perfect weather forecast is worth to the forecaster now
+  carried, and so the most the fetch could buy. (b) passing with
+  Bear outstanding says the model's lead at three days on the pack
+  is the window's weather on four fires and something else on Bear.
+  (b) failing on fires other than Bear says the model's lead is not
+  weather alone.
+
 - v3.44 (2026-11-20, after E104, before E105 is scored on the pack
   or the test fires): the plain mean of the two no-model forecasts
   (ticket DS-056).
