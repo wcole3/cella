@@ -1,0 +1,55 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-20T12:56:27.163Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E96/E100/E101 by elimination: what the model adds to a distance table on the pack is not place within a distance row, not the day's class, not its expected count. E102 measures the remainder directly: a table read by distance and the mean of the model's probability in that distance row (profile only), beside rank (place only), both, and the whole probability; pack at 120 m and unseen FEDS fires. No model run. If the profile carries it, a no-model profile (yesterday's own) is the follow-up arm.",
+  "guid": "01ee63ae-876d-4c95-9037-b9880f0f42cc",
+  "id": "DS-053",
+  "links": [],
+  "number": 53,
+  "pendingClose": null,
+  "priority": "Regular",
+  "record": [
+    {
+      "at": "2026-11-20T12:56:27.163Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-20T12:56:27.163Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwozgg7vqj6wvk",
+      "text": "Pre-check the row-mean instrument on training fires; pre-register E102 (TEST_PLAN v3.41)",
+      "updatedAt": "2026-11-20T12:56:27.163Z"
+    },
+    {
+      "done": false,
+      "id": "tmwozgg7vcjixg0",
+      "text": "Score on the pack at 120 m and the FEDS test fires",
+      "updatedAt": "2026-11-20T12:56:27.163Z"
+    },
+    {
+      "done": false,
+      "id": "tmwozgg7vu8a6f9",
+      "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
+      "updatedAt": "2026-11-20T12:56:27.163Z"
+    }
+  ],
+  "title": "E102: is the spread model's addition its depth profile? (distance x row-mean probability)",
+  "type": "Spike",
+  "updatedAt": "2026-11-20T12:56:27.163Z",
+  "verifyCriteria": ""
+}

@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T12:56:27.036Z",
+      "sha": "b7121e0"
+    }
+  ],
   "createdAt": "2026-11-20T12:49:25.008Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -9,7 +14,11 @@
   "id": "DS-052",
   "links": [],
   "number": 52,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T12:56:27.109Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -21,10 +30,25 @@
       "at": "2026-11-20T12:50:00.550Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T12:56:27.036Z",
+      "author": "agent",
+      "text": "E101 done: both gates fail. Model count ~ yesterday gain, adds nothing; half-days +0.0025 in scan (<0.003), none promoted. Write-up 105."
+    },
+    {
+      "at": "2026-11-20T12:56:27.073Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T12:56:27.109Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T12:49:25.008Z",
@@ -35,37 +59,42 @@
       "at": "2026-11-20T12:50:00.550Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T12:56:27.073Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwoz7ehcl1mk32",
       "text": "Pre-register E101 in TEST_PLAN (v3.40) with the pre-check disclosed",
-      "updatedAt": "2026-11-20T12:49:25.008Z"
+      "updatedAt": "2026-11-20T12:56:27.036Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwoz7ehc60d91e",
       "text": "Run the scan inside the training fires and apply the promotion rule",
-      "updatedAt": "2026-11-20T12:49:25.008Z"
+      "updatedAt": "2026-11-20T12:56:27.036Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwoz7ehcnnuio5",
       "text": "Score (a) on the pack and test fires and (b) promoted set on the test fires",
-      "updatedAt": "2026-11-20T12:49:25.008Z"
+      "updatedAt": "2026-11-20T12:56:27.036Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwoz7ehcpa997o",
       "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
-      "updatedAt": "2026-11-20T12:49:25.008Z"
+      "updatedAt": "2026-11-20T12:56:27.036Z"
     }
   ],
   "title": "E101: the model's expected count and the half-days as predictors of the amount (one forecaster, E100 pipeline)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T12:50:00.550Z",
+  "updatedAt": "2026-11-20T12:56:27.109Z",
   "verifyCriteria": ""
 }
