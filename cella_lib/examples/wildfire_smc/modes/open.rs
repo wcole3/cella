@@ -33,7 +33,7 @@ use crate::growth::{Arm, GrowthReport, GrowthTracker};
 use crate::knobs::{Knobs, WindSource};
 use crate::ladder::{Terrain, area_matched, newly_burned};
 use crate::lead::{self, Issue, LeadReport, LeadTracker};
-use crate::modes::assim::maybe_assimilate;
+use crate::modes::assim::{growth_score, maybe_assimilate};
 use crate::modes::evolve::FitReport;
 use crate::nulls::{
     anderson_lb, chamfer_from, grow_ellipse, load_station, radial_mask_from, station_vector_mean,
@@ -108,6 +108,9 @@ struct Report {
     /// E67 (`SMC_WIND_SHIFT_DAYS`): the scenario's daily wind was read this
     /// many days later than its hours say. Zero unless set.
     wind_shift_days: usize,
+    /// E91 (`SMC_WEIGHT`): what the filter scored members on, `overlap`
+    /// (the whole burned map's IoU) or `growth`.
+    weight_on: String,
     /// E77: the scenario's format. 3 = its times are on the satellite's
     /// clock; 2 = the pack's date stamps, about 34 hours early.
     scenario_format: u32,
@@ -407,9 +410,17 @@ pub(crate) fn run(
             let prob = ens.state_probability(burnt);
             let mut ious = Vec::with_capacity(members);
             let mut areas = Vec::with_capacity(members);
+            // What the filter weights on: the whole map's IoU, or (E91) the
+            // match to what burned since the last observation.
+            let mut weight_scores = Vec::with_capacity(members);
             for i in 0..members {
                 let mask = ens.member_mask(i, burnt);
                 ious.push(iou(&mask, &obs));
+                weight_scores.push(if knobs.weight_on_growth {
+                    growth_score(&mask, &obs, &prev_obs)
+                } else {
+                    ious[i]
+                });
                 areas.push(mask.iter().filter(|&&b| b).count() as f64);
             }
             let thr_mask = |q: f32| -> Vec<bool> { prob.iter().map(|&p| p >= q).collect() };
@@ -509,9 +520,10 @@ pub(crate) fn run(
                     )
                 };
             let max_iou = ious.iter().cloned().fold(0.0, f64::max);
-            let w: Vec<f64> = ious
+            let max_weight_score = weight_scores.iter().cloned().fold(f64::MIN, f64::max);
+            let w: Vec<f64> = weight_scores
                 .iter()
-                .map(|&v| (ens_cfg.beta * (v - max_iou)).exp())
+                .map(|&v| (ens_cfg.beta * (v - max_weight_score)).exp())
                 .collect();
             let wsum: f64 = w.iter().sum();
             let ess = wsum * wsum / w.iter().map(|x| x * x).sum::<f64>();
@@ -618,6 +630,7 @@ pub(crate) fn run(
                 &mut ens,
                 assim,
                 &obs,
+                knobs.weight_on_growth.then_some(&prev_obs[..]),
                 burnt,
                 obs_idx,
                 truth.observed_at.len(),
@@ -684,6 +697,7 @@ pub(crate) fn run(
         state_correction: forecast_mode.state_correction_name().to_string(),
         seed_rim: forecast_mode.seed_rim_name().to_string(),
         wind_shift_days,
+        weight_on: if knobs.weight_on_growth { "growth" } else { "overlap" }.to_string(),
         scenario_format: sc.format_version,
         lead: lead_tracker.map(LeadTracker::finish),
         growth: growth.finish(),

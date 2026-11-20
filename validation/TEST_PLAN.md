@@ -303,6 +303,55 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.29 (2026-11-19, before the E91 scan): weighting members on the
+  day's growth (ticket DS-046; the library hook
+  `Ensemble::assimilate_with` approved by the operator the same day).
+
+  **E91 — does a filter that sees over-burn stop the model
+  over-burning, without making it under-burn?** *Question:* E90's
+  cure (a prior that can go slow) fixed the model's probability map
+  and left its mask forecasting half the growth that happens. The
+  filter weights members by the IoU of their whole burned map, which
+  a little too much fire barely moves, so it cannot find the right
+  speed by itself. Weighted on what burned since the last observation,
+  can it? *Design:* `SMC_WEIGHT=growth`: a member's score is the IoU
+  of what it burned beyond the previous observation with what was
+  observed to burn beyond it (1 for adding nothing on a day nothing
+  burned). Scan on the 47 pre-fire FEDS fires of 2017-2019, seed 0:
+  growth weights with the default prior; with the prior floor at
+  0.02; and that with `SMC_BETA=30`. Beside them E88's default and
+  E90's floor arm. The growth-weighted arm with the highest median
+  raw-map skill on the training fires is run on all 96 scenarios with
+  seeds 0-4 and compared on the 44 fires of 2020-2021 with the
+  default (E88) and the floor arm (E90). Runner `exp_r9_e91.py`.
+  *Checked by running before this was written (rule 8):* the
+  library's and the example's tests pass (322 and 124); with
+  `SMC_WEIGHT` unset the binary reproduces two of E88's stored
+  reports digit for digit; with `SMC_WEIGHT=growth` the same two runs
+  differ and report `weight_on: growth`. No score of a growth-weighted
+  run was read. *Gate, on the 44 test fires at one observation ahead:*
+  the confirmed arm's raw-map median skill is at least 0.03 above the
+  floor arm's (+0.023), and its consensus mask's median tolerant F1
+  is not more than 0.01 below the default's (0.443). *Prediction,
+  written before the scan:*
+  (1) Growth weights with the default prior improve the raw map on at
+  least 80 % of training fires and leave its median below zero: the
+  filter can now choose slow members, and the prior still has none
+  slow enough.
+  (2) Growth weights with the lower floor are the best arm, and its
+  mask's growth is nearer the observed than the floor arm's (0.54 on
+  the test fires): between 0.7 and 1.3.
+  (3) The gate passes.
+  (4) What the map adds to distance when read by a table stays
+  between +0.002 and +0.008 at one day: the weighting changes how
+  much the model burns, not what it knows about where.
+  *Stop rule:* none. *What each outcome means:* a pass gives the
+  model a forecast mode that is honest in amount on both scores, and
+  that mode is what later model work starts from. A fail on the
+  first half says the growth score is too noisy a signal at 32
+  members; on the second, that calibrated odds and good masks cannot
+  be had from one ensemble.
+
 - v3.28 (2026-11-19, before the E90 scan): the model's
   over-confidence, with the knobs it has (ticket DS-046).
 

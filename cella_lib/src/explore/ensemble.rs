@@ -661,6 +661,28 @@ impl Ensemble {
         observed: &[bool],
         types: &[CellType],
     ) -> Result<AssimilationReport, ModelError> {
+        self.assimilate_with(observed, types, |mask| iou(mask, observed))
+    }
+
+    /// As [`Self::assimilate`], with the member score supplied by the caller:
+    /// `score` is handed each member's `types` mask, in member order, and
+    /// returns that member's score (higher is better). Everything else is
+    /// `assimilate`'s: the observation is still recorded for
+    /// [`EnsembleConfig::state_correction`] and the area ratio for
+    /// [`EnsembleConfig::immigrant_reset_gate`], which a direct call to
+    /// [`Self::assimilate_scores`] skips.
+    ///
+    /// For scores that IoU against the whole observed mask cannot express,
+    /// for example overlap with what burned since the last observation,
+    /// which a little too much fire everywhere barely moves in the whole
+    /// mask's IoU. `assimilate` itself is this with `|mask| iou(mask,
+    /// observed)`.
+    pub fn assimilate_with(
+        &mut self,
+        observed: &[bool],
+        types: &[CellType],
+        score: impl Fn(&[bool]) -> f64,
+    ) -> Result<AssimilationReport, ModelError> {
         if observed.len() != self.total {
             return Err(ModelError::LayerLength {
                 layer: "observed",
@@ -673,7 +695,7 @@ impl Ensemble {
         let mut area_sum = 0.0;
         for i in 0..self.members.len() {
             let mask = self.member_mask(i, types);
-            scores.push(iou(&mask, observed));
+            scores.push(score(&mask));
             area_sum += mask.iter().filter(|&&b| b).count() as f64;
         }
         self.last_area_ratio = Some(area_sum / self.members.len() as f64 / obs_area.max(1.0));
@@ -1056,6 +1078,49 @@ mod tests {
         assert_eq!(ra, rb);
         assert_eq!(a.genomes(), b.genomes());
         assert_eq!(a.members()[0].sim.cells(), b.members()[0].sim.cells());
+    }
+
+    #[test]
+    fn assimilate_with_is_assimilate_under_a_caller_score() {
+        let alive = CellType::new("A");
+        let c = cfg(8);
+        let start = |c: &EnsembleConfig| {
+            let mut e = Ensemble::new(soup(12, 12), c).unwrap();
+            e.step_n(3).unwrap();
+            e
+        };
+        // Handed the IoU against the observation, it is `assimilate`: same
+        // report, same genomes, same grids.
+        let (mut a, mut b) = (start(&c), start(&c));
+        let obs = a.member_mask(1, &[alive]);
+        let ra = a.assimilate(&obs, &[alive]).unwrap();
+        let rb = b.assimilate_with(&obs, &[alive], |mask| iou(mask, &obs)).unwrap();
+        assert_eq!(ra, rb);
+        assert_eq!(a.genomes(), b.genomes());
+        assert_eq!(a.members()[0].sim.cells(), b.members()[0].sim.cells());
+        // The score is the caller's: one that prefers the smallest member
+        // selects differently from the IoU.
+        let mut small = start(&c);
+        let rs = small
+            .assimilate_with(&obs, &[alive], |mask| -(mask.iter().filter(|&&x| x).count() as f64))
+            .unwrap();
+        assert_ne!(rs, ra, "a different score gives different weights");
+        // A wrong-length observation is refused before any score is asked for.
+        assert!(small.assimilate_with(&obs[..10], &[alive], |_| unreachable!()).is_err());
+        // The observation is recorded as `assimilate` records it: under
+        // `StateCorrection::All` every child's grid is rebuilt from it, which a
+        // bare `assimilate_scores` call cannot do.
+        let all = EnsembleConfig {
+            state_correction: StateCorrection::All,
+            driver: Some(Box::new(NoopDriver)),
+            ..cfg(8)
+        };
+        let (mut with, mut plain) = (start(&all), start(&all));
+        with.assimilate_with(&obs, &[alive], |mask| iou(mask, &obs)).unwrap();
+        plain.assimilate(&obs, &[alive]).unwrap();
+        for (x, y) in with.members().iter().zip(plain.members()) {
+            assert_eq!(x.sim.cells(), y.sim.cells());
+        }
     }
 
     #[test]
