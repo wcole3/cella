@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T14:31:04.367Z",
+      "sha": "1b7a530"
+    }
+  ],
   "createdAt": "2026-11-20T14:30:59.369Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -9,47 +14,81 @@
   "id": "DS-059",
   "links": [],
   "number": 59,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T14:31:04.446Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
       "at": "2026-11-20T14:30:59.369Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-20T14:31:04.270Z",
+      "author": "agent",
+      "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T14:31:04.367Z",
+      "author": "agent",
+      "text": "Default switched; binary with no knob reproduces E95 amount report to the digit, old runner through harness reproduces default-filter report; 125 tests pass."
+    },
+    {
+      "at": "2026-11-20T14:31:04.408Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T14:31:04.446Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T14:30:59.369Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T14:31:04.270Z",
+      "by": "agent",
+      "status": "Working"
+    },
+    {
+      "at": "2026-11-20T14:31:04.408Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwp2u0x573r232",
       "text": "Change the example defaults and docs; unit tests and clippy",
-      "updatedAt": "2026-11-20T14:30:59.369Z"
+      "updatedAt": "2026-11-20T14:31:04.367Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp2u0x5p5lm4x",
       "text": "Pin earlier runners; verify old and new reports reproduce to the digit",
-      "updatedAt": "2026-11-20T14:30:59.369Z"
+      "updatedAt": "2026-11-20T14:31:04.367Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp2u0x5n23360",
       "text": "Record in TEST_PLAN and round-9",
-      "updatedAt": "2026-11-20T14:30:59.369Z"
+      "updatedAt": "2026-11-20T14:31:04.367Z"
     }
   ],
   "title": "Make the amount-weighted filter the default of wildfire_smc (operator decision 2026-11-20)",
   "type": "Chore",
-  "updatedAt": "2026-11-20T14:30:59.369Z",
+  "updatedAt": "2026-11-20T14:31:04.446Z",
   "verifyCriteria": ""
 }
