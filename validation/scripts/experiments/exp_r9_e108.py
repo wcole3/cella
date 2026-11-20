@@ -24,6 +24,7 @@ FIRES = ROOT / "data" / "feds_fires"
 OUT = ROOT / "results" / "experiments" / "exp108_two_truths.json"
 GROWS = 50                                       # cells of 125 m, as E73's GROWS
 MIN_PAIRS = 8
+OUTSIDE = 0.02                                   # of the final filed area on the grid
 # reading -> (days after night N, hour) of the FEDS step label read for night N
 READINGS = {"night N+1": (1, 0), "afternoon N": (0, 12), "afternoon N+1": (1, 12), "night N": (0, 0),
             "night N+2": (2, 0)}
@@ -142,7 +143,9 @@ def pooled(rows):
 
 def main():
     index = json.loads((FIRES / "perimeters" / "index.json").read_text())
-    keys = sorted(r["key"] for r in index if "skipped" not in r)
+    # v3.48's amendment: a record outside the fire's grid is not this fire
+    keys = sorted(r["key"] for r in index if "skipped" not in r and r["final_union_km2"] > 0
+                  and r["largest_outside_km2"] <= OUTSIDE * r["final_union_km2"])
     fires = [load(k) for k in keys]
     halves = {"choose (odd-numbered)": fires[0::2], "report (even-numbered)": fires[1::2]}
     scores = {h: {rd: [dict(measures(f, rd), key=f["key"]) for f in fs] for rd in READINGS} for h, fs in halves.items()}

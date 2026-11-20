@@ -430,6 +430,16 @@ in `validation/results/analysis/`.
   amount forecasts' ceiling on FEDS is then partly a ceiling of the
   record, and they would need scoring on windows longer than a day
   or against both truths before more is tuned on FEDS alone.
+  *Amendment, after the fetch's log and before the runner was run
+  (no agreement number seen):* the fetch wrote 55 fires. Its log
+  shows three whose incident is not the FEDS fire or reaches well
+  outside it: a record lying wholly outside the fire's grid
+  (2017_66712), and records with 28 % and 5 % of their area outside
+  it (2018_58589, 2018_65329). The grid is FEDS's own extent plus
+  3 km, so a record outside it is not this fire. Rule, fixed here: a
+  fire is used when the part of its largest record outside the grid
+  is at most 2 % of the final filed area on the grid. That leaves
+  52 fires; odd and even numbering is over those 52.
 
 - v3.47 (2026-11-20, operator's decision): the amount-weighted
   filter is the default of `wildfire_smc`.
