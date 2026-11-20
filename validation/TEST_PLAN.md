@@ -334,6 +334,67 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.57 (2026-11-20, after E114, before E117 is scored on the test
+  fires; v3.56 is held with E115 for the GFS experiment of DS-044):
+  the fuel map as the model's place (ticket DS-060).
+
+  **E117 — is the model's place on the flown record the fuel map?**
+  *Question:* E114: with the flights as state and truth the rank of
+  the model's probability within a distance row adds +0.0045 to the
+  no-model mean on 21 fires of 21 (quartiles +0.0034 to +0.0053);
+  on FEDS, same fires and nights, +0.0012. Small and uniform: one
+  simple thing known everywhere. The candidate is the fuel map: the
+  model never burns what its map calls unburnable; FEDS's hull runs
+  across water and rock and a flown perimeter goes round them.
+  *Design:* no model. E112's forecasts (three consecutive flown
+  nights; FEDS at the night step of the same night), each record
+  made and scored in itself: cells outside the record's mask at
+  night N by distance row, burned if inside it at N+1. Three
+  tables: distance (the reference); distance × burnable or not;
+  distance × the scenario's seven fuel classes (a bin under 200
+  cells falls back to the burnable split). The fuel map is the
+  scenario's own (`convert_feds_fires.py`). Tables from the fires
+  of 2017–2019 with a pre-fire fuel map (42, filed perimeters),
+  scored on the fires of 2020–2021 with flights and 5 or more
+  forecasts; Brier skill over "no growth" per fire. Also printed:
+  the rank correlation over fires of the unburnable share of the
+  domain with the burnable table's gain. Runner `exp_r9_e117.py`.
+  *Checked before this was written (rule 8), in sample on the 42
+  fires, no test fire read:* 33 fires with 5 or more forecasts;
+  unburnable cells are 4.0 % of the domain at the median fire. One
+  cell out, an unburnable cell is taken the next night 7.2 % of the
+  time in FEDS (burnable 16.8 %) and 4.1 % in the filed record
+  (burnable 14.5 %): the filed perimeter does go round more. Gain
+  over distance at the median: burnable +0.0001 in FEDS (17 of 33
+  above zero) and +0.0023 in the filed record (20 of 33); fuel
+  class +0.0024 and +0.0061 (20 and 22 of 33; in sample a
+  seven-class table is flattered). Filed minus FEDS: burnable
+  +0.0006 (19 of 33). Correlation of the unburnable share with the
+  burnable gain: +0.46 and +0.40. *Predictions, written before the
+  test fires are read:*
+  (1) In the flights the burnable table gains between 0 and +0.003
+  at the median and is above zero on fewer than 80 % of fires: not
+  the uniform gain E114 saw.
+  (2) The fuel-class table does not clear E114's bar in the flights
+  (+0.003 at the median on 60 % of fires).
+  (3) The burnable table gains more in the flights than in FEDS on
+  more than half the fires.
+  (4) Across fires the burnable gain in the flights rises with the
+  unburnable share (rank correlation +0.3 or more).
+  *Stated risks:* this is not the model's rank; it is a table that
+  knows what the rank could know from the fuel map, on day steps and
+  whole-perimeter distance rows where E114 used the reports' rows.
+  Agreement in size would support the fuel-map reading and not
+  prove it. Tables from filed perimeters scored on flights. *Stop
+  rule:* none. *What each outcome means:* (1) and (2) holding say
+  the fuel map as a table is too small or too uneven to be what the
+  model's rank added, and the rank's gain has another source (the
+  spread rule's direction, or a finer distance than the rows; the
+  next test would need the model's probability per cell). The
+  fuel-class table clearing the bar on most fires says the model's
+  place on the flown record is mostly its fuel map, and the
+  no-model mean should be given the map.
+
 - v3.55 (2026-11-20, while E114's batch runs, before E116 is scored
   on the test fires; E115 is the number held for the GFS experiment
   of DS-044, not yet registered): the flown edge forecast from both
