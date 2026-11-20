@@ -72,6 +72,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E111](115-e111-pack-bear-flights.md) | Is the pack's record of Bear's days the fire's? | none (no forecast) | as much as FEDS's: overlap with the flights 0.74 against 0.71. But in its 15 kept days Bear advances 1 to 10 km² a night and no two records agree on which nights (7 pairs). The pack stops at 51 km² where the flights reach 236 |
 | [E112](116-e112-yesterday-two-truths.md) | Is "yesterday's share" the fire's, or the record's? | none (no forecast from a model) | the fire's: it gains +0.058 in FEDS and +0.042 in the infrared flights on the same 29 unseen fires. From FEDS to the flights it gains +0.001: a forecast issued at FEDS's edge is not a forecast of the flown edge |
 | [E113](117-e113-flown-edge-from-feds.md) | What can a forecast made from FEDS say about the flown edge? | none (no forecast from a model) | a good deal, if it may speak inside FEDS's outline: 0.66 of a night's flown growth is already inside it. Signed distance from FEDS's edge +0.074, the flown state's own table +0.049, outside FEDS only +0.002 |
+| [E116](120-e116-both-records.md) | Do the two records add up as a forecast of the flown edge? | none (no forecast from a model) | yes: flown distance, yesterday's share and whether FEDS holds the cell gain +0.107 against +0.085 for the flown record alone (above on 23 of 29) |
 
 ## What we know now
 
@@ -552,6 +553,16 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     flown edge as it is: it needs the flown perimeter as its state,
     or only its amount can be carried across.
 
+51. **The two records are complements** (E116). One no-model table
+    reading the flown perimeter, what it did yesterday and whether
+    FEDS's outline already holds the cell forecasts the next
+    night's flown growth at +0.107 over "no growth" on 29 unseen
+    fires; the best table from the flown record alone has +0.085
+    (above it on 23). Where FEDS holds ground beyond the flown edge
+    the chance of being flown next night stays near 10 % out to a
+    kilometre; where it does not, 5.5 % falling to 2 %. This is the
+    mark a model assimilating both records has to beat.
+
 ## Predictions that failed
 
 - E111 (2): FEDS would overlap the flights better than the pack's
@@ -765,10 +776,12 @@ same rows is in scope (TEST_PLAN rule 9).
    flights as in FEDS (+0.042, +0.058), and not from one to the
    other (+0.001). E113: 0.66 of a night's flown growth is inside
    FEDS's outline; signed distance from FEDS's edge forecasts the
-   flown edge (+0.074). Left: scenarios whose state is the flown
-   perimeter, for model runs on about 25 fires (proposed); a table
-   reading both states; the fires where FEDS's lead fails; the same
-   on the pack fires
+   flown edge (+0.074). E116: a table reading both records gains
+   +0.107 (flown alone +0.085). E114 (registered, running): the
+   model started from the second record, 76 scenarios. Left: raw
+   detections in place of FEDS's hull; flown distance by FEDS
+   depth; the fires where FEDS's lead fails; the same on the pack
+   fires
    with a second record (five fires); where along the edge FEDS is
    ahead
    (bays between lobes, or flanks the filed record did not redraw);

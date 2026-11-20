@@ -1505,6 +1505,15 @@ the satellite outline and treats everything inside as burned, so
 its maps cannot simply be re-scored against the flights. To test it
 against them it has to be started from the flown perimeter.
 
+If the satellite is early and the aircraft are exact, the two
+should be worth more together than apart, and they are (E116). A
+table that knows three things (how far a cell is from the flown
+edge, how deep that edge moved yesterday, and whether the satellite
+outline already covers the cell) forecasts the next flown perimeter
+better than anything we have that uses one record alone. There is
+no fire model in it. That sets a higher bar for the model on this
+target than the one it has been judged against so far.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
