@@ -116,8 +116,9 @@ Checked before the plan, without flight data: the grid's orientation
 (the pack's 2 September mask overlaps FEDS 0.735 with row 0 north).
 The box is cut from a complex, so fire entering from outside counts
 as growth. The scenario file's `origin` is the corner of the pack's
-unbuffered bounds, not of the grid; the grid is the buffered box
-(found here; the scenarios and all earlier results do not depend on
-it, since nothing before this placed the pack on a map). One run.
+unbuffered bounds, not of the grid; the grid is the buffered box,
+as `fetch_feds.py` and `fetch_landfire.py` already document and use
+(their placement was checked against the pack's elevation). One
+run.
 
 **Provenance.** Run at `20145c8`; 4 seconds.
