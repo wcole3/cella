@@ -18,7 +18,11 @@
     }
   ],
   "number": 44,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T02:59:59.775Z",
+    "by": "agent",
+    "target": "Closed"
+  },
   "priority": "High",
   "record": [
     {
@@ -45,6 +49,11 @@
       "at": "2026-11-19T15:46:39.349Z",
       "author": "agent",
       "text": "Status -> Thinking"
+    },
+    {
+      "at": "2026-11-20T02:59:59.775Z",
+      "author": "agent",
+      "text": "Close requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
@@ -99,6 +108,6 @@
   ],
   "title": "E81: how much of the weather gain survives a real day-ahead forecast? (HRRR forecast hours, hundred fires)",
   "type": "Spike",
-  "updatedAt": "2026-11-19T15:46:39.349Z",
+  "updatedAt": "2026-11-20T02:59:59.775Z",
   "verifyCriteria": "- Fetch script with provenance (source, run time, forecast hour, variables, box averaging), cached, re-runnable offline.\n- Pre-registered; share of the perfect-forecast gain kept, bootstrap over fires.\n- Out-of-fold check of the ten E80 fits.\n- Write-up with predictions scored and published-results block."
 }

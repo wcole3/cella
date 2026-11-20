@@ -8,6 +8,10 @@
     {
       "at": "2026-11-19T14:10:42.887Z",
       "sha": "cac2b1f"
+    },
+    {
+      "at": "2026-11-20T02:59:59.649Z",
+      "sha": "b60cf9a"
     }
   ],
   "createdAt": "2026-11-19T03:57:37.475Z",
@@ -23,7 +27,11 @@
     }
   ],
   "number": 36,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T02:59:59.733Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "High",
   "record": [
     {
@@ -50,10 +58,25 @@
       "at": "2026-11-19T14:10:42.887Z",
       "author": "agent",
       "text": "E77 done: re-stamp adopted (TEST_PLAN v3.14). Part B all equal: 18 nulls + 7 model comparisons vs stored E63/E66/E68/E69/E70 reports, 4 guards. Old pack: data/clock_v2 (CELLA_PACK_CLOCK=v2). Found: station log was never shifted (DS-040). Write-up 80-e77-restamp.md. Open: Bear tail (operator)."
+    },
+    {
+      "at": "2026-11-20T02:59:59.649Z",
+      "author": "agent",
+      "text": "Operator 2026-11-19 approved: Bear ends at the mask of 2 Sep 2020 (15 of 23 observations). Applied to all variants (scripts/trim_pack.py), converter writes the same, restamp --verify passes, full record in data/clock_v2. Recorded in TEST_PLAN v3.30 and FORMATS."
+    },
+    {
+      "at": "2026-11-20T02:59:59.695Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T02:59:59.733Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-19T03:57:37.475Z",
@@ -64,6 +87,11 @@
       "at": "2026-11-19T13:26:24.775Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T02:59:59.695Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [
@@ -90,14 +118,14 @@
       "updatedAt": "2026-11-19T14:10:42.887Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwn0rnsz9wm23v",
       "text": "Bear 2020 tail: truncate or keep, documented",
-      "updatedAt": "2026-11-19T03:57:37.475Z"
+      "updatedAt": "2026-11-20T02:59:59.649Z"
     }
   ],
   "title": "Truth time base: six-fire pack labels are ~34 h early; decide re-stamp vs shift knobs; audit Rounds 1-7 wind results",
   "type": "Bug",
-  "updatedAt": "2026-11-19T14:10:42.887Z",
+  "updatedAt": "2026-11-20T02:59:59.733Z",
   "verifyCriteria": "- Written decision: re-stamp or default shift.\n- If default shift: runners name it explicitly (rule 9 style), old numbers reproducible with shift 0.\n- List of Round 1-7 conclusions that depended on wind timing, each marked stands / re-run / dropped.\n- Bear tail decision recorded."
 }
