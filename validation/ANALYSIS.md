@@ -1355,6 +1355,22 @@ worth the same small amount whichever amount forecast it is paired
 with, and the pairing is the best forecast we can currently issue on
 new fires.
 
+**Is the fire model's own estimate of the amount worth using as an
+input?** No (E101). The model reports how many cells it expects to
+burn. Day by day within a fire, that number goes up and down with
+the real growth about as closely as yesterday's growth does, and on
+most fires a little less closely. It is, in effect, yesterday's
+growth passed through the model. Handing it to the fitted forecast
+changed nothing on new fires. That sharpens the puzzle on the one
+big running fire (Bear), where the model's map still clearly helps:
+the help is not its ranking of spots, not its total, and not the
+size class of the day. What remains is the shape of its forecast
+with distance, how quickly the chance of burning falls off as you
+move away from the edge on that particular day. That is the next
+thing to measure. The half-day satellite activity was also tried in
+this combined forecast and fell just short of the bar we set in
+advance, so it was not carried forward.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

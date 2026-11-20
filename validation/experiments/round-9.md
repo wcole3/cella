@@ -59,6 +59,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E98](102-e98-amount-forecast.md) | Can the class of tomorrow's advance be forecast well enough to pay? | none (56 training fires, five-fold) | not from what is on file the night before (best +0.009 at one day, +0.004 at three; nothing promoted); with the window's own weather +0.015 to +0.02 at every lead (36–39 of 48 fires) |
 | [E99](103-e99-weather-bound-half-days.md) | Does the window's own weather forecast the amount on unseen fires, and do the fire's last half-days? | none (37 test fires) | (a) yes: +0.023 to +0.027 on 30–31 of 37 (an upper bound). (b) at the bar: the promoted issuable arm gains +0.0093 / +0.0113 / +0.0100 at one / two / three days on 28 / 27 / 26 of 37 |
 | [E100](104-e100-amount-vs-model.md) | Where the spread model is good, does a forecast of the amount with no model in it do as well? | none (stored reports) | on two pack fires of five (Buck, Brattain: better); the model is ahead on Bear, Ferguson, Pier (gate: four). On unseen FEDS fires the amount forecast gains +0.011 to +0.013 against the model's +0.002 to +0.006; the model's rank under it, +0.014 to +0.016 |
+| [E101](105-e101-amount-predictors.md) | Is the model's amount the same information as the fitted amount, and do the half-days add to the combined forecaster? | none (stored reports) | the same or less: the model's expected count orders a fire's days no better than yesterday's gain and adds −0.000 to −0.002 to the amount forecast on unseen fires; on the pack within 0.005 of the better arm on one fire of five (gate: four). Half-days +0.0025 at three days in the scan (bar +0.003): none promoted |
 
 ## What we know now
 
@@ -372,7 +373,29 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     model's rank under the amount forecast adds +0.001 to +0.003 on
     both sets: place and amount add.
 
+38. **The model's amount, as one number, is yesterday's growth
+    again** (E101). Within a fire the model's expected count of
+    burned cells and yesterday's gain order the days almost alike
+    (rank correlation with the true gain +0.62 and +0.65 at three
+    days on 37 unseen fires; the model's is the higher on 7 to 14 of
+    them). Put in the class fit beside history and yesterday's
+    weather it changes the amount forecast by −0.000 to −0.002 on
+    unseen fires. On the pack it helps on Brattain and Pier (+0.01)
+    and not on Bear, where the model's table is +0.033 ahead of the
+    distance table, the true class is worth +0.009, the model's
+    ranks −0.007 (E96) and its count does not order the days
+    (+0.05). What the model has there is none of place within a row,
+    the day's class or the day's count. What is left is how its
+    probability falls with distance that day; not yet measured. The
+    half-days in this pipeline add +0.0025 at three days inside the
+    training fires, under the bar set first: not promoted.
+
 ## Predictions that failed
+
+- E101 (3): adding the model's count to the amount fit would change
+  it by under 0.002 on the test fires at every lead. At three days
+  it is −0.0023. (5): the scan would promote a set with the
+  half-days. +0.0025 against a bar of +0.003; none promoted.
 
 - E100 (1, half): the model would be ahead of the no-model amount
   forecast on Buck. The forecast is ahead there at every lead, by
@@ -498,7 +521,15 @@ same rows is in scope (TEST_PLAN rule 9).
    +0.013 between the last two (operator: the GFS fetch, DS-044);
    (ii) the amount forecaster read on the pack against the spread
    model's +0.02; (iii) the model's ranks (place) under this amount
-   forecast, each used for what it knows.
+   forecast, each used for what it knows. (ii) and (iii) were E100.
+   The model's count in the fit and the half-days under rank were
+   E101: neither adds.
+1f. **What the model has on the fires that run** (E100, E101). Not
+   place within a distance row, not the class of the day's total,
+   not its expected count. By elimination, the depth profile: how
+   its probability falls with distance on the day. A table read by
+   distance and the row's mean probability would measure it (E102);
+   if it holds, yesterday's own profile is the no-model form.
 1d. **The default filter** (E94, question 4): amount weights with
    the prior floor at 0.02 are recommended to the operator as the
    default; the present one would stay as a named mode.
