@@ -77,6 +77,10 @@ def passes(f, full=True):
         # for E98 (added after E97 was scored; E97 reads none of these)
         row.update(day=i, date=str(z["step_label"][a])[:10], area=area[i], rim_n=rim_n,
                    gains=[area[j] - area[j - 1] for j in range(1, i + 1)][-3:])
+        if full:                                # for E99: the last four 12-hour steps before the forecast
+            cells = [float(((arrival >= 0) & (arrival <= t)).sum()) for t in range(max(a - 4, 0), a + 1)]
+            row["steps12"] = ([0.0] * 4 + list(np.diff(cells)))[-4:]
+            row["pix12"] = ([0.0] * 4 + [float(x) for x in z["step_newpixels"][max(a - 3, 0):a + 1]])[-4:]
         if full:
             _, last = e76.rim_of(base, arrival)
             day = base & (arrival >= last - 1)

@@ -64,8 +64,17 @@ OUT = "exp98_amount_forecast.json"
 SCAN = "exp98_scan.json"
 D = e97.D
 K = 5                                           # no growth + four classes of advance
-FITS = {f"{kind}_{feat}": (kind, feat) for kind in ("trees", "half", "logit") for feat in ("history", "night", "perfect")}
-ARMS = ("state", "yesterday", "base", *FITS, "true")
+FEATS = ("history", "night", "perfect")         # E99 adds predictor sets by calling set_feats()
+
+
+def set_feats(feats):
+    global FEATS, FITS, ARMS
+    FEATS = tuple(feats)
+    FITS = {f"{kind}_{feat}": (kind, feat) for kind in ("trees", "half", "logit") for feat in FEATS}
+    ARMS = ("state", "yesterday", "base", *FITS, "true")
+
+
+set_feats(FEATS)
 GATE_SHARE, GATE_GAIN = 0.6, 0.01
 FIRST_DAY = 3                                   # a fire's fourth night pass, as E73
 
@@ -87,6 +96,8 @@ def forecasts(f):
         if any(x is None for x in before + before2):
             continue
         night = [*before, *[a - b for a, b in zip(before, before2)]]
+        act = [*[math.log1p(max(x, 0.0)) for x in row["steps12"]], *[math.log1p(x) for x in row["pix12"]],
+               row["steps12"][-1] / max(row["gain1"], 1.0)]
         for lead, y in row["burned"].items():
             days = [level(w + j) if w + j < len(wx["day"]) else [None] for j in range(lead)]
             if any(x is None for d in days for x in d):
@@ -96,6 +107,7 @@ def forecasts(f):
                         "n": np.bincount(row["bins"], minlength=D).astype(float),
                         "b": np.bincount(row["bins"], weights=y, minlength=D),
                         "history": hist, "night": hist + night, "perfect": hist + perfect,
+                        "activity": hist + act, "activity_night": hist + act + night,
                         "gain1": row["gain1"], "adv1": row["adv1"],
                         "gain": row["true_gain"][lead], "adv": row["true"][lead]})
     return out
@@ -136,7 +148,7 @@ def fit_score(train, test):
         base = np.array([[np.mean(k_tr[(y_tr > 0) == s] == k) for k in range(K)] for s in (False, True)])
         probs = {}
         base_te = np.array([base[int(x["gain1"] >= e73.GROWS)] for x in te])
-        for feat in ("history", "night", "perfect"):
+        for feat in FEATS:
             x_tr, x_te = (np.array([x[feat] for x in part], float) for part in (tr, te))
             for kind, m in (("trees", HistGradientBoostingClassifier(random_state=0)),
                             ("logit", make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)))):
@@ -182,13 +194,19 @@ def run(check=False, confirm=None):
 
 KIND = {"trees": "trees", "half": "trees, half", "logit": "logistic"}
 FEAT = {"history": "history", "night": "history + the night before's weather",
-        "perfect": "history + the window's own weather (upper bound)"}
-LABEL = (("yesterday", "Table on yesterday's class (E97)"), ("base", "Mixture, class frequencies by grew or not"),
-         *[(arm, f"Mixture, {KIND[kind]}: {FEAT[feat]}") for arm, (kind, feat) in FITS.items()],
-         ("true", "The true class (a ceiling)"))
+        "perfect": "history + the window's own weather (upper bound)",
+        "activity": "history + the last four half-days' growth and fire pixels",
+        "activity_night": "history + the half-days + the night before's weather"}
 
 
-def tables(res, check=False, confirm=None):
+def labels(only=None):
+    rows = (("yesterday", "Table on yesterday's class (E97)"), ("base", "Mixture, class frequencies by grew or not"),
+            *[(arm, f"Mixture, {KIND[kind]}: {FEAT[feat]}") for arm, (kind, feat) in FITS.items()],
+            ("true", "The true class (a ceiling)"))
+    return [r for r in rows if only is None or r[0] in only]
+
+
+def tables(res, check=False, confirm=None, only=None):
     where = ("five-fold by fire inside the training fires (2016-2019)" if check else "on the fires of 2020-2021")
     print(f"\n{res['train_fires']} training fires, {res['forecasts']} training forecasts. Brier skill against "
           f"\"no growth\", {where}\n")
@@ -200,7 +218,7 @@ def tables(res, check=False, confirm=None):
         ref = np.array([r["state"] for r in rows])
         q = np.percentile(ref, [25, 50, 75])
         print(f"| {lead} | Grew-or-not table (reference) | {len(rows)} | {q[1]:+.3f} ({q[0]:+.3f} to {q[2]:+.3f}) | | | |")
-        for arm, label in LABEL:
+        for arm, label in labels(only):
             x = np.array([r[arm] for r in rows])
             q, g = np.percentile(x, [25, 50, 75]), np.percentile(x - ref, [25, 50, 75])
             ok = ((x - ref) > 0).mean() >= GATE_SHARE and g[1] >= GATE_GAIN

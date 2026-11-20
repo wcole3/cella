@@ -334,6 +334,55 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.38 (2026-11-20, after E98's scan, before E99): the weather
+  upper bound on the test fires; the fire's last half-days (ticket
+  DS-050).
+
+  **E99 — (a) does the window's own weather forecast the amount on
+  unseen fires; (b) do the fire's last half-days?** *Question:*
+  inside the training fires E98's two arms given the window's own
+  weather gained +0.015 to +0.02 over the grew-or-not table, the
+  first addition to clear +0.01, and no issuable arm did. Whether a
+  real weather forecast is worth fetching depends on (a). FEDS
+  records growth and new fire pixels every twelve hours, on file the
+  night before and unused; (b). *Design:* no model run; E98's
+  forecasts, classes, tables and fits unchanged. (a) The logistic
+  arm (primary) and the halved-trees arm with the window's own
+  weather, fitted on the 56 training fires, scored on the 44 fires
+  of 2020-2021; no other arm is scored there. (b) Two predictor
+  sets added to history: the last four 12-hour steps' cells gained
+  and new fire pixels and the share of yesterday's gain in its
+  second half; that plus the night before's weather. Five-fold by
+  fire inside the training fires, E98's promotion rule unchanged
+  (the best issuable arm at three days goes to the test fires if its
+  out-of-fold median gain is at least +0.01 and it is ahead on at
+  least 60 % of fires; else the same at one day; else nothing).
+  Runner `exp_r9_e99.py`. *Checked before this was written (rule
+  8):* the half-day predictors build on one training fire (values
+  seen: about 1,200 cells and 60 fire pixels per half-day, share
+  0.53); E98's table re-prints unchanged after the runner was
+  generalised. E98's scan was seen. No arm with the half-days was
+  fitted and nothing was scored on the test fires. *Gate (a),
+  standing, at three days (v3.30):* the logistic arm above the
+  grew-or-not table on at least 60 % of test fires with a median
+  gain of at least +0.01. *Prediction, written before the runs:*
+  (1) Gate (a) passes.
+  (2) The logistic arm's median gain at one day on the test fires is
+  at least +0.008.
+  (3) The halved-trees arm is within 0.008 of the logistic one at
+  every lead on the test fires.
+  (4) No arm with the half-days meets the bar at three days.
+  (5) The best half-days arm at one day gains between +0.004 and
+  +0.014 out of fold.
+  (6) In the halved trees the half-days add to history at one day
+  (above +0.0056 at the median).
+  *Stop rule:* the promotion rule for (b). *What each outcome
+  means:* (a) passing makes a real day-ahead forecast the next thing
+  worth fetching, and the stake is its share of +0.015; failing says
+  the training fires' gain was theirs. (b) a promoted arm that
+  passes on the test fires is the first issuable addition over
+  +0.01.
+
 - v3.37 (2026-11-20, after E97, before the E98 scan): a forecast of
   the amount mixed into the table (ticket DS-050).
 
