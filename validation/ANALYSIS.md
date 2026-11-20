@@ -1493,6 +1493,18 @@ already past where the aircraft will draw the edge. Before we
 score any model against the flights we have to decide what a fair
 target is.
 
+We then looked at why (E113). Of the ground the aircraft add to a
+fire on a given night, two thirds is ground the satellite outline
+already shows as burned. The satellite is not wrong so much as
+early: it sees heat where the mapped edge will be drawn a night
+later. Read that way it is useful. A simple table that asks "how
+far inside or outside the satellite outline is this cell?" predicts
+tomorrow night's flown edge as well as a table built from the flown
+edge itself. For our model the consequence is plain: it starts from
+the satellite outline and treats everything inside as burned, so
+its maps cannot simply be re-scored against the flights. To test it
+against them it has to be started from the flown perimeter.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
