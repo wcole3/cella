@@ -45,6 +45,11 @@
       "at": "2026-11-19T18:56:49.401Z",
       "author": "agent",
       "text": "Note: the lead-2 and lead-3 scores already are window-growth scores (growth since issue). Hundred-fire table skill is flat with lead (0.138/0.152/0.151) while the two records agree far better at 3 days, so the headroom is at leads 2-3. Still open: FEDS self-check half a day apart; second truth source; operator decision on making lead 3 primary."
+    },
+    {
+      "at": "2026-11-20T08:03:24.050Z",
+      "author": "agent",
+      "text": "E95: grain and tables cleared. Buck, Pier lose the gain in FEDS form; Brattain, Ferguson keep it. Queued: pack 120 m scenario with FEDS truth swapped in (existence check)."
     }
   ],
   "resolvedAt": null,
@@ -94,6 +99,6 @@
   ],
   "title": "Is direction knowable at this grain? How much of it FEDS smoothed perimeters hold; FEDS vs the pack masks on the shared fires",
   "type": "Spike",
-  "updatedAt": "2026-11-19T18:56:49.401Z",
+  "updatedAt": "2026-11-20T08:03:24.050Z",
   "verifyCriteria": "- Pre-registered where a gate applies; (a) and (b) need no new data.\n- Table: share of day-to-day growth on which FEDS and the pack agree, five fires; ceiling vs smoothing scale.\n- Write-up with what it implies for scoring on FEDS; published-results block."
 }

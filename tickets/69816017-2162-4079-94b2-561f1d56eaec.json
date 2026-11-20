@@ -4,6 +4,10 @@
     {
       "at": "2026-11-20T07:31:35.101Z",
       "sha": "fbbec64"
+    },
+    {
+      "at": "2026-11-20T08:03:23.999Z",
+      "sha": "0f47ba9"
     }
   ],
   "createdAt": "2026-11-19T20:07:58.497Z",
@@ -41,6 +45,11 @@
       "at": "2026-11-20T07:31:35.101Z",
       "author": "agent",
       "text": "E94 pack 30 m, amount mode: gate passes; growth 0.9-1.5x, raw map >0 on 3/5 at 3 days, table-read gain up 6/6. Write-up 98. Next: E95 pack at 120 m."
+    },
+    {
+      "at": "2026-11-20T08:03:23.999Z",
+      "author": "agent",
+      "text": "E95 grain ladder (150 runs): gain survives at 120 m (median +0.030 vs +0.032), gate fails; 47-fire tables still +0.02 on 5/5. Write-up 99. Floor scan 0.03-0.05 not run."
     }
   ],
   "resolvedAt": null,
@@ -89,6 +98,6 @@
   ],
   "title": "Scan the p0 prior (floor 0.03-0.05, ceiling) on the training fires; does the lower floor hold on the pack at 30 m?",
   "type": "Spike",
-  "updatedAt": "2026-11-20T07:31:35.101Z",
+  "updatedAt": "2026-11-20T08:03:23.999Z",
   "verifyCriteria": "- Pre-registered; scan on training fires only; promotion rule fixed first.\n- Confirmation on the 44 test fires, five seeds; pack run, five seeds.\n- Write-up with predictions scored and published-results block."
 }
