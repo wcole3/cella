@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T08:18:16.700Z",
+      "sha": "6547fba"
+    }
+  ],
   "createdAt": "2026-11-20T08:10:20.723Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -21,6 +26,11 @@
       "at": "2026-11-20T08:10:35.348Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T08:18:16.700Z",
+      "author": "agent",
+      "text": "E97: yesterday advance classes +0.009 @1d, +0.0025 @3d (gate fails); true class +0.08. E98 scan: nothing issuable >= +0.01; own-day weather +0.015-0.02. Write-ups 101, 102."
     }
   ],
   "resolvedAt": null,
@@ -63,6 +73,6 @@
   ],
   "title": "E97: the amount in the probability table with no model (yesterday advance classes; true-amount ceiling), hundred fires",
   "type": "Spike",
-  "updatedAt": "2026-11-20T08:10:35.348Z",
+  "updatedAt": "2026-11-20T08:18:16.700Z",
   "verifyCriteria": "- Pre-registered with the in-sample check disclosed.\n- Scored on the 44 test fires at 1/2/3 days; ceiling reported.\n- Write-up with predictions scored, published-results block, follow-up."
 }

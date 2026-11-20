@@ -54,6 +54,11 @@
       "at": "2026-11-20T02:59:59.775Z",
       "author": "agent",
       "text": "Close requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-20T08:18:16.743Z",
+      "author": "agent",
+      "text": "E98: own-day weather is worth +0.015-0.02 on the table (training fires, out of fold); night-before weather ~0. Recommend declining my close request: a real day-ahead forecast is now worth fetching (operator call: ~4,000-24,000 requests to NCAR GDEX)."
     }
   ],
   "resolvedAt": null,
@@ -108,6 +113,6 @@
   ],
   "title": "E81: how much of the weather gain survives a real day-ahead forecast? (HRRR forecast hours, hundred fires)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T02:59:59.775Z",
+  "updatedAt": "2026-11-20T08:18:16.743Z",
   "verifyCriteria": "- Fetch script with provenance (source, run time, forecast hour, variables, box averaging), cached, re-runnable offline.\n- Pre-registered; share of the perfect-forecast gain kept, bootstrap over fires.\n- Out-of-fold check of the ten E80 fits.\n- Write-up with predictions scored and published-results block."
 }
