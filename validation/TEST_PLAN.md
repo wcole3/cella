@@ -334,6 +334,65 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.39 (2026-11-20, after E99, before E100 is scored on the pack
+  or the test fires): the no-model amount forecaster against the
+  spread model (ticket DS-051).
+
+  **E100 — where the spread model is good, does a forecast of the
+  amount with no model in it do as well?** *Question:* the model's
+  addition to a distance table is mostly amount: +0.02 on the pack,
+  +0.003 on unseen FEDS fires (E96). A no-model amount forecast adds
+  +0.010 from the night before on unseen FEDS fires (E99). Different
+  forecasts and distances; here one pipeline. *Design:* no model
+  run. The forecasts and distance rows of the model's own reports.
+  Tables and class fits from the 47 pre-fire FEDS fires of 2017-2019
+  (E92's amount-weighted runs); scored on the pack's five pre-fire
+  fires at 120 m (E95's amount-weighted runs; primary) and on the 44
+  FEDS fires of 2020-2021. Forecasts from a fire's fourth
+  observation with gridMET weather on file (for a pack fire, the
+  weather file of the same fire in the FEDS set). Arms: the distance
+  table split by grew or not (reference); distance x the model's
+  probability; the true-class tables mixed under a class forecast
+  from history and the night before's weather (trees averaged with
+  the base frequencies; daily masks have no half-days); the same
+  under the logistic fit with the window's own weather (a bound);
+  the true-class tables by distance and the rank of the model's
+  probability, mixed under the night-before forecast; the true
+  class. Runner `exp_r9_e100.py`. *Checked before this was written
+  (rule 8):* five-fold by fire inside the 47 training fires
+  (`--check`). Seen there, median gain over the distance table at
+  one, two, three ahead: the model -0.003 to +0.002; the
+  night-before amount forecast +0.009, +0.005, +0.008; with the
+  window's own weather +0.018, +0.014, +0.015; the model's rank
+  under the amount forecast +0.007 at each; the true class +0.064 to
+  +0.078. Nothing was scored on the pack or the test fires. *Gate,
+  the pack at 120 m, three observations ahead (v3.30):* the
+  night-before amount forecast is within 0.005 of the model's table
+  or above it on at least four of five fires. A pass reads "the
+  amount forecast matches the model where the model is best". *
+  Prediction, written before scoring:*
+  (1) The gate fails: the model is ahead by more than 0.005 on at
+  least two pack fires, Buck among them.
+  (2) With the window's own weather the amount forecast is within
+  0.005 of the model or above it on at least three of five pack
+  fires.
+  (3) On the 44 unseen FEDS fires the night-before amount forecast's
+  median gain is above the model's at every lead, and it is ahead of
+  the distance table on at least 60 % of fires.
+  (4) The model's rank under the amount forecast is not above the
+  amount forecast alone by more than +0.003 at the median, on the
+  pack or on the 44.
+  *Stated risk:* the class forecast is fitted on growth read from
+  FEDS perimeters and applied to growth read from the pack's masks
+  coarsened to 120 m. *Stop rule:* none. *What each outcome means:*
+  a pass says the spread model's value on the pack can be had from a
+  table and a small fitted forecaster, and what is left to the model
+  is +0.003 of place. A fail with (3) holding says the model's
+  filter reads the amount better than history and yesterday's
+  weather do on fires it is fitted to day by day, and worse on
+  fires rebuilt from perimeters: the thing to learn from the model
+  is how its filter gets the amount on the pack.
+
 - v3.38 (2026-11-20, after E98's scan, before E99): the weather
   upper bound on the test fires; the fire's last half-days (ticket
   DS-050).
