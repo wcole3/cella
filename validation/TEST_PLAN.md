@@ -334,6 +334,59 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.34 (2026-11-20, after E94, before the E95 runs): the grain
+  alone (ticket DS-048).
+
+  **E95 — is it the grain?** *Question:* a table reading distance x
+  the amount-weighted model's probability gains +0.013 to +0.22 over
+  distance on the pack at 30 m (E94) and +0.006 on FEDS perimeters at
+  125 m (E92). Fires, truth, wind and grain all differ. How much of
+  the gain goes when only the grain changes? *Design:* the pack's
+  five pre-fire scenarios coarsened two-, four- and eight-fold (60,
+  120, 240 m; a block's fuel is its most common class, its elevation
+  the mean, and it has burned when half its sub-cells have; ticks a
+  day 50 / k; truth and model coarsened together), the model run on
+  each with the default filter and with E94's amount-weighted mode,
+  seeds 0-4, `SMC_LEAD=3`: 150 runs. The 30 m column is E76's and
+  E94's reports. Per fire, lead, filter and grain: the gain of
+  distance x probability over distance, tables counted on the other
+  four pre-fire fires of the same filter and grain, a bin with under
+  200 cells taking its distance row's value (as E76, E88); the raw
+  map's Brier skill; the consensus mask's tolerant F1 and growth
+  over observed. Runner `exp_r9_e95.py`. *Checked before this was
+  written (rule 8):* the 120 m set and the default filter on it, two
+  seeds, are E88's diagnostic (seen: its gain at one ahead, mean
+  +0.012 against +0.03 at 30 m, and its raw map). One amount-weighted
+  run was made on Buck at each of 60, 120 and 240 m to see that the
+  mode runs (20 s, 3 s, 0.6 s); the 120 m run's console line of
+  whole-grid means was seen, no skill, gain or histogram was read.
+  E94's result and its three diagnostics were seen. *Gate, at three
+  observations ahead (v3.30), amount weights:* the gain at 120 m is
+  below half the gain at 30 m on at least four of five fires. A pass
+  reads "the grain accounts for at least half of what the model adds
+  on the pack"; a fail, "the gain survives the grain". *Prediction,
+  written before the runs:*
+  (1) The gate passes.
+  (2) At three ahead with amount weights the gain falls at every
+  step, 30 to 60 to 120 to 240 m, on at least three of five fires.
+  (3) At 120 m the amount-weighted gain is above the default
+  filter's on at least four of five fires at one ahead and at three
+  (E94's ordering survives the grain).
+  (4) At 120 m the amount-weighted consensus grows 0.8 to 1.5 times
+  the observed at one ahead on at least four of five fires.
+  (5) At 120 m Brattain's amount-weighted raw map at three ahead is
+  below its default one (E94's exception is the fire, not the grain).
+  *Secondary, reported, not gated:* the same gain with the bin
+  threshold scaled to the same ground area (200 cells at 30 m, 50 at
+  60 m, 12 at 120 m and at 240 m): a 200-cell bin covers sixteen
+  times the ground at 120 m, so the fixed threshold alone removes
+  bins. If the two columns disagree about the gate the result is
+  reported as depending on the threshold. *Stop rule:* none. *What
+  each outcome means:* a pass points the hundred-fire shortfall at
+  the grid, and the test after it is the model on FEDS fires at a
+  finer grain; a fail points at the perimeters, the wind or the
+  fires (DS-047).
+
 - v3.33 (2026-11-20, before the E94 run): the amount-weighted model
   on the pack at 30 m (ticket DS-048).
 
