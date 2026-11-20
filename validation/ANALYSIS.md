@@ -1479,6 +1479,20 @@ bigger one; the fire's famous run came a week later, after our
 copy of it ends. So Bear tells us less about running fires than we
 had been reading into it.
 
+Our best forecast without a model says: however deep the fire
+reached past its edge yesterday, expect about that today. Because
+the satellite record draws a smooth outline around detections, we
+worried that this "today looks like yesterday" might be a habit of
+the outline and not of the fire. So we made the same forecast from
+the flown outlines and scored it on them (E112). It works there
+too, about three quarters as well, on the same 29 fires. It is the
+fire. What does not work is mixing the two: a forecast that starts
+from the satellite outline and is judged by the next night's flown
+outline is worth almost nothing, because the satellite outline is
+already past where the aircraft will draw the edge. Before we
+score any model against the flights we have to decide what a fair
+target is.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

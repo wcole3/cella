@@ -70,6 +70,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E109](113-e109-shrink-or-shift.md) | Is FEDS's lead over the filed perimeter space or time? | none (no forecast) | not time: no shift helps. Partly space: a 250 m band evens the areas (0.82 to 0.92) and lifts the overlap 0.709 to 0.727; cells on the same night 42 % to 49 %, 17 % still two or more nights early. No cheap correction |
 | [E110](114-e110-flights.md) | Do E108's findings hold on the test-year fires against infrared flights alone? | none (no forecast) | yes: growth correlation +0.80, big nights shared 71 %; cells on the same night 39 %, FEDS two or more nights early 25 %. North Complex (Bear) agrees better than most |
 | [E111](115-e111-pack-bear-flights.md) | Is the pack's record of Bear's days the fire's? | none (no forecast) | as much as FEDS's: overlap with the flights 0.74 against 0.71. But in its 15 kept days Bear advances 1 to 10 km² a night and no two records agree on which nights (7 pairs). The pack stops at 51 km² where the flights reach 236 |
+| [E112](116-e112-yesterday-two-truths.md) | Is "yesterday's share" the fire's, or the record's? | none (no forecast from a model) | the fire's: it gains +0.058 in FEDS and +0.042 in the infrared flights on the same 29 unseen fires. From FEDS to the flights it gains +0.001: a forecast issued at FEDS's edge is not a forecast of the flown edge |
 
 ## What we know now
 
@@ -526,6 +527,18 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     is after the pack's masks stop. Bear as scored is not a test of
     a fire that runs.
 
+49. **Yesterday's share is something fires do** (E112). The
+    no-model forecast keyed on what each distance row did the day
+    before, made and scored in two records on the same 29 unseen
+    fires and nights: +0.058 over a distance table in FEDS, +0.042
+    in the infrared flights (above zero on 25 and 21 fires). The
+    tables that rest on it (E102 to E107) are not reading how FEDS
+    draws an edge. But made from FEDS and scored on the flown
+    perimeter of the next night it gains +0.001, and the distance
+    table itself drops from +0.049 to +0.027: place at short range
+    does not carry from one record to the other, as the amount
+    does.
+
 ## Predictions that failed
 
 - E111 (2): FEDS would overlap the flights better than the pack's
@@ -735,9 +748,13 @@ same rows is in scope (TEST_PLAN rule 9).
    is not enough (E109); the same on the test-year fires against
    infrared flights (E110: 37 of 46 fires now have a second truth).
    The pack's Bear is as good a record as FEDS (E111), of days in
-   which little happens. Left: how alike consecutive days are in
-   each record (is yesterday's share on Bear reading the pack's
-   interpolation?); where along the edge FEDS is ahead
+   which little happens. E112: yesterday's share works in the
+   flights as in FEDS (+0.042, +0.058), and not from one to the
+   other (+0.001). Left: what part of a night's flown growth a
+   forecast issued at FEDS's edge can be scored on (E113, before
+   any model run against the flights); the same on the pack fires
+   with a second record (five fires); where along the edge FEDS is
+   ahead
    (bays between lobes, or flanks the filed record did not redraw);
    the same forecasts scored
    against both records on about 38 fires (scenario variants with
