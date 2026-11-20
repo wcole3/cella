@@ -16,15 +16,25 @@
       "at": "2026-11-20T08:10:20.723Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-20T08:10:35.348Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-20T08:10:20.723Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-20T08:10:35.348Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [
@@ -53,6 +63,6 @@
   ],
   "title": "E97: the amount in the probability table with no model (yesterday advance classes; true-amount ceiling), hundred fires",
   "type": "Spike",
-  "updatedAt": "2026-11-20T08:10:20.724Z",
+  "updatedAt": "2026-11-20T08:10:35.348Z",
   "verifyCriteria": "- Pre-registered with the in-sample check disclosed.\n- Scored on the 44 test fires at 1/2/3 days; ceiling reported.\n- Write-up with predictions scored, published-results block, follow-up."
 }
