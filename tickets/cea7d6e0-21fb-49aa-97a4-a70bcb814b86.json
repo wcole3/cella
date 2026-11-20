@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-20T14:16:42.366Z",
+      "sha": "86609b7"
+    }
+  ],
   "createdAt": "2026-11-20T14:14:22.524Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -9,7 +14,11 @@
   "id": "DS-058",
   "links": [],
   "number": 58,
-  "pendingClose": null,
+  "pendingClose": {
+    "at": "2026-11-20T14:16:42.450Z",
+    "by": "agent",
+    "target": "Complete"
+  },
   "priority": "Regular",
   "record": [
     {
@@ -21,10 +30,25 @@
       "at": "2026-11-20T14:14:22.576Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-20T14:16:42.366Z",
+      "author": "agent",
+      "text": "E107 done: five switch rules all below the plain mean (-0.003 to -0.007); none promoted. Bear small in scored days; size not the cause. Write-up 111."
+    },
+    {
+      "at": "2026-11-20T14:16:42.405Z",
+      "author": "agent",
+      "text": "Status -> Verification"
+    },
+    {
+      "at": "2026-11-20T14:16:42.450Z",
+      "author": "agent",
+      "text": "Completion requested via MCP (awaiting human approval)"
     }
   ],
   "resolvedAt": null,
-  "status": "Working",
+  "status": "Verification",
   "statusHistory": [
     {
       "at": "2026-11-20T14:14:22.524Z",
@@ -35,31 +59,36 @@
       "at": "2026-11-20T14:14:22.576Z",
       "by": "agent",
       "status": "Working"
+    },
+    {
+      "at": "2026-11-20T14:16:42.405Z",
+      "by": "agent",
+      "status": "Verification"
     }
   ],
   "tags": [],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwp28nr0qae2p8",
       "text": "Pre-register E107 (TEST_PLAN v3.46)",
-      "updatedAt": "2026-11-20T14:14:22.524Z"
+      "updatedAt": "2026-11-20T14:16:42.366Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp28nr0e3s7z4",
       "text": "Scan inside the training fires; apply the promotion rule; score or report firing shares",
-      "updatedAt": "2026-11-20T14:14:22.524Z"
+      "updatedAt": "2026-11-20T14:16:42.366Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwp28nr07i5lcq",
       "text": "Write up with published results beside ours; update round-9, README, ANALYSIS",
-      "updatedAt": "2026-11-20T14:14:22.524Z"
+      "updatedAt": "2026-11-20T14:16:42.366Z"
     }
   ],
   "title": "E107: a switch for the weight on yesterday's share (fire size, three days of growth)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T14:14:22.576Z",
+  "updatedAt": "2026-11-20T14:16:42.450Z",
   "verifyCriteria": ""
 }
