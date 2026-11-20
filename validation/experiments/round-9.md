@@ -49,6 +49,8 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E88](91-e88-model-hundred.md) | Does the model's probability add to distance on fires it was never tuned on? | 480 (96 scenarios × 5 seeds) | in sign, yes (35 of 44 unseen fires); in size, no: +0.004 at one day, +0.008 at two and three (gate +0.01). As issued the model's map is below the table on all 44 |
 | [E89](90-e89-through-fuel.md) | Does a distance that goes round what cannot burn beat a straight line? | none (44 test fires) | in direction (32 of 44), not in size (+0.0009; gate 0.01) |
 | [E90](94-e90-overconfidence.md) | Can the filter's existing settings make the model's map less wrong? | 235 (scan) + 480 (confirmation) | one can: a prior floor of 0.02 on the spread probability takes the raw map's median skill from −0.28 to +0.02 on 44 unseen fires (better on all 44); widening the ensemble makes it worse; as a mask the model then under-burns |
+| [E91](95-e91-growth-weight.md) | Does a filter that sees over-burn stop the model over-burning? | 141 (scan) + 480 | no: weighting on the overlap of new fire rewards burning everywhere (raw map −0.50, growth 1.65 times the observed) |
+| [E92](96-e92-amount-weight.md) | Held to the right amount of new fire, does the ensemble become an honest probability? | 141 (scan) + 480 | the amount, yes (1.16 times the observed; masks a little better than the default on about 30 of 44 fires); the probability, no (−0.17 at one day, −0.30 at three) |
 
 ## What we know now
 
@@ -253,8 +255,24 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     that happens: tuned on probability and tuned on overlap pull
     opposite ways.
 
+29. **The model's map fails on direction, not on amount** (E91,
+    E92). Weighted on the overlap of new fire, members burn
+    everywhere (E91). Weighted on the amount alone, they forecast
+    the right growth (1.16 times the observed on unseen fires), make
+    slightly better masks than the default, and their probability
+    map is still below "no growth". E90's floor arm crossed zero only
+    by forecasting half the growth. The members differ in how fast
+    they burn and never in which side, so their mean is a confident
+    ring; the table beats it by spreading the same amount thinly over
+    every side.
+
 ## Predictions that failed
 
+- E92 (2, 3): a model held to the right amount would beat the floor
+  arm's map. It beats it on 1 of 47 training fires: with the right
+  amount and this placement, a confident map loses to "no growth".
+- E91 (1, 2, 3): a growth-aware weight would stop the over-burn. It
+  rewards it.
 - E90 (1): no existing setting would bring the raw map above "no
   growth". A lower prior floor does.
 - E82 (3, 4, 5, 6): a stronger wind would be turned down by the

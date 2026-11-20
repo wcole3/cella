@@ -1229,6 +1229,26 @@ That is still well short of the lookup table. And it exposes a choice
 we have been making without noticing: a model tuned to overlap the
 truth and a model tuned to give honest odds want different settings.
 
+**Not how much, but which side.** Two follow-ups looked at how the
+model learns from each day's observation (E91, E92). Until now it kept
+the ensemble members whose whole burned map best matched the truth,
+which hardly notices a member that burns a bit too much. First we
+tried keeping the members whose *new* fire best overlapped the day's
+real new fire. That made things worse: a member that burns in every
+direction is sure to cover wherever the fire really went, so
+"overlap" rewards burning everywhere. Then we kept the members that
+burned the right *amount*, wherever they put it. That worked for what
+it could reach: on fires it had never seen the model now forecasts
+about the right amount of growth, and its maps are slightly better.
+But its odds are still worse than "nothing will happen". The earlier
+fix (E90) had only looked good because it made the model forecast
+half as much fire as really occurs. The plain conclusion: the model's
+problem is no longer how much fire it predicts. Every member of the
+ensemble spreads fire all the way round the edge, so together they
+draw a confident ring, while a real fire takes one part of that ring.
+Nothing in the ensemble says "one of these sides, and I do not know
+which". Giving it a way to say that is the next experiment.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
