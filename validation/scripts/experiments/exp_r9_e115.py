@@ -6,10 +6,12 @@ the fitted amount forecast and yesterday's share gains +0.023, +0.029, +0.032 on
 +0.013, +0.018 without. Here the window's weather is the archived GFS forecast that was on hand at the time of
 issue (`data/feds_fires/forecast/<key>.json`, built by `fetch_feds_fires_forecast_subset.py`).
 
-E106's pipeline, forecasts and arms. For a forecast issued on day w whose window covers days w .. w+n-1 (n is 1
-or 2), day w+j is read from the 00 UTC run of day w: `lead1` at day w, `lead2` at day w+1. That run is out
-about five hours before the earliest issue time (the night pass, about 09 UTC). GFS gives five of the seven
-terms (vpd, vs, rmin, tmmx, pr); erc and fm100 are kept at the night before's values in every forecast form.
+E106's pipeline, forecasts and arms. For a forecast issued on day w whose window covers days w .. w+n-1 (n is the
+days ahead, 1 to 3), day w+j is read from the 00 UTC run of day w: `lead1` at day w, `lead2` at day w+1, `lead3` at
+day w+2. That run is complete about four hours before the earliest issue time (the night pass, 08 to 11 UTC). GFS
+gives five of the seven terms (vpd, vs, rmin, tmmx, pr); erc and fm100 are kept at the night before's values in
+every forecast form. A window longer than three days (gaps between the pack's observations) has no forecast in the
+files and is dropped.
 
 Three forms of the forecast-fed class fit (E100's logistic fit; the bound arm's inputs with the window's weather
 replaced):
@@ -24,6 +26,10 @@ replaced):
 Each gives an amount forecast and its mean with yesterday's share. A forecast with a missing GFS value is dropped
 from every arm, so all arms are scored on the same forecasts; fires without a forecast file are listed.
 
+Scored on the FEDS fires of 2020-2021 (the gate), on the pack at 120 m (reported: E118 found the pack's masks carry
+the model's lead there), and on the second record (E114's runs and regular forecasts of `second125_t12`: tables and
+fits from its fires of 2017-2019, scored on those of 2020-2021; reported).
+
 Usage: python exp_r9_e115.py --inputs | --scan | (no flag, with --promote FORM or none) | --table
 Writes: results/experiments/exp115_gfs_scan.json, exp115_gfs.json
 """
@@ -36,9 +42,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exp_r9_e73 as e73  # noqa: E402
+import exp_r9_e88 as e88  # noqa: E402
 import exp_r9_e95 as e95  # noqa: E402
 import exp_r9_e100 as e100  # noqa: E402
 import exp_r9_e104 as e104  # noqa: E402
+import exp_r9_e114 as e114  # noqa: E402  (sets e104.MEAN and adds the mean's two arms)
 import r8_common as c  # noqa: E402
 import r9_common as r9  # noqa: E402
 
@@ -47,10 +55,12 @@ FORECAST = e73.DATA / "forecast"
 GFS = ("vpd", "vs", "rmin", "tmmx", "pr")       # the terms GFS gives; erc and fm100 are persisted
 FORMS = ("raw", "anomaly", "boundfit")
 NAME = {"raw": "raw", "anomaly": "anomaly", "boundfit": "anomaly through the bound's fit"}
+LEADS = 3                                       # the files hold `lead1` to `lead3`
 HIST = 7                                        # E100: history terms before the weather in a predictor row
 MARGIN, BAR_GAIN, BAR_SHARE = 0.005, 0.003, 0.6  # E106's bars
-e104.MEAN = e104.PERFECT = True
-e104.ARMS = (*e104.ARMS, "mean", "rank_mean", "amount_perfect", "mean_perfect")
+e104.PERFECT = True
+e104.ARMS = (*e104.ARMS, "amount_perfect", "mean_perfect")
+assert e104.MEAN and len(set(e104.ARMS)) == len(e104.ARMS) and "mean" in e104.ARMS
 BASE = ("model", "amount", "yesterday", "mean", "amount_perfect", "mean_perfect")
 
 
@@ -67,9 +77,11 @@ def attach(rows, key):
         hist, before = x["night"][:HIST], x["night"][HIST:HIST + len(e73.WX)]
         w, n = x["w"], x["days"]
         assert before == [wx[k][w - 1] for k in e73.WX], (key, w)
+        x["raw"] = x["anomaly"] = None
+        if n > LEADS:
+            continue
         got = {k: [f[f"lead{j + 1}"][k][w + j] for j in range(n)] for k in GFS}
         ref = {k: f["lead0"][k][w - 1] for k in GFS}
-        x["raw"] = x["anomaly"] = None
         if any(v is None for k in GFS for v in (*got[k], ref[k])):
             continue
         raw, anom = [], []
@@ -100,6 +112,23 @@ def load():
         have[f"pack:{f}"] = attach(rows, camp[f])
         pack[f] = rows
     return data, train, test, pack, have
+
+
+def load_second():
+    """E114's regular forecasts of the second record with the forecast inputs: rows by fire, and the training and
+    test fires (not campaign fires)."""
+    fires = {f["key"]: f for f in e114.index()}
+    rows = {}
+    for k in fires:
+        obs = json.loads((c.VARIANTS / e114.VARIANT / k / "truth.json").read_text())["observed_at"]
+        report = lambda s, k=k: e114.RUNS / f"{k}_lead3_seed{s}.json"  # noqa: E731
+        rows[k] = e114.regular(e100.forecasts(e114.VARIANT, k, k, report), obs)
+        assert attach(rows[k], k), k
+
+    def keys(years):
+        return sorted(k for k, f in fires.items() if f["year"] in years and not f["campaign_name"])
+
+    return rows, keys(e88.TRAIN_YEARS), keys(e73.TEST_YEARS)
 
 
 def usable(rows):
@@ -168,9 +197,12 @@ def run(scan=False, promote=None):
         res = {"scan": scores, "train_fires": len(train), "train_forecasts": len(rows(train)), "no_file": missing}
         (c.EXP / SCAN).write_text(json.dumps(res, indent=1))
         return res
+    second, train2, test2 = load_second()
+    rows2 = lambda keys: usable([x for k in keys for x in second[k]])  # noqa: E731
     res = {"pack": fit_score(rows(train), usable([x for f in e95.FIRES for x in pack[f]])),
-           "feds": fit_score(rows(train), rows(test)), "promoted": promote, "train_fires": len(train),
-           "train_forecasts": len(rows(train)), "no_file": missing}
+           "feds": fit_score(rows(train), rows(test)), "second": fit_score(rows2(train2), rows2(test2)),
+           "promoted": promote, "train_fires": len(train), "train_forecasts": len(rows(train)),
+           "second_train_fires": len(train2), "second_train_forecasts": len(rows2(train2)), "no_file": missing}
     (c.EXP / OUT).write_text(json.dumps(res, indent=1))
     return res
 
@@ -233,22 +265,32 @@ def tables(res):
     many(res["feds"], "The FEDS fires of 2020-2021: gain over the distance table, median (quartiles), fires above",
          (*amounts, *means))
     many(res["feds"], "The FEDS fires of 2020-2021: gain over the mean of the two", means[1:], ref="mean")
-    for f in FORMS:
-        d, bound = kept(res["feds"], f)
-        print(f"{NAME[f]}{' (promoted)' if f == form else ''}: over the mean at three ahead, median "
-              f"{np.median(d):+.4f}, above on {(d > 0).mean():.0%} of {len(d)}; the bound {np.median(bound):+.4f}; "
-              f"share of the bound kept {np.median(d) / np.median(bound):.0%}")
+    def keeps(scores):
+        for f in FORMS:
+            for lead in r9.LEADS:
+                d, bound = kept(scores, f, lead)
+                print(f"{NAME[f]}{' (promoted)' if f == form else ''}, {lead} ahead: over the mean, median "
+                      f"{np.median(d):+.4f}, above on {(d > 0).sum()} of {len(d)}; the bound {np.median(bound):+.4f}; "
+                      f"share of the bound kept {np.median(d) / np.median(bound):.0%}; above the bound on "
+                      f"{(d > bound).sum()}")
+
+    keeps(res["feds"])
+    print(f"\nThe second record (E114's runs): tables and fits from {res['second_train_fires']} fires of 2017-2019 "
+          f"({res['second_train_forecasts']} forecasts).")
+    many(res["second"], "The second record, fires of 2020-2021: gain over the distance table", (*amounts, *means))
+    many(res["second"], "The second record: gain over the mean of the two", means[1:], ref="mean")
+    keeps(res["second"])
     if form:
         d, bound = kept(res["feds"], form)
         ok = np.median(d) >= BAR_GAIN and (d > 0).mean() >= BAR_SHARE
         near = [f for f in e95.FIRES if "3" in res["pack"].get(f, {}) and res["pack"][f]["3"]["all"][f"mean_{form}"]
                 >= res["pack"][f]["3"]["all"]["model"] - MARGIN]
-        print(f"\nGate (a), the test fires, three ahead: the promoted form's mean is above the mean on "
+        print(f"\nThe gate, the test fires, three ahead: the promoted form's mean is above the mean on "
               f"{(d > 0).mean():.0%} of {len(d)} fires (asked {BAR_SHARE:.0%}), median {np.median(d):+.4f} (asked "
               f"{BAR_GAIN:+.3f}) -> {'passes' if ok else 'fails'}")
-        print(f"Gate (b), the pack at 120 m, three ahead: within {MARGIN} of the model's table or above it on at "
-              f"least four of five fires ({len(near)}: {', '.join(r9.name(f) for f in near) or 'none'}) -> "
-              f"{'passes' if len(near) >= 4 else 'fails'}")
+        print(f"Reported, not a gate (E118): the pack at 120 m, three ahead: within {MARGIN} of the model's table or "
+              f"above it on {len(near)} of {sum('3' in res['pack'].get(f, {}) for f in e95.FIRES)} fires "
+              f"({', '.join(r9.name(f) for f in near) or 'none'}); with the window's own weather E106 had four of five")
 
 
 if __name__ == "__main__":

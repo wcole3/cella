@@ -81,8 +81,9 @@ to `--open` (default 4, at most 8). Run it again every few minutes until `--plan
 Requests that fail at the archive (full fetch, 2026-11-20: 5 of the first 30 came back with status "Error", no
 reason given; their dates and boxes were ordinary and other requests over the same dates finished). The archive
 keeps a purged request for hours as "Set for Purge" and answers an identical request with that same dead index, so
-a retry has to differ: it asks for one more day of runs after the fire's last day (runs no fire-day reads). After
-three failures a fire is set aside as "failed" and the others carry on. Statuses in the state file: submitted,
+a retry has to differ: it asks for one more day of runs after the fire's last day (runs no fire-day reads). A
+request the archive calls completed but that lists no file (2 of 106 fires) is counted as such a failure. After
+five failures a fire is set aside as "failed" and the others carry on. Statuses in the state file: submitted,
 queued, processing (open); downloaded; error (failed at the archive, will be asked again); failed; refused (the
 submit call itself was turned down; not repeated); incomplete (the download lacks listed files; left on the server).
 """
@@ -130,7 +131,7 @@ LEAD_TEXT = {
     "lead3": "00 UTC run of D-2, f057-f078",
 }
 OPEN = ("submitted", "queued", "processing")
-TRIES = 3                                       # times a request may fail at the archive before it is set aside
+TRIES = 5                                       # times a request may fail at the archive before it is set aside
 
 
 def call(path, token=None, method="GET", body=None):
@@ -232,9 +233,17 @@ def step(todo, state, token, limit):
             continue
         status = str((r.get("data") or r.get("result") or {}).get("status", "")).lower()
         print(k, s["index"], "->", status or r.get("error_messages"))
+        listed = []
         if status.startswith("completed"):
             files = call(f"get_req_files/{s['index']}", token)
+            if files.get("http_response") is None:
+                print(k, "file list got", files["error_messages"], "- the next pass asks again")
+                continue
             listed = (files.get("data") or files.get("result") or {}).get("web_files", [])
+            if not listed:                      # seen twice in 106 fires: "completed", and nothing to fetch
+                print(k, s["index"], "completed with no files: counted as a failure at the archive")
+                status = "error"
+        if status.startswith("completed"):
             folder = CACHE / k
             folder.mkdir(parents=True, exist_ok=True)
             # Many entries of the list name one archive: each distinct address is fetched once.

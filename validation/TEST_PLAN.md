@@ -457,6 +457,111 @@ in `validation/results/analysis/`.
   place on the flown record is mostly its fuel map, and the
   no-model mean should be given the map.
 
+- v3.56 (2026-11-20, registered after E118; the number was held for
+  it since E114; before the scan or any score with forecast
+  weather): the archived GFS forecast in place of the window's own
+  weather (ticket DS-044).
+
+  **E115 — what does a real weather forecast keep of the weather
+  bound?** *Question:* given the window's own weather (gridMET, an
+  analysis) the mean of the fitted amount forecast and yesterday's
+  share gains +0.0046, +0.0095, +0.0092 over the mean without it on
+  the FEDS fires of 2020-2021, fire by fire at the median, one to
+  three days ahead (E106: a bound on any weather forecast). How much
+  of that does the forecast that was on hand at the time keep?
+  *Data, fetched before this was written:* NCAR GDEX d084001 (GFS
+  0.25°), subsets by fire through the archive's batch interface, 106
+  fires (`fetch_feds_fires_forecast_subset.py`;
+  `data/feds_fires/forecast/<key>.json`, the fire's box mean, days
+  as the gridMET file). For a forecast issued on day w (the night
+  pass, 08 to 11 UTC) the window's days w, w+1, w+2 are read from
+  the 00 UTC run of day w (forecast hours 9 to 30, 33 to 54, 57 to
+  78), complete about four hours before the earliest issue. GFS
+  gives vpd, vs, rmin, tmmx, pr; erc and fm100 stay at the night
+  before's values. Two requests came back from the archive as
+  completed with no file (Ferguson of the pack and test fire
+  2021_62490) and are asked again: they are scored if they arrive
+  and listed if not; neither is a training fire. *Design:* no model
+  run. E106's pipeline, forecasts and arms (tables and fits from the
+  47 pre-fire FEDS fires of 2017-2019), and three forms of the
+  forecast-fed class fit: **raw** (the window's days are the GFS
+  values; the fit is trained on such inputs), **anomaly** (a window
+  day is the night before's gridMET value plus GFS's change from its
+  own value for the night before's day, read from the shortest
+  forecast hours of the runs out before the issue; the fit is
+  trained on such inputs), **bound-fit** (the anomaly inputs put
+  through the fit trained on the window's own weather). Each gives
+  an amount forecast and its mean with yesterday's share. A forecast
+  with a missing GFS value is dropped from every arm. Runner
+  `exp_r9_e115.py`. *Checked before this was written (rule 8),
+  `--inputs`, no table and no score:* all 47 training fires have a
+  file, 4895 of 4905 forecasts every value. Correlation of the
+  window mean with the window's own weather over those forecasts,
+  raw / anomaly / the night before's value (what the mean without
+  weather has): vpd 0.94 / 0.96 / 0.82; vs 0.68 / 0.76 / 0.49; rmin
+  0.88 / 0.91 / 0.67; tmmx 0.96 / 0.97 / 0.83; pr 0.64 / 0.65 /
+  0.29. Of the change from the night before, raw / anomaly: vpd 0.79
+  / 0.87, vs 0.71 / 0.72, rmin 0.81 / 0.83, tmmx 0.84 / 0.90, pr
+  0.62 / 0.60. Mean difference of the window mean, raw: vs -0.95
+  m/s, pr +0.30 mm; anomaly: vs -0.03, pr +0.23. The three fires of
+  the THREDDS pilot are reproduced value for value. Already seen:
+  every arm that does not read forecast weather, on every sample
+  (E100 to E106, E114). *Scan, on the training fires only:* five-
+  fold by fire inside the 47; a form is promoted if its mean with
+  yesterday's share is above the mean without weather on at least 60
+  % of fires with a median gain of at least +0.003 at three days
+  (E104's bar); of several, the one with the highest median; none is
+  a result. *The gate, three days, the FEDS fires of 2020-2021:* the
+  promoted form's mean clears the same bar against the mean without
+  weather. With no form promoted the gate is not run and the test
+  fires are still scored, all three forms, as a record. *Reported,
+  not gates:* the share of the bound's median gain each form keeps,
+  by lead; the pack at 120 m as E106's gate (b) (within 0.005 of the
+  model's table at three days), which E118 found to be about the
+  pack's masks; and the second record (E114's runs and regular
+  forecasts of `second125_t12`, tables and fits from its 38 fires of
+  2017-2019, scored on its 34 of 2020-2021: 1031 of 1033 and, before
+  the refetch, 1187 of 1271 forecasts with inputs), where neither
+  the bound nor any forecast-fed arm has been scored. *Predictions,
+  written before the scan:*
+  (1) The scan promotes the anomaly form, with a median gain over
+  the mean of +0.003 to +0.005 at three days (the bound inside the
+  training fires: +0.0060, E106's check).
+  (2) The gate passes: on the test fires at three days the anomaly
+  form keeps 50 % to 85 % of the bound's median gain (+0.0046 to
+  +0.0078 of +0.0092).
+  (3) On the test fires the anomaly form's mean is at or above the
+  raw form's at the median at every lead, and the bound-fit form is
+  the lowest of the three at three days.
+  (4) At one day the anomaly form's median gain over the mean is
+  within 0.002 of the bound's (+0.0046).
+  (5) On the second record, at three days, the bound's mean is above
+  the mean without weather on at least 60 % of fires, and the
+  anomaly form's median gain over the mean is above zero.
+  (6) On the pack at three days the promoted form's mean (the
+  anomaly form's if none) is within 0.005 of the model's table on
+  three or four of the fires scored, and Bear is not one of them.
+  *Stated risks:* GFS on a 0.25° grid against gridMET at 4 km: a box
+  mean over a few nodes, so the raw form carries a difference of
+  products (wind -0.95 m/s) that only its own fit absorbs. The
+  operational model changed inside the sample (2017, 2019, 2021): a
+  fit on raw values of 2017-2019 is used on a later model's values;
+  the anomaly form is the hedge. erc and fm100 are persisted though
+  a forecaster could compute them: the forms are short of a full
+  forecast. tmmx is the maximum of eight instantaneous values. The
+  promotion bar asks for half of a bound of +0.0060 inside the
+  training fires: prediction (1) is at the margin. The second
+  record's sample is smaller and its bound unknown. *Stop rule:*
+  none. *What each outcome means:* the gate passing sizes what an
+  archived operational forecast is worth to the forecaster now
+  carried and makes that form the no-model reference at two and
+  three days; the share kept says how much room a better forecast
+  (HRRR, an ensemble) has left. No form promoted, or the gate
+  failing, says the bound is not reachable with GFS handled this
+  way: then which term loses it (wind and rain are the two the
+  forecast holds least of) is the next question, before any other
+  weather product is fetched.
+
 - v3.55 (2026-11-20, while E114's batch runs, before E116 is scored
   on the test fires; E115 is the number held for the GFS experiment
   of DS-044, not yet registered): the flown edge forecast from both
