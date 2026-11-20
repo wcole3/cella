@@ -334,6 +334,57 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.35 (2026-11-20, after E95, before E96 is scored): where, or
+  how much (ticket DS-048).
+
+  **E96 — is what the model adds to a distance table knowledge of
+  where, or of how much?** *Question:* the amount-weighted model's
+  map adds +0.02 to +0.03 to a distance table on the pack at any
+  grain and with tables from 47 unrelated fires (E94, E95), and
+  +0.006 on 44 unseen FEDS fires. E94's cut between place and amount
+  (a table scaled to the model's expected count) did not survive its
+  second sample. *Design:* no model run. Within one forecast and one
+  distance row each cell gets a rank: the share of that row's cells
+  the model rates strictly lower. Ranks carry which cells the model
+  prefers at a distance and nothing of how much it expects to burn.
+  Three tables counted on the 47 pre-fire FEDS fires of 2017-2019
+  (E88's and E92's runs), split by yesterday: distance; distance x
+  rank (five classes: nothing rated lower; up to 0.5; to 0.8; to
+  0.95; above); distance x probability. Scored on the pack's five
+  pre-fire fires at 120 m (E95's runs; primary), at 30 m (E76, E94)
+  and on the 44 FEDS fires of 2020-2021, both filters; the pack also
+  with tables from the other four pack fires. "Where" is distance x
+  rank over distance; "where and how much" is distance x probability
+  over distance. Runner `exp_r9_e96.py`. *Checked before this was
+  written (rule 8):* the rank binning on a toy row; the three tables
+  in sample on the 47 fires they are counted on (seen: where +0.002
+  to +0.003, where and how much +0.003 to +0.004 at the median, both
+  filters). Nothing was scored on the pack or on the 44. E94's three
+  looks and E95's follow-ups were seen. *Gate, the pack at 120 m,
+  amount weights, three observations ahead (v3.30), 47-fire tables:*
+  where is at least half of where-and-how-much on at least four of
+  five fires. A pass reads "mostly where"; a fail, "mostly how
+  much". *Prediction, written before scoring:*
+  (1) The gate fails: where is under half on at least two fires.
+  (2) On Buck where is under a quarter of the whole.
+  (3) On the 44 unseen fires with amount weights the median where is
+  between +0.001 and +0.004 at every lead and above zero on at least
+  60 % of fires.
+  (4) On the pack at 120 m at three ahead the default filter's where
+  is within 0.005 of the amount-weighted filter's on at least four
+  of five fires: the knowledge of place is the model's, and the
+  filter changes the amount.
+  *Second sample (rule 10), fixed now:* the even- and odd-numbered
+  forecasts of each pack fire; the 30 m runs; the four-fire tables.
+  The reading is reported as settled only if the gate's verdict is
+  the same at 30 m and with four-fire tables. *Stop rule:* none.
+  *What each outcome means:* mostly where: the spread model's
+  geometry pays, and work on direction inside it (sector weights,
+  DS-017) is worth a run. Mostly how much: what pays is a forecast
+  of the day's amount, which a filter fitted to the fire's recent
+  growth gives, and the cheaper route is an amount forecast feeding
+  the table.
+
 - v3.34 (2026-11-20, after E94, before the E95 runs): the grain
   alone (ticket DS-048).
 
