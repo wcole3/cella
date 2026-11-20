@@ -334,6 +334,77 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.41 (2026-11-20, after E101, before E102 is scored on the pack
+  or the test fires): the model's depth profile (ticket DS-053).
+
+  **E102 — is the spread model's addition its depth profile?**
+  *Question:* of what the model's probability adds to a distance
+  table, the order of cells within a distance row is +0.003 (E96)
+  and the day's total, as the model's expected count, adds nothing
+  to a fit that has the fire's history (E101). On Bear the model's
+  table still gains +0.033. By elimination what is left is how its
+  probability falls with distance on the day. *Design:* no model
+  run; E96's forecasts, reports and scoring (stored reports of E88
+  and E92's confirmation on FEDS fires, E95 on the pack at 120 m,
+  E76 and E94 at 30 m; both filters; tables counted on the 47
+  pre-fire FEDS fires of 2017-2019, split by whether the fire grew
+  the day before). For one forecast and one distance row, the row's
+  mean probability (histogram columns at their midpoints) in six
+  classes: zero; to 0.01; to 0.03; to 0.10; to 0.30; above. Tables:
+  distance (reference); distance x probability (the whole, E88);
+  distance x rank (where, E96); distance x row mean (the model's
+  profile); distance x row mean x rank (should recover the whole if
+  nothing else is in it); and with no model, distance x the share of
+  the same row that burned over the day before, from the edge as it
+  then was (zero; to 0.02; to 0.10; to 0.30; above; a fire's first
+  forecast reads the distance table). A bin with under 200 training
+  cells takes the next coarser table's value. Scored on the pack's
+  five pre-fire fires at 120 m (primary) and 30 m, and the 44 FEDS
+  fires of 2020-2021. Runner `exp_r9_e102.py`. *Checked before this
+  was written (rule 8):* `--edges`, the training fires only, no
+  table: with the edges above the row mean is zero for 85 to 95 % of
+  cells and the five classes above zero each hold 1 to 3 %;
+  yesterday's share is zero for 85 %, then 9, 4, 2 and 1 %. The
+  edges were not changed after. `--check`, in sample on the 47 fires
+  the tables are counted on (the instrument only), median gain over
+  distance with amount weights at one, two, three ahead: where
+  +0.002, +0.002, +0.003; the model's profile +0.004, +0.001,
+  +0.003; profile and where +0.004, +0.004, +0.006; the whole
+  +0.003, +0.003, +0.004; yesterday's share +0.007, +0.005, +0.002.
+  Nothing was scored on the pack or the test fires. *Gate, the pack
+  at 120 m, amount weights, three observations ahead (v3.30):* the
+  model's profile gains at least half of what the whole table gains
+  on at least four of five fires. A pass reads "what the model adds
+  on the pack is mostly its depth profile". *Second samples, fixed
+  here:* the same count at 30 m; each fire's even- and odd-numbered
+  forecasts. *The no-model profile* is read against the standing
+  gate on the test fires at three ahead (above the distance table on
+  at least 60 % of fires, median at least +0.01). *Prediction,
+  written before scoring:*
+  (1) The gate passes: at least half on Bear, Brattain, Buck and
+  Pier; under half on Ferguson.
+  (2) Profile and where together are within 0.003 of the whole on at
+  least four of five pack fires at three ahead.
+  (3) On the 44 test fires with amount weights the model's profile
+  gains a median +0.001 to +0.004 at every lead.
+  (4) Yesterday's share, with no model, gains more at the median
+  than the model's whole table on the test fires at one day, and
+  fails the standing gate at three.
+  (5) On the pack at three ahead yesterday's share is below the
+  model's profile on at least three of five fires.
+  *Stated risks:* the row mean is taken from ten-wide probability
+  columns, so a row with a few cells at 5 % and a row with a few at
+  0.5 % read alike. The profile and the day's total are not
+  independent: a deep profile is a large day. The pack verdict is
+  five fires. *Stop rule:* none. *What each outcome means:* a pass
+  with (2) holding closes the split of the model's addition: place
+  within a row, +0.003; the profile, the rest. If (5) fails as well,
+  the profile can be had from the fire's own yesterday and the model
+  is not needed for it. A fail says the model's table holds
+  something that is neither the order of cells in a row nor the
+  row's level, and the within-row spread of its probability is the
+  thing to look at.
+
 - v3.40 (2026-11-20, after E100, before E101's scan or any score on
   the pack or the test fires): the model's expected count and the
   fire's half-days as predictors of the amount (ticket DS-052).
