@@ -334,6 +334,60 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.55 (2026-11-20, while E114's batch runs, before E116 is scored
+  on the test fires; E115 is the number held for the GFS experiment
+  of DS-044, not yet registered): the flown edge forecast from both
+  records at once (ticket DS-060).
+
+  **E116 — do the two records add up?** *Question:* E113: the flown
+  state's own table and a table over signed distance from FEDS's
+  edge forecast the next night's flown growth about equally (+0.049
+  and +0.074), from different knowledge: where the flown edge is,
+  and where the satellite has seen fire since. A fire team has
+  both. Does one table reading both beat the best table reading
+  one? It is also the no-model reference for any forecaster that
+  assimilates both records. *Design:* no model. E113's forecasts,
+  domain and target (three consecutive flown nights; cells the
+  other record does not hold at night N; burned if it holds them at
+  N+1). Arms: E113's (a) flown distance, (b) flown with yesterday's
+  share, (d) FEDS signed distance; "both": rows by distance from the
+  other record's mask, split by whether FEDS holds the cell at
+  night N; "both × yesterday's": that by class of yesterday's share
+  in the other record. A bin under 200 cells falls back to the next
+  coarser table. Tables from the 52 fires of 2016–2019 (filed
+  perimeters), scored on the fires of 2020–2021 with flights and 5
+  or more forecasts; Brier skill over "no growth" per fire. Runner
+  `exp_r9_e116.py`. *Checked before this was written (rule 8), in
+  sample on the 52 fires, no test fire read:* 43 fires, 714
+  forecasts. Skill at the median: (a) +0.058, (b) +0.074, (d)
+  +0.067, both +0.074, both × yesterday's +0.085. Both over (a)
+  +0.015 (35 of 43); both × yesterday's over (b) +0.017 (35 of 43);
+  both against (d) −0.005 (18 of 43). In the table a cell one cell
+  outside the filed edge is taken the next night 5.5 % of the time
+  where FEDS does not hold it and 13.6 % where it does; at eight
+  cells, 2.1 % and 10.6 %. *Gate:* both × yesterday's is above (b),
+  the best flown-state table, by the standing gate (v3.30: median
+  +0.01, 60 % of fires). *Predictions, written before the test
+  fires are read:*
+  (1) "Both" is above (a) on 60 % of fires with a median of +0.01
+  or more.
+  (2) The gate passes.
+  (3) Both × yesterday's has the highest median skill of the five
+  arms.
+  (4) "Both" is not above (d) at the median: the depth inside
+  FEDS's outline carries more than a yes or no.
+  (5) Both × yesterday's is above "no growth" on at least 24 of the
+  29 test fires.
+  *Stated risks:* as E112 and E113 (tables from filed perimeters
+  scored on flights; busy stretches; one reading of FEDS; day
+  steps; fires that barely grow have unstable skill). *Stop rule:*
+  none. *What each outcome means:* the gate passing says the two
+  records are complements, and a forecaster of the flown edge
+  should be given the satellite detections as well as the flown
+  perimeter; +0.085 or so is then the no-model mark that a model
+  assimilating both has to beat. The gate failing says FEDS's lead
+  is already in the flown record's own yesterday.
+
 - v3.54 (2026-11-20, after E113, before any model run on the second
   record): the spread model started from and scored on the second
   record (ticket DS-060).
