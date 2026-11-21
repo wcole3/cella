@@ -1569,6 +1569,23 @@ the satellite records growth better than when the fire grows. The
 next experiment asks the fit trained on the satellite record to
 forecast the flown one.
 
+That experiment (E119) cleared the satellite record. We lined up the
+two records fire for fire and night for night, and swapped which
+record taught the forecaster and which one marked it. A forecaster
+taught on the satellite record gets the same benefit from weather
+whether the satellite or the aircraft marks its work. A forecaster
+taught on the perimeters filed by fire teams learns nothing about
+weather at all, with the same amount of teaching. So the weather
+signal is about fires, and the filed perimeters are a poor teacher,
+most likely because growth is dated by when it was mapped. We had
+written down three possible answers in advance and the truth was a
+fourth; every single prediction held and the summary we had promised
+still came out wrong on one sample and right on the other. The
+practical question is still open: the forecaster that knows the
+aircraft record's habits and the one that knows weather are two
+different forecasters, and the first is the better one on that
+record.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

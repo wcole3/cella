@@ -231,6 +231,13 @@ four.
   mean matches the model's table on two fires of five, not four.
   After E118 this is a statement about interpolated masks.
 
+**Update (E119, the same day).** The second bullet above is
+withdrawn in that form. On the same fires and nights a fit taught by
+FEDS finds weather worth as much marked on flown or filed perimeters
+as on FEDS (+0.002 to +0.005); the control here used a fit taught by
+the second record, which learns no weather on either truth. See
+[E119](123-e119-weather-record.md).
+
 **Published results beside ours.** Different fires and scores;
 context only (`validation/external_benchmarks.json`). The published
 models we hold that use weather are given it as analysed or
