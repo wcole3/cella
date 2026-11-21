@@ -334,6 +334,66 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.60 (2026-11-20, after E119, before the scan or any score of an
+  updated arm): FEDS's weather lesson applied to the second record's
+  own fit (ticket DS-062).
+
+  **E120 — can the second record's own forecaster be given the
+  weather?** *Question:* a fit taught by FEDS finds weather worth
+  +0.0024, +0.0035, +0.0048 marked on flights, a fit taught by the
+  second record finds none, and the second record's own fit without
+  weather is still 0.003 to 0.007 ahead of the carried fit with it
+  (E119). Is there a forecaster with both? *Design:* no model run;
+  E119's pairs, the second record's side. Class probabilities p ∝
+  p_S(history, night-before weather) × p_F(window weather) /
+  p_F(night-before weather): p_S is the second record's own logistic
+  fit (E119's reference); the two p_F are logistic fits taught by
+  the 47 FEDS training fires, all forecasts, their classes cut at
+  the second record's class edges, evaluated on the second record's
+  forecast. No parameter is fitted to the second record's weather
+  and none is tuned. Mixed over the second record's tables and
+  averaged with yesterday's share, as every mean since E105. Two
+  arms: the ratio from the window's own weather (a bound) and from
+  E115's GFS anomaly form (a forecast). Runner `exp_r9_e120.py`.
+  *Checked before this was written (rule 8), `--check`, nothing
+  scored:* the reference arms equal E119's scorer to the last digit;
+  under the second record's edges every class is populated in the
+  FEDS forecasts (the thinnest 76 of 1681 at one day); the update
+  moves a median 0.09 of a forecast's probability between classes
+  (90th percentile 0.20 to 0.25, largest 0.79). *Already seen:*
+  E119, every configuration, both samples. *Second sample:*
+  `--scan`, five-fold by fire inside the 38 fires of 2017-2019
+  (filed perimeters; the FEDS fits leave the held fires out). *The
+  gate, the fires of 2020-2021:* an arm's gain over the second
+  record's own mean with night-before weather clears E104's bar
+  (median at least +0.003, above zero on at least 60 % of fires) at
+  two leads of three or more; read for each arm. *Predictions,
+  written before the scan:*
+  (1) The own-weather update's median gain is above zero at every
+  lead in both samples.
+  (2) Its gate fails: it clears the bar at no more than one lead on
+  the test fires, missing on the share of fires, as the carried fit
+  did in E119.
+  (3) The GFS update's median gain is within 0.002 of the own-
+  weather update's at every lead on the test fires.
+  (4) The own-weather update's median gain is below the same FEDS
+  fits' worth on FEDS for these fires and nights (+0.0016, +0.0038,
+  +0.0042, E119) at two leads of three or more.
+  *Stated risks:* the ratio assumes the weather acts on the class
+  odds the same way whatever the history says, and that a class cut
+  at the same advance means the same thing in the two records
+  (FEDS's growth is a tenth larger). The FEDS fits see FEDS's
+  history terms in training and the second record's at the forecast.
+  18 to 26 fires a cell; prediction (2) is a guess at a margin.
+  *Stop rule:* none. *What each outcome means:* the gate passing on
+  the GFS arm gives the second record a forecaster that reads a real
+  weather forecast and beats its own best; passing only on the own-
+  weather arm says the lesson carries and the forecast loses it;
+  failing with positive medians says weather is worth something
+  small on flown perimeters that 21 fires cannot pin down; medians
+  at zero or below say the two fits do not combine this way, and
+  E119's worth lives only inside the carried fit.
+
 - v3.59 (2026-11-20, after E115, before the scan or any score of a
   paired configuration): the weather's worth on the same fires and
   nights in both records (ticket DS-062).
