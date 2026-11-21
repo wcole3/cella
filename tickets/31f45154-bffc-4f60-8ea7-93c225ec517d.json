@@ -1,6 +1,19 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-21T10:03:48.291Z",
+      "sha": "2228008"
+    },
+    {
+      "at": "2026-11-21T10:03:48.338Z",
+      "sha": "00b1570"
+    },
+    {
+      "at": "2026-11-21T10:03:48.384Z",
+      "sha": "f598e05"
+    }
+  ],
   "createdAt": "2026-11-21T02:47:04.114Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -21,6 +34,21 @@
       "at": "2026-11-21T02:47:22.652Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-21T10:03:48.291Z",
+      "author": "agent",
+      "text": "E122 weather rate: gate passes 3/3 on test fires (table +0.006/+0.008/+0.005); write-up 126"
+    },
+    {
+      "at": "2026-11-21T10:03:48.338Z",
+      "author": "agent",
+      "text": "E125: rate fed GFS forecast passes 3/3 (+0.0055/+0.0080/+0.0101); night-before 2/3. E123 relight fails; E124 shock passes; E126 together adds on FEDS, pack loses"
+    },
+    {
+      "at": "2026-11-21T10:03:48.384Z",
+      "author": "agent",
+      "text": "E127 scan: shock 1.5 map +0.21/+0.26/+0.28, totals right; 2.0 under-forecasts. E128 (p0 floor 0.005/0.002) pre-registered, running"
     }
   ],
   "resolvedAt": null,
@@ -40,10 +68,10 @@
   "tags": [],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwpt4mnmq7ovb8",
       "text": "E122: weather rate index in the driver; scan, gate on test fires, pack",
-      "updatedAt": "2026-11-21T02:47:04.114Z"
+      "updatedAt": "2026-11-21T10:03:48.291Z"
     },
     {
       "done": false,
@@ -66,6 +94,6 @@
   ],
   "title": "Speculative library changes, tested and reverted: weather-driven spread rate and others (E122 on)",
   "type": "Spike",
-  "updatedAt": "2026-11-21T02:47:22.652Z",
+  "updatedAt": "2026-11-21T10:03:48.384Z",
   "verifyCriteria": "Each change: pre-registered, run on a binary built from a clean commit, write-up with published results beside ours, and the library change reverted on the working branch."
 }
