@@ -334,6 +334,52 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.66 (2026-11-21, after E127's scan is scored and while E128
+  runs; before any run of the shock at 1.5 outside the training
+  fires): the gated run E127's entry left for later (ticket
+  DS-063).
+
+  *What E127's scan found (47 training fires):* the map as issued
+  gains +0.212, +0.257, +0.276 with a shock of log standard
+  deviation 1.5 and +0.268, +0.344, +0.352 with 2.0 (46 or 47
+  fires of 47; 1.0 gave +0.131, +0.142, +0.152); the model table
+  within 0.003 either way. E127's prediction 2 (2.0 below 1.5)
+  failed. *Checked after scoring, same sample:* the ensemble's
+  expected growth summed over all windows is 1.10, 1.24, 1.19 of
+  the truth's in the standing runs, 1.07, 1.17, 1.08 at 1.0, 0.96,
+  1.02, 0.89 at 1.5 and 0.76, 0.76, 0.64 at 2.0. By arithmetic the
+  driver's cap of one on the spread probability keeps 0.89 of a
+  mean-one lognormal's mean at 1.5 and 0.72 at 2.0 for a member
+  with p0 = 0.1. 2.0's further gain is in part less fire; 1.5 is
+  the candidate.
+
+  **E129 — the shock at 1.5 on unseen fires.** *Arm:* `s15`
+  (E127's), on the fires of 2020–2021 (220 runs) and the pack at
+  120 m (25 runs, not a gate), read against the standing runs and
+  against E124's `s10` (its runs, linked). Tables from E127's scan
+  runs. Runner `exp_r9_e129.py`. *Gate (E124's):* the map as
+  issued gains at least +0.02 at the median and is above the
+  standing runs on 60 % of fires at two leads of three or more,
+  and the model table is no more than 0.003 lower at any lead.
+  *Predictions:* (1) `s15` is above `s10` in the map as issued
+  fire by fire on at least 80 % of fires at every lead; (2) the
+  median level of the map as issued is at or above −0.05 at every
+  lead (`s10`: −0.033, −0.135, −0.096); (3) the sum of expected
+  growth over the sum of true growth is between 0.85 and 1.15 at
+  every lead; (4) the model table's median change from the
+  standing runs is within 0.003 at every lead; (5) on the pack the
+  model table loses at least as much as under `s10` (median at or
+  below −0.007 at two leads or more); (6) the gate passes. *What a
+  pass with (3) held would mean:* 1.5 is the setting recommended
+  with the option on FEDS-like inputs; (5) held keeps the default
+  off.
+
+  *Also, not a gate:* E128's promoted arm on the pack at 120 m (25
+  runs), reported beside E128's result. *Order:* E129's test
+  fires, E129's pack, E128's pack; E129 starts only if it can
+  before 06:25, and a run not made is reported as not made. The
+  reach pilot of v3.65 is dropped for these (not run).
+
 - v3.65 (2026-11-21, after E125 and E126 are scored and while
   E127's scan runs; before any run with either prior): one more
   experiment on the model's own settings, not on the library
