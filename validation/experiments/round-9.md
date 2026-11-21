@@ -80,6 +80,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E119](123-e119-weather-record.md) | Is the weather's worth on FEDS the record, the sample or the nights? | none (pairs of E114's and the standing FEDS forecasts) | none of the three as posed: it is the record the fit learned from. FEDS-taught fits find the same worth on FEDS and on flown or filed truth (+0.002 to +0.005); fits taught by filed perimeters find none on either |
 | [E120](124-e120-weather-update.md) | Can the second record's own forecaster be given the weather? | none | no: its class forecast times the FEDS-taught weather update gains +0.0001 to +0.0012 on the flown fires (half above), +0.0003 to +0.0022 with the GFS forecast; gate fails |
 | [E121](125-e121-labels-history.md) | Does a filed-perimeter fit lack the label or the history? | none | both, the label about twice the history (+0.002 against +0.001 of weather's worth); neither swap passes on flown truth; reading "neither alone" |
+| [E122](126-e122-weather-rate.md) | Does the model forecast better when its spread rate follows the weather? | **passes, 3 of 3** | yes: the model table gains +0.006, +0.008, +0.005 on unseen fires (27–29 of 37–39 above) with the window's own weather and the gain a gene; a speculative library change; a bound |
 
 ## What we know now
 
@@ -648,8 +649,27 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     truth in both samples. The two records class a window's growth
     the same half the time. No crossing passes on flown truth.
 
+59. **A spread rate that follows the weather makes the model's map a
+    better input** (E122). One multiplier on each member's spread
+    probability, exp(gain × index), the index a ridge fit of advance
+    on the day's weather from other fires and the gain a gene the
+    filter weighs: on the fires of 2020–2021 the table reading the
+    map gains +0.0061, +0.0075, +0.0051 over the standing runs
+    (27–29 of 37–39 fires), and its addition over a distance table
+    is +0.012 at every lead where it was +0.006, +0.004, +0.002.
+    That is level with the no-model mean without weather (+0.011 to
+    +0.018) and half of that mean given the same weather (+0.023 to
+    +0.032). The filter does not learn the gain: its spread inside
+    a fire at the end is the prior's. The first change to the model
+    this round to pass a gate; the weather was the window's own.
+
 ## Predictions that failed
 
+- E122 (4): the change would be larger at three days than at one.
+  In the scan it is (+0.0059 against +0.0038); on the test fires
+  it is not (+0.0051 against +0.0061).
+- E122 (5): the gate would fail, the bar cleared at no more than
+  one lead. It is cleared at all three.
 - E121 (3): the label alone would explain it. It is about twice
   the history's effect, and under twice on FEDS's truth.
 - E121 (4): no fit with the second record's label would clear the

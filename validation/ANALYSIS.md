@@ -1608,6 +1608,22 @@ alone". The two records put a window in the same growth class half
 the time. Both parts are the same quantity, a record's account of
 growth in a window, one window apart.
 
+Can the model use the weather itself (E122)? Until now the weather
+reached the simulated fire only as wind direction and speed; how
+fast it spread was a number per simulated fire that did not change
+with the day. We tried one change to the library, kept off by
+default: a multiplier on the spread rate that goes up on hot, dry,
+windy days and down on cool wet ones, sized by a fit to other
+fires, with each simulated fire carrying its own strength for it.
+On fires the fit had not seen, the forecast built on the model's
+map improved at one, two and three days (+0.006, +0.008, +0.005,
+on about three fires in four), the first change to the model in
+this round to pass its test. The model's map is now as useful as
+the best no-model forecaster that is given no weather, and about
+half as useful as that forecaster given the same weather. The run
+used the weather that happened, so it is a ceiling; E125 feeds the
+same switch a forecast.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
