@@ -14,11 +14,7 @@
   "id": "DS-059",
   "links": [],
   "number": 59,
-  "pendingClose": {
-    "at": "2026-11-20T14:31:04.446Z",
-    "by": "agent",
-    "target": "Complete"
-  },
+  "pendingClose": null,
   "priority": "Regular",
   "record": [
     {
@@ -45,10 +41,15 @@
       "at": "2026-11-20T14:31:04.446Z",
       "author": "agent",
       "text": "Completion requested via MCP (awaiting human approval)"
+    },
+    {
+      "at": "2026-11-21T02:30:00.250Z",
+      "author": "user",
+      "text": "Completion request approved"
     }
   ],
-  "resolvedAt": null,
-  "status": "Verification",
+  "resolvedAt": "2026-11-21T02:30:00.250Z",
+  "status": "Complete",
   "statusHistory": [
     {
       "at": "2026-11-20T14:30:59.369Z",
@@ -64,6 +65,11 @@
       "at": "2026-11-20T14:31:04.408Z",
       "by": "agent",
       "status": "Verification"
+    },
+    {
+      "at": "2026-11-21T02:30:00.250Z",
+      "by": "user",
+      "status": "Complete"
     }
   ],
   "tags": [],
@@ -89,6 +95,6 @@
   ],
   "title": "Make the amount-weighted filter the default of wildfire_smc (operator decision 2026-11-20)",
   "type": "Chore",
-  "updatedAt": "2026-11-20T14:31:04.446Z",
+  "updatedAt": "2026-11-21T02:30:00.250Z",
   "verifyCriteria": ""
 }
