@@ -334,6 +334,36 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.68 (2026-11-21, after E130's scan is scored; before any run
+  of this floor outside the training fires): E130's arm against
+  E128's gate (ticket DS-063).
+
+  *What E130's scan found (47 training fires):* with the floor at
+  0.0005 the map as issued gains +0.083, +0.097, +0.090 (45–47 of
+  47); fire by fire it is +0.027, +0.028, +0.028 above the floor
+  at 0.002 (40–42 of 47), a larger step than 0.002 was above 0.005
+  (+0.014 to +0.016): E130's prediction 1 failed on its size. The
+  total forecast is 0.92, 1.04, 0.99 of the truth; 0.17 of final
+  members are within a quarter of the floor; the model table is
+  within 0.001 of the standing runs.
+
+  **E131 — the floor at 0.0005 on unseen fires.** `f0005` on the
+  fires of 2020–2021, five seeds (220 runs), read against the
+  standing runs and against E128's `f002`. Tables from E130's scan
+  runs. Runner `exp_r9_e131.py`. *Gate (E128's):* the map as
+  issued gains at least +0.02 at the median and is above the
+  standing runs on 60 % of fires at two leads of three or more,
+  and the model table is no more than 0.003 lower at any lead.
+  *Predictions:* (1) the gate passes; (2) the map as issued is
+  above `f002` fire by fire on at least 60 % of fires at every
+  lead; (3) the sum of expected growth over the sum of true growth
+  is between 0.88 and 1.10 at every lead; (4) the share of burned
+  cells given exactly zero is above `f002`'s at every lead. *What
+  a pass with (2) and (3) held would mean:* the floor proposed as
+  the default is 0.0005, not 0.002. The run starts only if it can
+  before 07:10; if it is not scored by the morning report it is
+  reported as not scored.
+
 - v3.67 (2026-11-21, after E128 and E129 are scored and the
   speculative library commits are reverted; before any run with
   this prior): one more value of E128's floor, on the training
