@@ -334,6 +334,85 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.59 (2026-11-20, after E115, before the scan or any score of a
+  paired configuration): the weather's worth on the same fires and
+  nights in both records (ticket DS-062).
+
+  **E119 — is the weather's worth on FEDS the record, the sample, or
+  the nights?** *Question:* with one fitting method, the window's
+  own weather is worth +0.008 to +0.013 over the night before's on
+  FEDS and nothing on the second record, in two samples of each
+  (E115's control, not registered). The two sides differ in the
+  record, in the training sample (about 1600 forecasts a lead
+  against 340) and in the fires and nights scored. *Design:* no
+  model run. A forecast is a pair: the second record's regular
+  forecast (E114's runs) and the standing FEDS forecast of the same
+  fire, issue night and window, both with GFS inputs: 1031 pairs on
+  38 fires of 2017-2019, 1271 on 34 fires of 2020-2021. The
+  weather's worth is the mean of the amount forecast and yesterday's
+  share with the window's own weather minus the same with the night
+  before's, both amount fits logistic; E115's anomaly form is read
+  beside it. Six configurations (truth and tables / what the class
+  fit is trained on): **F_full** FEDS on the test pairs / the 47
+  FEDS training fires, all forecasts; **F_pair** FEDS / the FEDS
+  side of the training pairs; **S_own** the second record on the
+  same pairs / its side of the training pairs; **S_cross** the
+  second record / the fit from the 47 FEDS fires; **S_crossp** the
+  second record / the fit from the FEDS side of the training pairs;
+  **F_cross** FEDS / the fit from the second record's side. A fit
+  carried to the other record brings its class edges; the tables it
+  is mixed over are counted on the scored record's training pairs
+  classed with those edges. Runner `exp_r9_e119.py`. *Checked before
+  this was written (rule 8), `--check`, no weather arm of a paired
+  configuration scored:* the scorer reproduces E115's control on the
+  second record to the last digit (67 fire-leads). Over a window the
+  two records give the same answer to "does it grow" in 76 %, 85 %,
+  90 % of the training pairs and 82 %, 89 %, 92 % of the test pairs
+  (one, two, three days); where both grow the correlation of log
+  growth is +0.80 to +0.90 and FEDS's growth is 1.11 to 1.15 times
+  the second record's at the median. Fires with at least five pairs:
+  26, 21, 18 and 24, 22, 21. *Already seen:* S_own is E115's control
+  on the second record (every second-record forecast has a pair):
+  +0.0005, +0.0003, -0.0005 on the test fires. FEDS on all its
+  forecasts of all 37 to 39 test fires: +0.0076, +0.0133, +0.0090.
+  *Second sample:* `--scan`, five-fold by fire inside the 38 fires
+  of 2017-2019, every configuration (the 47-fire fit leaves the held
+  fires out). *The bar, per lead:* median worth at least +0.003,
+  above zero on at least 60 % of fires (E104's). *Readings, on the
+  test pairs, fixed here:* **the nights** if F_full clears the bar
+  at no more than one lead (the worth on FEDS lies in nights the
+  second record does not have); otherwise **the sample** if S_cross
+  clears it at two or more; otherwise **the record** if S_cross and
+  S_crossp each clear it at no more than one; anything else is
+  reported as mixed. *Predictions, written before the scan:*
+  (1) F_full clears the bar at two leads or more: not the nights.
+  (2) F_pair's median worth is above S_own's at every lead, and fire
+  by fire it is above on more than half of the fires at two days.
+  (3) S_cross clears the bar at no lead: not the sample. The reading
+  is the record.
+  (4) F_cross's median worth is below F_pair's at every lead.
+  (5) In the scan F_pair's median worth is above S_own's at two
+  leads or more.
+  *Stated risks:* 18 to 26 fires a cell. A fit carried across
+  records meets history predictors with another distribution (FEDS's
+  growth is a tenth larger); its night-before twin is carried the
+  same way, so the difference is still the weather, but a null in
+  S_cross can be the carrying. F_pair trains a logistic fit of 21
+  terms on about 340 forecasts a lead: it can fail for the sample
+  alone, which would leave prediction (2) untested, not refuted. The
+  reading "the record" does not say what in the record: timing of a
+  filed or flown perimeter against the day's weather, or FEDS
+  recording growth when the satellite can see the fire. *Stop rule:*
+  none. *What each outcome means:* the nights: E115's control
+  compared different nights, and weather is worth as little on FEDS
+  where fires are flown; the second record is silent on weather
+  elsewhere. The sample: weather is real on both records and the
+  second record needs a fit trained on FEDS. The record: the same
+  fires and nights carry a weather signal in one record and not in
+  the other; the next experiment is whether FEDS's recorded growth
+  lags the flown growth after humid or wet days (the ticket's third
+  task).
+
 - v3.58 (2026-11-20, after E117, before any run on the swapped
   truth): the pack's scenarios with FEDS as the truth (ticket
   DS-047).
