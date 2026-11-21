@@ -1,6 +1,11 @@
 {
   "attachments": [],
-  "commits": [],
+  "commits": [
+    {
+      "at": "2026-11-21T00:21:27.306Z",
+      "sha": "7cf0654"
+    }
+  ],
   "createdAt": "2026-11-21T00:12:35.963Z",
   "deletedAttachments": [],
   "deletedTasks": [],
@@ -21,6 +26,11 @@
       "at": "2026-11-21T00:21:22.994Z",
       "author": "agent",
       "text": "Status -> Working"
+    },
+    {
+      "at": "2026-11-21T00:21:27.306Z",
+      "author": "agent",
+      "text": "E119: worth follows the teaching record; FEDS-taught fit equal on both truths. Lag test (task 3) no longer needed: detection worry not supported."
     }
   ],
   "resolvedAt": null,
@@ -40,16 +50,16 @@
   "tags": [],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwpnlzaz2oz92m",
       "text": "Pre-register E119 (cross-record fit; mechanism check first)",
-      "updatedAt": "2026-11-21T00:12:35.963Z"
+      "updatedAt": "2026-11-21T00:21:27.306Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwpnlzazgpeg0b",
       "text": "Run and score; second sample (filed fires 2017-2019)",
-      "updatedAt": "2026-11-21T00:12:35.963Z"
+      "updatedAt": "2026-11-21T00:21:27.306Z"
     },
     {
       "done": false,
@@ -58,10 +68,10 @@
       "updatedAt": "2026-11-21T00:12:35.963Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwpnlzazur68g2",
       "text": "Write-up with published-results block",
-      "updatedAt": "2026-11-21T00:12:35.963Z"
+      "updatedAt": "2026-11-21T00:21:27.306Z"
     },
     {
       "done": false,
@@ -72,6 +82,6 @@
   ],
   "title": "E119: is the weather signal in FEDS the fire or its detection? (FEDS-trained weather fit scored on the flown record)",
   "type": "Spike",
-  "updatedAt": "2026-11-21T00:21:22.994Z",
+  "updatedAt": "2026-11-21T00:21:27.306Z",
   "verifyCriteria": "- Pre-registered before scoring; predictions scored\n- Own-weather minus night-before gain on FEDS truth and flown truth, same fires and nights\n- Write-up with published-results block"
 }
