@@ -334,6 +334,51 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.61 (2026-11-20, after E120, before the scan or any score of a
+  crossed fit): what a fit taught by filed perimeters lacks (ticket
+  DS-062).
+
+  **E121 — the label or the history?** *Question:* a fit taught by
+  FEDS finds weather in either truth and a fit taught by the filed
+  perimeters finds none (E119). The two are shown different labels
+  (the class of the window's growth as each record dates it) and
+  different history terms; the weather terms are identical. Which of
+  the two keeps the filed-perimeter fit from learning weather?
+  *Design:* no model run; E119's pairs. Four logistic fits on the
+  training pairs, crossing whose history terms a row carries with
+  whose label: SS (E119's second fit), SF (second record's history,
+  FEDS's label), FS, FF (E119's pair-taught FEDS fit). Class edges
+  from the record that gives the label. Each scored as E119 on the
+  second record's side of the held pairs and on FEDS's side. The
+  weather's worth as E119 (own weather over night before, both
+  logistic, in the mean with yesterday's share). Runner
+  `exp_r9_e121.py`. *Checked before this was written (rule 8),
+  `--check`, no crossed fit scored:* the two sides' weather terms
+  are equal to the last digit; their history terms correlate +0.65
+  to +0.98 (the four weakest +0.65 to +0.71); the two records put a
+  window in the same class in 50 %, 58 %, 60 % of the training
+  pairs at one, two, three days (within one class 85 %, 93 %, 95 %);
+  SS and FF equal E119's results. *Already seen:* E119 and E120,
+  both samples. *Second sample:* `--scan`, five-fold by fire inside
+  the 38 fires of 2017-2019. *The reading, fixed here:* per truth
+  and sample, the label's effect is the mean over leads of half of
+  (SF + FF − SS − FS) in median worth, the history's effect half of
+  (FS + FF − SS − SF). "The label" if the label's effect is positive
+  and at least twice the size of the history's on both truths in
+  both samples; "the history" for the converse; otherwise "neither
+  alone". *Predictions, written before the scan:*
+  (1) SF's worth is above SS's at two leads or more on the second
+  record's truth, in both samples.
+  (2) FS's worth is below FF's at two leads or more on the second
+  record's truth, in both samples.
+  (3) The reading is "the label".
+  (4) No fit with the second record's label clears E104's bar at
+  more than one lead, on either truth, in either sample.
+  *What a failure would mean:* if the history carries it, the filed
+  record dates growth well enough and it is what the fit knows of
+  the fire's past that crowds the weather out; re-dating filed
+  perimeters (E119, question 2) would then not help.
+
 - v3.60 (2026-11-20, after E119, before the scan or any score of an
   updated arm): FEDS's weather lesson applied to the second record's
   own fit (ticket DS-062).
