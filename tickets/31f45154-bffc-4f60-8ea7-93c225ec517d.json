@@ -24,6 +24,10 @@
     {
       "at": "2026-11-21T11:38:34.740Z",
       "sha": "e54e351"
+    },
+    {
+      "at": "2026-11-21T12:30:20.612Z",
+      "sha": "478ff69"
     }
   ],
   "createdAt": "2026-11-21T02:47:04.114Z",
@@ -76,6 +80,11 @@
       "at": "2026-11-21T11:38:34.740Z",
       "author": "agent",
       "text": "Proposal deck published (private): claude.ai/artifact/BnZ68HvFsyGapDJ6Pgy35c. E130 (floor 0.0005 scan) pre-registered, running"
+    },
+    {
+      "at": "2026-11-21T12:30:20.612Z",
+      "author": "agent",
+      "text": "E130/E131: floor 0.0005 passes 3/3 on unseen fires (map +0.065/+0.098/+0.102), above 0.002 on 34-39 of 44; proposed default. Deck updated"
     }
   ],
   "resolvedAt": null,
@@ -121,6 +130,6 @@
   ],
   "title": "Speculative library changes, tested and reverted: weather-driven spread rate and others (E122 on)",
   "type": "Spike",
-  "updatedAt": "2026-11-21T11:38:34.740Z",
+  "updatedAt": "2026-11-21T12:30:20.612Z",
   "verifyCriteria": "Each change: pre-registered, run on a binary built from a clean commit, write-up with published results beside ours, and the library change reverted on the working branch."
 }
