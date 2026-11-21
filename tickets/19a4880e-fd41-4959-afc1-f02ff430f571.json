@@ -16,15 +16,25 @@
       "at": "2026-11-21T00:12:35.963Z",
       "author": "agent",
       "text": "Created via MCP"
+    },
+    {
+      "at": "2026-11-21T00:21:22.994Z",
+      "author": "agent",
+      "text": "Status -> Working"
     }
   ],
   "resolvedAt": null,
-  "status": "Thinking",
+  "status": "Working",
   "statusHistory": [
     {
       "at": "2026-11-21T00:12:35.963Z",
       "by": "agent",
       "status": "Thinking"
+    },
+    {
+      "at": "2026-11-21T00:21:22.994Z",
+      "by": "agent",
+      "status": "Working"
     }
   ],
   "tags": [],
@@ -62,6 +72,6 @@
   ],
   "title": "E119: is the weather signal in FEDS the fire or its detection? (FEDS-trained weather fit scored on the flown record)",
   "type": "Spike",
-  "updatedAt": "2026-11-21T00:12:35.963Z",
+  "updatedAt": "2026-11-21T00:21:22.994Z",
   "verifyCriteria": "- Pre-registered before scoring; predictions scored\n- Own-weather minus night-before gain on FEDS truth and flown truth, same fires and nights\n- Write-up with published-results block"
 }
