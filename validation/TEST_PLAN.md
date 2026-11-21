@@ -334,6 +334,79 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.62 (2026-11-20, after E121, before any model run with the
+  index): a spread rate that follows the weather, inside the model;
+  the first speculative change to the library (ticket DS-063).
+
+  **E122 — does the model forecast better when its spread rate
+  follows the weather?** *Standing:* the operator approved
+  speculative changes to `cella_lib` on 2026-11-20, to see whether
+  a change would help, reverted after. The change is committed
+  (the batch rule asks for a binary built from a clean commit),
+  run, and reverted by a second commit; a proposal goes to the
+  operator either way. *Question:* the cellular model's spread
+  probability is a member's gene times a slow decay; the weather
+  schedule carries wind alone. The amount is the largest lever
+  found (+0.08 if known, E97), weather is worth +0.005 to +0.013 to
+  the no-model mean on FEDS (E106, E115), and the model's expected
+  count orders a fire's days no better than yesterday's growth
+  (E101). Does a weather-following rate make the model's map a
+  better input? *The change:* `wildfire/driver.rs` reads a forcing
+  key `rate_index` (z) and a gene `rate_gain` (g) and multiplies the
+  spread probability by exp(g z); with no index the factor is
+  exactly 1. The example reads z per wind window from a file beside
+  the scenario (`SMC_RATE_INDEX`) and can make g a gene
+  (`SMC_RATE_GAIN_MAX`). *The index:* a ridge regression of
+  log(advance + 0.5 cells) on the day's gridMET VPD, wind speed,
+  minimum humidity, maximum temperature and log rain, each from its
+  fire's mean, on the 47 FEDS training fires (out of fold by fire
+  for those fires); z is the fitted weather part, clipped to ±1.5.
+  The window's own weather at every lead: a bound, as E106's.
+  *Arms:* `fixed` (g = 1) and `gene` (g on [0, 3]), E94's filter
+  settings, 32 members, three days of lead, five seeds; reference:
+  the standing runs. Runner `exp_r9_e122.py`. *Checked before this
+  was written (rule 8), `--check` and `--build`, no model run with
+  the index:* the changed binary with the index off reproduces
+  three standing reports to the last digit; out of fold, z orders a
+  training fire's days by their advance at a median rank
+  correlation of +0.42 (above zero on 40 of 47), a fire's top third
+  of days by z advancing 11 times its bottom third; z has standard
+  deviation 0.36 (5th to 95th percentile −0.57 to +0.58, a factor
+  of 0.57 to 1.8 at g = 1). A first index (Poisson regression) was
+  dropped on this check: its coefficients changed sign between
+  folds. *Scan:* both arms on the 47 training fires, read five-fold
+  by fire with E105's pipeline (tables and fits from the arm's own
+  runs). *Promotion, fixed here:* the arm with the larger mean over
+  leads of the median change in the model table's skill against the
+  standing runs, fire by fire; promoted only if that mean is above
+  zero. *The gate, the fires of 2020–2021:* the promoted arm's
+  change in the model table clears E104's bar (median at least
+  +0.003, above zero on at least 60 % of fires) at two leads of
+  three or more. The pack's five fires at 120 m: reported, not a
+  gate (E118). *Also read:* the rank of the model's probability
+  under the no-model mean; the within-fire rank correlation of the
+  model's expected count with the true gain (E101's measure); the
+  no-model mean with the window's own weather beside it.
+  *Predictions, written before the scan:*
+  (1) The expected count's rank correlation with the true gain is
+  higher than the standing runs' at two leads or more in the scan,
+  for both arms.
+  (2) The promoted arm's median change in the model table is above
+  zero at every lead in the scan.
+  (3) The scan promotes `gene`.
+  (4) The change is larger at three days than at one, in the scan
+  and on the test fires.
+  (5) The gate fails: the bar is cleared at no more than one lead
+  (the filter already follows the amount a day ahead; FEDS's truth
+  limits what the model's map adds, E118).
+  (6) On the test fires the model table with the index stays below
+  the no-model mean with the window's own weather at every lead.
+  *What a pass would mean:* the rate index is proposed for the
+  library and the GFS forecast replaces the window's own weather
+  (E115's anomaly form). *A failure:* missing weather is not what
+  limits the model's amount, or the table reading already recovers
+  it; the change is not proposed.
+
 - v3.61 (2026-11-20, after E120, before the scan or any score of a
   crossed fit): what a fit taught by filed perimeters lacks (ticket
   DS-062).
