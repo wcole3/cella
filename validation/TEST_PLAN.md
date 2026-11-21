@@ -334,6 +334,67 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.65 (2026-11-21, after E125 and E126 are scored and while
+  E127's scan runs; before any run with either prior): one more
+  experiment on the model's own settings, not on the library
+  (ticket DS-063).
+
+  *What was found first (no model run; `diag_r9_clamp.py`,
+  `exp_r9_e128.py --floor`):* (a) the driver caps a member's spread
+  probability at one. With E122's and E125's weather rate the
+  product of a final member's p0 and exp(gain × index) reaches one
+  in 0.3 to 0.5 % of member-windows and a half in 2 % (training
+  and test fires, own weather and GFS): the cap is not what keeps
+  the model from the days of long reach (`diag_r9_reach.py`: a
+  quarter to a third of a day's new cells lie beyond twelve
+  cells); the rate seldom gets near it. (b) In the standing runs a
+  fire's final members sit on the floor of the p0 prior (0.02,
+  E90): 0.32 are within a tenth of it and 0.47 within a quarter on
+  the 47 training fires, 0.35 and 0.51 on the fires of 2020–2021;
+  on 22 of 47 and 24 of 44 fires over half of the members are
+  within a quarter. With the weather rate 0.27 and 0.40 (training),
+  0.29 and 0.42. The earlier diagnostic had the model's median
+  forecast of a window's growth two to three times the truth's
+  with the totals right (1.07 to 1.24), and half of all windows
+  quiet. A floor of 0.02 at twelve ticks a day is a chance of about
+  one in five (1 − 0.98¹²) that a cell alight all day lights a given
+  neighbour, before wind, slope and fuel.
+
+  **E128 — a lower floor again.** *Question:* does the model's map
+  improve when the spread probability's prior reaches lower?
+  *Arms:* `f005`, floor 0.005, and `f002`, floor 0.002; ceiling
+  0.6, log-uniform, every other gene and setting E94's (members
+  weighed on the amount, which E92 added after E90 found that a
+  lower floor alone under-forecasts). No switch of E122 to E124 is
+  on. Runner `exp_r9_e128.py` (E123's machinery), prior files
+  `priors/p0_floor_0005.json`, `priors/p0_floor_0002.json`.
+  *Scan:* both arms on the 47 training fires, five seeds.
+  *Promotion (fixed here):* the arm with the larger mean over
+  leads of the median change in the map as issued, if above zero.
+  *Gate, on the fires of 2020–2021 (E123's):* the promoted arm's
+  map as issued gains at least +0.02 at the median and is above
+  the standing runs on 60 % of fires, at two leads of three or
+  more; and the model table is no more than 0.003 lower at any
+  lead. *Predictions:* (1) in the scan the share of final members
+  within a quarter of the floor is under 0.30 in both arms (the
+  floor stops binding); (2) the map as issued rises at every lead
+  in the scan for `f005`; (3) `f002` is within 0.01 of `f005` at
+  every lead (no further gain); (4) the model table moves by less
+  than 0.003 either way at every lead on the test fires (size, not
+  information); (5) the share of burned cells given exactly zero
+  rises (the cost: quieter members reach less far); (6) the gate
+  passes. *What a pass would mean:* the standing prior's floor is
+  lowered (a settings change in the example; no library change).
+  *A failure with (1) held:* the members want a lower rate than
+  the floor allowed and the map does not gain from it; the
+  over-forecast of quiet windows is not the floor.
+  *Order:* the scan, the test fires, then the reach pilot
+  (`pilot_r9_reach.py`, unregistered, five campaign fires at 12 and
+  50 ticks) if it can start before 06:05; a run not made is
+  reported as not made. The pilot's prior at 50 ticks keeps the
+  0.02 floor, which per day is four times the floor at 12; that is
+  a confound known before it runs.
+
 - v3.64 (2026-11-21, after E122 and the scans of E123 and E124,
   before any run named here): the weather rate fed with a forecast,
   the three switches together, and a larger shock (ticket DS-063).
