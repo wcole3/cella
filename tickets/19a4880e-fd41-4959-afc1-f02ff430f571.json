@@ -8,6 +8,10 @@
     {
       "at": "2026-11-21T00:26:19.294Z",
       "sha": "01ac9e5"
+    },
+    {
+      "at": "2026-11-21T02:52:51.145Z",
+      "sha": "34c0217"
     }
   ],
   "createdAt": "2026-11-21T00:12:35.963Z",
@@ -40,6 +44,11 @@
       "at": "2026-11-21T00:26:19.294Z",
       "author": "agent",
       "text": "E120: FEDS weather update on second record own fit adds +0.000 to +0.002 on flown fires; gate fails. Best flown-record forecaster is weather-free."
+    },
+    {
+      "at": "2026-11-21T02:52:51.145Z",
+      "author": "agent",
+      "text": "E121: filed-perimeter fit lacks both label and history (label ~2x: +0.002 vs +0.001); reading neither alone; no crossing passes on flown truth"
     }
   ],
   "resolvedAt": null,
@@ -91,6 +100,6 @@
   ],
   "title": "E119: is the weather signal in FEDS the fire or its detection? (FEDS-trained weather fit scored on the flown record)",
   "type": "Spike",
-  "updatedAt": "2026-11-21T00:26:19.294Z",
+  "updatedAt": "2026-11-21T02:52:51.145Z",
   "verifyCriteria": "- Pre-registered before scoring; predictions scored\n- Own-weather minus night-before gain on FEDS truth and flown truth, same fires and nights\n- Write-up with published-results block"
 }
