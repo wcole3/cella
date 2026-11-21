@@ -1597,6 +1597,17 @@ whether that difference is about the fires that get flown (large,
 already running, their recent growth saying what the weather is) or
 about the records.
 
+What does the filed record lack as a teacher (E121)? A training
+example differs between the records in its label (how much the fire
+grew in the window) and in its history terms (what it had done
+before). Crossed on the same pairs, FEDS's label is worth +0.0016 to
++0.0025 of weather skill and FEDS's history +0.0004 to +0.0016, in
+both samples and on both truths; the registered reading, which asked
+for the label to be twice the history everywhere, came out "neither
+alone". The two records put a window in the same growth class half
+the time. Both parts are the same quantity, a record's account of
+growth in a window, one window apart.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

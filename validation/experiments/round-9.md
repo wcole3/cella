@@ -79,6 +79,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E118](122-e118-pack-feds-truth.md) | Is the model's larger addition on the pack the perimeters? | 25 runs (pack scenarios, FEDS truth) | yes on four fires of five: median gain at three days +0.033 with the pack's masks, +0.001 with FEDS's record on the same scenario, +0.004 on FEDS's own scenario. Brattain keeps its +0.02 on every record |
 | [E119](123-e119-weather-record.md) | Is the weather's worth on FEDS the record, the sample or the nights? | none (pairs of E114's and the standing FEDS forecasts) | none of the three as posed: it is the record the fit learned from. FEDS-taught fits find the same worth on FEDS and on flown or filed truth (+0.002 to +0.005); fits taught by filed perimeters find none on either |
 | [E120](124-e120-weather-update.md) | Can the second record's own forecaster be given the weather? | none | no: its class forecast times the FEDS-taught weather update gains +0.0001 to +0.0012 on the flown fires (half above), +0.0003 to +0.0022 with the GFS forecast; gate fails |
+| [E121](125-e121-labels-history.md) | Does a filed-perimeter fit lack the label or the history? | none | both, the label about twice the history (+0.002 against +0.001 of weather's worth); neither swap passes on flown truth; reading "neither alone" |
 
 ## What we know now
 
@@ -640,8 +641,20 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     to +0.029 over a distance table, against the model's table at
     +0.014 to +0.018 (E114).
 
+58. **A filed-perimeter fit lacks both the label and the history**
+    (E121). Crossing whose history terms and whose label a training
+    row carries: FEDS's label is worth +0.0016 to +0.0025 of
+    weather skill, FEDS's history +0.0004 to +0.0016, on either
+    truth in both samples. The two records class a window's growth
+    the same half the time. No crossing passes on flown truth.
+
 ## Predictions that failed
 
+- E121 (3): the label alone would explain it. It is about twice
+  the history's effect, and under twice on FEDS's truth.
+- E121 (4): no fit with the second record's label would clear the
+  bar at more than one lead. FEDS's history with that label does,
+  on FEDS's truth (test pairs).
 - E115 (1): the scan would promote the anomaly form. All three
   forms clear the bar; the rule takes bound-fit by 0.0002.
 - E115 (3): bound-fit would be the lowest form at three days. It is
