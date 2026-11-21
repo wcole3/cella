@@ -334,6 +334,85 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.64 (2026-11-21, after E122 and the scans of E123 and E124,
+  before any run named here): the weather rate fed with a forecast,
+  the three switches together, and a larger shock (ticket DS-063).
+
+  *What is known (training fires only for E123 and E124; their test
+  runs have not started):* E122 passed its gate with the window's
+  own weather (model table +0.0061, +0.0075, +0.0051 on the fires
+  of 2020–2021). E123's scan promotes `b8_q10` (map as issued
+  +0.040, +0.041, +0.017; the other arms fall at two and three
+  days). E124's scan promotes `s10` (map as issued +0.131, +0.142,
+  +0.152 on 45 to 47 of 47 fires; `s05` +0.063, +0.054, +0.060;
+  model table within 0.001 either way; the expected count's rank
+  correlation rises with s, against E124's prediction 3).
+
+  **E125 — the weather rate fed with what is on hand at issue.**
+  *Question:* E122's index was the window's own weather. Does the
+  gain survive a forecast? *Arms* (the gain a gene on [0, 3], as
+  E122's promoted arm): `gfs`, E115's anomaly form (the gridMET
+  day before issue plus the change the GFS run on hand expects; the
+  night before where a GFS value is missing), and `night`, the
+  gridMET day before issue at every lead. The run steps a window
+  under the one-day-ahead value and the lead forks under the two-
+  and three-day ones. Coefficients are E122's. Reference arm:
+  E122's `gene` runs (`own`), not rerun. Runner `exp_r9_e122b.py`.
+  *Checked before this was written (rule 8; no model run):* the
+  files are built; the own-weather index rebuilt by the same code
+  equals E122's file; the GFS form fell back for 11 of 10,938
+  window-leads; on the training fires its correlation with the
+  window's own index is +0.94, +0.91, +0.90 at one, two, three
+  days, the night before's +0.84, +0.68, +0.57.
+  *Predictions:* (1) in the scan `gfs` is above the standing runs
+  in the model table at every lead; (2) on the test fires `gfs`
+  keeps at least two thirds of `own`'s change at one day and less
+  of it at three days than at one; (3) `night` keeps at least half
+  at one day and under a third at three; (4) the gate passes for
+  `gfs`; (5) it fails for `night`.
+  *Scan:* both arms on the 47 training fires (their tables are
+  needed for the test fires either way). *No promotion:* both arms
+  go to the fires of 2020–2021 and each is read against E122's
+  gate (the model table's change over the standing runs at least
+  +0.003 at the median and above zero on 60 % of fires, at two
+  leads of three or more). Two arms are two chances; a pass by
+  `night` alone would be read as chance. *What a pass by `gfs`
+  would mean:* the weather rate is usable at issue, and the library
+  change is proposed on that evidence instead of a bound. *A
+  failure:* the switch stays a bound, proposed as an interface
+  only.
+
+  **E126 — the three switches together.** One arm, `all`: E122's
+  `gene` (the window's own weather), E123's `b8_q10` and E124's
+  `s10` in one run; training fires, the fires of 2020–2021, the
+  pack at 120 m. Read against the standing runs and against each
+  switch alone (their own runs, linked). Not a gate (v3.63).
+  Runner `exp_r9_e126.py`.
+  *Predictions:* (1) in the scan the map as issued under `all` is
+  above each switch alone at every lead (they act on different
+  errors: the amount's spread, the zeros, the day's level); (2)
+  the model table's change under `all` is within 0.002 of `rate`
+  alone at every lead on the test fires; (3) the share of burned
+  cells given exactly zero is at or below `rim` alone at every
+  lead; (4) the map as issued is still below zero skill at the
+  median at every lead on the test fires.
+
+  **E127 — a larger shock.** E124's best arm was the top of its
+  range. Two more values, s = 1.5 and 2.0, on the 47 training fires
+  only: no gate, and nothing is promoted to the test fires by this
+  entry; a value that leads here is a candidate for a later gated
+  run. Run last, 2.0 first, as time allows; an arm not run is
+  reported as not run. Runner `exp_r9_e127.py`.
+  *Predictions:* (1) s = 1.5 is above s = 1.0 in the map as issued
+  at two leads or more; (2) s = 2.0 is below s = 1.5 (at a log
+  standard deviation of 2 the median day's factor is 0.14 and most
+  members stall); (3) the model table is no more than 0.003 lower
+  than the standing runs at any lead for either.
+
+  *All three:* E94's filter settings, 32 members, three days of
+  lead, five seeds; with every switch off the binary reproduces
+  three standing reports before a batch starts.
+
 - v3.63 (2026-11-20, while E122's scan runs and before any model
   run with either change): two more speculative changes to the
   library, on the model's map as issued (ticket DS-063).
