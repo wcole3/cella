@@ -73,6 +73,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E112](116-e112-yesterday-two-truths.md) | Is "yesterday's share" the fire's, or the record's? | none (no forecast from a model) | the fire's: it gains +0.058 in FEDS and +0.042 in the infrared flights on the same 29 unseen fires. From FEDS to the flights it gains +0.001: a forecast issued at FEDS's edge is not a forecast of the flown edge |
 | [E113](117-e113-flown-edge-from-feds.md) | What can a forecast made from FEDS say about the flown edge? | none (no forecast from a model) | a good deal, if it may speak inside FEDS's outline: 0.66 of a night's flown growth is already inside it. Signed distance from FEDS's edge +0.074, the flown state's own table +0.049, outside FEDS only +0.002 |
 | [E114](118-e114-model-second-truth.md) | Does anything we concluded about the model change when the flown perimeter is its state and its judge? | 380 runs (76 scenarios × 5 seeds) | mostly not: raw map below "no growth", the no-model mean ahead of the model's table. But the table adds +0.014 to +0.018 (FEDS +0.003 to +0.006) and the model's rank adds +0.0045 to the mean on 21 fires of 21 |
+| [E115](119-e115-gfs-forecast.md) | What does a real weather forecast keep of the weather bound? | none (archived GFS runs for 106 fires) | on FEDS about three quarters at three days (+0.0077 of +0.0094, gate passes) and more than half at two. With the fitting method held equal (control, not registered): FEDS own weather +0.008 to +0.013, GFS +0.004 to +0.008; flown and filed perimeters: nothing, own or forecast |
 | [E116](120-e116-both-records.md) | Do the two records add up as a forecast of the flown edge? | none (no forecast from a model) | yes: flown distance, yesterday's share and whether FEDS holds the cell gain +0.107 against +0.085 for the flown record alone (above on 23 of 29) |
 | [E117](121-e117-fuel-map.md) | Is the model's place on the flown record the fuel map? | none (no forecast from a model) | no: burnable-or-not adds +0.0004 in the flights (15 of 29 fires), fuel class +0.003 (15 of 29). The hull does cross more unburnable ground, at a size that does not matter |
 | [E118](122-e118-pack-feds-truth.md) | Is the model's larger addition on the pack the perimeters? | 25 runs (pack scenarios, FEDS truth) | yes on four fires of five: median gain at three days +0.033 with the pack's masks, +0.001 with FEDS's record on the same scenario, +0.004 on FEDS's own scenario. Brattain keeps its +0.02 on every record |
@@ -597,8 +598,32 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     +0.02 on every record. The pack's masks are an interpolated
     surface, which a spreading model fits. Question 1a is answered.
 
+55. **A real weather forecast keeps most of the bound on FEDS, and
+    weather is worth nothing on the second record** (E115). The GFS
+    run on hand at issue, in place of the window's own weather:
+    +0.0077 of +0.0094 over the no-weather mean at three days on 37
+    unseen fires (gate passes), +0.006 of +0.009 at two. A control
+    with the fitting method held equal (the no-weather fit is
+    boosted trees, every weather fit logistic; not registered, two
+    samples per record): on FEDS own weather +0.008, +0.013, +0.009
+    and the GFS anomaly form +0.004, +0.007, +0.008; on the flown
+    and filed perimeters own weather +0.0005, +0.0003, −0.0005 and
+    +0.0007, +0.0011, −0.0009. Whether FEDS's weather signal is the
+    fire or the satellite's view of it is open. The tree fit moves
+    by 0.004 per fire when ten training forecasts in 4905 are left
+    out.
+
 ## Predictions that failed
 
+- E115 (1): the scan would promote the anomaly form. All three
+  forms clear the bar; the rule takes bound-fit by 0.0002.
+- E115 (3): bound-fit would be the lowest form at three days. It is
+  the highest (+0.0077); raw and anomaly are level.
+- E115 (4): at one day the anomaly form would be within 0.002 of
+  the bound. +0.0037 against +0.0060.
+- E115 (6): with the GFS forecast the no-model mean would match the
+  model's table on three or four pack fires at three days. Two
+  (Brattain, Pier).
 - E118 (3): yesterday's share would gain less with FEDS's truth
   than with the pack's on four pack fires of five at one day. Three
   (Bear, Buck, Pier); on Brattain and Ferguson it gains more.
@@ -808,6 +833,12 @@ same rows is in scope (TEST_PLAN rule 9).
    Bear (why FEDS-fire class tables are wrong for it; whether fire
    size is the switch for the weight on yesterday's share), and
    what a real forecast keeps of the bound (operator, DS-044).
+   *E115: on FEDS, three quarters at three days; with the fitting
+   method equal, half at one and two days and nine tenths at three.
+   Left: whether the weather's worth on FEDS is the fire or its
+   detection (the FEDS-trained weather fit scored on the flown
+   record, same fires and nights); a logistic amount fit as the
+   carried reference; which term loses the one-day share.*
    E107: size is not the switch, nor a run of growth. Left on Bear:
    steadiness of the profile as a switch (one more rule on the same
    fires; low prior), and a second set of pack-quality fires

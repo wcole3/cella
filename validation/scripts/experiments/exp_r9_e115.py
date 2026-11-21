@@ -57,6 +57,7 @@ FORMS = ("raw", "anomaly", "boundfit")
 NAME = {"raw": "raw", "anomaly": "anomaly", "boundfit": "anomaly through the bound's fit"}
 LEADS = 3                                       # the files hold `lead1` to `lead3`
 HIST = 7                                        # E100: history terms before the weather in a predictor row
+BOOT = 10000                                    # resamples of the fires for the share of the bound kept
 MARGIN, BAR_GAIN, BAR_SHARE = 0.005, 0.003, 0.6  # E106's bars
 e104.PERFECT = True
 e104.ARMS = (*e104.ARMS, "amount_perfect", "mean_perfect")
@@ -269,10 +270,15 @@ def tables(res):
         for f in FORMS:
             for lead in r9.LEADS:
                 d, bound = kept(scores, f, lead)
+                # the ticket's criterion (added after the plan, before any score): the share over resampled fires
+                pick = np.random.default_rng(115).integers(0, len(d), (BOOT, len(d)))
+                md, mb = np.median(d[pick], 1), np.median(bound[pick], 1)
+                lo, hi = np.percentile(md[mb > 0] / mb[mb > 0], [5, 95])
                 print(f"{NAME[f]}{' (promoted)' if f == form else ''}, {lead} ahead: over the mean, median "
                       f"{np.median(d):+.4f}, above on {(d > 0).sum()} of {len(d)}; the bound {np.median(bound):+.4f}; "
-                      f"share of the bound kept {np.median(d) / np.median(bound):.0%}; above the bound on "
-                      f"{(d > bound).sum()}")
+                      f"share of the bound kept {np.median(d) / np.median(bound):.0%} (fires resampled, 5th to 95th "
+                      f"percentile: {lo:.0%} to {hi:.0%}; bound above zero in {(mb > 0).mean():.0%} of draws); above "
+                      f"the bound on {(d > bound).sum()}")
 
     keeps(res["feds"])
     print(f"\nThe second record (E114's runs): tables and fits from {res['second_train_fires']} fires of 2017-2019 "

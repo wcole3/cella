@@ -1549,6 +1549,26 @@ Our honest estimate of what the model adds is the small one from
 the hundred fires, and the somewhat larger one from the flown
 perimeters.
 
+Last, the weather forecast (E115). We had shown that our no-model
+forecaster would do better if it knew the weather of the days ahead,
+which nobody does. So we fetched what a forecaster really had: the
+national weather model's run from a few hours before each forecast,
+for all 106 fires. On the satellite record that real forecast is
+worth most of what perfect weather is worth at two and three days
+ahead: about three quarters. Checking the result against the earlier
+one exposed a flaw in the earlier one. The forecaster without
+tomorrow's weather and the one with it had been fitted by two
+different statistical methods, so their difference mixed the method
+with the weather. With one method for both, weather is worth
+somewhat more on the satellite record than we had said. On the
+perimeters flown by aircraft and filed by fire teams it is worth
+nothing, perfect or forecast, in two separate sets of fires. We do
+not know why yet. One possibility is uncomfortable: the satellite
+sees less fire on humid, cloudy days, so weather may predict when
+the satellite records growth better than when the fire grows. The
+next experiment asks the fit trained on the satellite record to
+forecast the flown one.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
