@@ -12,6 +12,18 @@
     {
       "at": "2026-11-21T10:03:48.384Z",
       "sha": "f598e05"
+    },
+    {
+      "at": "2026-11-21T11:38:34.648Z",
+      "sha": "8e23ad8"
+    },
+    {
+      "at": "2026-11-21T11:38:34.694Z",
+      "sha": "fdfa4ba"
+    },
+    {
+      "at": "2026-11-21T11:38:34.740Z",
+      "sha": "e54e351"
     }
   ],
   "createdAt": "2026-11-21T02:47:04.114Z",
@@ -49,6 +61,21 @@
       "at": "2026-11-21T10:03:48.384Z",
       "author": "agent",
       "text": "E127 scan: shock 1.5 map +0.21/+0.26/+0.28, totals right; 2.0 under-forecasts. E128 (p0 floor 0.005/0.002) pre-registered, running"
+    },
+    {
+      "at": "2026-11-21T11:38:34.648Z",
+      "author": "agent",
+      "text": "E128 floor 0.002 passes 3/3 (map +0.05/+0.08/+0.08; pack agrees). E129 shock 1.5: map skill positive on unseen fires, gate guard missed by 0.0001; pack table -0.027"
+    },
+    {
+      "at": "2026-11-21T11:38:34.694Z",
+      "author": "agent",
+      "text": "Speculative switches reverted in one commit; cella_lib zero diff vs pre-ee17ed2; 119 wildfire tests pass"
+    },
+    {
+      "at": "2026-11-21T11:38:34.740Z",
+      "author": "agent",
+      "text": "Proposal deck published (private): claude.ai/artifact/BnZ68HvFsyGapDJ6Pgy35c. E130 (floor 0.0005 scan) pre-registered, running"
     }
   ],
   "resolvedAt": null,
@@ -74,26 +101,26 @@
       "updatedAt": "2026-11-21T10:03:48.291Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwpt4mnmkqrozx",
       "text": "Revert the library change on the working branch after the runs",
-      "updatedAt": "2026-11-21T02:47:04.114Z"
+      "updatedAt": "2026-11-21T11:38:34.694Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwpt4mnme1g9mt",
       "text": "Further speculative changes as findings suggest",
-      "updatedAt": "2026-11-21T02:47:04.114Z"
+      "updatedAt": "2026-11-21T11:38:34.648Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwpt4mnmxm6tcu",
       "text": "Presentation of proposed library changes for the operator",
-      "updatedAt": "2026-11-21T02:47:04.114Z"
+      "updatedAt": "2026-11-21T11:38:34.740Z"
     }
   ],
   "title": "Speculative library changes, tested and reverted: weather-driven spread rate and others (E122 on)",
   "type": "Spike",
-  "updatedAt": "2026-11-21T10:03:48.384Z",
+  "updatedAt": "2026-11-21T11:38:34.740Z",
   "verifyCriteria": "Each change: pre-registered, run on a binary built from a clean commit, write-up with published results beside ours, and the library change reverted on the working branch."
 }
