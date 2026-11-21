@@ -4,6 +4,10 @@
     {
       "at": "2026-11-21T00:21:27.306Z",
       "sha": "7cf0654"
+    },
+    {
+      "at": "2026-11-21T00:26:19.294Z",
+      "sha": "01ac9e5"
     }
   ],
   "createdAt": "2026-11-21T00:12:35.963Z",
@@ -31,6 +35,11 @@
       "at": "2026-11-21T00:21:27.306Z",
       "author": "agent",
       "text": "E119: worth follows the teaching record; FEDS-taught fit equal on both truths. Lag test (task 3) no longer needed: detection worry not supported."
+    },
+    {
+      "at": "2026-11-21T00:26:19.294Z",
+      "author": "agent",
+      "text": "E120: FEDS weather update on second record own fit adds +0.000 to +0.002 on flown fires; gate fails. Best flown-record forecaster is weather-free."
     }
   ],
   "resolvedAt": null,
@@ -82,6 +91,6 @@
   ],
   "title": "E119: is the weather signal in FEDS the fire or its detection? (FEDS-trained weather fit scored on the flown record)",
   "type": "Spike",
-  "updatedAt": "2026-11-21T00:21:27.306Z",
+  "updatedAt": "2026-11-21T00:26:19.294Z",
   "verifyCriteria": "- Pre-registered before scoring; predictions scored\n- Own-weather minus night-before gain on FEDS truth and flown truth, same fires and nights\n- Write-up with published-results block"
 }
