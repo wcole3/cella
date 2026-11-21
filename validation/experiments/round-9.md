@@ -81,6 +81,13 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E120](124-e120-weather-update.md) | Can the second record's own forecaster be given the weather? | none | no: its class forecast times the FEDS-taught weather update gains +0.0001 to +0.0012 on the flown fires (half above), +0.0003 to +0.0022 with the GFS forecast; gate fails |
 | [E121](125-e121-labels-history.md) | Does a filed-perimeter fit lack the label or the history? | none | both, the label about twice the history (+0.002 against +0.001 of weather's worth); neither swap passes on flown truth; reading "neither alone" |
 | [E122](126-e122-weather-rate.md) | Does the model forecast better when its spread rate follows the weather? | **passes, 3 of 3** | yes: the model table gains +0.006, +0.008, +0.005 on unseen fires (27–29 of 37–39 above) with the window's own weather and the gain a gene; a speculative library change; a bound |
+| [E123](127-e123-old-rim-relight.md) | Does keeping part of the stalled edge alight help the model's map? | **fails, 0 of 3** | no: the share of burned cells given zero falls (0.43 to 0.38 at one day) but the map as issued moves +0.011, +0.002, −0.008 and the expected count orders a fire's days worse; a speculative library change, not proposed |
+| [E124](128-e124-rate-shock.md) | Does a random daily shock on each member's rate help the model's map? | **passes, 3 of 3** | yes on FEDS: the map as issued gains +0.13, +0.15, +0.16 on 44 unseen fires of 44 and the table reading it does not move; on the pack the table loses 0.007 to 0.009. Calibration, not information; a speculative library change, proposed as an option |
+| [E125](130-e125-weather-rate-forecast.md) | Does the weather rate survive a forecast? | **passes, 3 of 3** (GFS); 2 of 3 (night before) | yes: +0.0055, +0.0080, +0.0101 with the GFS run on hand at issue, level with the window's own weather fire by fire; the night before keeps about half and its map as issued gets worse |
+| [E126](129-e126-switches-together.md) | Do the three switches add? | not a gate | on FEDS yes: map as issued +0.14, +0.15, +0.16 and model table +0.010, +0.012, +0.010, the map level with "no growth" at three days; on the pack worse than the weather rate alone |
+| [E127](131-e127-larger-shock.md) | Where does the shock's gain stop? | scan only | not by 2.0: +0.21 to +0.28 at 1.5 and +0.27 to +0.35 at 2.0 on the training fires; at 2.0 the ensemble forecasts two thirds to three quarters of the growth, at 1.5 the right total |
+| [E128](132-e128-lower-floor.md) | Does the model's map improve when the spread probability's prior reaches lower? | **passes, 3 of 3** | yes: with the floor at 0.002 (from 0.02) the map as issued gains +0.050, +0.080, +0.079 on unseen fires (41–44 of 44), the table does not lose and the total forecast moves towards the truth; a settings change |
+| [E129](133-e129-shock-15.md) | Does the shock at 1.5 hold on unseen fires? | **fails** on the table's floor at one day (−0.0031 against −0.003); the map clears 3 of 3 | the map as issued gains +0.22, +0.30, +0.31 on 44 fires of 44 and is above "no growth" at every lead (+0.04, +0.02, +0.03) with the total right; on the pack the table loses 0.025 to 0.029 |
 
 ## What we know now
 
@@ -663,8 +670,126 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     a fire at the end is the prior's. The first change to the model
     this round to pass a gate; the weather was the window's own.
 
+60. **Relighting the stalled edge puts fire where there was none
+    and does not help** (E123). A rebuilt member is lit only where
+    the edge moved; a quarter of a window's new cells start nearer
+    the edge that did not. Keeping a tenth of that edge alight, in
+    8-cell blocks drawn per member, lowers the share of burned
+    cells given exactly zero (0.43, 0.33, 0.27 to 0.38, 0.25, 0.20
+    on the fires of 2020–2021) and moves the map as issued by
+    +0.011, +0.002, −0.008: the gate fails at every lead. The
+    expected count orders a fire's days worse (rank correlation
+    0.65 to 0.58 at one day). Not proposed for the library.
+
+61. **A daily shock on each member's rate calibrates the model's
+    map and adds no information** (E124, E127, E129). A lognormal
+    factor of mean one per member and day, log standard deviation
+    1.0: the map as issued gains +0.13, +0.15, +0.16 on 44 unseen
+    fires of 44 and a table reading the map moves by 0.001. Where
+    the standing map said over 0.9, 0.38 to 0.41 burned; with the
+    shock 0.43 to 0.47. On the training fires the gain keeps
+    rising with the shock's size (+0.21 to +0.28 at 1.5, +0.27 to
+    +0.35 at 2.0); at 2.0 the ensemble forecasts 0.64 to 0.76 of
+    the true growth, because the driver caps the spread
+    probability at one and the cap cuts the factor's mean (0.72
+    left at 2.0, 0.89 at 1.5, for p0 = 0.1). At 1.5 on the fires of
+    2020–2021 the map as issued gains +0.22, +0.30, +0.31 on 44 of
+    44 and is above "no growth" at every lead (+0.04, +0.02,
+    +0.03), the first time in the campaign, with the total at 0.91
+    to 1.02 of the truth; the table is 0.0031 lower at one day and
+    the gate's guard (0.003) fails by that hair (E129). On the
+    pack's five fires the table loses 0.007 to 0.009 at 1.0 and
+    0.025 to 0.029 at 1.5: its map was already useful as issued.
+
+62. **The weather rate keeps its gain on a real forecast** (E125).
+    E122's switch fed the archived GFS run on hand at issue, as
+    the change it expects from the day before issue: the model
+    table gains +0.0055, +0.0080, +0.0101 on the fires of
+    2020–2021 (27–30 of 37–39), the gate passes at three leads,
+    and fire by fire it is level with the window's own weather
+    (median difference under 0.001). Fed the weather of the night
+    before issue at every lead it gains +0.0029, +0.0037, +0.0059,
+    about half, and its map as issued gets worse (−0.008 to
+    −0.040). The model's addition over a distance table with a
+    forecast: +0.013, +0.013, +0.011.
+
+63. **The switches add on FEDS fires; the pack disagrees** (E126).
+    Weather rate, relit edge and shock in one run: map as issued
+    +0.14, +0.15, +0.16 and model table +0.010, +0.012, +0.010 on
+    the fires of 2020–2021, the map level with "no growth" at
+    three days (+0.009) and the expected count's rank correlation
+    with the true gain 0.69 to 0.73, the highest of the campaign.
+    On the pack's five fires the same run is below the weather
+    rate alone by 0.014 to 0.025 on the table. Which of the three
+    the combination needs is not separated.
+
+64. **Half of the ensemble sat on the floor of its prior; a lower
+    floor is a clean gain** (E128). At a fire's end 0.47 to 0.51 of
+    the members' spread probabilities were within a quarter of the
+    prior's floor of 0.02. With the floor at 0.002 the map as
+    issued gains +0.050, +0.080, +0.079 on the fires of 2020–2021
+    (41–44 of 44), the model table does not lose (+0.000 to
+    +0.003), the median forecast in a quiet window halves (40, 76,
+    104 cells to 19, 41, 57) and the total forecast goes from
+    1.08–1.24 of the truth to 0.96–1.10. Unlike E90's lowering,
+    which under-forecast, members here are weighed on the amount.
+    The cost is reach: burned cells given exactly zero rise from
+    0.43 to 0.46 at one day. A quarter of the members are still
+    within a quarter of the new floor. No library change.
+
+65. **The driver's cap of one is not what limits the model today,
+    and would be with a wide shock** (diagnostics, no model run;
+    `diag_r9_reach.py`, `diag_r9_clamp.py`). In FEDS's record 0.24
+    (training fires) to 0.31 (2020–2021) of a window's new cells
+    lie more than twelve cells, the most a member can advance in a
+    day at twelve ticks, beyond the last edge; a tenth of the
+    windows hold nine in ten of those cells. With the weather rate
+    the product of a member's spread probability and its weather
+    factor reaches the cap of one in 0.3 to 0.5 % of member-windows,
+    on both samples and both weather inputs: the rate seldom gets
+    there. With a shock of log standard deviation 2.0 the cap cuts
+    the factor's mean to 0.72 for a member at 0.1 (0.89 at 1.5),
+    which is the size of that arm's shortfall in total growth
+    (E127). Letting a rate above one become extra steps is a
+    library feature, put to the operator.
+
 ## Predictions that failed
 
+- E129 (4): the model table under a shock of 1.5 would be within
+  0.003 of the standing runs at every lead. −0.0031 at one day.
+- E129 (6): the gate would pass. It fails on that guard, by
+  0.0001; the map as issued clears its bar at all three leads.
+- E128 (1): under a lower floor fewer than 0.30 of final members
+  would be within a quarter of it, in both arms. 0.34 at a floor
+  of 0.005; 0.27 at 0.002.
+- E128 (3): a floor of 0.002 would gain no more than 0.01 over
+  0.005. It gains 0.015 to 0.017 more at every lead.
+- E127 (2): a shock of 2.0 would be below 1.5 in the map as
+  issued. It is above at every lead (+0.27 to +0.35 against +0.21
+  to +0.28), in part by forecasting less fire.
+- E125 (2): the GFS-fed rate would keep less of the bound's gain
+  at three days than at one. Its median gain at three days is
+  twice the bound's (+0.0101 against +0.0051; level fire by fire).
+- E125 (3): the night before would keep at least half at one day
+  and under a third at three. 0.48 at one day; at three its median
+  gain is above the bound's.
+- E125 (5): the gate would fail for the night before. It passes at
+  two leads of three.
+- E126 (1): the three switches together would be above each alone
+  in the scan's map as issued at every lead. Below the shock alone
+  at three days (−0.011).
+- E126 (2): the model table under all three would be within 0.002
+  of the weather rate alone. +0.0105, +0.0124, +0.0105 against
+  +0.0061, +0.0075, +0.0051 in the medians.
+- E126 (4): the map as issued would stay below zero skill at every
+  lead on the test fires. +0.009 at three days.
+- E124 (3): the expected count's rank correlation would not rise
+  with the shock. In the scan it rises with it.
+- E124 (5): the share of burned cells given zero would fall by a
+  tenth in the scan. 0.452 to 0.401; it held on the test fires.
+- E123 (2): every arm's median change in the map as issued would
+  be above zero at every lead in the scan. The 0.25 arm and the
+  cell-by-cell arm fall at two and three days.
 - E122 (4): the change would be larger at three days than at one.
   In the scan it is (+0.0059 against +0.0038); on the test fires
   it is not (+0.0051 against +0.0061).

@@ -1624,6 +1624,52 @@ half as useful as that forecaster given the same weather. The run
 used the weather that happened, so it is a ceiling; E125 feeds the
 same switch a forecast.
 
+Does the weather switch survive a real forecast (E125)? Yes. Told
+only what the weather service forecast on the morning of issue,
+the model keeps the whole improvement (+0.006, +0.008, +0.010 on
+fires it had not seen, the test passed at all three days ahead).
+Told nothing but yesterday's weather it keeps about half, and its
+own map gets worse. This is the change we propose for the library
+first.
+
+Two more changes to the model itself were tried the same night.
+Keeping part of a fire's quiet edge alight, so that the model can
+restart where it had given up, put fire in more of the right
+places and as many wrong ones; it failed its test and is not
+proposed (E123). Giving every simulated fire a random daily jump
+in how fast it spreads did something different: it made the
+model's map honest about how unsure it is (E124). The standing map
+said "nine chances in ten" about cells of which four in ten
+burned. With the jump, the map as the model issues it improved on
+every one of 44 unseen fires, while a forecast that recalibrates
+the map with a table did not change at all: the jump adds no
+knowledge, it removes false confidence. A larger jump did more on
+the training fires, up to the point where the simulated fires
+together forecast less fire than happens (E127). At one and a half times the first size the model's own map beat a
+forecast of "no growth" on unseen fires at one, two and three days
+for the first time, with the amount of fire right, though it
+missed one guard of its test by a hair (E129). On the campaign's
+own five fires, whose map was already useful as issued, the jump
+cost a little and the larger jump three times as much; we propose it as an option that is off unless asked
+for. All three changes in one run gave the best forecasts of the
+campaign on satellite-tracked fires and were worse than the
+weather switch alone on the campaign's five (E126).
+
+Looking for why the model cannot produce a fire's biggest days, we
+found something at the other end. Each simulated fire has a
+spread probability the filter may choose from a range, and at the
+end of a fire half of them were at the bottom of the range: quiet
+fires wanted to spread more slowly than they were allowed (E128).
+With the bottom ten times lower the model's map improved on 41 to
+44 of 44 unseen fires and on all five of the campaign's own, quiet periods are forecast at half the
+growth they were, and the total amount of fire forecast is closer
+to the truth than before. This is a setting, not a change to the
+library, and we propose it as the new default. The biggest days
+remain out of reach: a quarter to a third of a day's new fire lies
+further from yesterday's edge than a simulated fire can travel in
+a day, and a way to let it travel further is a larger change to
+the library that we put to the operator as a question.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means
