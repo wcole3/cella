@@ -110,6 +110,11 @@ struct Report {
     /// the run was forced with. Omitted when unset.
     #[serde(skip_serializing_if = "Option::is_none")]
     rate_index: Option<String>,
+    /// `SMC_OLD_RIM_LIGHT`, `SMC_OLD_RIM_BLOCK`, `SMC_RATE_NOISE` (speculative,
+    /// validation E123, E124), as the driver ran with them.
+    old_rim_light: f64,
+    old_rim_block: usize,
+    rate_noise_sd: f64,
     /// E67 (`SMC_WIND_SHIFT_DAYS`): the scenario's daily wind was read this
     /// many days later than its hours say. Zero unless set.
     wind_shift_days: usize,
@@ -274,7 +279,12 @@ pub(crate) fn run(
         weather: Vec::new(),
         contain_growth_floor: knobs.contain_growth_floor,
         seed_recent_rim: forecast_mode.seed_recent_rim,
+        // Speculative (validation E123, E124); all three default to off.
+        old_rim_light: crate::knobs::env_f64("SMC_OLD_RIM_LIGHT", 0.0),
+        old_rim_block: crate::knobs::env_usize("SMC_OLD_RIM_BLOCK", 0),
+        rate_noise_sd: crate::knobs::env_f64("SMC_RATE_NOISE", 0.0),
     };
+    let spec_knobs = (driver.old_rim_light, driver.old_rim_block, driver.rate_noise_sd);
     // Echoed into the report (E49) from the driver itself, not the knob.
     let contain_growth_floor = driver.contain_growth_floor;
     let ens_cfg = EnsembleConfig {
@@ -737,6 +747,9 @@ pub(crate) fn run(
         state_correction: forecast_mode.state_correction_name().to_string(),
         seed_rim: forecast_mode.seed_rim_name().to_string(),
         rate_index: rate_index_file,
+        old_rim_light: spec_knobs.0,
+        old_rim_block: spec_knobs.1,
+        rate_noise_sd: spec_knobs.2,
         wind_shift_days,
         weight_on: knobs.weight.name().to_string(),
         scenario_format: sc.format_version,

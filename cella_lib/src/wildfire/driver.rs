@@ -42,7 +42,7 @@ use crate::explore::driver::{Forcing, MemberDriver, MemberState};
 use crate::explore::genome::{Gene, GeneSpace, Genome};
 use crate::explore::sim::Sim;
 use crate::external::ModelError;
-use crate::rng::Rng;
+use crate::rng::{Rng, cell_rand};
 use crate::rules::{Neighborhood2D, neighborhood_offsets};
 use crate::types::CellType;
 
@@ -158,7 +158,36 @@ pub struct WildfireDriver {
     /// configs written before the field existed round-trip byte for byte.
     #[serde(default, skip_serializing_if = "is_false")]
     pub seed_recent_rim: bool,
+    /// Speculative (validation E123). With `seed_recent_rim`, the chance that
+    /// a block of the rim that had already burned by the earlier observation
+    /// is lit all the same. 0 (the default) puts all of it out, as before.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub old_rim_light: f64,
+    /// Speculative (validation E123). Side, in cells, of the square blocks
+    /// `old_rim_light` is drawn for: the old rim inside one block is lit or
+    /// put out together. 0 and 1 both mean cell by cell.
+    #[serde(default, skip_serializing_if = "is_zero_usize")]
+    pub old_rim_block: usize,
+    /// Speculative (validation E124). Standard deviation of a member's daily
+    /// rate shock: each day its spread probability is multiplied by a
+    /// lognormal factor of mean one, drawn from the member's seed and the
+    /// day. 0 (the default) is no shock.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub rate_noise_sd: f64,
 }
+
+fn is_zero(x: &f64) -> bool {
+    *x == 0.0
+}
+
+fn is_zero_usize(x: &usize) -> bool {
+    *x == 0
+}
+
+/// Streams of [`cell_rand`] for the speculative draws (E123, E124); well
+/// clear of the rule and fill streams.
+const STREAM_OLD_RIM: u64 = 901;
+const STREAM_RATE_SHOCK: u64 = 902;
 
 fn is_false(b: &bool) -> bool {
     !*b
@@ -210,6 +239,9 @@ impl Default for WildfireDriver {
             weather: Vec::new(),
             contain_growth_floor: default_contain_growth_floor(),
             seed_recent_rim: false,
+            old_rim_light: 0.0,
+            old_rim_block: 0,
+            rate_noise_sd: 0.0,
         }
     }
 }
@@ -272,6 +304,7 @@ impl MemberDriver for WildfireDriver {
         state: &mut MemberState,
     ) -> Result<(), ModelError> {
         let step = sim.step_count();
+        let sim_seed = sim.seed();
         let model = model_of(sim)?;
         let hours = forcing
             .get(FORCING_HOURS)
@@ -322,10 +355,21 @@ impl MemberDriver for WildfireDriver {
             Some(z) => (space.float(genome, GENE_RATE_GAIN).unwrap_or(1.0) * z).exp(),
             None => 1.0,
         };
+        // E124: a lognormal factor of mean one per member and day (Box-Muller
+        // on two stateless draws). With no noise the factor is exactly 1.
+        let shock = if self.rate_noise_sd > 0.0 {
+            let (seed, day) = (sim_seed, (hours / 24.0).floor().max(0.0) as u64);
+            let u1 = f64::from(cell_rand(seed, day, 0, STREAM_RATE_SHOCK)).max(1e-7);
+            let u2 = f64::from(cell_rand(seed, day, 1, STREAM_RATE_SHOCK));
+            let n = (-2.0 * u1.ln()).sqrt() * (std::f64::consts::TAU * u2).cos();
+            (self.rate_noise_sd * n - 0.5 * self.rate_noise_sd * self.rate_noise_sd).exp()
+        } else {
+            1.0
+        };
         let p0 = if state.flag(STATE_CONTAINED) {
             0.0
         } else {
-            (p0_base * decay * weather_rate).clamp(0.0, 1.0)
+            (p0_base * decay * weather_rate * shock).clamp(0.0, 1.0)
         };
         model.set_p0(p0)
     }
@@ -464,8 +508,17 @@ impl MemberDriver for WildfireDriver {
         if let Some(was_on) = was_on
             && rim_cells.iter().any(|&idx| !was_on[idx])
         {
+            let (seed, step, block) = (sim.seed(), sim.step_count(), self.old_rim_block.max(1));
             for idx in rim_cells.into_iter().filter(|&idx| was_on[idx]) {
-                sim.paint(idx, burned_t)?;
+                // E123: a block of the old rim stays lit with probability
+                // `old_rim_light`; at 0 nothing is drawn and all of it goes out.
+                let relit = self.old_rim_light > 0.0 && {
+                    let at = ((idx / w) / block * w + (idx % w) / block) as u64;
+                    f64::from(cell_rand(seed, step, at, STREAM_OLD_RIM)) < self.old_rim_light
+                };
+                if !relit {
+                    sim.paint(idx, burned_t)?;
+                }
             }
         }
         Ok(())
@@ -799,6 +852,9 @@ mod tests {
                 weather: vec![],
                 contain_growth_floor: floor,
                 seed_recent_rim: false,
+                old_rim_light: 0.0,
+                old_rim_block: 0,
+                rate_noise_sd: 0.0,
             };
             let cfg = EnsembleConfig {
                 members: 30,
@@ -895,6 +951,9 @@ mod tests {
                 weather: vec![],
                 contain_growth_floor: floor,
                 seed_recent_rim: false,
+                old_rim_light: 0.0,
+                old_rim_block: 0,
+                rate_noise_sd: 0.0,
             };
             let cfg = EnsembleConfig {
                 members: 200,
@@ -1083,6 +1142,9 @@ mod tests {
         let (yesterday, today) = (block(10), block(13));
         let recent = WildfireDriver {
             seed_recent_rim: true,
+            old_rim_light: 0.0,
+            old_rim_block: 0,
+            rate_noise_sd: 0.0,
             ..WildfireDriver::default()
         };
         let idx = |x: usize, y: usize| y * w + x;
@@ -1292,6 +1354,9 @@ mod tests {
                 weather: vec![],
                 contain_growth_floor: bad,
                 seed_recent_rim: false,
+                old_rim_light: 0.0,
+                old_rim_block: 0,
+                rate_noise_sd: 0.0,
             };
             let cfg = fire_config(4, driver);
             let mut e = Ensemble::new(template(8, 8), &cfg).unwrap();
