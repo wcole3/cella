@@ -887,8 +887,9 @@ same rows is in scope (TEST_PLAN rule 9).
    map. E115, E119: weather is worth nothing in a fit taught by
    the second record and +0.002 to +0.005 on it in a fit taught by
    FEDS; left: FEDS's weather lesson as one term in the second
-   record's own fit (E120: adds nothing, +0.000 to +0.002), whether
-   the flown record's history already holds the weather, re-dating
+   record's own fit (E120: adds nothing, +0.000 to +0.002; and not
+   because the flown record's history holds the weather: it does
+   not, in either record), re-dating
    filed perimeters, flights as teacher. Left: the model's probability per cell beside fuel, slope,
    wind-facing and exact distance (an output added to the example
    binary; one run); the satellite detections as a second

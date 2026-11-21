@@ -75,6 +75,18 @@ more, the flown fires): no lead, either arm. **Fails.**
    2020–2021, declared as reading the test years) remains the only
    way to give the flown record its own weather lesson.
 
+**Update, question 1 (the same day; `diag_r9_e120_history.py`, not
+registered, both samples).** No. Out of fold by fire, the seven
+history terms add nothing to what the night-before weather already
+says about the window's weather beyond the night before's, in either
+record: R² for humidity at two days 0.41 without history, 0.42 with
+the second record's, 0.42 with FEDS's on the flown fires (0.24,
+0.24, 0.25 on the filed ones); the same within 0.03 for vapour
+pressure deficit, wind and temperature at one and two days, and
+lower with history at three days on the filed fires. The flown
+record's history does not hold the weather. That candidate is out;
+the ratio's assumption and the fires that get flown remain.
+
 **What this means.**
 
 - For perimeters flown by aircraft, the three experiments end
