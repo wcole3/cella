@@ -334,6 +334,82 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.63 (2026-11-20, while E122's scan runs and before any model
+  run with either change): two more speculative changes to the
+  library, on the model's map as issued (ticket DS-063).
+
+  *What was found first (diagnostics on the standing runs and
+  FEDS's truth, no new run; `diag_r9_old_rim.py`):* on the 47
+  training fires the model's map as issued has Brier skill −0.14,
+  −0.14, −0.09 against "no growth" at one, two, three days; with
+  its ten probability columns recalibrated, +0.12 to +0.16. Where
+  it says over nine in ten, 0.39 to 0.45 burn. Of the cells that
+  burn, 0.51, 0.43, 0.39 had a probability of exactly zero (0.53,
+  0.47, 0.44 on the fires of 2020–2021). At one day 0.09 of those
+  are within a kilometre of the moving edge and 0.67 are over two
+  kilometres from it. From the truth alone: 0.02 of a window's new
+  cells are unburnable in the model's fuel map; 0.24 are nearer the
+  stalled edge than the moving one (0.31 and 0.23 in two halves of
+  the fires); 0.23 are nearer the moving edge and over a kilometre
+  from it. A cell within one cell of the stalled edge burns in the
+  next window 0.065 of the time, beside the moving edge 0.48 (0.077
+  and 0.44; 0.055 and 0.51 in the halves), the ratio about one in
+  seven out to a kilometre. The default seeding puts the stalled
+  edge out; a twelve-tick day caps a member's run at 1.5 km.
+
+  **E123 — the stalled edge relit with a small probability.**
+  *The change:* `WildfireDriver::old_rim_light` (q) and
+  `old_rim_block` (b): under recent-rim seeding the stalled rim is
+  cut into b × b cell blocks and each stays lit with probability q,
+  drawn per member; q = 0 draws nothing. *Arms:* b = 8 with q =
+  0.10 and 0.25; cell by cell with q = 0.05. Runner
+  `exp_r9_e123.py`.
+  *Predictions:* (1) every arm lowers the share of burned cells
+  given exactly zero at every lead in the scan; (2) every arm's
+  median change in the map's skill is above zero at every lead in
+  the scan; (3) the scan promotes `b8_q10`; (4) the gate fails on
+  the size of the gain: the promoted arm's median change is between
+  +0.005 and +0.02 at one day on the test fires (a cell beside a
+  relit stretch gains about 0.15 of a squared error when it burns
+  and the fifteen that do not each lose a little); (5) the model
+  table changes by less than 0.003 at every lead (its distance rows
+  are counted from the moving edge and already separate the two).
+
+  **E124 — a daily rate shock per member.** *The change:*
+  `WildfireDriver::rate_noise_sd` (s): each day a member's spread
+  probability is multiplied by a lognormal factor of mean one and
+  log standard deviation s, a stateless draw from the member's seed
+  and the day; s = 0 draws nothing. *Arms:* s = 0.5 and 1.0. Runner
+  `exp_r9_e124.py`.
+  *Predictions:* (1) both arms raise the map's skill at every lead
+  in the scan, s = 1.0 by more; (2) the burn share where the map
+  says over nine in ten rises with s; (3) the expected count's rank
+  correlation with the true gain falls with s (the shock is noise
+  on the amount); (4) the gate passes for the promoted arm; (5) the
+  share of burned cells given exactly zero falls by less than 0.05
+  at one day (a twelve-tick day still caps the run).
+
+  *Both:* E94's filter settings, 32 members, three days of lead,
+  five seeds; reference: the standing runs. *Checked before this
+  was written (rule 8):* the diagnostics above; the changed code
+  compiles and the driver's tests pass; with every switch off the
+  binary must reproduce three standing reports before a batch
+  starts (`exp_r9_e122.py --check`). *Scan:* every arm on the 47
+  training fires. *Promotion, fixed here:* per experiment, the arm
+  with the larger mean over leads of the median change in the map's
+  skill as issued, fire by fire; promoted only if above zero. *The
+  gate, the fires of 2020–2021:* the promoted arm's change in the
+  map's skill as issued is at least +0.02 at the median and above
+  zero on at least 60 % of fires at two leads of three or more, and
+  the model table (E105's pipeline, tables from the arm's own
+  training runs) is no more than 0.003 lower at the median at any
+  lead. The pack's five fires at 120 m: reported, not a gate.
+  *Then, not registered as a gate:* the promoted settings of E122
+  to E124 together in one run, against each alone. *What a pass
+  would mean:* the switch is proposed for the library with its
+  default off. *A failure:* reported with its size; a change that
+  helps the map and hurts the table is not proposed.
+
 - v3.62 (2026-11-20, after E121, before any model run with the
   index): a spread rate that follows the weather, inside the model;
   the first speculative change to the library (ticket DS-063).
