@@ -16,6 +16,10 @@
     {
       "at": "2026-11-20T23:46:12.468Z",
       "sha": "9cd7cc8"
+    },
+    {
+      "at": "2026-11-21T00:12:19.221Z",
+      "sha": "db7b942"
     }
   ],
   "createdAt": "2026-11-19T14:17:40.457Z",
@@ -111,6 +115,11 @@
       "at": "2026-11-20T23:46:12.468Z",
       "author": "agent",
       "text": "All 106 fires fetched (2 came back empty, re-asked). E115 registered (v3.56); scan promotes bound-fit form (+0.0060 of bound +0.0070)."
+    },
+    {
+      "at": "2026-11-21T00:12:19.221Z",
+      "author": "agent",
+      "text": "E115: GFS keeps ~3/4 of bound at 3 days on FEDS (gate passes). Fitter-equal control: weather worth nothing on flown record."
     }
   ],
   "resolvedAt": null,
@@ -144,32 +153,32 @@
   ],
   "tasks": [
     {
-      "done": false,
+      "done": true,
       "id": "tmwnmx1t5llwclt",
       "text": "Confirm HRRR/GFS forecast archive coverage 2016-2021; fetch for 100 fires",
-      "updatedAt": "2026-11-19T14:17:40.457Z"
+      "updatedAt": "2026-11-21T00:12:19.221Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnmx1t5bhouts",
       "text": "Out-of-fold check of E80 fits",
-      "updatedAt": "2026-11-19T14:17:40.457Z"
+      "updatedAt": "2026-11-21T00:12:19.221Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnmx1t5axeflk",
       "text": "Pre-register; run",
-      "updatedAt": "2026-11-19T14:17:40.457Z"
+      "updatedAt": "2026-11-21T00:12:19.221Z"
     },
     {
-      "done": false,
+      "done": true,
       "id": "tmwnmx1t5lt80s3",
       "text": "Write-up",
-      "updatedAt": "2026-11-19T14:17:40.457Z"
+      "updatedAt": "2026-11-21T00:12:19.221Z"
     }
   ],
   "title": "E81: how much of the weather gain survives a real day-ahead forecast? (HRRR forecast hours, hundred fires)",
   "type": "Spike",
-  "updatedAt": "2026-11-20T23:46:12.468Z",
+  "updatedAt": "2026-11-21T00:12:19.221Z",
   "verifyCriteria": "- Fetch script with provenance (source, run time, forecast hour, variables, box averaging), cached, re-runnable offline.\n- Pre-registered; share of the perfect-forecast gain kept, bootstrap over fires.\n- Out-of-fold check of the ten E80 fits.\n- Write-up with predictions scored and published-results block."
 }
