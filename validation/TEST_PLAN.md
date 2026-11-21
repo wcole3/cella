@@ -334,6 +334,35 @@ in `validation/results/analysis/`.
 
 ## 9. Plan changelog
 
+- v3.67 (2026-11-21, after E128 and E129 are scored and the
+  speculative library commits are reverted; before any run with
+  this prior): one more value of E128's floor, on the training
+  fires only (ticket DS-063).
+
+  *What E128 found:* the map as issued gains +0.046, +0.048, +0.041
+  with the floor at 0.005 and +0.063, +0.063, +0.057 at 0.002 on
+  the 47 training fires; at 0.002 the gate passes on the fires of
+  2020–2021 (+0.050, +0.080, +0.079) and the pack's five fires
+  agree. The share of final members within a quarter of the floor
+  is 0.47, 0.34, 0.27 at 0.02, 0.005, 0.002; the ensemble's total
+  forecast is 0.97 to 1.09 of the truth at 0.002. E128's
+  prediction 3 (no further gain below 0.005) failed.
+
+  **E130 — the floor at 0.0005.** One arm, `f0005`, on the 47
+  training fires, five seeds (235 runs); every other setting
+  E128's. A scan: no gate, nothing promoted. Runner
+  `exp_r9_e130.py`, prior file `priors/p0_floor_00005.json`.
+  *Predictions:* (1) the map as issued is above `f002` fire by
+  fire at the median at every lead, by less than `f002` was above
+  `f005` (under 0.015); (2) at least 0.15 of final members are
+  still within a quarter of the floor; (3) the sum of expected
+  growth over the sum of true growth stays between 0.90 and 1.10
+  at every lead; (4) the share of burned cells given exactly zero
+  is above `f002`'s at every lead; (5) the model table is within
+  0.003 of the standing runs at every lead. *What it is for:* to
+  say whether 0.002 is near the end of the gain or a point on a
+  slope, before a default is proposed.
+
 - v3.66 (2026-11-21, after E127's scan is scored and while E128
   runs; before any run of the shock at 1.5 outside the training
   fires): the gated run E127's entry left for later (ticket
