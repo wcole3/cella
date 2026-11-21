@@ -1586,6 +1586,17 @@ aircraft record's habits and the one that knows weather are two
 different forecasters, and the first is the better one on that
 record.
 
+We then tried to build the forecaster with both (E120): the one that
+knows the aircraft record's habits, corrected by what the satellite-
+taught one knows about weather. It did not improve: a thousandth or
+less, with half the fires better and half worse. So for perimeters
+flown by aircraft our best forecast has no weather in it, and
+neither perfect weather nor a real forecast helps it. For the
+satellite record a real forecast does help. We do not yet know
+whether that difference is about the fires that get flown (large,
+already running, their recent growth saying what the weather is) or
+about the records.
+
 ## 6. Reading any future results table: a checklist
 
 1. **Compare the model to the Circle first.** Beating persistence means

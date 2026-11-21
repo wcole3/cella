@@ -78,6 +78,7 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E117](121-e117-fuel-map.md) | Is the model's place on the flown record the fuel map? | none (no forecast from a model) | no: burnable-or-not adds +0.0004 in the flights (15 of 29 fires), fuel class +0.003 (15 of 29). The hull does cross more unburnable ground, at a size that does not matter |
 | [E118](122-e118-pack-feds-truth.md) | Is the model's larger addition on the pack the perimeters? | 25 runs (pack scenarios, FEDS truth) | yes on four fires of five: median gain at three days +0.033 with the pack's masks, +0.001 with FEDS's record on the same scenario, +0.004 on FEDS's own scenario. Brattain keeps its +0.02 on every record |
 | [E119](123-e119-weather-record.md) | Is the weather's worth on FEDS the record, the sample or the nights? | none (pairs of E114's and the standing FEDS forecasts) | none of the three as posed: it is the record the fit learned from. FEDS-taught fits find the same worth on FEDS and on flown or filed truth (+0.002 to +0.005); fits taught by filed perimeters find none on either |
+| [E120](124-e120-weather-update.md) | Can the second record's own forecaster be given the weather? | none | no: its class forecast times the FEDS-taught weather update gains +0.0001 to +0.0012 on the flown fires (half above), +0.0003 to +0.0022 with the GFS forecast; gate fails |
 
 ## What we know now
 
@@ -628,6 +629,17 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     pairs and "the sample" in the scan: it did not include what was
     found.
 
+57. **The best forecaster of flown perimeters does not improve with
+    weather** (E120). The second record's own fit times the
+    FEDS-taught update for the window's weather: +0.0001, +0.0012,
+    +0.0007 on 21 to 24 flown fires, half of them above; +0.0003,
+    +0.0007, +0.0022 with the GFS forecast. The worth E119 found
+    lives inside the carried fit, which starts 0.010 lower. On
+    FEDS a GFS forecast is worth +0.004 to +0.008 (E115). The
+    no-model reference on the flown record is weather-free: +0.023
+    to +0.029 over a distance table, against the model's table at
+    +0.014 to +0.018 (E114).
+
 ## Predictions that failed
 
 - E115 (1): the scan would promote the anomaly form. All three
@@ -875,8 +887,9 @@ same rows is in scope (TEST_PLAN rule 9).
    map. E115, E119: weather is worth nothing in a fit taught by
    the second record and +0.002 to +0.005 on it in a fit taught by
    FEDS; left: FEDS's weather lesson as one term in the second
-   record's own fit (E120), re-dating filed perimeters, flights as
-   teacher. Left: the model's probability per cell beside fuel, slope,
+   record's own fit (E120: adds nothing, +0.000 to +0.002), whether
+   the flown record's history already holds the weather, re-dating
+   filed perimeters, flights as teacher. Left: the model's probability per cell beside fuel, slope,
    wind-facing and exact distance (an output added to the example
    binary; one run); the satellite detections as a second
    observation for the model (proposed to the operator); raw
