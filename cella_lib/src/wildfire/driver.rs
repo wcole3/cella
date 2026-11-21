@@ -1012,7 +1012,7 @@ mod tests {
         let d = c.driver.as_ref().unwrap();
         assert_eq!(d.period_steps(), Some(12));
         assert_eq!(d.owned_keys(), vec![OWNED_P0.to_string()]);
-        assert_eq!(d.free_genes().len(), 5);
+        assert_eq!(d.free_genes().len(), 6);
         let back = serde_json::to_string(&c).unwrap();
         assert!(back.contains(r#""wildfire""#), "{back}");
         let again: EnsembleConfig = serde_json::from_str(&back).unwrap();
