@@ -1663,8 +1663,10 @@ fires wanted to spread more slowly than they were allowed (E128).
 With the bottom ten times lower the model's map improved on 41 to
 44 of 44 unseen fires and on all five of the campaign's own, quiet periods are forecast at half the
 growth they were, and the total amount of fire forecast is closer
-to the truth than before. This is a setting, not a change to the
-library, and we propose it as the new default. The biggest days
+to the truth than before. Four times lower again did better still,
+on the training fires and then on the unseen ones (E130, E131).
+This is a setting, not a change to the library, and we propose
+the lowest value tested as the new default. The biggest days
 remain out of reach: a quarter to a third of a day's new fire lies
 further from yesterday's edge than a simulated fire can travel in
 a day, and a way to let it travel further is a larger change to

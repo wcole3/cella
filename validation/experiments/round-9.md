@@ -88,6 +88,8 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 | [E127](131-e127-larger-shock.md) | Where does the shock's gain stop? | scan only | not by 2.0: +0.21 to +0.28 at 1.5 and +0.27 to +0.35 at 2.0 on the training fires; at 2.0 the ensemble forecasts two thirds to three quarters of the growth, at 1.5 the right total |
 | [E128](132-e128-lower-floor.md) | Does the model's map improve when the spread probability's prior reaches lower? | **passes, 3 of 3** | yes: with the floor at 0.002 (from 0.02) the map as issued gains +0.050, +0.080, +0.079 on unseen fires (41–44 of 44), the table does not lose and the total forecast moves towards the truth; a settings change |
 | [E129](133-e129-shock-15.md) | Does the shock at 1.5 hold on unseen fires? | **fails** on the table's floor at one day (−0.0031 against −0.003); the map clears 3 of 3 | the map as issued gains +0.22, +0.30, +0.31 on 44 fires of 44 and is above "no growth" at every lead (+0.04, +0.02, +0.03) with the total right; on the pack the table loses 0.025 to 0.029 |
+| [E130](134-e130-floor-0005.md) | Is a floor of 0.002 near the end of the gain? | scan only | no: at 0.0005 the map as issued gains +0.083, +0.097, +0.090 on the training fires, +0.027 over 0.002, the total still right |
+| [E131](135-e131-floor-0005-unseen.md) | Does the floor at 0.0005 hold on unseen fires? | **passes, 3 of 3** | yes: +0.065, +0.098, +0.102 (42–44 of 44), above 0.002 on 34–39 fires of 44, total 0.91 to 1.05 of the truth; the floor proposed as the default |
 
 ## What we know now
 
@@ -735,7 +737,15 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
     which under-forecast, members here are weighed on the amount.
     The cost is reach: burned cells given exactly zero rise from
     0.43 to 0.46 at one day. A quarter of the members are still
-    within a quarter of the new floor. No library change.
+    within a quarter of the new floor, and a floor four times
+    lower again does more (E130, E131): at 0.0005 the map gains
+    +0.065, +0.098, +0.102 on the fires of 2020–2021 (42–44 of
+    44; gate passes), +0.011 to +0.015 over 0.002 on 34–39 fires,
+    with the total at 0.91 to 1.05 of the truth and 0.18 of the
+    members at the floor. The pack agrees at 0.002 (map +0.035 to
+    +0.062 on five fires of five) and was not run at 0.0005. The
+    weather rate and the shock were measured on the 0.02 floor.
+    No library change.
 
 65. **The driver's cap of one is not what limits the model today,
     and would be with a wide shock** (diagnostics, no model run;
@@ -755,6 +765,9 @@ grow, and it got that wrong by a factor of 2–5.5 a day.
 
 ## Predictions that failed
 
+- E130 (1): a floor of 0.0005 would gain less over 0.002 than
+  0.002 did over 0.005. It gains +0.027 against +0.015 on the
+  training fires (+0.011 to +0.015 on the test fires, E131).
 - E129 (4): the model table under a shock of 1.5 would be within
   0.003 of the standing runs at every lead. −0.0031 at one day.
 - E129 (6): the gate would pass. It fails on that guard, by
