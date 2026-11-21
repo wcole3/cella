@@ -445,6 +445,11 @@ fn main() {
         knobs.wind_rot_gene,
         knobs.wind_rot_sigma,
     );
+    // Speculative (validation E122): `SMC_RATE_GAIN_MAX=<f64>` makes the driver's
+    // gain on the rate index a gene on [0, max]. Unset, the gain is 1.
+    if let Some(hi) = knobs::env_f64_opt("SMC_RATE_GAIN_MAX") {
+        genes.push(GeneSpec::range(cella_lib::wildfire::driver::GENE_RATE_GAIN, 0.0, hi));
+    }
 
     let mut sc: Scenario = load(&dir.join("scenario.json"));
     knobs::apply_steps_scale(&mut sc, knobs.steps_scale);

@@ -73,6 +73,14 @@ pub const FORCING_WIND_SPEED: &str = "wind_speed_ms";
 /// Forcing key: compass bearing the wind blows *from*, degrees.
 pub const FORCING_WIND_FROM: &str = "wind_from_deg";
 
+/// Forcing key (speculative, validation E122): a rate index for the window
+/// being stepped, in log units. The member's spread probability is
+/// multiplied by `exp(rate_gain * rate_index)`. Absent: no change.
+pub const FORCING_RATE_INDEX: &str = "rate_index";
+/// Gene: how strongly this member's spread probability follows
+/// [`FORCING_RATE_INDEX`]. Without the gene the gain is 1.
+pub const GENE_RATE_GAIN: &str = "rate_gain";
+
 /// Member state: the p0 the member started with, before any decay.
 pub const STATE_P0_BASE: &str = "p0_base";
 /// Member state flag: this member has been contained.
@@ -243,6 +251,7 @@ impl MemberDriver for WildfireDriver {
             Gene::float(GENE_CONTAIN_A, -6.0, -1.0, false),
             Gene::float(GENE_CONTAIN_B, -2.0, -0.3, false),
             Gene::float(GENE_WIND_ROT_DEG, -90.0, 90.0, false),
+            Gene::float(GENE_RATE_GAIN, 0.0, 3.0, false),
         ]
     }
 
@@ -308,10 +317,15 @@ impl MemberDriver for WildfireDriver {
             Some(tau) if tau > 0.0 => (-hours / (24.0 * tau)).exp(),
             _ => 1.0,
         };
+        // With no rate index in the forcing the factor is exactly 1.
+        let weather_rate = match forcing.get(FORCING_RATE_INDEX) {
+            Some(z) => (space.float(genome, GENE_RATE_GAIN).unwrap_or(1.0) * z).exp(),
+            None => 1.0,
+        };
         let p0 = if state.flag(STATE_CONTAINED) {
             0.0
         } else {
-            (p0_base * decay).clamp(0.0, 1.0)
+            (p0_base * decay * weather_rate).clamp(0.0, 1.0)
         };
         model.set_p0(p0)
     }

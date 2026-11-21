@@ -21,8 +21,8 @@ use cella_lib::config::CellaConfig;
 use cella_lib::explore::driver::Forcing;
 use cella_lib::explore::metrics::{brier, iou, mean_sd};
 use cella_lib::wildfire::driver::{
-    FORCING_HOURS, FORCING_WIND_FROM, FORCING_WIND_SPEED, GENE_TAU_DAYS, GENE_WIND_ROT_DEG,
-    GENE_WIND_SCALE, STATE_CONTAINED, WildfireDriver,
+    FORCING_HOURS, FORCING_RATE_INDEX, FORCING_WIND_FROM, FORCING_WIND_SPEED, GENE_TAU_DAYS,
+    GENE_WIND_ROT_DEG, GENE_WIND_SCALE, STATE_CONTAINED, WildfireDriver,
 };
 use cella_lib::wildfire::wind_toward_grid_deg;
 use cella_lib::{CellType, Ensemble, EnsembleConfig, GeneSpec, ParamValue};
@@ -106,6 +106,10 @@ struct Report {
     /// because the default changed, so a report must say which mode it ran.
     state_correction: String,
     seed_rim: String,
+    /// `SMC_RATE_INDEX` (speculative, validation E122): the rate-index file
+    /// the run was forced with. Omitted when unset.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rate_index: Option<String>,
     /// E67 (`SMC_WIND_SHIFT_DAYS`): the scenario's daily wind was read this
     /// many days later than its hours say. Zero unless set.
     wind_shift_days: usize,
@@ -134,12 +138,33 @@ fn gene_mean_sd(ens: &Ensemble, key: &str, fallback: f64) -> (f64, f64) {
     }
 }
 
-fn forcing(hours: f64, speed_ms: f64, from_deg: f64) -> Forcing {
+fn forcing(hours: f64, speed_ms: f64, from_deg: f64, rate_index: Option<f64>) -> Forcing {
     let mut f = Forcing::new();
     f.insert(FORCING_HOURS.into(), hours);
     f.insert(FORCING_WIND_SPEED.into(), speed_ms);
     f.insert(FORCING_WIND_FROM.into(), from_deg);
+    if let Some(z) = rate_index {
+        f.insert(FORCING_RATE_INDEX.into(), z);
+    }
     f
+}
+
+/// `SMC_RATE_INDEX=<file beside the scenario>` (speculative, validation
+/// E122): per wind window, the rate index as forecast one, two and three
+/// windows ahead (`lead1`, `lead2`, `lead3`; equal when the window's own
+/// weather is used). The run itself steps a window under `lead1`; the lead
+/// forks step their m-th window under `lead{m+1}`.
+#[derive(serde::Deserialize)]
+struct RateIndex {
+    lead1: Vec<f64>,
+    lead2: Vec<f64>,
+    lead3: Vec<f64>,
+}
+
+impl RateIndex {
+    fn at(&self, ahead: usize, window: usize) -> f64 {
+        [&self.lead1, &self.lead2, &self.lead3][ahead.min(2)][window]
+    }
 }
 
 /// The shared `open`/`assim`/`evolve`-forecast loop: build the ensemble,
@@ -241,6 +266,7 @@ pub(crate) fn run(
     let forecast_mode = knobs.forecast_mode(assim);
     let rot = knobs.wind_rot_deg;
     let total = sc.grid.width * sc.grid.height;
+    let rate_index_file: Option<String> = std::env::var("SMC_RATE_INDEX").ok().filter(|s| !s.is_empty());
 
     let driver = WildfireDriver {
         // One containment draw per simulated day.
@@ -372,6 +398,14 @@ pub(crate) fn run(
     // E49 (SMC_DIAG=1 only): containment draws since the last scored window.
     let mut pending_draws: Vec<diag::ContainDraw> = Vec::new();
     let windows: Vec<_> = sc.wind.windows(2).zip(wind_schedule.windows(2)).collect();
+    let rate_index: Option<RateIndex> = rate_index_file.as_ref().map(|name| {
+        let r: RateIndex = crate::load(&dir.join(name));
+        assert!(
+            [&r.lead1, &r.lead2, &r.lead3].iter().all(|v| v.len() >= windows.len()),
+            "{name}: fewer rate-index entries than wind windows"
+        );
+        r
+    });
     for (wi, &(win, driver_win)) in windows.iter().enumerate() {
         let (cur, next) = (&win[0], &win[1]);
         // `driver_cur` is `cur` under the default era5 source, or the
@@ -385,6 +419,7 @@ pub(crate) fn run(
             driver_cur.hours,
             driver_cur.speed_ms,
             driver_cur.from_deg + rot,
+            rate_index.as_ref().map(|r| r.at(0, wi)),
         ))
         .expect("driver applies the weather");
         let target = (next.hours * sc.steps_per_hour).round() as u64;
@@ -481,12 +516,17 @@ pub(crate) fn run(
                 let issued_at = obs_idx - 1;
                 let mut fork = ens.clone();
                 let (mut fork_steps, mut fork_obs) = (steps_done, obs_idx + 1);
-                for &(fwin, fdriver) in &windows[wi + 1..] {
+                for (ahead, &(fwin, fdriver)) in windows[wi + 1..].iter().enumerate() {
                     if fork_obs >= truth.observed_at.len() || fork_obs - issued_at > knobs.lead {
                         break;
                     }
-                    fork.set_forcing(forcing(fdriver[0].hours, fdriver[0].speed_ms, fdriver[0].from_deg + rot))
-                        .expect("driver applies the weather");
+                    fork.set_forcing(forcing(
+                        fdriver[0].hours,
+                        fdriver[0].speed_ms,
+                        fdriver[0].from_deg + rot,
+                        rate_index.as_ref().map(|r| r.at(ahead + 1, wi + 1 + ahead)),
+                    ))
+                    .expect("driver applies the weather");
                     let fork_target = (fwin[1].hours * sc.steps_per_hour).round() as u64;
                     fork.step_n(fork_target - fork_steps).expect("members step");
                     fork_steps = fork_target;
@@ -696,6 +736,7 @@ pub(crate) fn run(
         contain_growth_floor,
         state_correction: forecast_mode.state_correction_name().to_string(),
         seed_rim: forecast_mode.seed_rim_name().to_string(),
+        rate_index: rate_index_file,
         wind_shift_days,
         weight_on: knobs.weight.name().to_string(),
         scenario_format: sc.format_version,
