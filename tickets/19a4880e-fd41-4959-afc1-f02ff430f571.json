@@ -1,0 +1,67 @@
+{
+  "attachments": [],
+  "commits": [],
+  "createdAt": "2026-11-21T00:12:35.963Z",
+  "deletedAttachments": [],
+  "deletedTasks": [],
+  "description": "E115 control: with one fitting method, weather (own or GFS) is worth +0.008 to +0.013 on FEDS and nothing on flown/filed perimeters. Is that sample size, timing, or FEDS recording growth when the satellite can see it?\n\nScore the weather fit trained on FEDS (large sample) on the flown record for the fires and nights both have; then test whether FEDS-recorded growth lags flown growth after humid/cloudy days. No model run (E114 runs, E115 inputs).",
+  "guid": "19a4880e-fd41-4959-afc1-f02ff430f571",
+  "id": "DS-062",
+  "links": [],
+  "number": 62,
+  "pendingClose": null,
+  "priority": "High",
+  "record": [
+    {
+      "at": "2026-11-21T00:12:35.963Z",
+      "author": "agent",
+      "text": "Created via MCP"
+    }
+  ],
+  "resolvedAt": null,
+  "status": "Thinking",
+  "statusHistory": [
+    {
+      "at": "2026-11-21T00:12:35.963Z",
+      "by": "agent",
+      "status": "Thinking"
+    }
+  ],
+  "tags": [],
+  "tasks": [
+    {
+      "done": false,
+      "id": "tmwpnlzaz2oz92m",
+      "text": "Pre-register E119 (cross-record fit; mechanism check first)",
+      "updatedAt": "2026-11-21T00:12:35.963Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpnlzazgpeg0b",
+      "text": "Run and score; second sample (filed fires 2017-2019)",
+      "updatedAt": "2026-11-21T00:12:35.963Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpnlzazta17a8",
+      "text": "Lag test: FEDS vs flown growth by humidity/rain of the day",
+      "updatedAt": "2026-11-21T00:12:35.963Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpnlzazur68g2",
+      "text": "Write-up with published-results block",
+      "updatedAt": "2026-11-21T00:12:35.963Z"
+    },
+    {
+      "done": false,
+      "id": "tmwpnlzaz7qm4ky",
+      "text": "Follow-up: logistic amount fit as carried reference (registered comparison)",
+      "updatedAt": "2026-11-21T00:12:35.963Z"
+    }
+  ],
+  "title": "E119: is the weather signal in FEDS the fire or its detection? (FEDS-trained weather fit scored on the flown record)",
+  "type": "Spike",
+  "updatedAt": "2026-11-21T00:12:35.963Z",
+  "verifyCriteria": "- Pre-registered before scoring; predictions scored\n- Own-weather minus night-before gain on FEDS truth and flown truth, same fires and nights\n- Write-up with published-results block"
+}
